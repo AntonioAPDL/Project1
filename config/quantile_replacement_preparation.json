@@ -1,0 +1,102 @@
+{
+  "schema_version": 1,
+  "mode": "preparation_only",
+  "execution_permitted": false,
+  "authority_replacement_permitted": false,
+  "approval_policy": "explicit_user_approval_for_each_full_data_run",
+  "authority_pointer": "config/he2_current_authority.json",
+  "history_start": "1987-05-29",
+  "cutoffs": ["20210123", "20211112", "20211221", "20220511", "20221225"],
+  "forecast_horizon_days": 28,
+  "probabilities": [0.05, 0.20, 0.35, 0.50, 0.65, 0.80, 0.95],
+  "families": ["dqlm_univar_al", "dqlm_multivar_al_drop", "dqlm_multivar_al_keep", "exdqlm_univar", "exdqlm_multivar_drop", "exdqlm_multivar_keep"],
+  "dependency_identity_receipt": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/inventory/dependency_identity.json",
+  "cran_review_directory": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_preparation_20261206_r01/cran_source_review",
+  "cran": {
+    "version": "1.1.2",
+    "publication_utc": "2026-09-16 01:00:02 UTC",
+    "url": "https://cran.r-project.org/src/contrib/exdqlm_1.1.2.tar.gz",
+    "sha256": "de2de1021b0160ff13ce8ec3aa09fec47274d95f9737da125a718ffc313a49b9"
+  },
+  "choices": {
+    "scale_skewness_method": {
+      "status": "pending_user_discussion", "value": null,
+      "allowed_values": ["legacy_LD_comparison", "structured_ig"],
+      "candidate_execution_scope": "synthetic_opt_in_only",
+      "note": "structured_ig requires verified deterministic_synthetic inputs of at most 512 rows. Full-data adoption remains pending and is never executed by this preparer."
+    },
+    "AL_scale_factor": {
+      "status": "pending_user_discussion", "value": null,
+      "note": "Resolve point summary, exact inverse-gamma moments and draw-law contracts together."
+    },
+    "lambda_transfer_persistence": {
+      "status": "pending_user_discussion", "value": null,
+      "note": "Transfer persistence in the state evolution; distinct from covariance discounts."
+    },
+    "state_discounts": {
+      "status": "pending_user_discussion", "value": null,
+      "note": "Future named component values must be in (0,1]; no values are selected here."
+    },
+    "forecast_discount_multipliers": {
+      "status": "pending_user_discussion", "value": null,
+      "note": "Legacy lam1/lam2 are distinct from transfer persistence; route constraints require review."
+    },
+    "prior_c_multiplier": {
+      "status": "pending_user_discussion", "value": null,
+      "note": "Positive evolution-covariance anchor multiplier; distinct from C.fn(gamma)."
+    },
+    "epsilon_anchor_weight": {
+      "status": "pending_user_discussion", "value": null,
+      "note": "Positive anchor weight or explicit history_length convention; not numerical jitter."
+    },
+    "features": {
+      "status": "pending_user_discussion", "value": null,
+      "allowed_values": ["none", "base_only", "full", "custom"],
+      "custom_columns": [],
+      "note": "Record actual selected columns; none need not remove the transfer-level state."
+    },
+    "feature_scaling": {
+      "status": "pending_user_discussion", "value": null,
+      "allowed_values": ["history_sd", "history_zscore", "none"],
+      "note": "Fit transform parameters on the declared historical window and retain them."
+    },
+    "climate_covariate": {
+      "status": "pending_user_discussion", "value": null,
+      "allowed_values": ["none", "current_supplied_climate_factor", "ordinary_PC1_future_option"],
+      "selected_indices": [], "estimation_window": null,
+      "note": "An imported PCA-named file does not prove an ordinary first principal component."
+    },
+    "prior_scale_skewness": {
+      "status": "pending_user_discussion", "value": null,
+      "note": "Future route/source-specific normalized priors and supports require review."
+    },
+    "initialization": {
+      "status": "pending_user_discussion", "value": null,
+      "note": "Keep starting values separate from fixed priors and the eventual committed factor."
+    }
+  },
+  "source_paths": [
+    "OptimalModelSLexAL.r",
+    "DISC_Optimal_Synth_Ranges_W.r",
+    "DISC_Optimal_Synth_Ranges_W_transfer_forecast.r",
+    "DISC_kalman_synth.cpp",
+    "DISC_kalman_synth_transfer_forecast.cpp",
+    "sampling_exal.cpp",
+    "sampling_truncnorm.cpp",
+    "R/model_audit/quantile_structured_candidate.R",
+    "R/model_audit/quantile_driver_hooks.R",
+    "R/model_audit/quantile_factor_engine.R",
+    "R/model_audit/quantile_stable_moments.R",
+    "R/model_audit/quantile_math_v3.R",
+    "R/disc_w/02_io_loaders.R",
+    "R/disc_w/03_covariates_standardize.R",
+    "R/unified/families/shared_input_helpers.R",
+    "R/environmetrics/02_helpers_core.R",
+    "scripts/current_publication_authority.py",
+    "scripts/run_quantile_audit_integration.R",
+    "scripts/prepare_quantile_replacement.py",
+    "tests/python/test_quantile_replacement_preparation.py",
+    "config/quantile_replacement_preparation.json",
+    "docs/model_audit/quantile_replacement_preparation.md"
+  ]
+}
