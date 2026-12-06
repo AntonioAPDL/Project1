@@ -32,8 +32,8 @@
     {
       "source": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/multimodel_v8_he2_gaussian_correctness_refit_20261205_r01/control/mc/followup_supervisor.py",
       "archived_path": "mc/followup_supervisor.py",
-      "sha256": "668c70e6bc8f5a56be36d06311a2b45f495f36a338d431fa96471a35b291c935",
-      "bytes": 2982
+      "sha256": "7528d4e83fbf0c13be9b59439ad16752d360dae1c2e1699cbea571750b435ce6",
+      "bytes": 8347
     },
     {
       "source": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/multimodel_v8_he2_gaussian_correctness_refit_20261205_r01/control/portable_forecasts/export_distribution.R",
@@ -58,6 +58,21 @@
       "archived_path": "report_support/build_closeout_report.py",
       "sha256": "ae79e1cac2ab59092e3ddcc3baf11401a4879eaf46404f199b06a52ff828163e",
       "bytes": 19314
+    }
+  ],
+  "last_updated_at": "2026-12-06T09:10:25.504208+00:00",
+  "source_updates": [
+    {
+      "captured_at": "2026-12-06T09:10:25.504208+00:00",
+      "archived_path": "mc/followup_supervisor.py",
+      "previous_sha256": "668c70e6bc8f5a56be36d06311a2b45f495f36a338d431fa96471a35b291c935",
+      "sha256": "7528d4e83fbf0c13be9b59439ad16752d360dae1c2e1699cbea571750b435ce6",
+      "reason": "Check each newly accepted case promptly while preserving the final complete fifteen-case assessment; no fitting or score-generation source changed.",
+      "previous_source_git_commit": "46835bdd448e3e4077279a62c99c4d9f5afb1674",
+      "runtime_source_backup": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/multimodel_v8_he2_gaussian_correctness_refit_20261205_r01/control/mc/followup_supervisor.before_all_case_monitoring_20261206T090745Z.py",
+      "runtime_process_backup": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/multimodel_v8_he2_gaussian_correctness_refit_20261205_r01/control/mc/followup_supervisor_process.before_all_case_monitoring_20261206T090745Z.json",
+      "runtime_events": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/multimodel_v8_he2_gaussian_correctness_refit_20261205_r01/control/mc/followup_events.jsonl",
+      "replacement_monitor_pid": 2627913
     }
   ]
 }

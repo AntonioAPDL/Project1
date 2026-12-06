@@ -64,6 +64,14 @@ forecast exporter/verifier/supervisor, article follow-up controller/configuratio
 and closeout report generator.
 It excludes fits, forecast samples, logs and changing status files.
 
+On 6 December the runtime Monte Carlo supervisor was updated to assess every
+newly accepted case promptly, while retaining the final complete fifteen-case
+assessment. Its prior source remains in Git history and runtime backups; the
+support source manifest records both hashes and the restart evidence. Only the
+archived supervisor source changed. Fitting and score-generation sources remain
+unchanged. Backup filenames containing `.before_` are historical evidence rather
+than active support sources and are excluded from the current source inventory.
+
 The self-contained authority tests exercise complete fifteen-case evidence,
 preserved quantile values, source and configuration identity, missing cases,
 changed inputs, predictive caches and archive copies, package imports, report

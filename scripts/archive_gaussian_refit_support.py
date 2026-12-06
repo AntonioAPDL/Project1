@@ -24,7 +24,7 @@ def source_paths(campaign):
         source = control / directory
         if not source.is_dir():
             raise ValueError(f"Runtime source directory is missing: {source}")
-        paths.extend(p for p in source.iterdir() if p.is_file() and
+        paths.extend(p for p in source.iterdir() if p.is_file() and ".before_" not in p.name and
                      (p.suffix in {".py", ".R", ".sh"} or (directory == "article_followup" and p.name == "config.json")))
     if not paths:
         raise ValueError("No runtime helper sources found")
