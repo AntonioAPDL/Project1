@@ -516,7 +516,9 @@ post_extract_ndlm_mean_sample_mat <- function(ndlm_raw, context = "ndlm.mean_sam
   sample_mat <- NULL
   if (is.numeric(ndlm_raw) && !is.null(dim(ndlm_raw)) && length(dim(ndlm_raw)) == 3L &&
       dim(ndlm_raw)[1] >= 1L && dim(ndlm_raw)[2] > 0L && dim(ndlm_raw)[3] > 1L) {
-    sample_mat <- t(ndlm_raw[1, , , drop = FALSE][1, , ])
+    # Preserve [horizon x sample] when the horizon has length one.
+    sample_mat <- t(matrix(ndlm_raw[1L, , , drop = FALSE],
+      nrow = dim(ndlm_raw)[2L], ncol = dim(ndlm_raw)[3L]))
   } else if (is.matrix(ndlm_raw) && is.numeric(ndlm_raw) && nrow(ndlm_raw) > 1L && ncol(ndlm_raw) > 0L) {
     sample_mat <- ndlm_raw
   }
@@ -540,7 +542,8 @@ post_ndlm_predictive_draws <- function(
   ndlm_raw,
   sigma_draws,
   context = "ndlm.predictive",
-  seed = 777L
+  seed = 777L,
+  internal_scale = "log_log1p_cms"
 ) {
   mean_loglog1p <- post_extract_ndlm_mean_sample_mat(
     ndlm_raw,
@@ -593,12 +596,16 @@ post_ndlm_predictive_draws <- function(
     }
   }, add = TRUE)
 
-  set.seed(as.integer(seed))
+  # Separate the observation-noise stream from latent-state sampling.
+  noise_seed <- as.integer((as.double(seed) + 104729) %% .Machine$integer.max)
+  set.seed(noise_seed)
   z <- matrix(stats::rnorm(length(mean_loglog1p)), nrow = n_eff, ncol = ncol(mean_loglog1p))
   predictive_loglog1p <- mean_loglog1p + sweep(z, 1L, sd_vec, `*`)
-  predictive_log1p <- post_transform_loglog1p_to_log1p_mat(
-    predictive_loglog1p,
-    context = paste0(context, ".predictive")
+  predictive_log1p <- switch(internal_scale,
+    log1p_cms = predictive_loglog1p,
+    log_log1p_cms = post_transform_loglog1p_to_log1p_mat(
+      predictive_loglog1p, context = paste0(context, ".predictive")),
+    stop(sprintf("[%s_SCALE] unsupported NDLM internal scale '%s'.", context, internal_scale), call. = FALSE)
   )
 
   list(
@@ -606,7 +613,11 @@ post_ndlm_predictive_draws <- function(
     predictive_loglog1p = predictive_loglog1p,
     predictive_log1p = predictive_log1p,
     sigma_sd = sd_vec,
-    sigma_source_used = sigma_source_used
+    sigma_source_used = sigma_source_used,
+    observation_noise_seed = noise_seed,
+    internal_scale = internal_scale,
+    predictive_internal = predictive_loglog1p,
+    mean_internal = mean_loglog1p
   )
 }
 
@@ -685,23 +696,135 @@ post_build_ndlm_state_draw_array <- function(
     n_avail <- min(length(idx), ncol(sm_j), dim(sC_j)[3])
     if (!is.finite(n_avail) || n_avail <= 0L) next
 
-    Ft <- FF_list[[j]][seq_len(min(p_state, nrow(FF_list[[j]]))), 1]
     for (tt in seq_len(n_avail)) {
       t_idx <- idx[[tt]]
       Mu <- sm_j[, tt]
-      Sigma <- sC_j[, , tt]
-      p_use <- min(length(Ft), length(Mu), nrow(Sigma), ncol(Sigma))
-      if (!is.finite(p_use) || p_use <= 0L) next
-      Ft_use <- matrix(Ft[seq_len(p_use)], ncol = 1L)
-      S <- Sigma[seq_len(p_use), seq_len(p_use), drop = FALSE] + diag(p_use) * eps_reg
-      mean_use <- as.numeric(crossprod(Ft_use, Mu[seq_len(p_use)]))
-      var_use <- as.numeric(t(Ft_use) %*% S %*% Ft_use)
-      sd_use <- sqrt(max(var_use, 0))
-      xbs_ndlm[1L, t_idx, ] <- stats::rnorm(n = n_samp, mean = mean_use, sd = sd_use)
+      Sigma <- sC_j[, , tt, drop = FALSE]
+      dim(Sigma) <- dim(sC_j)[1:2]
+      if (is.list(ndlm_obj$forecast_gauge_loading)) {
+        Ft <- as.numeric(ndlm_obj$forecast_gauge_loading[[t_idx]])
+        if (length(Ft) != length(Mu)) {
+          stop(sprintf("[%s_LOADING] gauge loading must match the complete state at lead %d.", context, t_idx), call. = FALSE)
+        }
+      } else {
+        # Retain the historical base-state projection only as an identifiable fallback.
+        Ft <- rep(0, length(Mu))
+        p_use <- min(p_state, nrow(FF_list[[j]]), length(Mu))
+        Ft[seq_len(p_use)] <- FF_list[[j]][seq_len(p_use), 1L]
+      }
+      if (!all(is.finite(c(Ft, Mu, Sigma))) ||
+          !all(dim(Sigma) == c(length(Mu), length(Mu)))) {
+        stop(sprintf("[%s_STATE] invalid state moments at lead %d.", context, t_idx), call. = FALSE)
+      }
+      S <- Sigma + diag(length(Mu)) * eps_reg
+      mean_use <- as.numeric(crossprod(Ft, Mu))
+      var_use <- as.numeric(crossprod(Ft, S %*% Ft))
+      if (var_use < -1e-10) stop(sprintf("[%s_VARIANCE] negative projected variance.", context), call. = FALSE)
+      xbs_ndlm[1L, t_idx, ] <- stats::rnorm(n_samp, mean_use, sqrt(max(var_use, 0)))
     }
   }
 
   xbs_ndlm
+}
+
+# Construct marginal predictions on the fitted discharge scale. A conjugate
+# univariate forecast integrates one common variance and is Student-t; Gaussian
+# states sampled independently of that variance give a different distribution.
+post_ndlm_legacy_warning <- local({
+  issued <- character(0)
+  function(key, message) {
+    if (!key %in% issued) {
+      issued <<- c(issued, key)
+      warning(message, call. = FALSE)
+    }
+    invisible(NULL)
+  }
+})
+
+post_ndlm_fitted_predictive_draws <- function(
+  ndlm_obj, sigma_draws = NULL, direct_predictive_draws = NULL,
+  ranges = NULL, FF_list = NULL, n_samp = NULL, p_state = 7L,
+  seed = 777L, family = c("multivariate", "univariate"),
+  context = "ndlm.fitted_predictive"
+) {
+  family <- match.arg(family)
+  if (!is.list(ndlm_obj)) stop("ndlm_obj must be a fitted-object list", call. = FALSE)
+  spec <- ndlm_obj$predictive_distribution
+  internal_scale <- ndlm_obj$internal_scale %||% spec$internal_scale
+  scale_source <- "explicit"
+  if (is.null(internal_scale)) {
+    internal_scale <- "log_log1p_cms"
+    scale_source <- "legacy_default"
+    post_ndlm_legacy_warning("internal_scale", paste0("[NDLM_LEGACY_SCALE] ", context,
+      ": historical bundle has no explicit internal scale; retaining the historical exponential transformation."))
+  }
+  if (!internal_scale %in% c("log1p_cms", "log_log1p_cms")) stop("unsupported NDLM internal scale", call. = FALSE)
+  direct <- ndlm_obj$predictive_draws_loglog1p
+  if (is.null(direct)) direct <- direct_predictive_draws
+  if (is.null(direct) && is.list(spec) && identical(spec$family, "student_t")) {
+    df <- as.numeric(spec$df)
+    loc <- as.numeric(spec$location)
+    scale2 <- as.numeric(spec$scale2)
+    if (length(df) != 1L || !is.finite(df) || df <= 0 ||
+        length(loc) < 1L || length(scale2) != length(loc) ||
+        any(!is.finite(c(loc, scale2))) || any(scale2 <= 0)) {
+      stop(sprintf("[%s_T_SPEC] invalid Student-t predictive specification.", context), call. = FALSE)
+    }
+    if (is.null(n_samp)) n_samp <- if (is.null(sigma_draws)) 1000L else if (is.matrix(sigma_draws)) ncol(sigma_draws) else length(sigma_draws)
+    if (length(n_samp) != 1L || !is.finite(n_samp) || n_samp < 2L) stop("n_samp must exceed one", call. = FALSE)
+    old <- if (exists(".Random.seed", .GlobalEnv, inherits = FALSE)) get(".Random.seed", .GlobalEnv) else NULL
+    on.exit(if (is.null(old)) {
+      if (exists(".Random.seed", .GlobalEnv, inherits = FALSE)) rm(".Random.seed", envir = .GlobalEnv)
+    } else assign(".Random.seed", old, .GlobalEnv), add = TRUE)
+    set.seed(as.integer(seed))
+    direct <- vapply(seq_along(loc), function(k) loc[k] + sqrt(scale2[k]) * stats::rt(as.integer(n_samp), df), numeric(as.integer(n_samp)))
+  }
+  if (!is.null(direct)) {
+    predictive <- post_extract_ndlm_mean_sample_mat(direct, paste0(context, ".direct"))
+    loc <- if (is.list(spec)) as.numeric(spec$location) else numeric(0)
+    if (length(loc) != ncol(predictive)) loc <- colMeans(predictive)
+    return(list(
+      mean_loglog1p = matrix(rep(loc, each = nrow(predictive)), nrow = nrow(predictive)),
+      predictive_loglog1p = predictive,
+      predictive_log1p = if (identical(internal_scale, "log1p_cms")) predictive else post_transform_loglog1p_to_log1p_mat(predictive, context),
+      predictive_internal = predictive,
+      internal_scale = internal_scale,
+      internal_scale_source = scale_source,
+      sigma_sd = NULL,
+      sigma_source_used = if (identical(family, "univariate")) "integrated_student_t" else "direct",
+      predictive_method = if (identical(family, "univariate")) "integrated_student_t" else "direct_predictive_draws",
+      predictive_target = spec,
+      sample_dependence = "marginal_per_lead"
+    ))
+  }
+  if (is.null(n_samp)) n_samp <- if (is.matrix(sigma_draws)) ncol(sigma_draws) else length(sigma_draws)
+  raw <- ndlm_obj$forecast_mean_draws_loglog1p
+  if (is.null(raw)) {
+    if (is.null(ranges)) {
+      fh <- ndlm_obj$forecast_horizon
+      ranges <- sort(unique(c(fh$K_max, fh$K_overlap)), decreasing = TRUE)
+    }
+    if (is.null(FF_list) && is.list(ndlm_obj$forecast_gauge_loading)) {
+      FF_list <- lapply(ndlm_obj$sm_ens, function(x) matrix(0, nrow(x), 1L))
+    }
+    raw <- post_build_ndlm_state_draw_array(ndlm_obj, ranges, FF_list,
+      n_samp = n_samp, p_state = p_state, seed = seed, context = paste0(context, ".latent"))
+  }
+  out <- post_ndlm_predictive_draws(raw, sigma_draws, context, seed, internal_scale = internal_scale)
+  out$internal_scale_source <- scale_source
+  out$predictive_method <- "gaussian_variational_scale_mixture"
+  out$sample_dependence <- "marginal_per_lead"
+  if (identical(family, "univariate")) {
+    post_ndlm_legacy_warning("univariate_distribution", paste0("[NDLM_LEGACY_PREDICTIVE] ", context,
+      ": no integrated Student-t draws/specification in this historical bundle; using its legacy Gaussian independent-scale approximation."))
+    out$predictive_method <- "legacy_gaussian_independent_scale_mixture"
+  }
+  if (is.null(ndlm_obj$forecast_mean_draws_loglog1p) && is.null(ndlm_obj$forecast_gauge_loading)) {
+    post_ndlm_legacy_warning("gauge_loading", paste0("[NDLM_LEGACY_LOADING] ", context,
+      ": no explicit full gauge loading; retaining historical base-state projection."))
+    out$gauge_projection <- "legacy_base_state"
+  } else out$gauge_projection <- if (is.null(ndlm_obj$forecast_mean_draws_loglog1p)) "full_state" else "saved_gauge_draws"
+  out
 }
 
 post_quantile_crossing_summary <- function(sample_cube, q_probs, context = "quantile.crossing") {

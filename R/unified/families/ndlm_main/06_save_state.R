@@ -2,10 +2,23 @@ ndlm_theory_pack_compat_outputs <- function(fit_result) {
   suffix <- "50_NDLM_synth_DISC"
 
   out_env <- new.env(parent = emptyenv())
+  theta <- fit_result$new_theta
+  if (is.list(fit_result$state_registry$lead_specs)) {
+    theta$forecast_gauge_loading <- lapply(fit_result$state_registry$lead_specs, function(x) as.numeric(x$h_usgs))
+    theta$forecast_covariance_type <- "gaussian_covariance"
+    theta$internal_scale <- "log1p_cms"
+    theta$predictive_distribution <- list(
+      family = "gaussian_variational_scale_mixture",
+      internal_scale = "log1p_cms",
+      state_covariance_type = "gaussian_covariance",
+      observation_source = "usgs",
+      sample_dependence = "marginal_per_lead"
+    )
+  }
   assign(sprintf("samp.sigma_%s", suffix), fit_result$samp_sigma, envir = out_env)
   assign(sprintf("samp.theta_%s", suffix), fit_result$samp_theta, envir = out_env)
   assign(sprintf("samp.theta_ens_%s", suffix), fit_result$samp_theta_ens, envir = out_env)
-  assign(sprintf("new.theta.out_%s", suffix), fit_result$new_theta, envir = out_env)
+  assign(sprintf("new.theta.out_%s", suffix), theta, envir = out_env)
   assign(sprintf("seq.sigma_%s", suffix), fit_result$seq_sigma, envir = out_env)
   assign(sprintf("seq.scale_%s", suffix), fit_result$seq_scale, envir = out_env)
   assign(sprintf("seq.elbo_%s", suffix), ndlm_theory_elbo_trace(fit_result), envir = out_env)
@@ -14,6 +27,9 @@ ndlm_theory_pack_compat_outputs <- function(fit_result) {
   assign(
     "ndlm_main_theory_state",
     list(
+      objective_type = fit_result$objective_type,
+      state_factor_consistency = fit_result$state_factor_consistency,
+      variational_factors = fit_result$variational_factors,
       sigma = fit_result$sigma,
       sigma_by_source = fit_result$sigma_by_source,
       sigma_mean = fit_result$sigma_mean,

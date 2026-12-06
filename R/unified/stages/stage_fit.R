@@ -2492,6 +2492,16 @@ unified_stage_fit <- function(cfg, run_root, repo_root, manifest) {
       }
     }
 
+    # Cached projected draws predate export covariance adjustments. Rebuild
+    # them from the exported moments and their explicit gauge loadings when
+    # any forecast slice changes; retaining them would describe a different
+    # predictive distribution from the saved covariance arrays.
+    if (seg_fix_total > 0L) {
+      theta$forecast_mean_draws_loglog1p <- NULL
+      theta$forecast_mean_draws_log1p <- NULL
+      theta$prediction_cache_invalidated <- TRUE
+      theta$prediction_cache_invalidation_reason <- "forecast_covariance_adjusted_on_export"
+    }
     assign(theta_name, theta, envir = env)
 
     state_name <- "ndlm_main_theory_state"

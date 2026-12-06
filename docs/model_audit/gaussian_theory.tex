@@ -1,0 +1,297 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,bm,booktabs,hyperref}
+\newcommand{\E}{\mathbb E}\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\IG}{\operatorname{IG}}\newcommand{\IW}{\operatorname{IW}}
+\title{Gaussian model specifications and computational audit reference}
+\author{Research audit; separate from the publication manuscript}
+\date{December 5, 2026}
+\begin{document}\maketitle
+\paragraph{Scope.} This document states independently checkable mathematical targets
+for N-U-T1, N-M-T0 and N-M-T1. It completes the univariate common-scale derivation
+and states precisely when the multivariate coordinate updates are variational
+updates for a fixed model. It does not certify every production implementation,
+prove universal calibration, or replace the manuscript. The companion
+\texttt{theory\_and\_code\_map.md} identifies implementations and remaining qualifications.
+
+\section{Conventions and historical state}
+For a scalar variance $v$, $v\sim\IG(a,b)$ has density
+$b^a\Gamma(a)^{-1}v^{-a-1}\exp(-b/v)$, $v>0$. Thus
+\[
+\E(v^{-1})=a/b,\quad \E(\log v)=\log b-\psi(a),\quad
+\E(v)=b/(a-1)\ (a>1).
+\]
+For a $d\times d$ covariance $W\sim\IW_d(\nu,S)$,
+\[
+p(W)\propto |W|^{-(\nu+d+1)/2}
+\exp\{-\tfrac12\tr(SW^{-1})\},\qquad \nu>d-1,
+\]
+with $S$ positive definite. Its moments are
+\begin{align}
+\E(W^{-1})&=\nu S^{-1}, & \E(W)&=S/(\nu-d-1)\quad(\nu>d+1),\\
+\E(\log|W|)&=\log|S|-d\log2-\sum_{i=1}^d\psi((\nu+1-i)/2).
+\end{align}
+An inverse expected precision is not an expected covariance.
+A multivariate $t_n(m,B)$ below uses scale matrix $B$, with covariance
+$nB/(n-2)$ only for $n>2$. Its mean exists only for $n>1$.
+
+Let $\theta_t\in\mathbb R^p$ contain the common trend/seasonal component,
+$\zeta_t$ the transfer contribution and $\psi_t\in\mathbb R^m$ its coefficients.
+Write $\alpha_t=(\theta_t^\top,\zeta_t,\psi_t^\top)^\top$ with
+\[
+G_t^A=\begin{bmatrix}G_t&0&0\\0&\lambda&c_t^\top\\0&0&I_m\end{bmatrix},
+\qquad F_t^A=(F_t^\top,1,0_m^\top)^\top.
+\]
+In the multivariate historical state, append source discrepancies $\delta_t^j$.
+The gauge loading uses the common component and transfer. Source $j$ adds
+$F_t^\top\delta_t^j$. Initial means, covariances, source ordering, $\lambda$ and
+all covariance sequences must be supplied. Different numerical covariance floors
+or initialization rules define different calculations.
+For the seven-dimensional level-plus-three-rotations construction, the common
+loading is $F_t=(1,1,0,1,0,1,0)^\top$ in both univariate and multivariate models.
+Loading only its first coordinate would disconnect every seasonal rotation from
+the observations under the declared block-diagonal dynamics and initial covariance.
+
+\section{N-U-T1: common-scale normal--inverse-gamma model}
+The model underlying conjugate univariate recursions is
+\begin{align}
+y_t\mid\alpha_t,v&\sim N(F_t^\top\alpha_t,v),\\
+\alpha_t\mid\alpha_{t-1},v&\sim N(G_t\alpha_{t-1},vW_t^*),\\
+\alpha_0\mid v&\sim N(m_0,vC_0^*),&v&\sim\IG(n_0/2,n_0S_0/2).
+\end{align}
+The stars denote covariance divided by the same common variance $v$;
+$v$ is a variance, not a standard deviation. Here $G_t,F_t$ include the transfer
+coordinates. Conditional on given $W_t^*$ this is one normal--inverse-gamma
+analysis; it is not the independent-factor VB model in Section~\ref{sec:multi}.
+
+\subsection{Filtering derivation}
+Assume after time $t-1$ that
+\[
+\alpha_{t-1}\mid v,D_{t-1}\sim N(m_{t-1},vC_{t-1}^*),
+\qquad
+v\mid D_{t-1}\sim\IG(n_{t-1}/2,n_{t-1}S_{t-1}/2).
+\]
+Gaussian propagation and conditioning yield
+\begin{align}
+a_t&=G_tm_{t-1},&P_t^*&=G_tC_{t-1}^*G_t^\top,& R_t^*&=P_t^*+W_t^*,\\
+f_t&=F_t^\top a_t,&Q_t^*&=1+F_t^\top R_t^*F_t,&e_t&=y_t-f_t,\\
+A_t&=R_t^*F_t/Q_t^*,&m_t&=a_t+A_te_t,&C_t^*&=R_t^*-A_tA_t^\top Q_t^*.
+\end{align}
+The conditional observation density contributes
+$v^{-1/2}\exp\{-e_t^2/(2vQ_t^*)\}$. Therefore
+\[
+n_t=n_{t-1}+1,\qquad n_tS_t=n_{t-1}S_{t-1}+e_t^2/Q_t^*.
+\]
+Consequently $\alpha_t\mid D_t\sim t_{n_t}(m_t,S_tC_t^*)$ and
+$y_t\mid D_{t-1}\sim t_{n_{t-1}}(f_t,S_{t-1}Q_t^*)$.
+There is no extra multiplication of $C_t^*$ by $S_t/S_{t-1}$ in this convention;
+that ratio appears only in formulations storing already scaled matrices.
+
+\subsection{Discount-defined covariance and its interpretation}
+An implementation can define $W_t^*=D\circ P_t^*$ by a declared Hadamard
+construction. This is admissible only if the resulting covariance is positive
+semidefinite. Nonnegative entries of $D$ alone do not establish that property.
+For a scalar discount $\delta$, $W_t^*=(\delta^{-1}-1)P_t^*$ gives
+$R_t^*=P_t^*/\delta$. A block construction must state its off-block convention.
+The above conjugate recursions are conditional on the resulting covariance
+sequence; if it is selected adaptively, its selection uncertainty is not
+integrated. Near-unit discounts do not guarantee good forecasts. Numerical
+jitter can dominate an extremely small requested evolution variance.
+
+\subsection{Smoothing and adjacent-time covariance}
+Given the realized covariance sequence and $D_T$, define
+$J_t=C_t^*G_{t+1}^\top(R_{t+1}^*)^{-1}$. The backward recursion is
+\begin{align}
+m_{t\mid T}&=m_t+J_t(m_{t+1\mid T}-a_{t+1}),\\
+C_{t\mid T}^*&=C_t^*+J_t(C_{t+1\mid T}^*-R_{t+1}^*)J_t^\top,\\
+C_{t,t+1\mid T}^*&=J_t C_{t+1\mid T}^*.
+\end{align}
+Initialize at $(m_T,C_T^*)$. The joint state path conditional on $v,D_T$ is
+Gaussian; integration uses the terminal $\IG(n_T/2,n_TS_T/2)$, giving common
+Student-$t$ degrees of freedom $n_T$ and scale blocks $S_TC_{t,s\mid T}^*$.
+Filtering marginal scales $S_t$ must not be substituted into terminal smoothing.
+
+\subsection{Forecasts and coherent simulation}
+For each forecast step propagate $a_h=G_h a_{h-1}$ and
+$R_h^*=G_hR_{h-1}^*G_h^\top+W_h^*$ from $(m_T,C_T^*)$. Then
+\[
+y_{T+h}\mid D_T\sim t_{n_T}\left(F_h^\top a_h,
+S_T(1+F_h^\top R_h^*F_h)\right).
+\]
+For predictive draws, sample $v=n_TS_T/\chi^2_{n_T}$, then draw states and
+observation noise conditionally on that same $v$. Independent standard-normal
+innovations are required conditional on $v$. Equivalently draw this univariate
+Student-$t$ marginal directly. Adding an independently generated marginal
+Student-$t$ state and an independent variance-mixture error generally produces a
+different distribution, even if some moments match. Joint forecast trajectories
+require common variance and propagated state innovations across leads;
+independent marginal draws do not establish joint-path validity.
+
+\section{N-M-T0/T1: fixed-covariance multivariate CAVI}\label{sec:multi}
+Let $x_t\in\mathbb R^{d_t}$ include common states, active discrepancies and,
+for T1, forecast-transfer coordinates. Write
+\[
+y_{tj}\mid x_t,v_j\sim N(h_{tj}^\top x_t,v_j),\qquad
+x_t\mid x_{t-1},W_t\sim N(M_tx_{t-1},W_t).
+\]
+The matrix $M_t$ may be rectangular. Historical $W_t$ are treated as fixed.
+For each forecast lead $k$, assign an independent $\IW_{d_k}(\nu_{0k},S_{0k})$
+prior to its innovation covariance. Source variances have independent
+$\IG(a_{0j},b_{0j})$ priors. The initial state has a fixed Gaussian prior.
+The mean-field family is
+\[
+q(x_{0:T+K})\prod_jq(v_j)\prod_{k=1}^Kq(W_{T+k}).
+\]
+A deterministic historical-to-forecast bridge is a state mapping, not an extra
+full-rank Gaussian observation. It must be handled by elimination or an equivalent
+conditional representation rather than inversion of a singular density.
+
+\subsection{State factor}
+Collecting all terms involving $x$ in $\E_{-x}\log p$ gives one joint Gaussian
+state-path factor. Observation precisions are $\tau_j=\E(v_j^{-1})$.
+Forecast transition precisions are $P_k=\E(W_{T+k}^{-1})$, so their covariance-form
+pseudo-covariances are $P_k^{-1}$, not $\E(W_{T+k})$.
+For a fixed initial $N(m_0,C_0)$, fixed transitions and these precisions,
+a Kalman smoother computes the exact coordinate-optimal Gaussian factor.
+RTS smoothing uses
+\[
+J_t=C_{t\mid t}M_{t+1}^\top R_{t+1}^{-1},\quad
+C_{t,t+1\mid\mathrm{all}}=J_t C_{t+1\mid\mathrm{all}},
+\]
+including rectangular transitions. A direct block-precision posterior provides
+an independent small-example reference.
+
+\subsection{Observation variance factors and member counts}
+For source $j$, let $\mathcal O_j$ contain every historical datum and every
+conditionally independent ensemble member contribution included by the declared
+likelihood. Then
+\begin{align}
+q(v_j)&=\IG(a_j,b_j),&a_j&=a_{0j}+|\mathcal O_j|/2,\\
+b_j&=b_{0j}+\tfrac12\sum_{(t,i)\in\mathcal O_j}
+\{(y_{tji}-h_{tj}^\top m_t)^2+h_{tj}^\top C_t h_{tj}\}.
+\end{align}
+A source with $T_j$ historical observations, $I_j$ members and $K_j$ leads has
+$|\mathcal O_j|=T_j+I_jK_j$ when all those contributions are present and finite.
+Gauge-only historical observations have count $T_0$. Missing entries must alter
+both count and residual sum. Averaging members without changing the model is
+not algebraically equivalent to using every member: the mean likelihood has
+variance $v_j/I_j$ and the within-member scatter still contributes to variance
+learning. Member independence is a model assumption, not an identity.
+
+\subsection{Lead-specific innovation factors}
+Let $u_k=x_{T+k}-M_kx_{T+k-1}$, $r_k=m_{T+k}-M_km_{T+k-1}$ and
+$C_{t,t-1}=\Cov_q(x_t,x_{t-1})$. Its expected scatter is
+\begin{align}
+U_k={}&r_kr_k^\top+C_t+M_kC_{t-1}M_k^\top\\
+ &-C_{t,t-1}M_k^\top-M_kC_{t-1,t}.
+\end{align}
+With one transition per lead,
+\[
+q(W_{T+k})=\IW_{d_k}(\nu_{0k}+1,S_{0k}+U_k).
+\]
+There is one innovation vector per lead; the number of observation members is
+not an additional innovation count. The cross-covariance orientation matters.
+To change prior concentration while retaining prior mean $B_k$, set
+$S_{0k}=(\nu_{0k}-d_k-1)B_k$, provided $\nu_{0k}>d_k+1$.
+If $\nu_{0k}$ depends on historical length, reducing history also changes this
+prior; a controlled sensitivity experiment must distinguish those effects.
+
+\subsection{Fixed-model ELBO and adaptive discount updates}
+For fixed covariances, complete the ELBO as
+\[
+\mathcal L(q)=\E_q\log p(y,x,v,W)-\E_q\log q(x,v,W).
+\]
+For every observation its expected log likelihood is
+$-\tfrac12[\log(2\pi)+\E\log v_j+\tau_j\E(y-h^\top x)^2]$.
+For every transition it is
+$-\tfrac12[d\log(2\pi)+\E\log|W|+\tr(\E(W^{-1})\E(uu^\top))]$.
+For a factor $\IG(a,b)$, its entropy is
+$H=a+\log b+\log\Gamma(a)-(a+1)\psi(a)$, and the expected prior log density is
+$a_0\log b_0-\log\Gamma(a_0)-(a_0+1)\E\log v-b_0\E(v^{-1})$.
+Define
+$c_d(\nu,S)=\frac\nu2\log|S|-\frac{\nu d}2\log2-\log\Gamma_d(\nu/2)$.
+An $\IW_d(\nu,S)$ factor has entropy
+\[
+H=-c_d(\nu,S)+\frac{\nu+d+1}{2}\E\log|W|+\frac{\nu d}{2}.
+\]
+Its prior contribution is
+$c_d(\nu_0,S_0)-(\nu_0+d+1)\E\log|W|/2
+-\tr(S_0\E W^{-1})/2$.
+For a nonsingular joint Gaussian path factor of dimension $D$ and covariance
+$C_x$, $H=\{D(1+\log(2\pi))+\log|C_x|\}/2$.
+The initial-state log density is evaluated with its prior precision and the
+posterior initial mean and covariance. These terms, together with all expected
+likelihood/transition terms, specify the full ELBO. Eliminate deterministic bridge
+coordinates before evaluating Gaussian entropy; their embedded covariance is singular.
+Exact unrestricted coordinate maximizers
+increase this fixed ELBO. Damping, clipping or covariance recalculation requires
+separate reasoning; a log likelihood or objective proxy is not this full ELBO.
+
+If historical discount-defined $W_t$ are recalculated using newly filtered or
+smoothed covariances inside each iteration, the target changes. Treat the procedure
+as an adaptive covariance iteration unless a larger objective and valid updates
+are derived. First verify the smoother and variance updates for fixed $W_t$;
+then assess stability of the adaptive iteration and consistency of returned factors.
+A small objective change alone is insufficient: calculate residual changes in
+state, variance and covariance update blocks under returned factors.
+
+\section{Forecast restriction, marginalization and projection}
+For a jointly Gaussian terminal state $(x,z)$ with covariance
+$\left[\begin{smallmatrix}C_{xx}&C_{xz}\\C_{zx}&C_{zz}\end{smallmatrix}\right]$,
+selection of retained coordinates gives marginal covariance $C_{xx}$.
+Conditioning on $z$ instead gives covariance
+$C_{xx}-C_{xz}C_{zz}^{-1}C_{zx}$; these operations are different.
+For T0, declare whether a transfer contribution is omitted from both loading
+and dynamics, or integrated. A zero transfer mean with nonzero variance is not
+absence of transfer. A comparable T0/T1 limiting example removes the entire
+contribution, including covariance terms.
+
+If $L$ is the gauge loading, its latent variance is $L^\top C L$. A loading
+containing both level and transfer requires their cross-covariance. Slicing the
+first $p$ coordinates is valid only when that matches the declared loading.
+With a source removed at a horizon boundary, specify the selection, next transition
+and innovation covariance consistently. The marginal of an $\IW_d(\nu,S)$ under
+selection of $r$ coordinates is $\IW_r(\nu-d+r,S_{rr})$; simply retaining $\nu$
+changes the prior. An independently declared lower-dimensional prior is another
+valid model, but must be described as such.
+
+\section{Prediction, interval interpretation and identifiability}
+Under mean-field multivariate inference, posterior prediction integrates
+$q(x)q(v_0)$ with the Gaussian observation law. Its variance, if finite, is
+\[
+\Var_q(y^*)=L^\top C L+\E_q(v_0).
+\]
+Simulate independent standard-normal state and observation innovations and
+independent variational factors as specified by the model. This generally is a
+Gaussian--inverse-gamma convolution, not the conjugate common-scale Student-$t$
+of Section 2. At a forecast lead, state uncertainty and observation variance
+must be propagated under a clearly stated variational predictive target.
+Covariance inflation, eigenvalue flooring or other export changes alter that
+target and must be recorded before samples and summaries are compared.
+
+An interval for a regression coefficient or latent state describes posterior
+parameter uncertainty. A predictive interval includes the future observation law;
+these intervals do not have equivalent coverage interpretations. Mean-field
+factorization and local Laplace approximations can affect their quality differently.
+Simulation and independent posterior comparisons quantify accuracy in selected
+settings; they cannot guarantee equality for all data or parameters.
+
+The additive common level, transfer and source discrepancies can be weakly
+identified. Gauge anchoring, distinct transition structure, proper initial priors
+and prior scale choices constrain their separation. Shared signal changes may be
+assigned differently when priors change. Correct recursions alone neither prove
+identifiability nor guarantee superior forecasts. Inspect posterior correlations,
+prior sensitivity and the forecast projection before attributing poor scores to
+an individual latent component.
+
+\section{Source and verification record}
+Canonical comparison source: \path{NDLM---Ensemble/docs/derivations/main.tex},
+especially model, state-posterior, CAVI, ELBO and prediction sections.
+The standalone common-scale derivation here supplies the previously missing
+N-U-T1 specification. Active code is under
+\path{R/unified/families/ndlm_univar} and \texttt{ndlm\_main}; the latter's
+active fitting routine is \texttt{08\_vb\_cavi\_exact.R}.
+Independent targeted tests and their results are recorded by the audit harness;
+this document's compilation is a typesetting check, not numerical validation.
+\end{document}

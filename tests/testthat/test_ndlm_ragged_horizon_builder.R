@@ -177,7 +177,7 @@ test_that("NDLM obs-list builder uses all active forecast ensemble members", {
       K_vec = c(nws = 2L, glofas = 3L)
     )
   )
-  constants <- list(
+  constants <- modifyList(ndlm_theory_constants(seed = 777L), list(
     forecast_transfer_mode = "drop",
     df_t = 0.95,
     df_s1 = 0.98,
@@ -187,7 +187,7 @@ test_that("NDLM obs-list builder uses all active forecast ensemble members", {
     df_trans = 0.99999999,
     df_covs = 0.99999,
     lambda = 0.99
-  )
+  ))
 
   model <- ndlm_theory_build_obslist_sequences(inputs, constants)
 

@@ -250,10 +250,12 @@ ndlm_theory_discount_matrix_full <- function(constants, state_dim, k = 1L) {
 }
 
 ndlm_theory_safe_chol <- function(Sigma) {
+  # Sampling callers use L %*% Z, so return L with L %*% t(L) = Sigma.
+  # R's chol returns an upper factor U satisfying t(U) %*% U = Sigma.
   try_chol <- function(M, jitters) {
     for (j in jitters) {
       out <- tryCatch(chol(M + diag(j, nrow(M))), error = function(e) NULL)
-      if (!is.null(out)) return(out)
+      if (!is.null(out)) return(t(out))
     }
     NULL
   }

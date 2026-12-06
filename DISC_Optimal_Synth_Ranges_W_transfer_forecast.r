@@ -1845,7 +1845,7 @@ for (j in 1:J) {
       pad_n <- seg_len - nrow(X_seg)
       X_seg <- rbind(
         X_seg,
-        matrix(rep(X_seg[nrow(X_seg), ], each = pad_n), nrow = pad_n, byrow = TRUE)
+        matrix(rep(X_seg[nrow(X_seg), ], times = pad_n), nrow = pad_n, byrow = TRUE)
       )
     }
     if (nrow(X_seg) > seg_len) {

@@ -2,8 +2,11 @@ ndlm_exact_sigma_mean <- function(shape, rate) {
   nms <- union(names(shape), names(rate))
   shape <- as.numeric(shape)
   rate <- as.numeric(rate)
-  out <- rate / pmax(shape - 1, 1.01)
-  out[!is.finite(out) | out <= 0] <- NA_real_
+  # IG(shape, rate) has mean rate / (shape - 1), when shape > 1.
+  # A numerical floor on shape - 1 changes this moment even at shape = 2.
+  out <- rate / (shape - 1)
+  out[shape <= 1 & is.finite(shape) & rate > 0] <- Inf
+  out[!is.finite(shape) | !is.finite(rate) | rate <= 0 | shape <= 0] <- NA_real_
   if (length(nms) == length(out)) names(out) <- nms
   out
 }
@@ -125,7 +128,7 @@ ndlm_exact_hist_forward_pass <- function(inputs, registry, tau_by_source, consta
     if (t == 1L) {
       a_t <- m_prev
       R_t <- C_prev
-      Q_hist[[t]] <- NULL
+      Q_hist[t] <- list(NULL)
     } else {
       G_t <- registry$hist_G_list[[t]]
       P_t <- ndlm_theory_stabilize_covariance_local(G_t %*% C_prev %*% t(G_t), constants = constants)$cov
@@ -264,7 +267,7 @@ ndlm_exact_build_unified_sequence <- function(inputs, registry, tau_by_source, h
       }
       if (length(cur) > 0L) {
         vals <- c(vals, cur)
-        rows[[length(rows) + 1L]] <- matrix(rep(spec$h_glofas, each = length(cur)), nrow = length(cur), byrow = TRUE)
+        rows[[length(rows) + 1L]] <- matrix(rep(spec$h_glofas, times = length(cur)), nrow = length(cur), byrow = TRUE)
         srcs <- c(srcs, rep("glofas", length(cur)))
       }
     }
@@ -278,7 +281,7 @@ ndlm_exact_build_unified_sequence <- function(inputs, registry, tau_by_source, h
       }
       if (length(cur) > 0L) {
         vals <- c(vals, cur)
-        rows[[length(rows) + 1L]] <- matrix(rep(spec$h_nws, each = length(cur)), nrow = length(cur), byrow = TRUE)
+        rows[[length(rows) + 1L]] <- matrix(rep(spec$h_nws, times = length(cur)), nrow = length(cur), byrow = TRUE)
         srcs <- c(srcs, rep("nws", length(cur)))
       }
     }
@@ -293,8 +296,8 @@ ndlm_exact_build_unified_sequence <- function(inputs, registry, tau_by_source, h
 
   for (t in seq_len(Tn)) {
     obs <- build_hist_obs(t)
-    G_list[[t]] <- if (t == 1L) NULL else registry$hist_G_list[[t]]
-    Q_list[[t]] <- if (t == 1L) NULL else hist_Q[[t]]
+    G_list[t] <- list(if (t == 1L) NULL else registry$hist_G_list[[t]])
+    Q_list[t] <- list(if (t == 1L) NULL else hist_Q[[t]])
     y_list[[t]] <- obs$y
     H_list[[t]] <- obs$H
     R_list[[t]] <- obs$R
@@ -415,11 +418,15 @@ ndlm_exact_sigma_damp <- function(shape, rate, prev_mean, damping, constants) {
   cur_mean <- ndlm_exact_sigma_mean(shape, rate)
   tgt_mean <- damping * cur_mean + (1 - damping) * as.numeric(prev_mean[names(cur_mean)])
   tgt_mean <- pmax(tgt_mean, 1e-8)
-  rate_new <- tgt_mean * pmax(as.numeric(shape) - 1, 1.01)
+  rate_new <- tgt_mean * (as.numeric(shape) - 1)
   list(shape = shape, rate = rate_new, sigma_mean = tgt_mean)
 }
 
-ndlm_exact_objective_proxy <- function(sequence, smoother, sigma_update, sigma_shape, sigma_rate, w_factors) {
+# This is a partial diagnostic objective, not a complete model ELBO. In
+# particular, it omits state entropy and transition/prior terms; historical
+# discount covariances also change between fitting iterations.
+ndlm_exact_objective_proxy <- function(sequence, smoother, sigma_update, sigma_shape, sigma_rate, w_factors,
+                                       constants = list(a_sigma = 2, b_sigma = 2)) {
   obs_term <- 0
   for (tt in seq_along(sequence$y)) {
     y_t <- as.numeric(sequence$y[[tt]])
@@ -442,8 +449,8 @@ ndlm_exact_objective_proxy <- function(sequence, smoother, sigma_update, sigma_s
   for (nm in names(sigma_shape)) {
     a <- sigma_shape[[nm]]
     b <- sigma_rate[[nm]]
-    a0 <- 2.0
-    b0 <- 2.0
+    a0 <- constants$a_sigma
+    b0 <- constants$b_sigma
     elogsig <- log(b) - digamma(a)
     etau <- a / b
     prior <- a0 * log(b0) - lgamma(a0) - (a0 + 1) * elogsig - b0 * etau
@@ -494,6 +501,19 @@ ndlm_exact_collect_state_summaries <- function(sequence, smoother, registry, sig
     h <- matrix(registry$hist_obs$usgs, ncol = 1L)
     max(as.numeric(crossprod(h, C_t %*% h)) + sigma_mean[["usgs"]], 1e-10)
   }, numeric(1))
+  # Keep genuinely one-step and filtered diagnostics distinct from smoothed
+  # projections; their conditioning sets differ even under fixed factors.
+  hist_projection <- function(means, covs) {
+    h <- matrix(registry$hist_obs$usgs, ncol = 1L)
+    list(
+      mean = vapply(hist_idx, function(i) as.numeric(crossprod(h, means[[i]])), numeric(1)),
+      variance = vapply(hist_idx, function(i) {
+        max(as.numeric(crossprod(h, covs[[i]] %*% h)) + sigma_mean[["usgs"]], 1e-10)
+      }, numeric(1))
+    )
+  }
+  hist_predicted <- hist_projection(smoother$pred_mean, smoother$pred_cov)
+  hist_filtered <- hist_projection(smoother$filter_mean, smoother$filter_cov)
 
   forecast_summary <- vector("list", K_max)
   for (k in seq_len(K_max)) {
@@ -533,6 +553,8 @@ ndlm_exact_collect_state_summaries <- function(sequence, smoother, registry, sig
     hist_delta_g = hist_delta_g,
     hist_delta_n = hist_delta_n,
     hist_y_var = hist_y_var,
+    hist_predicted = hist_predicted,
+    hist_filtered = hist_filtered,
     forecast = forecast_summary
   )
 }
@@ -607,6 +629,7 @@ ndlm_exact_fit <- function(inputs, constants) {
         ndlm_exact_progress_line(
           "ndlm_fit_start",
           implementation_mode = "theory_aligned",
+          objective_type = "partial_objective_proxy",
           forecast_transfer_mode = if (isTRUE(registry$keep_mode)) "keep" else "drop",
           kalman_backend = constants$kalman_backend,
           T = inputs$T,
@@ -762,7 +785,7 @@ ndlm_exact_fit <- function(inputs, constants) {
       constants$df_trans,
       constants$df_covs
     )
-    seq_elbo[iter] <- ndlm_exact_objective_proxy(sequence, smoother, sigma_upd, sigma_shape, sigma_rate, w_factors)
+    seq_elbo[iter] <- ndlm_exact_objective_proxy(sequence, smoother, sigma_upd, sigma_shape, sigma_rate, w_factors, constants)
     if (is.finite(prev_elbo) && is.finite(seq_elbo[iter])) {
       crit_elbo <- abs(seq_elbo[iter] - prev_elbo)
       crit_elbo_rel <- crit_elbo / max(abs(prev_elbo), 1e-12)
@@ -773,10 +796,6 @@ ndlm_exact_fit <- function(inputs, constants) {
     prev_elbo <- seq_elbo[iter]
     iterations_completed <- as.integer(iter)
 
-    state_norm_sq <- sum(vapply(sequence$meta, function(mm) {
-      idx <- which(vapply(sequence$meta, identical, logical(1), mm))
-      0
-    }, numeric(1)))
     state_norm_sq <- suppressWarnings(sum(unlist(lapply(smoother$smooth_mean, function(x) sum(as.numeric(x)^2))), na.rm = TRUE))
     q_traces <- vapply(cur_Q, function(Q) sum(diag(Q)), numeric(1))
     scatter_traces <- vapply(scatter_list, function(S) sum(diag(S)), numeric(1))
@@ -789,6 +808,8 @@ ndlm_exact_fit <- function(inputs, constants) {
       family = "ndlm_main",
       p0 = "NA",
       iter = as.integer(iter),
+      objective_type = "partial_objective_proxy",
+      objective_proxy = fmt_iter_num(seq_elbo[iter]),
       elapsed_sec = sprintf("%.1f", as.numeric(difftime(Sys.time(), fit_started_at, units = "secs"))),
       elbo = fmt_iter_num(seq_elbo[iter]),
       crit_elbo = fmt_iter_num(crit_elbo),
@@ -850,6 +871,33 @@ ndlm_exact_fit <- function(inputs, constants) {
   seq_scale <- seq_scale[seq_len(iterations_completed), , drop = FALSE]
   seq_elbo <- seq_elbo[seq_len(iterations_completed)]
   sigma_mean <- ndlm_exact_sigma_mean(sigma_shape, sigma_rate)
+  # A sweep updates variance factors after q(state). Refresh q(state) once
+  # under the factors actually being exported, including the adaptive
+  # historical discount recursion. This is not another variance update and
+  # does not change the stopping decision or imply a variational fixed point.
+  hist_forward <- ndlm_exact_hist_forward_pass(
+    inputs, registry, ndlm_exact_sigma_precision(sigma_shape, sigma_rate), constants
+  )
+  cur_Q <- lapply(w_factors, function(fac) ndlm_exact_iw_pseudo_cov(fac$nu, fac$S, constants))
+  sequence <- ndlm_exact_build_unified_sequence(
+    inputs, registry, ndlm_exact_sigma_precision(sigma_shape, sigma_rate), hist_forward$Q_hist, cur_Q
+  )
+  smoother <- ndlm_exact_state_sequence_smoother(sequence, constants$kalman_backend, constants)
+  final_sigma_update <- ndlm_exact_sigma_update(sequence, smoother, source_names, constants)
+  final_sigma_mean <- ndlm_exact_sigma_mean(final_sigma_update$shape, final_sigma_update$rate)
+  scatter_list <- ndlm_exact_forecast_scatter(sequence, smoother, registry, constants)
+  final_Q_update <- lapply(seq_along(w_factors), function(k) {
+    ndlm_exact_iw_pseudo_cov(w_factors[[k]]$nu0 + 1, w_factors[[k]]$S0 + scatter_list[[k]], constants)
+  })
+  state_factor_consistency <- list(
+    final_state_refreshed = TRUE,
+    sigma_mean_update_max_relative = max(abs(final_sigma_mean - sigma_mean) / pmax(abs(sigma_mean), 1e-8)),
+    forecast_cov_update_max_relative = max(vapply(seq_along(cur_Q), function(k) {
+      max(abs(final_Q_update[[k]] - cur_Q[[k]])) / max(max(abs(cur_Q[[k]])), 1e-8)
+    }, numeric(1))),
+    sigma_sse_final_state = final_sigma_update$sse,
+    interpretation = "One additional undamped factor update residual; no convergence claim."
+  )
   summary <- ndlm_exact_collect_state_summaries(sequence = sequence, smoother = smoother, registry = registry, sigma_mean = sigma_mean, inputs = inputs, constants = constants)
   seg <- ndlm_exact_segment_exports(summary = summary, registry = registry)
   latent_var_cap_last <- max(vapply(summary$forecast, function(x) as.numeric(x$var_mu_usgs_post), numeric(1)), na.rm = TRUE)
@@ -987,6 +1035,9 @@ ndlm_exact_fit <- function(inputs, constants) {
   cov_diag <- ndlm_theory_collect_covariance_diagnostics(summary$hist_cov, seg$sC_ens[[1L]], seg$sC_ens[[2L]])
 
   new_theta <- list(
+    internal_scale = "log1p_cms",
+    forecast_covariance_type = "gaussian_covariance",
+    forecast_gauge_loading = lapply(registry$lead_specs, function(spec) as.numeric(spec$h_usgs)),
     sm = summary$hist_mean,
     sC = summary$hist_cov,
     exps = exps,
@@ -1037,6 +1088,13 @@ ndlm_exact_fit <- function(inputs, constants) {
     seq_sigma = seq_sigma,
     seq_scale = seq_scale,
     seq_elbo = seq_elbo,
+    seq_objective_proxy = seq_elbo,
+    objective_type = "partial_objective_proxy",
+    state_factor_consistency = state_factor_consistency,
+    variational_factors = list(
+      observation_variance = list(shape = sigma_shape[source_names], rate = sigma_rate[source_names]),
+      forecast_covariance = w_factors
+    ),
     delta = c(diff(seq_elbo), 0),
     iterations_completed = as.integer(iterations_completed),
     max_iter = as.integer(max_iter),
@@ -1083,11 +1141,11 @@ ndlm_exact_fit <- function(inputs, constants) {
     covariance_diagnostics = cov_diag,
     fit_diagnostics = list(
       y_observed = as.numeric(inputs$retros$usgs),
-      y_predicted_one_step = as.numeric(summary$hist_mu_usgs),
-      y_filtered = as.numeric(summary$hist_mu_usgs),
+      y_predicted_one_step = as.numeric(summary$hist_predicted$mean),
+      y_filtered = as.numeric(summary$hist_filtered$mean),
       y_smoothed = as.numeric(summary$hist_mu_usgs),
-      var_predicted_one_step = as.numeric(summary$hist_y_var),
-      var_filtered = as.numeric(summary$hist_y_var),
+      var_predicted_one_step = as.numeric(summary$hist_predicted$variance),
+      var_filtered = as.numeric(summary$hist_filtered$variance),
       var_smoothed = as.numeric(summary$hist_y_var),
       residual_source_usgs = as.numeric(inputs$retros$usgs - summary$hist_mu_usgs),
       residual_source_nws = as.numeric(inputs$retros$nws - summary$hist_mu_nws),

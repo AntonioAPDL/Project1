@@ -1462,7 +1462,12 @@ update_sts<-function(y, exps,inv.uts,c2.invb.absgam2.sigma,c.invb.absgam,c.a.inv
   E.sts2 = s.mu^2 + s.sig2 + s.mu*s.sig*exp(stats::dnorm(-s.mu/s.sig,log = TRUE)-stats::pnorm(s.mu/s.sig,log.p = TRUE))
   return(list(sts.sig2=s.sig2,sts.mu=s.mu,
               E.sts=E.sts,E.sts2=E.sts2,
-              tot.entrop = sum(0.5*log2(2*pi*exp(1)*s.sig2) - 1 )))
+              # Entropy of N(s.mu, s.sig2) truncated below zero, in nats.
+              # z = s.mu/s.sig; the final term is the truncation correction.
+              tot.entrop = sum(0.5*log(2*pi*exp(1)*s.sig2) +
+                stats::pnorm(s.mu/s.sig, log.p = TRUE) -
+                0.5*(s.mu/s.sig)*exp(stats::dnorm(s.mu/s.sig, log = TRUE) -
+                  stats::pnorm(s.mu/s.sig, log.p = TRUE)))))
 }
 
 Kprime <- function(x){
@@ -1486,40 +1491,11 @@ update_uts<-function(y, exps,exps2,sts,sts2,inv.sigma,a2.invb.inv.sigma,invb.inv
   u.psi[!is.finite(u.psi) | u.psi <= 0] <- 1e-6
   u.chi[!is.finite(u.chi) | u.chi <= 0] <- 1e-6
 
-  bessel_ratio_safe <- function(z, nu) {
-    zz <- as.numeric(z)
-    zz[!is.finite(zz) | zz <= 0] <- 1e-8
-    if (requireNamespace("HyperbolicDist", quietly = TRUE)) {
-      out <- vapply(
-        zz,
-        function(val) {
-          res <- tryCatch(
-            HyperbolicDist::besselRatio(val, nu, 1, Inf),
-            error = function(e) NA_real_
-          )
-          if (!is.finite(res)) NA_real_ else res
-        },
-        FUN.VALUE = numeric(1)
-      )
-    } else {
-      out <- rep(NA_real_, length(zz))
-    }
-    bad <- !is.finite(out)
-    if (any(bad)) {
-      kval_num <- besselK(zz[bad], nu + 1)
-      kval_den <- besselK(zz[bad], nu)
-      approx <- kval_num / kval_den
-      approx[!is.finite(approx) | approx <= 0] <- 1
-      out[bad] <- approx
-    }
-    out[!is.finite(out) | out <= 0] <- 1
-    out
-  }
-
-  s.ab <- sqrt(pmax(u.psi*u.chi, 1e-12))
-  ratio <- bessel_ratio_safe(s.ab, u.lambda)
-  E.uts = sqrt(u.chi/u.psi) * ratio
-  E.inv.uts = sqrt(u.psi/u.chi) * ratio - 2*u.lambda/u.chi
+  s.ab <- sqrt(pmax(u.psi * u.chi, 1e-12))
+  # Exact GIG(lambda=1/2, chi, psi) moments. These avoid an optional
+  # Bessel-ratio dependency and cancellation in the inverse moment.
+  E.uts = sqrt(u.chi/u.psi) + 1/u.psi
+  E.inv.uts = sqrt(u.psi/u.chi)
   E.uts[!is.finite(E.uts)] <- 1e-10
   E.inv.uts[!is.finite(E.inv.uts)] <- 1e-10
   E.uts <- pmax(E.uts, 1e-10)
@@ -1765,7 +1741,8 @@ update_gamma_sigma<-function(y, nn, prior_g, prior_s, gamma,var.gam,sigma,var.si
   E.prior.sig.gam = Expected_f(f.prior.sig.gam, LD_mu[1], LD_mu[2])
   E.exp.theta_g =  Expected_f(f.exp.theta_g, LD_mu[1], LD_mu[2])
 
-  entrop <- log(2*pi*exp(1)) + 0.5*determinant(as.matrix(LD_S), logarithm = TRUE)$modulus[1]-(log(-LL+UU)+sum(LD_mu)-E.exp.theta_g)
+  # Entropy under a bijection is H(theta) + E[log|Jacobian|].
+  entrop <- log(2*pi*exp(1)) + 0.5*determinant(as.matrix(LD_S), logarithm = TRUE)$modulus[1]+(log(-LL+UU)+sum(LD_mu)-E.exp.theta_g)
 
   return(list(E.sigma=E.sig,E.inv.sigma=E.inv.sigma,E.gam=E.gam,
               E.c2.invb.absgam2.sigma = E.c2.invb.absgam2.sigma, E.c.invb.absgam = E.c.invb.absgam,
@@ -2276,7 +2253,7 @@ if(USE_PREV){
     elbo <- elbo +sum((y[,]-new.theta.out$exps[,])*(new.gamsig.out$E.c.invb.absgam[,]*new.sts.out$E.sts*new.uts.out$E.inv.uts[,]+new.gamsig.out$E.a.invb.inv.sigma[,]))-0.5*sum(new.sts.out$E.sts2[,]*new.uts.out$E.inv.uts[,]*new.gamsig.out$E.c2.invb.absgam2.sigma[,])
     elbo <- elbo -sum(new.gamsig.out$E.c.a.invb.absgam[,]*new.sts.out$E.sts[,])-0.5*sum(new.gamsig.out$E.a2.invb.inv.sigma[,]*new.uts.out$E.uts[,])
     elbo <- elbo -TT*sum(new.gamsig.out$E.log.sig[,])-sum(new.gamsig.out$E.inv.sigma[,]*new.uts.out$E.uts[,])-0.5*sum(new.sts.out$E.sts2[,])+sum(new.gamsig.out$E.prior.sig.gam[,])
-    elbo <- elbo +sum(new.uts.out$tot.entrop[,])+sum(new.sts.out$E.tot.entrop[,])+sum(new.gamsig.out$E.sig.gam.entrop[,])
+    elbo <- elbo +sum(new.uts.out$tot.entrop[,])+sum(new.sts.out$tot.entrop[,])+sum(new.gamsig.out$entrop[,])
     elbo <- elbo + new.theta.out$elbo.part
 ######################
     elbo <- elbo/TT/(J+1)

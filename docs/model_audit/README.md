@@ -1,0 +1,131 @@
+# Model theory and implementation audit
+
+This audit implements the staged investigation agreed on 2026-12-05. It concerns
+the nine N/AL/exAL × U-T1/M-T0/M-T1 variants, with Gaussian implementations first.
+The article, its tables, figures and reported numerical results are preserved.
+Diagnostic results are not publication replacements.
+
+## Evidence and specifications
+
+- [Gaussian derivations](gaussian_theory.tex): common-scale conjugate univariate
+  inference, Student-t prediction, fixed-sequence multivariate CAVI and its
+  relationship to adaptive discount covariances.
+- [All-nine model and equation map](theory_and_code_map.md).
+- [Gaussian core findings](core_findings.md): mathematical reference calculations,
+  active likelihood and covariance updates, and source-level corrections.
+- [Prediction findings](prediction_findings.md): direct versus reconstructed
+  predictions, units, random innovations, full loadings and covariance sampling.
+- [Quantile findings](quantile_audit.md): actual legacy functions, latent moments,
+  transformed targets, entropy and a bounded non-conjugate approximation benchmark.
+- [Execution plan and decisions](implementation_plan.md): dependencies, acceptance
+  criteria and reasons for narrowing the experiments.
+- `execution_summary.md` and `execution_summary.json`: consolidated execution
+  evidence generated after the study. Incomplete experiments remain explicit.
+
+The February equation-to-code audit predates the current Gaussian fitting path.
+It remains historical context, not validation of `08_vb_cavi_exact.R`.
+
+## Reproduce the bounded study
+
+Run from the audit checkout using Python3 and R with the recorded dependencies:
+
+```sh
+audit_output=/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/model_audit_20261205_r04
+python3 scripts/run_model_audit.py --phase all --output "$audit_output"
+pdflatex -interaction=nonstopmode -halt-on-error -output-directory="$audit_output/theory/compile" docs/model_audit/gaussian_theory.tex
+python3 scripts/record_model_audit_environment.py --output "$audit_output/installed_environment.json"
+python3 scripts/summarize_model_audit.py --input "$audit_output" --output "$audit_output/report"
+```
+
+The configuration is `config/model_audit/gaussian_20261205.json`. A new output
+directory avoids overwriting an earlier study. The stages can also be run as
+`--phase tests`, `--phase synthetic`, and `--phase real` against one output
+directory. Tests must pass before simulations, and simulations precede real data.
+Implementation and configuration hashes prevent resuming against untested code.
+Each command records its starting source fingerprint; source changes during a
+command invalidate its completion. Test warnings or skipped checks stop the gate.
+
+The initial `model_audit_20261205_r01` output is preserved as a preliminary audit.
+Its real-data phase was deliberately stopped after the univariate seasonal-loading
+omission was confirmed. `interruption_decision.json` records that decision.
+An early deterministic run in `model_audit_20261205_r02` was also stopped to
+include the analogous optional covariate-padding correction before the final
+freeze. Its interruption record identifies the affected source.
+The final study uses a new `model_audit_20261205_r03` directory and repeats the
+deterministic and synthetic stages against the corrected specification.
+
+The runner uses one process and one numerical-library thread, clears inherited
+research overrides, records command/log/source hashes, and retains time-limit
+status. It never invokes the production multi-origin campaign or article exporter.
+Standalone Gaussian theory is compiled as part of the test stage. Large binary
+results remain in the separate audit output tree; source, tests and compact audit
+documentation are versioned.
+
+## Exact scope of the experiments
+
+1. Independent deterministic tests compare active Gaussian calculations with a
+   joint-precision posterior, including rectangular transitions and lag covariance.
+   Analytic distributions and numerical quadrature test predictive and latent
+   calculations separately from backend agreement.
+2. A scalar independent-normal/inverse-gamma model is integrated over log variance
+   to measure fixed-model Gaussian VB approximation error. An actual legacy
+   scale/skewness coordinate update is compared with independent 2D quadrature.
+   Neither benchmark certifies a full dynamic posterior.
+3. Five paired synthetic series are used for the three Gaussian variants. They
+   establish behavior and cost, not precise repeated-sampling coverage. One
+   predeclared common-discount alternative and one history-dependent prior experiment
+   use the same first generated series; no winner is selected.
+4. Real observations are restricted to 2010-01-01 through 2022-12-25. Covariate
+   lags are rebuilt within the subset, losing the first three days: effective
+   fitting starts on 2010-01-04. Fits are cold-started.
+5. The scored origin is the archived 2022-05-11 issuance, with verification through
+   2022-06-08. N-U-T1, N-M-T0 and N-M-T1 share identical dates and declared inputs.
+6. A historical univariate filter through 2022-12-25 provides the terminal
+   reference. It uses no post-endpoint outcomes or issued-forecast inputs.
+
+Scores in this audit are exact scores of the empirical predictive distribution
+on the log1p scale, explicitly labelled as such. They are not substituted for the
+article's existing score definitions or reported values. Forecast diagnostic PDFs,
+quantiles and compact posterior factors are retained per case.
+
+## Acceptance and interpretation
+
+- Independent calculation failures stop dependent stages.
+- Before real-data fitting, all 15 baseline Gaussian simulations must converge
+  under the declared rule and have returned-factor relative residuals at most
+  0.001. Passing this numerical gate is not a calibration claim. Sensitivity cases
+  retain their own convergence status rather than being used to choose settings.
+- A covariance safeguard is not evidence that an unrepaired update is valid;
+  record its intervention and preserve raw/export distinctions.
+- A time-limited or iteration-limited fit is not labelled converged.
+- The Gaussian recorded objective is explicitly a partial proxy, not a proven
+  complete ELBO. Adaptive historical covariances are distinguished from fixed-model
+  CAVI; returned-factor residuals are retained for investigation.
+- High discounts are controlled settings, not guarantees of forecast superiority.
+- Marginal predictive draws do not establish valid joint trajectories.
+- Parameter uncertainty and predictive uncertainty are distinct quantities.
+- Historical source reconstruction can be incomplete even when compact outputs
+  survive. Installed versions alone do not identify the functions used in old runs.
+- Complete legacy fit equivalence and full-model posterior accuracy remain separate
+  questions. The local tests report exactly which components they establish.
+
+Confirmed corrections have small regression examples and are described in the
+findings documents. Their effect on the historical article results requires later
+replacement fits. The present work does not silently regenerate those results.
+
+## Installed-package provenance
+
+After the tests, record the R installation used to resolve the quantile synthesis
+API and its dependencies without rerunning a test or fit:
+
+```sh
+python3 scripts/record_model_audit_environment.py --output /data/muscat_data/jaguir26/project1_ucsc_phd_runtime/model_audit_20261205_r03/installed_environment.json
+```
+
+The recorder queries versions and resolved package paths under `Rscript --vanilla`
+and fingerprints DESCRIPTION and available R lazy-load databases, with UTC file
+modification and capture times. Missing packages remain explicit. This is labelled
+as an installation snapshot captured after tests; Gaussian study cases retain
+separate loaded-namespace records. Neither record reconstructs historical function
+origins from earlier article runs. The execution summarizer includes the snapshot
+and its SHA256 alongside the study evidence.

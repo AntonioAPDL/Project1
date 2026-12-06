@@ -148,11 +148,13 @@ ndlm_univar_build_model_sequences <- function(inputs, constants) {
   transfer_keep <- isTRUE(constants$transfer_active_forecast_window)
 
   F_hist <- matrix(0, nrow = Tn, ncol = p_total)
-  F_hist[, 1] <- 1
+  # Local level plus the first coordinate of each seasonal rotation.
+  # Omitting coordinates 2/4/6 makes all six harmonic states unobservable.
+  F_hist[, c(1L, 2L, 4L, 6L)] <- 1
   F_hist[, 8] <- 1
 
   F_future <- matrix(0, nrow = K, ncol = p_total)
-  F_future[, 1] <- 1
+  F_future[, c(1L, 2L, 4L, 6L)] <- 1
   F_future[, 8] <- if (isTRUE(transfer_keep)) 1 else 0
 
   G_hist <- array(0, dim = c(p_total, p_total, Tn))
@@ -246,7 +248,8 @@ ndlm_univar_draw_state_t <- function(mean_mat, scale_cov_arr, df, n_draws, seed)
     chi <- stats::rchisq(n_draws, df = df)
     scale_vec <- sqrt(df / pmax(chi, 1e-10))
     mean_draw <- matrix(mean_mat[, tt], nrow = p, ncol = n_draws)
-    out[, tt, ] <- mean_draw + L %*% sweep(Z, MARGIN = 2L, STATS = scale_vec, FUN = "*")
+    # R chol returns upper U with t(U) %*% U = scale covariance.
+    out[, tt, ] <- mean_draw + t(L) %*% sweep(Z, MARGIN = 2L, STATS = scale_vec, FUN = "*")
   }
   out
 }
@@ -268,7 +271,7 @@ ndlm_univar_draw_segment_t <- function(mean_mat, scale_cov_arr, df, n_draws, see
     chi <- stats::rchisq(n_draws, df = df)
     scale_vec <- sqrt(df / pmax(chi, 1e-10))
     mean_draw <- matrix(mean_mat[, kk], nrow = p, ncol = n_draws)
-    out[, kk, ] <- mean_draw + L %*% sweep(Z, MARGIN = 2L, STATS = scale_vec, FUN = "*")
+    out[, kk, ] <- mean_draw + t(L) %*% sweep(Z, MARGIN = 2L, STATS = scale_vec, FUN = "*")
   }
   out
 }
@@ -489,6 +492,18 @@ ndlm_univar_run_closed_form <- function(inputs, constants) {
     sm_ens = list(sm_ens_1, sm_ens_2),
     sC_ens = list(sC_ens_1, sC_ens_2),
     standard_forecast_errors = standard_forecast_errors,
+    internal_scale = "log1p_cms",
+    predictive_draws_loglog1p = y_fore_draws,
+    predictive_distribution = list(
+      family = "student_t", df = n_T, internal_scale = "log1p_cms",
+      location = as.numeric(forecast_out$f),
+      scale2 = as.numeric(forecast_out$Q_scale),
+      state_covariance_type = "student_t_scale",
+      observation_variance_integrated = TRUE,
+      sample_dependence = "marginal_per_lead"
+    ),
+    forecast_gauge_loading = lapply(seq_len(K), function(k) as.numeric(model$F_future[k, ])),
+    forecast_covariance_type = "student_t_scale",
     forecast_horizon = list(
       K_vec = K_vec,
       K_overlap = K_overlap,

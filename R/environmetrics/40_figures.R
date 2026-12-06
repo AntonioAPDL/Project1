@@ -914,76 +914,12 @@ eps <- 0.0
 
 
 if (is.null(ndlm_direct_mean_draws)) {
-idx <- c(0)
-for(j in 1:J){
-    idx <- next_idx_block(idx, ks[J-j+1])
-    if (length(idx) == 0L) {
-      next
-    }
-
-    if (j > length(new.theta.out_50_NDLM_synth_DISC$sm_ens) ||
-        j > length(new.theta.out_50_NDLM_synth_DISC$sC_ens)) {
-      ndlm_warn_once(
-        paste0("missing_seg:", j),
-        sprintf("NDLM ensemble segment j=%d is missing; skipping this segment.", as.integer(j))
-      )
-      next
-    }
-
-    sm_j <- new.theta.out_50_NDLM_synth_DISC$sm_ens[[j]]
-    sC_j <- new.theta.out_50_NDLM_synth_DISC$sC_ens[[j]]
-    if (!is.numeric(sm_j) || is.null(dim(sm_j)) || length(dim(sm_j)) != 2L ||
-        !is.numeric(sC_j) || is.null(dim(sC_j)) || length(dim(sC_j)) != 3L) {
-      ndlm_warn_once(
-        paste0("shape_seg:", j),
-        sprintf("NDLM ensemble segment j=%d has invalid shape; skipping this segment.", as.integer(j))
-      )
-      next
-    }
-
-    n_avail <- min(length(idx), ncol(sm_j), dim(sC_j)[3])
-    if (!is.finite(n_avail) || n_avail <= 0L) {
-      ndlm_warn_once(
-        paste0("empty_seg:", j),
-        sprintf("NDLM ensemble segment j=%d has no overlapping forecast horizon; skipping.", as.integer(j))
-      )
-      next
-    }
-    if (n_avail < length(idx)) {
-      ndlm_warn_once(
-        paste0("trunc_seg:", j),
-        sprintf(
-          "NDLM segment j=%d forecast horizon truncated from %d to %d (available sm/sC columns).",
-          as.integer(j),
-          as.integer(length(idx)),
-          as.integer(n_avail)
-        )
-      )
-    }
-
-    Ft <- FF_list[[j]][1:p, 1]
-    for (tt in seq_len(n_avail)) {
-      t <- idx[[tt]]
-      Mu <- sm_j[, tt]
-      Sigma <- sC_j[, , tt]
-      p_use <- min(
-        length(Ft),
-        length(Mu),
-        nrow(Sigma),
-        ncol(Sigma)
-      )
-      if (!is.finite(p_use) || p_use <= 0L) {
-        next
-      }
-      Ft_use <- matrix(Ft[seq_len(p_use)], ncol = 1L)
-      S <- Sigma[seq_len(p_use), seq_len(p_use), drop = FALSE] + diag(p_use) * eps
-      mean_use <- as.numeric(crossprod(Ft_use, Mu[seq_len(p_use)]))
-      var_use <- as.numeric(t(Ft_use) %*% S %*% Ft_use)
-      sd_use <- sqrt(max(var_use, 0))
-      xbs_samp <- rnorm(n = n.samp, mean = mean_use, sd = sd_use)
-      xbs_ndlm[1, t, ] <- xbs_samp
-    }
-}
+  xbs_ndlm <- post_build_ndlm_state_draw_array(
+    ndlm_obj = new.theta.out_50_NDLM_synth_DISC,
+    ranges = ranges, FF_list = FF_list, n_samp = n.samp,
+    p_state = p, eps_reg = eps, seed = 777L,
+    context = "figures.ndlm.latent"
+  )
 }
 
 set.seed(777)
@@ -5593,11 +5529,13 @@ if (crps_exports_enabled) {
       }
 
       ndlm_pred <- tryCatch(
-        post_ndlm_predictive_draws(
-          ndlm_raw = ndlm_raw,
+        post_ndlm_fitted_predictive_draws(
+          ndlm_obj = get("new.theta.out_50_NDLM_synth_DISC", inherits = TRUE),
           sigma_draws = ndlm_sigma_draws,
-          context = "crps.ndlm",
-          seed = 777L
+          ranges = get0("ranges", inherits = TRUE),
+          FF_list = get0("FF_list", inherits = TRUE),
+          p_state = get0("p", ifnotfound = 7L, inherits = TRUE),
+          family = "multivariate", context = "crps.ndlm", seed = 777L
         ),
         error = function(e) e
       )
@@ -5686,31 +5624,19 @@ if (crps_exports_enabled) {
         } else {
           NULL
         }
-        if (is.null(ndlm_univar_obj) || is.null(ndlm_univar_sigma_draws) ||
-            !exists("ranges", inherits = TRUE) || !exists("FF_list", inherits = TRUE)) {
-          NULL
-        } else {
-          n_samp_ndlm_univar <- suppressWarnings(as.integer(length(as.numeric(ndlm_univar_sigma_draws))))
-          if (!is.finite(n_samp_ndlm_univar) || n_samp_ndlm_univar <= 1L) {
-            NULL
-          } else {
-            ndlm_univar_mean_draws <- post_build_ndlm_state_draw_array(
-              ndlm_obj = ndlm_univar_obj,
-              ranges = get("ranges", inherits = TRUE),
-              FF_list = get("FF_list", inherits = TRUE),
-              n_samp = n_samp_ndlm_univar,
-              p_state = if (exists("p", inherits = TRUE)) get("p", inherits = TRUE) else 7L,
-              eps_reg = 0,
-              seed = 777L,
-              context = "crps.ndlm_univar.mean"
-            )
-            post_ndlm_predictive_draws(
-              ndlm_raw = ndlm_univar_mean_draws,
-              sigma_draws = ndlm_univar_sigma_draws,
-              context = "crps.ndlm_univar",
-              seed = 777L
-            )$predictive_log1p
-          }
+        if (is.null(ndlm_univar_obj)) NULL else {
+          direct_name <- "y.fore.draws_50_NDLM_univar_synth_DISC"
+          direct <- get0(direct_name, envir = ndlm_univar_env, inherits = FALSE)
+          post_ndlm_fitted_predictive_draws(
+            ndlm_obj = ndlm_univar_obj,
+            sigma_draws = ndlm_univar_sigma_draws,
+            direct_predictive_draws = direct,
+            ranges = get0("ranges", inherits = TRUE),
+            FF_list = get0("FF_list", inherits = TRUE),
+            p_state = get0("p", ifnotfound = 7L, inherits = TRUE),
+            family = "univariate", seed = 777L,
+            context = "crps.ndlm_univar"
+          )$predictive_log1p
         }
       }, error = function(e) {
         warning(

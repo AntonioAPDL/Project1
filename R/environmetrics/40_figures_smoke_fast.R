@@ -1821,7 +1821,9 @@ smoke_load_ndlm_univar_artifact <- function() {
   if (is.null(obj) || is.null(sigma_draws)) {
     return(NULL)
   }
-  list(obj = obj, sigma_draws = sigma_draws, path = ndlm_univar_path)
+  list(obj = obj, sigma_draws = sigma_draws,
+       direct_predictive_draws = get0("y.fore.draws_50_NDLM_univar_synth_DISC", envir = ndlm_univar_env, inherits = FALSE),
+       path = ndlm_univar_path)
 }
 
 profile_section("figures_smoke_fast.univar_load_inputs", {
@@ -2474,11 +2476,13 @@ if (crps_exports_enabled && posterior_table_exports_enabled) {
       }
 
       ndlm_pred <- tryCatch(
-        post_ndlm_predictive_draws(
-          ndlm_raw = ndlm_raw,
+        post_ndlm_fitted_predictive_draws(
+          ndlm_obj = get("new.theta.out_50_NDLM_synth_DISC", inherits = TRUE),
           sigma_draws = ndlm_sigma_draws,
-          context = "crps.ndlm",
-          seed = 777L
+          ranges = get0("ranges", inherits = TRUE),
+          FF_list = get0("FF_list", inherits = TRUE),
+          p_state = get0("p", ifnotfound = 7L, inherits = TRUE),
+          family = "multivariate", context = "crps.ndlm", seed = 777L
         ),
         error = function(e) e
       )
@@ -2575,31 +2579,19 @@ if (crps_exports_enabled && posterior_table_exports_enabled) {
         } else {
           NULL
         }
-        if (is.null(ndlm_univar_obj) || is.null(ndlm_univar_sigma_draws) ||
-            !exists("ranges", inherits = TRUE) || !exists("FF_list", inherits = TRUE)) {
-          NULL
-        } else {
-          n_samp_ndlm_univar <- suppressWarnings(as.integer(length(as.numeric(ndlm_univar_sigma_draws))))
-          if (!is.finite(n_samp_ndlm_univar) || n_samp_ndlm_univar <= 1L) {
-            NULL
-          } else {
-            ndlm_univar_mean_draws <- post_build_ndlm_state_draw_array(
-              ndlm_obj = ndlm_univar_obj,
-              ranges = get("ranges", inherits = TRUE),
-              FF_list = get("FF_list", inherits = TRUE),
-              n_samp = n_samp_ndlm_univar,
-              p_state = if (exists("p", inherits = TRUE)) get("p", inherits = TRUE) else 7L,
-              eps_reg = 0,
-              seed = 777L,
-              context = "crps.ndlm_univar.mean"
-            )
-            post_ndlm_predictive_draws(
-              ndlm_raw = ndlm_univar_mean_draws,
-              sigma_draws = ndlm_univar_sigma_draws,
-              context = "crps.ndlm_univar",
-              seed = 777L
-            )$predictive_log1p
-          }
+        if (is.null(ndlm_univar_obj)) NULL else {
+          direct_name <- "y.fore.draws_50_NDLM_univar_synth_DISC"
+          direct <- get0(direct_name, envir = ndlm_univar_env, inherits = FALSE)
+          post_ndlm_fitted_predictive_draws(
+            ndlm_obj = ndlm_univar_obj,
+            sigma_draws = ndlm_univar_sigma_draws,
+            direct_predictive_draws = direct,
+            ranges = get0("ranges", inherits = TRUE),
+            FF_list = get0("FF_list", inherits = TRUE),
+            p_state = get0("p", ifnotfound = 7L, inherits = TRUE),
+            family = "univariate", seed = 777L,
+            context = "crps.ndlm_univar"
+          )$predictive_log1p
         }
       }, error = function(e) {
         warning(
@@ -2867,7 +2859,7 @@ profile_section("figures_smoke_fast.comparison_figures", {
           mean_vec = ndlm_obj$exps[1L, hist_idx],
           var_vec = ndlm_obj$vars[1L, hist_idx],
           probs = q_probs_ndlm,
-          transform = "loglog1p_to_log1p",
+          transform = if (identical(ndlm_obj$internal_scale, "log1p_cms")) "identity" else "loglog1p_to_log1p",
           context = paste0(ndlm_meta$model_id, ".history")
         )
         fc_dates <- smoke_forecast_dates(ncol(fc_samples))
@@ -2912,21 +2904,14 @@ profile_section("figures_smoke_fast.comparison_figures", {
         exists("ranges", inherits = TRUE) && exists("FF_list", inherits = TRUE)) {
       n_samp_ndlm_univar <- suppressWarnings(as.integer(length(as.numeric(ndlm_univar_artifact$sigma_draws))))
       if (is.finite(n_samp_ndlm_univar) && n_samp_ndlm_univar > 1L) {
-        ndlm_univar_mean_draws <- post_build_ndlm_state_draw_array(
+        fc_samples <- post_ndlm_fitted_predictive_draws(
           ndlm_obj = ndlm_univar_artifact$obj,
+          sigma_draws = ndlm_univar_artifact$sigma_draws,
+          direct_predictive_draws = ndlm_univar_artifact$direct_predictive_draws,
           ranges = get("ranges", inherits = TRUE),
           FF_list = get("FF_list", inherits = TRUE),
-          n_samp = n_samp_ndlm_univar,
-          p_state = if (exists("p", inherits = TRUE)) get("p", inherits = TRUE) else 7L,
-          eps_reg = 0,
-          seed = 777L,
-          context = "figures.ndlm_univar.mean"
-        )
-        fc_samples <- post_ndlm_predictive_draws(
-          ndlm_raw = ndlm_univar_mean_draws,
-          sigma_draws = ndlm_univar_artifact$sigma_draws,
-          context = "figures.ndlm_univar",
-          seed = 777L
+          p_state = get0("p", ifnotfound = 7L, inherits = TRUE),
+          family = "univariate", context = "figures.ndlm_univar", seed = 777L
         )$predictive_log1p
         saveRDS(fc_samples, fc_cache)
       }

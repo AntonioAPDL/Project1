@@ -1973,7 +1973,12 @@ update_sts<-function(y, exps,inv.uts,c2.invb.absgam2.sigma,c.invb.absgam,c.a.inv
   E.sts2[!is.finite(E.sts2)] <- pmax(E.sts[!is.finite(E.sts2)]^2 + s.sig2[!is.finite(E.sts2)], 1e-10)
   return(list(sts.sig2=s.sig2,sts.mu=s.mu,
               E.sts=E.sts,E.sts2=E.sts2,
-              tot.entrop = sum(0.5*log2(2*pi*exp(1)*s.sig2) - 1 )))
+              # Entropy of N(s.mu, s.sig2) truncated below zero, in nats.
+              # z = s.mu/s.sig; the final term is the truncation correction.
+              tot.entrop = sum(0.5*log(2*pi*exp(1)*s.sig2) +
+                stats::pnorm(s.mu/s.sig, log.p = TRUE) -
+                0.5*(s.mu/s.sig)*exp(stats::dnorm(s.mu/s.sig, log = TRUE) -
+                  stats::pnorm(s.mu/s.sig, log.p = TRUE)))))
 }
 
 Kprime <- function(x){
@@ -2000,23 +2005,11 @@ update_uts<-function(y, exps,exps2,sts,sts2,inv.sigma,a2.invb.inv.sigma,invb.inv
   u.psi[!is.finite(u.psi) | u.psi <= 0] <- 1e-6
   u.chi[!is.finite(u.chi) | u.chi <= 0] <- 1e-6
 
-  bessel_ratio_safe <- function(z, nu) {
-    zz <- as.numeric(z)
-    zz[!is.finite(zz) | zz <= 0] <- 1e-8
-    vapply(zz, function(val) {
-      out <- tryCatch(
-        HyperbolicDist::besselRatio(val, nu, 1, Inf),
-        error = function(e) NA_real_
-      )
-      if (!is.finite(out)) 1 else out
-    }, FUN.VALUE = numeric(1))
-  }
-
   s.ab <- sqrt(pmax(u.psi * u.chi, 1e-12))
-  ratio <- bessel_ratio_safe(s.ab, u.lambda)
-
-  E.uts = sqrt(u.chi/u.psi) * ratio
-  E.inv.uts = sqrt(u.psi/u.chi) * ratio - 2*u.lambda/u.chi
+  # Exact GIG(lambda=1/2, chi, psi) moments. These avoid an optional
+  # Bessel-ratio dependency and cancellation in the inverse moment.
+  E.uts = sqrt(u.chi/u.psi) + 1/u.psi
+  E.inv.uts = sqrt(u.psi/u.chi)
   E.uts[!is.finite(E.uts)] <- 1e-10
   E.inv.uts[!is.finite(E.inv.uts)] <- 1e-10
   E.uts <- pmax(E.uts, 1e-10)
