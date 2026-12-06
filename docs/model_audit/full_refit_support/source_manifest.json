@@ -56,11 +56,11 @@
     {
       "source": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/multimodel_v8_he2_gaussian_correctness_refit_20261205_r01/control/report_support/build_closeout_report.py",
       "archived_path": "report_support/build_closeout_report.py",
-      "sha256": "ae79e1cac2ab59092e3ddcc3baf11401a4879eaf46404f199b06a52ff828163e",
-      "bytes": 19314
+      "sha256": "148ad76dc68c1dfc5dde8634d5bf8a88c80134682a9b82712cf84acc24616479",
+      "bytes": 23390
     }
   ],
-  "last_updated_at": "2026-12-06T09:10:25.504208+00:00",
+  "last_updated_at": "2026-12-06T10:33:56.067875+00:00",
   "source_updates": [
     {
       "captured_at": "2026-12-06T09:10:25.504208+00:00",
@@ -73,6 +73,18 @@
       "runtime_process_backup": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/multimodel_v8_he2_gaussian_correctness_refit_20261205_r01/control/mc/followup_supervisor_process.before_all_case_monitoring_20261206T090745Z.json",
       "runtime_events": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/multimodel_v8_he2_gaussian_correctness_refit_20261205_r01/control/mc/followup_events.jsonl",
       "replacement_monitor_pid": 2627913
+    },
+    {
+      "captured_at": "2026-12-06T10:33:56.067875+00:00",
+      "archived_path": "report_support/build_closeout_report.py",
+      "previous_sha256": "ae79e1cac2ab59092e3ddcc3baf11401a4879eaf46404f199b06a52ff828163e",
+      "sha256": "148ad76dc68c1dfc5dde8634d5bf8a88c80134682a9b82712cf84acc24616479",
+      "reason": "Add final existence, exact inventory, size and SHA-256 verification for the 1,625 recorded files in fifteen prior Gaussian run directories. Verify retained previous-tex snapshots separately; active article text is intentionally revised.",
+      "previous_source_git_commit": "e5e2505df8b34696225711b0b93109f8e68539f3",
+      "runtime_source_backup": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/multimodel_v8_he2_gaussian_correctness_refit_20261205_r01/control/report_support/build_closeout_report.before_historical_preservation_20261206T103221Z.py",
+      "historical_inventory_sha256": "5c9e55a797a710873c5ed03f0dd1586227196e642373557d1ec450495ad150d9",
+      "historical_files_verified_during_source_snapshot": false,
+      "final_report_generated_during_source_snapshot": false
     }
   ]
 }

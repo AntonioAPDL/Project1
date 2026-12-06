@@ -6,6 +6,8 @@ The main fit supervisor, Gaussian implementations and bounded audit are retained
 
 The Monte Carlo supervisor was updated on 6 December to check every newly accepted case promptly while preserving the final complete fifteen-case assessment. The source manifest records its prior and replacement hashes and runtime restart evidence; the prior source remains in Git history. Fitting and score-generation sources were unchanged.
 
+The closeout generator additionally checks all 1,625 recorded files in the fifteen previous Gaussian run directories against the pinned historical inventory. This final preservation check verifies exact membership, sizes and hashes, and separately checks retained previous article snapshots. Capturing the generator source does not perform that hash pass or generate a final report.
+
 Recheck this snapshot from the workflow repository with:
 
 ```bash

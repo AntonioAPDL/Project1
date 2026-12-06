@@ -72,6 +72,13 @@ archived supervisor source changed. Fitting and score-generation sources remain
 unchanged. Backup filenames containing `.before_` are historical evidence rather
 than active support sources and are excluded from the current source inventory.
 
+The final closeout generator also verifies the captured inventory of 1,625 files
+across the fifteen previous Gaussian runs, checking exact file membership, sizes
+and SHA-256 hashes. It checks retained previous article snapshots separately from
+the revised active article text. This preservation check runs at final closeout;
+updating the archived generator source does not perform the historical hash pass
+or generate a final report.
+
 The self-contained authority tests exercise complete fifteen-case evidence,
 preserved quantile values, source and configuration identity, missing cases,
 changed inputs, predictive caches and archive copies, package imports, report

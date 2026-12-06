@@ -28,6 +28,54 @@ def seconds(stage):
     parse=lambda x:datetime.fromisoformat(x.replace('Z','+00:00'))
     return (parse(stage['finished_at_utc'])-parse(stage['started_at_utc'])).total_seconds()
 def table_record(values):return '| '+' | '.join(str(x) for x in values)+' |'
+
+# This pins the captured historical inventory; current article text is expected
+# to change and is never compared with the previous article's text hashes.
+HISTORICAL_INVENTORY_SHA256 = "5c9e55a797a710873c5ed03f0dd1586227196e642373557d1ec450495ad150d9"
+
+def verify_historical_runs(inventory_path, old_lookup, planned):
+    require(sha(inventory_path)==HISTORICAL_INVENTORY_SHA256,
+            'Captured historical inventory changed')
+    historical=read(inventory_path)
+    entries=historical['previous_gaussian_runs']
+    expected={(case['cutoff'],case['family']) for case in planned}
+    identities={(entry['cutoff'],entry['family']) for entry in entries}
+    require(len(entries)==15 and len(identities)==15 and identities==expected,
+            'Historical inventory does not cover the fifteen previous Gaussian runs')
+    details=[]
+    for entry in entries:
+        identity=(entry['cutoff'],entry['family'])
+        old_row=old_lookup[identity]
+        previous_root=Path(old_row.get('artifact_run_root') or old_row['run_root']).resolve()
+        root=Path(entry['run_root']).resolve()
+        require(root==previous_root and root.is_dir(),
+                'Historical run identity/path changed: '+str(root))
+        recorded=entry['files']
+        expected_paths={item['path'] for item in recorded}
+        require(len(expected_paths)==len(recorded),
+                'Duplicate historical file inventory entries: '+str(root))
+        current_paths={str(path.relative_to(root)) for path in root.rglob('*') if path.is_file()}
+        require(current_paths==expected_paths,
+                'Historical run file inventory changed: '+str(root))
+        total_bytes=0
+        for item in recorded:
+            relative=Path(item['path'])
+            require(not relative.is_absolute() and '..' not in relative.parts,
+                    'Historical inventory contains a nonrelative path')
+            path=root/relative
+            require(path.is_file() and path.stat().st_size==item['bytes'],
+                    'Historical file missing or size changed: '+str(path))
+            require(sha(path)==item['sha256'],
+                    'Historical file SHA-256 changed: '+str(path))
+            total_bytes+=item['bytes']
+        details.append(dict(cutoff=identity[0],family=identity[1],run_root=str(root),
+                            files_verified=len(recorded),bytes_verified=total_bytes))
+    return dict(passed=True,inventory_path=str(Path(inventory_path).resolve()),
+                inventory_sha256=HISTORICAL_INVENTORY_SHA256,previous_runs_verified=15,
+                files_verified=sum(x['files_verified'] for x in details),
+                bytes_verified=sum(x['bytes_verified'] for x in details),runs=details,
+                interpretation='All recorded historical files retain their paths, sizes and SHA-256 hashes.')
+
 def main():
     ap=argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--campaign-root',type=Path,required=True)
@@ -69,7 +117,20 @@ def main():
     prelaunch_path=control/'prelaunch_checks/forecast_sampling_tests.json';prelaunch=read(prelaunch_path);require(prelaunch.get('passed') is True and prelaunch['assertions_passed']==151,'Forecast prelaunch tests did not pass')
     crps_log=control/'prelaunch_checks/crps_regression.log';match=re.search(r'failed\s+error\s+warning\s+skipped\s+passed\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)',crps_log.read_text())
     require(match and all(int(x)==0 for x in match.groups()[:4]) and int(match.group(5))==64,'CRPS prelaunch regression receipt differs')
-    checks={'fifteen_full_history_fits_accepted':True,'frozen_model_source_matches':True,'common_input_equivalence_passed':True,'monte_carlo_stability_passed':True,'exact_cache_and_portable_replay_passed':True,'full_fit_archive_hashes_verified':True,'article_import_verified':True,'article_full_suite_passed':True,'article_compilation_passed':True}
+    # The expensive historical-file hash pass is intentionally deferred until
+    # all fit, MC, archive and article completion gates above have passed.
+    historical_path=control/'historical_evidence.json'
+    historical_preservation=verify_historical_runs(historical_path,old_lookup,planned)
+    record(historical_path,'captured historical run-file inventory')
+    previous_tex=[]
+    historical_article_hashes=read(historical_path)['article_files']
+    for original_name in ('wileyNJD-APA.tex','appendices.tex'):
+        previous_tex_path=bundle/('previous_'+original_name)
+        require(previous_tex_path.is_file() and sha(previous_tex_path)==historical_article_hashes[original_name],
+                'Retained previous article text differs from the historical snapshot: '+original_name)
+        previous_tex.append(record(previous_tex_path,'retained previous article text'))
+    historical_preservation['previous_article_text_snapshots_verified']=previous_tex
+    checks={'historical_gaussian_runs_preserved':True,'fifteen_full_history_fits_accepted':True,'frozen_model_source_matches':True,'common_input_equivalence_passed':True,'monte_carlo_stability_passed':True,'exact_cache_and_portable_replay_passed':True,'full_fit_archive_hashes_verified':True,'article_import_verified':True,'article_full_suite_passed':True,'article_compilation_passed':True}
     output_rows=[];per_case_evidence={}
     for case in sorted(planned,key=lambda x:(x['cutoff'],x['manuscript_label'])):
         rid=case['run_id'];accept_path=control/'acceptance'/(rid+'.json');a=read(accept_path);prediction_path=control/'predictions'/(rid+'.json');prediction=read(prediction_path)
@@ -99,11 +160,11 @@ def main():
     for fixture in sorted((control/'independent_review').glob('portable_mc_fixture_*/replay_result.json')):
         z=read(fixture);portability_fixtures.append({'scope':'Two actual distribution types repeated under fifteen explicit test identities; not fifteen additional fitted models.','reported_fixture_cases':z.get('verified_cases'),'reported_mc_streams':z.get('monte_carlo_sample_streams_verified'),'evidence':record(fixture,'independent portability fixture')})
     corrections=['Restore all seasonal-harmonic observation loadings in the univariate Gaussian model.','Repeat each complete forecast-member observation loading in the multivariate Gaussian models.','Correct covariance sampling and inverse-gamma moments; refresh returned state factors and verify their numerical consistency.','Preserve integrated Student-t prediction for Gaussian U-T1 and explicit log1p discharge units.','Use complete gauge projections and cross-covariances, independent observation innovations, and valid forecast-cache regeneration.','Generate 4,096 forecast-only draws without expanding the retained historical state draws.']
-    report={'schema_version':1,'completed_utc':datetime.now(timezone.utc).isoformat(),'campaign_root':str(campaign_root),'article_root':str(article),'fitting_source_commit':freeze['source']['commit'],'article_commit_at_report':subprocess.check_output(['git','rev-parse','HEAD'],cwd=article,text=True).strip(),'checks':checks,'rows':output_rows,'corrections':corrections,'verification_counts':{'prior_bounded_audit_assertions':659,'current_targeted_prelaunch_assertions':215,'current_prelaunch_components':[151,64],'article_final_full_suite':article_tests,'publication_full_history_fits':15,'prior_subset_fits':3,'portability_fixtures':portability_fixtures,'interpretation':'Prior and current assertion totals overlap and are not added. Article receipts are per final suite, not cumulative. Portability fixtures are not model fits.'},'article_claims':claims,'cost_definitions':{'fit_stage_seconds':'Elapsed fit-stage wall time, including fitting and its output construction.','pipeline_wall_seconds':'Supervisor-observed elapsed time for the full fit/post/validate/report pipeline.','peak_process_resident_GiB':'GNU time maximum resident set size; not summed memory across concurrent jobs.'},'limitations':['Corrections restore the intended Gaussian models; score improvement is an observed result and is not an acceptance criterion.','Numerical consistency, predictive Monte Carlo stability and exact replay do not validate approximation accuracy against a full-model posterior.','Reported simulations, bounded real-data diagnostics, full-history fits and repeated portability fixtures are distinct evidence categories.'],'per_case_evidence':per_case_evidence,'evidence':list(evidence.values()),'generator':{'path':str(Path(__file__).resolve()),'sha256':sha(__file__)}}
+    report={'schema_version':1,'completed_utc':datetime.now(timezone.utc).isoformat(),'campaign_root':str(campaign_root),'article_root':str(article),'fitting_source_commit':freeze['source']['commit'],'article_commit_at_report':subprocess.check_output(['git','rev-parse','HEAD'],cwd=article,text=True).strip(),'checks':checks,'historical_preservation':historical_preservation,'rows':output_rows,'corrections':corrections,'verification_counts':{'prior_bounded_audit_assertions':659,'current_targeted_prelaunch_assertions':215,'current_prelaunch_components':[151,64],'article_final_full_suite':article_tests,'publication_full_history_fits':15,'prior_subset_fits':3,'portability_fixtures':portability_fixtures,'interpretation':'Prior and current assertion totals overlap and are not added. Article receipts are per final suite, not cumulative. Portability fixtures are not model fits.'},'article_claims':claims,'cost_definitions':{'fit_stage_seconds':'Elapsed fit-stage wall time, including fitting and its output construction.','pipeline_wall_seconds':'Supervisor-observed elapsed time for the full fit/post/validate/report pipeline.','peak_process_resident_GiB':'GNU time maximum resident set size; not summed memory across concurrent jobs.'},'limitations':['Corrections restore the intended Gaussian models; score improvement is an observed result and is not an acceptance criterion.','Numerical consistency, predictive Monte Carlo stability and exact replay do not validate approximation accuracy against a full-model posterior.','Reported simulations, bounded real-data diagnostics, full-history fits and repeated portability fixtures are distinct evidence categories.'],'per_case_evidence':per_case_evidence,'evidence':list(evidence.values()),'generator':{'path':str(Path(__file__).resolve()),'sha256':sha(__file__)}}
     (out/'closeout.json').write_text(json.dumps(report,indent=2,allow_nan=False)+'\n')
     lines=['The fifteen Gaussian full-history refits, predictive checks, retained archives and corrected article verification are complete.','','All histories begin on 1987-05-29 and use the same origin-specific inputs as the quantile models. Lower CRPS is better; the difference column is corrected minus previous. Scores are the 28-day quantile-grid approximation on log1p discharge.','',table_record(['Origin','Model','N','Iter.','Fit min','Total min','Peak GiB','Max residual','Old CRPS','New CRPS','Difference']),table_record(['---']*11)]
     for r in output_rows:lines.append(table_record([r['cutoff'],r['model'],f"{r['historical_N']:,}",r['iterations'],f"{r['fit_stage_seconds']/60:.2f}",f"{r['pipeline_wall_seconds']/60:.2f}",f"{r['peak_process_resident_GiB']:.2f}",'conjugate' if r['maximum_factor_update_relative_residual'] is None else f"{r['maximum_factor_update_relative_residual']:.2g}",f"{r['old_28day_log1p_CRPS']:.6f}",f"{r['corrected_28day_log1p_CRPS']:.6f}",f"{r['new_minus_old_CRPS']:+.6f}"]))
-    lines+=['','Fit and total times have different scopes; peak RAM is the GNU time process measurement. Exact definitions, per-run paths and SHA-256 hashes are in [closeout.json](closeout.json).','','Corrections restored the intended Gaussian observation loadings, covariance calculations, variance moments and predictive distributions. All fifteen actual 4,096-draw caches have passed independent Monte Carlo sensitivity checks and exact portable-distribution replay. Full fits remain retained alongside hash-verified archive copies.','','Evidence categories remain separate: 659 assertions belong to the prior bounded audit; 215 targeted assertions support this refit preparation. These partly overlap and are not added. The latest final article suite reports '+str(article_tests['count'])+' tests. The three earlier subset fits and repeated portability fixtures are not additional publication refits.','','These repairs do not guarantee improved scores or establish accuracy against a full-model posterior. Main-branch or remote publication status is not inferred from completed scientific verification.','','Key evidence (full hashes):','']
+    lines+=['','Fit and total times have different scopes; peak RAM is the GNU time process measurement. Exact definitions, per-run paths and SHA-256 hashes are in [closeout.json](closeout.json).','','Corrections restored the intended Gaussian observation loadings, covariance calculations, variance moments and predictive distributions. All fifteen actual 4,096-draw caches have passed independent Monte Carlo sensitivity checks and exact portable-distribution replay. Full fits remain retained alongside hash-verified archive copies. The '+str(historical_preservation['files_verified'])+' recorded files in all fifteen previous Gaussian run directories also retain their original paths, sizes and SHA-256 hashes.','','Evidence categories remain separate: 659 assertions belong to the prior bounded audit; 215 targeted assertions support this refit preparation. These partly overlap and are not added. The latest final article suite reports '+str(article_tests['count'])+' tests. The three earlier subset fits and repeated portability fixtures are not additional publication refits.','','These repairs do not guarantee improved scores or establish accuracy against a full-model posterior. Main-branch or remote publication status is not inferred from completed scientific verification.','','Key evidence (full hashes):','']
     for path in [control/'source_freeze.json',control/'mc/all_accepted.actual_cache.json',control/'portable_forecasts/status.json',archive_path,bundle/'source_manifest.json',bundle/'claims.json',receipt,build_path]:lines.append('- ['+path.name+']('+str(path)+') — `'+sha(path)+'`')
     (out/'closeout.md').write_text('\n'.join(lines)+'\n')
     print(json.dumps({'completed':True,'cases':15,'output_json':str(out/'closeout.json'),'output_markdown':str(out/'closeout.md'),'generator_sha256':sha(__file__)},indent=2))
