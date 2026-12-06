@@ -8,6 +8,8 @@ The Monte Carlo supervisor was updated on 6 December to check every newly accept
 
 The closeout generator additionally checks all 1,625 recorded files in the fifteen previous Gaussian run directories against the pinned historical inventory. This final preservation check verifies exact membership, sizes and hashes, and separately checks retained previous article snapshots. Capturing the generator source does not perform that hash pass or generate a final report.
 
+Article follow-up attempt 1 completed the archive but stopped before executing an article command because a logging keyword duplicated the event function argument. Its complete directory is retained as `control/article_followup_attempt1_failed`. Attempt 2 repairs the logging call, reuses and verifies the preserved archive proof, and keeps the canonical active path `control/article_followup`. The snapshot includes the repaired source/configuration, static attempt provenance and fixture receipt; their prior hashes remain in the source manifest and Git history.
+
 Recheck this snapshot from the workflow repository with:
 
 ```bash

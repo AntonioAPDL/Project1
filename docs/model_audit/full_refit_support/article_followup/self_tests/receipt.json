@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "controller_sha256": "159c0aac02ed52333a101fa661883ca9a7b95f5c247e549437d7cc663fc2e383",
+  "checks": {
+    "command_start_and_complete_executed": true,
+    "harmless_command_returncode_zero": true,
+    "archive_retry_preserves_previous_manifest_and_proof": true,
+    "archive_retry_rejects_corrupt_existing_copy": true
+  },
+  "fixture_only": true
+}

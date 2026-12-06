@@ -10,5 +10,7 @@
   "maximum_wait_hours": 48,
   "poll_seconds": 20,
   "promote_main": false,
-  "push_remote": false
+  "push_remote": false,
+  "previous_archive_acceptance": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/multimodel_v8_he2_gaussian_correctness_refit_20261205_r01/control/article_followup_attempt1_failed/archive_acceptance.json",
+  "attempt_id": 2
 }

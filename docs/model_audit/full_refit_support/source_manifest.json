@@ -12,16 +12,28 @@
   ],
   "files": [
     {
+      "source": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/multimodel_v8_he2_gaussian_correctness_refit_20261205_r01/control/article_followup/attempt_provenance.json",
+      "archived_path": "article_followup/attempt_provenance.json",
+      "sha256": "cd601853adb9062232e5307843479fab6a8dce4a09b2c026c52dd7154ee5d6d9",
+      "bytes": 987
+    },
+    {
       "source": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/multimodel_v8_he2_gaussian_correctness_refit_20261205_r01/control/article_followup/config.json",
       "archived_path": "article_followup/config.json",
-      "sha256": "1f6bc186f16528f6681da5f6bd79bcd7c139eb755c655ac6955ecf91a591a325",
-      "bytes": 627
+      "sha256": "be9af50c721a56a836b1ab347e66971cee23a2efaab30b7309371c142efb28c8",
+      "bytes": 858
     },
     {
       "source": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/multimodel_v8_he2_gaussian_correctness_refit_20261205_r01/control/article_followup/controller.py",
       "archived_path": "article_followup/controller.py",
-      "sha256": "fd8b3b5dd2e44a57ae19366187d9e78cd96deed9b466ec05aa193a0bd0b07c88",
-      "bytes": 18942
+      "sha256": "159c0aac02ed52333a101fa661883ca9a7b95f5c247e549437d7cc663fc2e383",
+      "bytes": 20897
+    },
+    {
+      "source": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/multimodel_v8_he2_gaussian_correctness_refit_20261205_r01/control/article_followup/self_tests/receipt.json",
+      "archived_path": "article_followup/self_tests/receipt.json",
+      "sha256": "9539889724d64ec2ec5907033e1c890ae329a03ea2dc7c1568280593870e848d",
+      "bytes": 371
     },
     {
       "source": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/multimodel_v8_he2_gaussian_correctness_refit_20261205_r01/control/mc/check_actual_cache_monte_carlo.R",
@@ -60,7 +72,7 @@
       "bytes": 23390
     }
   ],
-  "last_updated_at": "2026-12-06T10:33:56.067875+00:00",
+  "last_updated_at": "2026-12-06T11:37:45.215799+00:00",
   "source_updates": [
     {
       "captured_at": "2026-12-06T09:10:25.504208+00:00",
@@ -85,6 +97,28 @@
       "historical_inventory_sha256": "5c9e55a797a710873c5ed03f0dd1586227196e642373557d1ec450495ad150d9",
       "historical_files_verified_during_source_snapshot": false,
       "final_report_generated_during_source_snapshot": false
+    },
+    {
+      "captured_at": "2026-12-06T11:37:45.215799+00:00",
+      "archived_path": "article_followup/controller.py",
+      "previous_sha256": "fd8b3b5dd2e44a57ae19366187d9e78cd96deed9b466ec05aa193a0bd0b07c88",
+      "sha256": "159c0aac02ed52333a101fa661883ca9a7b95f5c247e549437d7cc663fc2e383",
+      "reason": "Repair command-event keyword collision and reuse the completed archive proof without changing archive-manifest bytes. Preserve failed attempt 1 and keep the active canonical path for attempt 2.",
+      "previous_source_git_commit": "b4070fd968f50057a3877522b25ae8863891c6e2",
+      "failed_attempt_path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/multimodel_v8_he2_gaussian_correctness_refit_20261205_r01/control/article_followup_attempt1_failed",
+      "attempt_provenance": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/multimodel_v8_he2_gaussian_correctness_refit_20261205_r01/control/article_followup/attempt_provenance.json",
+      "replacement_controller_pid": 2692985
+    },
+    {
+      "captured_at": "2026-12-06T11:37:45.215799+00:00",
+      "archived_path": "article_followup/config.json",
+      "previous_sha256": "1f6bc186f16528f6681da5f6bd79bcd7c139eb755c655ac6955ecf91a591a325",
+      "sha256": "be9af50c721a56a836b1ab347e66971cee23a2efaab30b7309371c142efb28c8",
+      "reason": "Repair command-event keyword collision and reuse the completed archive proof without changing archive-manifest bytes. Preserve failed attempt 1 and keep the active canonical path for attempt 2.",
+      "previous_source_git_commit": "b4070fd968f50057a3877522b25ae8863891c6e2",
+      "failed_attempt_path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/multimodel_v8_he2_gaussian_correctness_refit_20261205_r01/control/article_followup_attempt1_failed",
+      "attempt_provenance": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/multimodel_v8_he2_gaussian_correctness_refit_20261205_r01/control/article_followup/attempt_provenance.json",
+      "replacement_controller_pid": 2692985
     }
   ]
 }

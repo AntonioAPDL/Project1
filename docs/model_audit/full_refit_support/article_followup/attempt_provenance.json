@@ -1,0 +1,11 @@
+{
+  "attempt_id": 2,
+  "previous_attempt": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/multimodel_v8_he2_gaussian_correctness_refit_20261205_r01/control/article_followup_attempt1_failed",
+  "previous_status_sha256": "566a02dc22ef48e86a38a4a5a9b5a218535fd17376ecaea69acb6456a2ef7529",
+  "previous_controller_sha256": "fd8b3b5dd2e44a57ae19366187d9e78cd96deed9b466ec05aa193a0bd0b07c88",
+  "previous_events_sha256": "471504c06c7f4631007048e0737a0890cae3812a36f228ce2887bccb7e314222",
+  "reason": "Command-start logging keyword collided with event positional name before any article command executed.",
+  "previous_evidence_preserved": true,
+  "original_previous_attempt_path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/multimodel_v8_he2_gaussian_correctness_refit_20261205_r01/control/article_followup",
+  "active_attempt_path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/multimodel_v8_he2_gaussian_correctness_refit_20261205_r01/control/article_followup"
+}

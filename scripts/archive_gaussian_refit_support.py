@@ -26,6 +26,12 @@ def source_paths(campaign):
             raise ValueError(f"Runtime source directory is missing: {source}")
         paths.extend(p for p in source.iterdir() if p.is_file() and ".before_" not in p.name and
                      (p.suffix in {".py", ".R", ".sh"} or (directory == "article_followup" and p.name == "config.json")))
+    # Static repair provenance and fixture receipts accompany the current
+    # controller source; changing status and event logs remain runtime evidence.
+    for relative in ("article_followup/attempt_provenance.json", "article_followup/self_tests/receipt.json"):
+        receipt = control / relative
+        if receipt.is_file():
+            paths.append(receipt)
     if not paths:
         raise ValueError("No runtime helper sources found")
     for path in paths:

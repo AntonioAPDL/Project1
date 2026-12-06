@@ -55,8 +55,8 @@ def require(ok, text):
         raise RuntimeError(text)
 
 
-def event(name, **details):
-    value = dict(time=now(), event=name, **details)
+def event(event_name, **details):
+    value = dict(time=now(), event=event_name, **details)
     with EVENTS.open("a") as stream:
         stream.write(json.dumps(value, sort_keys=True) + "\n")
         stream.flush()
@@ -193,6 +193,31 @@ def archive_fits(config, fits):
     archive = Path(config["archive_root"])
     archive.mkdir(parents=True, exist_ok=True)
     index = archive / "archive_manifest.json"
+    prior_path = config.get("previous_archive_acceptance")
+    if prior_path:
+        # A retry must preserve completed archival evidence from the failed
+        # attempt. Revalidate its existing copies instead of rewriting its index.
+        prior = read(prior_path)
+        require(prior.get("passed") is True and prior.get("copies") == 15 and prior.get("originals_retained") is True and
+                Path(prior["manifest"]).resolve() == index.resolve() and sha(index) == prior["manifest_sha256"],
+                "The previous completed archive proof changed")
+        records = read(index)["fits"]
+        require(set(records) == set(fits["cases"]), "Prior archive does not cover the accepted campaign")
+        for rid, record in records.items():
+            accepted = read(CONTROL / "acceptance" / (rid + ".json"))
+            source, copied = Path(record["source"]), Path(record["archived_copy"])
+            require(source.resolve() == Path(accepted["fit_path"]).resolve() and
+                    copied.resolve() == (archive / "fits" / (rid + ".RData")).resolve() and
+                    record["sha256"] == accepted["fit_sha256"] == sha(copied) and
+                    source.is_file() and source.stat().st_size == copied.stat().st_size == record["bytes"],
+                    "Previously archived fit identity changed: " + rid)
+        require(sum(r["bytes"] for r in records.values()) <= config.get("maximum_archive_gib", 20) * 2**30 and
+                shutil.disk_usage(archive).free >= config.get("disk_reserve_gib", 20) * 2**30,
+                "Reused archive exceeds its storage budget or reserve")
+        dump(HERE / "archive_acceptance.json", dict(**prior, reused_verified_archive=True,
+             original_manifest_preserved=True, reverified_at=now(), previous_archive_proof=str(prior_path)))
+        event("completed_archive_reverified", copies=15, manifest=str(index), manifest_sha256=sha(index))
+        return
     records = read(index).get("fits", {}) if index.exists() else {}
     sources = {rid: read(CONTROL / "acceptance" / (rid + ".json")) for rid in sorted(fits["cases"])}
     total = sum(Path(a["fit_path"]).stat().st_size for a in sources.values())
