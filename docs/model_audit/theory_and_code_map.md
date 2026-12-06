@@ -1,5 +1,10 @@
 # Mathematical sources and implementations
 
+The subsequent [quantile audit](quantile_execution_report.md) supplies the
+[route-complete AL/exAL specification](quantile_theory.tex), actual native
+kernel/caller checks and scoped integrated evidence. The entries below preserve
+the earlier source inventory and should be read with that later evidence.
+
 Audit date: 2026-12-05. This map distinguishes mathematical coverage, source
 inspection, small numerical verification and full-fit evidence. A passing local
 identity test does not certify an entire model or the article's historical run.

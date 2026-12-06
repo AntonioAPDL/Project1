@@ -209,8 +209,12 @@ reference_forecast_smoother <- function(fore, fixture) {
 
     if (idx < J) {
       state_dim_next <- p * (j0 + 1L) + ppx
-      G <- get_transition_slice(fixture$GG_list[[idx + 1L]], k_j + 1L)
-      W <- fixture$W_list[[idx + 1L]][, , k_j + 1L, drop = TRUE]
+      # Segment arrays restart their local transition index at one. This carry
+      # conditions on the first state of the next segment, so it must use the
+      # same first G/W slices as that segment's forward update. The independent
+      # dense-precision audit confirms this convention at dimension reductions.
+      G <- get_transition_slice(fixture$GG_list[[idx + 1L]], 1L)
+      W <- fixture$W_list[[idx + 1L]][, , 1L, drop = TRUE]
       prev_m <- project_state_head_tail(fore$fm_ens[[idx]][, 1L, k_j], p * (j0 + 1L), ppx)
       prev_C <- project_cov_head_tail(fore$fC_ens[[idx]][, , k_j], p * (j0 + 1L), ppx)
       a <- drop(G %*% prev_m)

@@ -182,10 +182,17 @@ Sys.setenv("PKG_CXXFLAGS"="-I/data/muscat_data/jaguir26/libs/eigen -I/data/musca
 Sys.setenv("PKG_LIBS"="-L/data/muscat_data/jaguir26/libs/lib64 -L/data/muscat_data/jaguir26/libs/boost/lib -llapack -lblas -lboost_random -lboost_system -fopenmp")
 Sys.setenv(LD_LIBRARY_PATH="/data/muscat_data/jaguir26/libs/lib64:/data/muscat_data/jaguir26/libs/boost/lib:/lib64")
 
-Rcpp::sourceCpp('/data/muscat_data/jaguir26/project1_ucsc_phd/kalman.cpp')
+Rcpp::sourceCpp('kalman.cpp')
 # Rcpp::sourceCpp('/data/muscat_data/jaguir26/project1_ucsc_phd/kalman_sub.cpp')
-Rcpp::sourceCpp("/data/muscat_data/jaguir26/project1_ucsc_phd/sampling_exal.cpp")
-Rcpp::sourceCpp("/data/muscat_data/jaguir26/project1_ucsc_phd/sampling_truncnorm.cpp")
+Rcpp::sourceCpp("sampling_exal.cpp")
+Rcpp::sourceCpp("sampling_truncnorm.cpp")
+
+# The two native samplers own streams independent of R's RNG.
+univ_base_seed <- suppressWarnings(as.numeric(Sys.getenv("UNIV_BASE_SEED", Sys.getenv("DISC_BASE_SEED", "777"))))
+if (!is.finite(univ_base_seed)) univ_base_seed <- 777
+set_sampling_exal_seed(univ_base_seed)
+set_sampling_truncnorm_seed(univ_base_seed)
+cat(sprintf("[univar_native_seed] requested_base_seed=%s\n", format(univ_base_seed, digits = 17)))
 
 print(c(n.samp, 444))
 flush.console()
@@ -1470,18 +1477,21 @@ update_sts<-function(y, exps,inv.uts,c2.invb.absgam2.sigma,c.invb.absgam,c.a.inv
                   stats::pnorm(s.mu/s.sig, log.p = TRUE)))))
 }
 
+Kprime_over_K_half <- function(x) {
+  # d log K_nu(x) / d nu at nu=1/2. The scaled API avoids underflow
+  # in E1(2*x) and overflow in exp(2*x) before their product is formed.
+  expint::expint_E1(2 * x, scale = TRUE)
+}
+
 Kprime <- function(x){
-sqrt(pi/2/x) * expint_E1(2*x) * exp(x)
+  sqrt(pi/(2*x)) * exp(-x) * Kprime_over_K_half(x)
 }
 
 gig_entrop <- function(a,b){
-nu <- 0.5
-s.ab <- sqrt(a*b)
-K1 <- besselK(s.ab, nu)
-K2 <- besselK(s.ab, nu+1)
-K3 <- besselK(s.ab, nu-1)
-y <- 0.5*log(b/a) + log(2*K1) - (nu-1)*Kprime(s.ab)/K1 + s.ab/2/K1*(K2 + K3)
-return(y)
+  s.ab <- sqrt(a) * sqrt(b)
+  # Exact half-order entropy with the cancelling +x/-x terms removed.
+  0.5 * (1 + log(2*pi) + log(b) - log(a) - log(s.ab) +
+    Kprime_over_K_half(s.ab))
 }
 ###########################################################################################
 update_uts<-function(y, exps,exps2,sts,sts2,inv.sigma,a2.invb.inv.sigma,invb.inv.sigma,c.invb.absgam,c2.invb.absgam2.sigma){
@@ -1491,7 +1501,7 @@ update_uts<-function(y, exps,exps2,sts,sts2,inv.sigma,a2.invb.inv.sigma,invb.inv
   u.psi[!is.finite(u.psi) | u.psi <= 0] <- 1e-6
   u.chi[!is.finite(u.chi) | u.chi <= 0] <- 1e-6
 
-  s.ab <- sqrt(pmax(u.psi * u.chi, 1e-12))
+  s.ab <- pmax(sqrt(u.psi) * sqrt(u.chi), 1e-6)
   # Exact GIG(lambda=1/2, chi, psi) moments. These avoid an optional
   # Bessel-ratio dependency and cancellation in the inverse moment.
   E.uts = sqrt(u.chi/u.psi) + 1/u.psi
@@ -1501,14 +1511,10 @@ update_uts<-function(y, exps,exps2,sts,sts2,inv.sigma,a2.invb.inv.sigma,invb.inv
   E.uts <- pmax(E.uts, 1e-10)
   E.inv.uts <- pmax(E.inv.uts, 1e-10)
 
-nu <- 0.5
-K1 <- besselK(s.ab, nu)
-K1[!is.finite(K1) | K1 <= 0] <- 1e-12
-
   return(list(uts.lambda=u.lambda,
               uts.psi=u.psi,uts.chi=u.chi,
               E.uts=E.uts,E.inv.uts=E.inv.uts,
-              E.log.uts=sum(Kprime(s.ab)/K1-0.5*log(u.psi/u.chi)),
+              E.log.uts=sum(Kprime_over_K_half(s.ab) + 0.5*(log(u.chi)-log(u.psi))),
               tot.entrop=sum(gig_entrop(u.psi,u.chi))))
 }
 ###########################################################################################
@@ -2249,7 +2255,7 @@ if(USE_PREV){
     elbo <- elbo -TT/2*sum(new.gamsig.out$E.log.sig.b[,])
     elbo <- elbo -0.5*sum(new.uts.out$E.log.uts[,])
     elbo <- elbo -TT*(J+1)/2*log(pi)
-    elbo <- elbo -0.5*sum((new.gamsig.out$E.invb.inv.sigma[,]*new.uts.out$E.inv.uts[,])*(y[,]^2-2*y[,]*cur.theta.out$exps[,]+new.theta.out$exps2[,]))
+    elbo <- elbo -0.5*sum((new.gamsig.out$E.invb.inv.sigma[,]*new.uts.out$E.inv.uts[,])*(y[,]^2-2*y[,]*new.theta.out$exps[,]+new.theta.out$exps2[,]))
     elbo <- elbo +sum((y[,]-new.theta.out$exps[,])*(new.gamsig.out$E.c.invb.absgam[,]*new.sts.out$E.sts*new.uts.out$E.inv.uts[,]+new.gamsig.out$E.a.invb.inv.sigma[,]))-0.5*sum(new.sts.out$E.sts2[,]*new.uts.out$E.inv.uts[,]*new.gamsig.out$E.c2.invb.absgam2.sigma[,])
     elbo <- elbo -sum(new.gamsig.out$E.c.a.invb.absgam[,]*new.sts.out$E.sts[,])-0.5*sum(new.gamsig.out$E.a2.invb.inv.sigma[,]*new.uts.out$E.uts[,])
     elbo <- elbo -TT*sum(new.gamsig.out$E.log.sig[,])-sum(new.gamsig.out$E.inv.sigma[,]*new.uts.out$E.uts[,])-0.5*sum(new.sts.out$E.sts2[,])+sum(new.gamsig.out$E.prior.sig.gam[,])

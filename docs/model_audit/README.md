@@ -1,5 +1,14 @@
 # Model theory and implementation audit
 
+The subsequent AL/exAL investigation is documented in the
+[quantile audit and refit decision](quantile_execution_report.md), with a
+[shared six-route derivation](quantile_theory.tex),
+[integrated factor checks](quantile_integrated_findings.md) and
+[policy coverage](quantile_policy_coverage.md). It preserves the article and
+Gaussian replacement results. The dated study below describes the earlier
+Gaussian investigation; its limited quantile coverage is superseded by that
+separate quantile report.
+
 The subsequent full-history Gaussian campaign is documented in the
 [final refit report](full_history_refit_closeout/closeout.md) and
 [integration record](full_history_refit_closeout/README.md). It replaces all

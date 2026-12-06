@@ -1047,6 +1047,42 @@ post_quantile_curve_long_values <- function(q_curve, q_probs, horizon = ncol(q_c
   as.numeric(q_curve)
 }
 
+# Keep exact interior knots in the same piecewise quantile function as nearby
+# grid values. Repair a private closure; never mutate the installed namespace.
+post_exdqlm_resolve_synthesis_function <- function() {
+  exports <- getNamespaceExports("exdqlm")
+  name <- if ("exdqlm_synthesize_from_draws" %in% exports) {
+    "exdqlm_synthesize_from_draws"
+  } else if ("quantileSynthesis" %in% exports) {
+    "quantileSynthesis"
+  } else {
+    stop("exdqlm does not export a supported predictive synthesis function.", call. = FALSE)
+  }
+  original <- getExportedValue("exdqlm", name)
+  replacements <- 0L
+  repair <- function(x) {
+    if (identical(x, quote(grid_u > taus[i]))) {
+      replacements <<- replacements + 1L
+      x[[1L]] <- as.name(">=")
+      return(x)
+    }
+    if (is.call(x) || is.expression(x)) {
+      for (ii in seq_along(x)) {
+        if (is.call(x[[ii]]) || is.expression(x[[ii]])) x[[ii]] <- repair(x[[ii]])
+      }
+    }
+    x
+  }
+  corrected_body <- repair(body(original))
+  if (replacements > 1L) {
+    stop("Ambiguous synthesis knot predicate; review the installed implementation.", call. = FALSE)
+  }
+  resolved <- original
+  if (replacements == 1L) body(resolved) <- corrected_body
+  attr(resolved, "quantile_knot_policy") <- "left_closed_interior_v2"
+  resolved
+}
+
 post_exdqlm_synthesize_from_sample_cube <- function(
   sample_cube,
   q_probs,
@@ -1083,18 +1119,7 @@ post_exdqlm_synthesize_from_sample_cube <- function(
     t(mat)
   })
 
-  synth_fun <- NULL
-  exdqlm_exports <- getNamespaceExports("exdqlm")
-  if ("exdqlm_synthesize_from_draws" %in% exdqlm_exports) {
-    synth_fun <- getExportedValue("exdqlm", "exdqlm_synthesize_from_draws")
-  } else if ("quantileSynthesis" %in% exdqlm_exports) {
-    synth_fun <- getExportedValue("exdqlm", "quantileSynthesis")
-  } else {
-    stop(
-      sprintf("[%s_PACKAGE_API] package 'exdqlm' does not export a quantile synthesis entrypoint.", context),
-      call. = FALSE
-    )
-  }
+  synth_fun <- post_exdqlm_resolve_synthesis_function()
 
   out <- synth_fun(
     draws_list = draws_list,
@@ -1131,7 +1156,7 @@ post_quantile_synthesis_method_tag <- function(
   method <- gsub("^_+|_+$", "", method)
   if (!nzchar(method)) method <- "exdqlm"
   sprintf(
-    "%s_iso%s_rearr%s_grid%d_v1",
+    "%s_iso%s_rearr%s_grid%d_v2",
     method,
     if (isTRUE(enforce_isotonic)) "1" else "0",
     if (isTRUE(rearrange)) "1" else "0",

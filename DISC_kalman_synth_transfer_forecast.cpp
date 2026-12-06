@@ -1419,7 +1419,7 @@ arma::mat GG_list_ens_mat = get_gg_transition_slice(
     GG_list_ens,
     index + 1,
     state_dim_next,
-    static_cast<arma::uword>(k_j),
+    static_cast<arma::uword>(0),
     "GG_list_ens (smooth carry)",
     j,
     kk
@@ -1429,7 +1429,7 @@ assert_cube_slice_available(
     W_list_ens_cube,
     state_dim_next,
     state_dim_next,
-    static_cast<arma::uword>(k_j + 1),
+    static_cast<arma::uword>(1),
     "W_list_ens (smooth carry)",
     j,
     kk
@@ -1470,7 +1470,7 @@ assert_cube_slice_available(
     j,
     0
 );
-arma::mat W_list_ens_mat = W_list_ens_cube.slice(k_j);  
+arma::mat W_list_ens_mat = W_list_ens_cube.slice(0);
 arma::vec sub_state = project_state_head_tail(m_ens[index].slice(k_j-1).col(0), static_cast<arma::uword>(p * (j + 1)), static_cast<arma::uword>(ppx));
 a = GG_list_ens_mat * sub_state;
 P = GG_list_ens_mat * project_cov_head_tail(C_ens[index].slice(k_j-1), static_cast<arma::uword>(p * (j + 1)), static_cast<arma::uword>(ppx)) * GG_list_ens_mat.t();
@@ -1513,11 +1513,18 @@ A = Eigen::Map<Eigen::MatrixXd>(CBRB.memptr(), CBRB.n_rows, CBRB.n_cols);
 log_det = logDetCholesky(A);
 elbo_ens += 0.5 * log_det; 
 
-arma::vec ee = sm_next_col - a;
-arma::mat XX = sC_next_slice + P;
-arma::mat intermediate1 = P * R_inv;
-arma::mat intermediate2 = intermediate1 * sC_next_slice;
-XX = XX - 2 * intermediate2 + ee * ee.t();
+// A = G * head/tail projection; L = sB*S_next includes the retained
+// transfer block. Use the smoothed previous factor and both cross terms.
+arma::vec sm_prev_selected = project_state_head_tail(
+    sm_ens[index].slice(k_j-1).col(0), static_cast<arma::uword>(p * (j + 1)),
+    static_cast<arma::uword>(ppx));
+arma::mat sC_prev_selected = project_cov_head_tail(
+    sC_ens[index].slice(k_j-1), static_cast<arma::uword>(p * (j + 1)),
+    static_cast<arma::uword>(ppx));
+arma::mat cross_innovation = GG_list_ens_mat * sB.rows(idx_next) * sC_next_slice;
+arma::vec ee = sm_next_col - GG_list_ens_mat * sm_prev_selected;
+arma::mat XX = sC_next_slice + GG_list_ens_mat * sC_prev_selected * GG_list_ens_mat.t()
+    - cross_innovation - cross_innovation.t() + ee * ee.t();
 
 arma::mat xXX = W_inv * XX;
 elbo_ens -= 0.5 * arma::accu(xXX.diag());
@@ -1620,6 +1627,8 @@ arma::vec sm_col_ = sm_ens[index].slice(kk).col(0);
 arma::vec sm_next_col_ = sm_ens[index].slice(kk+1).col(0);
 arma::vec diff_sm_a_ = sm_next_col_ - a;
 sm_ens[index].slice(kk).col(0) = sub_matrix.col(0) + sB * diff_sm_a_;
+// Subsequent residual and conditional-entropy terms must use this committed mean.
+sm_col_ = sm_ens[index].slice(kk).col(0);
 
 
 // Update sC_ens with intermediate results
@@ -1643,7 +1652,10 @@ elbo_ens -= 0.5 * iw_expected_logdet_from_mean(W_t_mean, forecast_cov_epsilon);
 
 // Update XX and elbo
 arma::vec ee_ = sm_next_col_ - GG_list_ens_mat * sm_col_;
-arma::mat XX_ = sC_next_slice + P - 2 * sB * sC_next_slice * sB.t() + ee_ * ee_.t();
+arma::mat cross_innovation = GG_list_ens_mat * sB * sC_next_slice;
+arma::mat XX_ = sC_next_slice
+    + GG_list_ens_mat * sC_ens[index].slice(kk) * GG_list_ens_mat.t()
+    - cross_innovation - cross_innovation.t() + ee_ * ee_.t();
 arma::mat xXX_ = W_inv * XX_;
 elbo_ens -= 0.5 * arma::accu(xXX_.diag());
 
@@ -1728,7 +1740,7 @@ assert_cube_slice_available(
     J,
     0
 );
-arma::mat W_list_ens_mat = W_list_ens_cube.slice(0);  
+arma::mat W_list_ens_mat = W_list_ens_cube.slice(0);
 arma::vec sub_state_bridge = project_state_head_tail(
     m.col(TT-1),
     static_cast<arma::uword>(p * (J + 1)),

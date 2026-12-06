@@ -1345,7 +1345,7 @@ assert_cube_slice_available(
     W_list_ens_cube,
     state_dim_next,
     state_dim_next,
-    static_cast<arma::uword>(k_j + 1),
+    static_cast<arma::uword>(1),
     "W_list_ens (smooth carry)",
     j,
     kk
@@ -1386,7 +1386,7 @@ assert_cube_slice_available(
     j,
     0
 );
-arma::mat W_list_ens_mat = W_list_ens_cube.slice(k_j);  
+arma::mat W_list_ens_mat = W_list_ens_cube.slice(0);
 arma::mat sub_matrix = m_ens[index].subcube(0, 0, k_j-1, p*(j+1) - 1, 0, k_j-1);
 a = GG_list_ens_mat * sub_matrix.col(0);
 P = GG_list_ens_mat * C_ens[index].slice(k_j-1).submat(0, 0, p*(j+1) - 1, p*(j+1) - 1) * GG_list_ens_mat.t();  
@@ -1427,11 +1427,16 @@ A = Eigen::Map<Eigen::MatrixXd>(CBRB.memptr(), CBRB.n_rows, CBRB.n_cols);
 log_det = logDetCholesky(A);
 elbo_ens += 0.5 * log_det; 
 
-arma::vec ee = sm_next_col - a;
-arma::mat XX = sC_next_slice + P;
-arma::mat intermediate1 = P * R_inv;
-arma::mat intermediate2 = intermediate1 * sC_next_slice;
-XX = XX - 2 * intermediate2 + ee * ee.t();
+// For A = G * projection and L = Cov(x_prev,x_next|data) = sB*S_next,
+// E[(x_next-A*x_prev)(...)'] uses the smoothed covariance and both cross terms.
+arma::vec sm_prev_full = sm_ens[index].slice(k_j-1).col(0);
+arma::vec sm_prev_selected = sm_prev_full.head(state_dim_next);
+arma::mat sC_prev_selected = sC_ens[index].slice(k_j-1).submat(
+    0, 0, state_dim_next - 1, state_dim_next - 1);
+arma::mat cross_innovation = GG_list_ens_mat * sB.rows(0, state_dim_next - 1) * sC_next_slice;
+arma::vec ee = sm_next_col - GG_list_ens_mat * sm_prev_selected;
+arma::mat XX = sC_next_slice + GG_list_ens_mat * sC_prev_selected * GG_list_ens_mat.t()
+    - cross_innovation - cross_innovation.t() + ee * ee.t();
 
 arma::mat xXX = W_inv * XX;
 elbo_ens -= 0.5 * arma::accu(xXX.diag());
@@ -1527,6 +1532,8 @@ arma::vec sm_col_ = sm_ens[index].slice(kk).col(0);
 arma::vec sm_next_col_ = sm_ens[index].slice(kk+1).col(0);
 arma::vec diff_sm_a_ = sm_next_col_ - a;
 sm_ens[index].slice(kk).col(0) = sub_matrix.col(0) + sB * diff_sm_a_;
+// Subsequent residual and conditional-entropy terms must use this committed mean.
+sm_col_ = sm_ens[index].slice(kk).col(0);
 
 
 // Update sC_ens with intermediate results
@@ -1550,7 +1557,10 @@ elbo_ens -= 0.5 * iw_expected_logdet_from_mean(W_t_mean, forecast_cov_epsilon);
 
 // Update XX and elbo
 arma::vec ee_ = sm_next_col_ - GG_list_ens_mat * sm_col_;
-arma::mat XX_ = sC_next_slice + P - 2 * sB * sC_next_slice * sB.t() + ee_ * ee_.t();
+arma::mat cross_innovation = GG_list_ens_mat * sB * sC_next_slice;
+arma::mat XX_ = sC_next_slice
+    + GG_list_ens_mat * sC_ens[index].slice(kk) * GG_list_ens_mat.t()
+    - cross_innovation - cross_innovation.t() + ee_ * ee_.t();
 arma::mat xXX_ = W_inv * XX_;
 elbo_ens -= 0.5 * arma::accu(xXX_.diag());
 
@@ -1635,7 +1645,7 @@ assert_cube_slice_available(
     J,
     0
 );
-arma::mat W_list_ens_mat = W_list_ens_cube.slice(0);  
+arma::mat W_list_ens_mat = W_list_ens_cube.slice(0);
 arma::mat sub_matrix = m.col(TT-1).subvec(0, p*(J+1) - 1);
 a = GG_list_ens_mat * sub_matrix.col(0);
 P = GG_list_ens_mat * C.slice(TT-1).submat(0, 0, p*(J+1) - 1, p*(J+1) - 1) * GG_list_ens_mat.t();  

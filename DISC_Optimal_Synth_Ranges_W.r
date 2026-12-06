@@ -40,9 +40,9 @@ Sys.setenv("PKG_CXXFLAGS"="-I/data/muscat_data/jaguir26/libs/eigen -I/data/musca
 Sys.setenv("PKG_LIBS"="-L/data/muscat_data/jaguir26/libs/lib64 -L/data/muscat_data/jaguir26/libs/boost/lib -llapack -lblas -lboost_random -lboost_system -fopenmp")
 Sys.setenv(LD_LIBRARY_PATH="/data/muscat_data/jaguir26/libs/lib64:/data/muscat_data/jaguir26/libs/boost/lib:/lib64")
 
-Rcpp::sourceCpp("/data/muscat_data/jaguir26/project1_ucsc_phd/sampling_exal.cpp")
-Rcpp::sourceCpp("/data/muscat_data/jaguir26/project1_ucsc_phd/sampling_truncnorm.cpp")
-Rcpp::sourceCpp("/data/muscat_data/jaguir26/project1_ucsc_phd/DISC_kalman_synth.cpp")
+Rcpp::sourceCpp("sampling_exal.cpp")
+Rcpp::sourceCpp("sampling_truncnorm.cpp")
+Rcpp::sourceCpp("DISC_kalman_synth.cpp")
 
 disc_base_seed <- suppressWarnings(as.numeric(Sys.getenv("DISC_BASE_SEED", "777")))
 if (!is.finite(disc_base_seed)) {
@@ -1981,18 +1981,21 @@ update_sts<-function(y, exps,inv.uts,c2.invb.absgam2.sigma,c.invb.absgam,c.a.inv
                   stats::pnorm(s.mu/s.sig, log.p = TRUE)))))
 }
 
+Kprime_over_K_half <- function(x) {
+  # d log K_nu(x) / d nu at nu=1/2. The scaled API avoids underflow
+  # in E1(2*x) and overflow in exp(2*x) before their product is formed.
+  expint::expint_E1(2 * x, scale = TRUE)
+}
+
 Kprime <- function(x){
-sqrt(pi/2/x) * expint_E1(2*x) * exp(x)
+  sqrt(pi/(2*x)) * exp(-x) * Kprime_over_K_half(x)
 }
 
 gig_entrop <- function(a,b){
-nu <- 0.5
-s.ab <- sqrt(a*b)
-K1 <- besselK(s.ab, nu)
-K2 <- besselK(s.ab, nu+1)
-K3 <- besselK(s.ab, nu-1)
-y <- 0.5*log(b/a) + log(2*K1) - (nu-1)*Kprime(s.ab)/K1 + s.ab/2/K1*(K2 + K3)
-return(y)
+  s.ab <- sqrt(a) * sqrt(b)
+  # Exact half-order entropy with the cancelling +x/-x terms removed.
+  0.5 * (1 + log(2*pi) + log(b) - log(a) - log(s.ab) +
+    Kprime_over_K_half(s.ab))
 }
 
 ###########################################################################################
@@ -2005,7 +2008,7 @@ update_uts<-function(y, exps,exps2,sts,sts2,inv.sigma,a2.invb.inv.sigma,invb.inv
   u.psi[!is.finite(u.psi) | u.psi <= 0] <- 1e-6
   u.chi[!is.finite(u.chi) | u.chi <= 0] <- 1e-6
 
-  s.ab <- sqrt(pmax(u.psi * u.chi, 1e-12))
+  s.ab <- pmax(sqrt(u.psi) * sqrt(u.chi), 1e-6)
   # Exact GIG(lambda=1/2, chi, psi) moments. These avoid an optional
   # Bessel-ratio dependency and cancellation in the inverse moment.
   E.uts = sqrt(u.chi/u.psi) + 1/u.psi
@@ -2015,13 +2018,7 @@ update_uts<-function(y, exps,exps2,sts,sts2,inv.sigma,a2.invb.inv.sigma,invb.inv
   E.uts <- pmax(E.uts, 1e-10)
   E.inv.uts <- pmax(E.inv.uts, 1e-10)
 
-  nu <- 0.5
-  K1 <- besselK(s.ab, nu)
-  K1[!is.finite(K1) | K1 <= 0] <- 1e-12
-  kp <- Kprime(s.ab)
-  kp[!is.finite(kp)] <- 0
-
-  E.log.uts <- sum(kp/K1 - 0.5*log(u.psi/u.chi))
+  E.log.uts <- sum(Kprime_over_K_half(s.ab) + 0.5*(log(u.chi)-log(u.psi)))
   if (!is.finite(E.log.uts)) E.log.uts <- 0
   tot.ent <- sum(gig_entrop(u.psi,u.chi))
   if (!is.finite(tot.ent)) tot.ent <- 0
@@ -2718,7 +2715,8 @@ if(!Climate_Center){
 }
 
 ########################
-T_size <- c(TT, (TT+ranges))
+# Each available forecast member contributes one likelihood term per lead.
+T_size <- c(TT, (TT + ranges * num_mem))
 ########################
 
 #############################################################################################################################################
@@ -3242,10 +3240,10 @@ disc_w_materialize_theta_payload <- function(theta_out, context_label = "theta_s
   FFF_list_seed <- vector("list", J)
   QQQ_list_seed <- vector("list", J)
   for (j in seq_len(J)) {
-    FFF_list_seed[[j]] <- (new.gamsig.out$E.c.invb.absgam[j,] * new.sts.out_f$E.sts[[j]] +
-      new.gamsig.out$E.a.invb.inv.sigma[j,] / new.uts.out_f$E.inv.uts[[j]]) /
-      new.gamsig.out$E.invb.inv.sigma[j,]
-    QQQ_list_seed[[j]] <- 1/(new.gamsig.out$E.invb.inv.sigma[j,] * new.uts.out_f$E.inv.uts[[j]])
+    FFF_list_seed[[j]] <- (new.gamsig.out$E.c.invb.absgam[j+1,] * new.sts.out_f$E.sts[[j]] +
+      new.gamsig.out$E.a.invb.inv.sigma[j+1,] / new.uts.out_f$E.inv.uts[[j]]) /
+      new.gamsig.out$E.invb.inv.sigma[j+1,]
+    QQQ_list_seed[[j]] <- 1/(new.gamsig.out$E.invb.inv.sigma[j+1,] * new.uts.out_f$E.inv.uts[[j]])
   }
 
   result_F_seed <- disc_w_concat_horizon_segments(FFF_list_seed, sprintf("FFF_seed %s", context_label))
@@ -3443,10 +3441,10 @@ while (isTRUE(FLAG) && iter < max_iter) {
     FFF_list <- vector("list", J)
     QQQ_list <- vector("list", J)
     for (j in 1:J) {
-        FFF_j <- (new.gamsig.out$E.c.invb.absgam[j,] * new.sts.out_f$E.sts[[j]] + new.gamsig.out$E.a.invb.inv.sigma[j,] / new.uts.out_f$E.inv.uts[[j]]) / new.gamsig.out$E.invb.inv.sigma[j,]
+        FFF_j <- (new.gamsig.out$E.c.invb.absgam[j+1,] * new.sts.out_f$E.sts[[j]] + new.gamsig.out$E.a.invb.inv.sigma[j+1,] / new.uts.out_f$E.inv.uts[[j]]) / new.gamsig.out$E.invb.inv.sigma[j+1,]
         FFF_list[[j]] <- FFF_j
 
-        QQQ_j <- 1/(new.gamsig.out$E.invb.inv.sigma[j,] * new.uts.out_f$E.inv.uts[[j]])
+        QQQ_j <- 1/(new.gamsig.out$E.invb.inv.sigma[j+1,] * new.uts.out_f$E.inv.uts[[j]])
         QQQ_list[[j]] <- QQQ_j
     }
 
@@ -3864,8 +3862,8 @@ while (isTRUE(FLAG) && iter < max_iter) {
 
           uts.dummy <- update_uts(
                           y = matrix(ensembles[[j-1]][,i], ncol=1),
-                          exps = matrix(new.theta.out$exps[j,(T+1):(T+k_forecast)], ncol=1), 
-                          exps2 = matrix(new.theta.out$exps2[j,(T+1):(T+k_forecast)], ncol=1), 
+                          exps = matrix(new.theta.out$exps[j,(TT_sub+1):(TT_sub+k_forecast)], ncol=1),
+                          exps2 = matrix(new.theta.out$exps2[j,(TT_sub+1):(TT_sub+k_forecast)], ncol=1),
                           new.sts.out_f$E.sts[[j-1]][,i], 
                           new.sts.out_f$E.sts2[[j-1]][,i], 
                           cur.gamsig.out$E.inv.sigma[j,], 
@@ -3995,45 +3993,59 @@ while (isTRUE(FLAG) && iter < max_iter) {
 
   elbo <- elbo -0.5*sum((new.gamsig.out$E.invb.inv.sigma[,]*new.uts.out$E.inv.uts[,])*(y[,]^2-2*y[,]*new.theta.out$exps[,1:TT_sub]+new.theta.out$exps2[,1:TT_sub]))
   ss <- 0
-  for(j in 2:J){ss <- ss - 0.5* sum((new.gamsig.out$E.invb.inv.sigma[j,]*new.uts.out_f$E.inv.uts[[j-1]])*(ensembles[[j-1]]^2-2*ensembles[[j-1]]*new.theta.out$exps[j,(TT_sub+1):(TT_sub+k_forecast)]+new.theta.out$exps2[j,(TT_sub+1):(TT_sub+k_forecast)]))
+  for(j in 2:(J+1)){
+    k_forecast <- ranges[j-1]
+    ss <- ss - 0.5* sum((new.gamsig.out$E.invb.inv.sigma[j,]*new.uts.out_f$E.inv.uts[[j-1]])*(ensembles[[j-1]]^2-2*ensembles[[j-1]]*new.theta.out$exps[j,(TT_sub+1):(TT_sub+k_forecast)]+new.theta.out$exps2[j,(TT_sub+1):(TT_sub+k_forecast)]))
   }
   elbo <- elbo + ss
 
   elbo <- elbo +sum((y[,]-new.theta.out$exps[,1:TT_sub])*(new.gamsig.out$E.c.invb.absgam[,]*new.sts.out$E.sts*new.uts.out$E.inv.uts[,]+new.gamsig.out$E.a.invb.inv.sigma[,]))
   ss <- 0
-  for(j in 2:J){ss <- ss - 0.5* sum((ensembles[[j-1]]-new.theta.out$exps[j,(TT_sub+1):(TT_sub+k_forecast)])*(new.gamsig.out$E.c.invb.absgam[j,]*new.sts.out_f$E.sts[[j-1]]*new.uts.out_f$E.inv.uts[[j-1]]+new.gamsig.out$E.a.invb.inv.sigma[j,]))
+  for(j in 2:(J+1)){
+    k_forecast <- ranges[j-1]
+    ss <- ss + sum((ensembles[[j-1]]-new.theta.out$exps[j,(TT_sub+1):(TT_sub+k_forecast)])*(new.gamsig.out$E.c.invb.absgam[j,]*new.sts.out_f$E.sts[[j-1]]*new.uts.out_f$E.inv.uts[[j-1]]+new.gamsig.out$E.a.invb.inv.sigma[j,]))
   }
   elbo <- elbo + ss
 
   elbo <- elbo -0.5*sum(new.sts.out$E.sts2[,]*new.uts.out$E.inv.uts[,]*new.gamsig.out$E.c2.invb.absgam2.sigma[,])
   ss <- 0
-  for(j in 2:J){ss <- ss - 0.5*sum(new.gamsig.out$E.c2.invb.absgam2.sigma[j,]*new.uts.out_f$E.sts2[[j-1]]*new.uts.out_f$E.uts[[j-1]])}
+  for(j in 2:(J+1)){
+    k_forecast <- ranges[j-1]
+    ss <- ss - 0.5*sum(new.gamsig.out$E.c2.invb.absgam2.sigma[j,]*new.sts.out_f$E.sts2[[j-1]]*new.uts.out_f$E.inv.uts[[j-1]])}
   elbo <- elbo + ss
 
   elbo <- elbo -sum(new.gamsig.out$E.c.a.invb.absgam[,]*new.sts.out$E.sts[,])
   ss <- 0
-  for(j in 2:J){ss <- ss - sum(new.gamsig.out$E.c.a.invb.absgam[j,]*new.uts.out_f$E.sts[[j-1]])}
+  for(j in 2:(J+1)){
+    k_forecast <- ranges[j-1]
+    ss <- ss - sum(new.gamsig.out$E.c.a.invb.absgam[j,]*new.sts.out_f$E.sts[[j-1]])}
   elbo <- elbo + ss
 
   elbo <- elbo -0.5*sum(new.gamsig.out$E.a2.invb.inv.sigma[,]*new.uts.out$E.uts[,])
   ss <- 0
-  for(j in 2:J){ss <- ss - 0.5*sum(new.gamsig.out$E.a2.invb.inv.sigma[j,]*new.uts.out_f$E.uts[[j-1]])}
+  for(j in 2:(J+1)){
+    k_forecast <- ranges[j-1]
+    ss <- ss - 0.5*sum(new.gamsig.out$E.a2.invb.inv.sigma[j,]*new.uts.out_f$E.uts[[j-1]])}
   elbo <- elbo + ss
 
   elbo <- elbo -sum(T_size*new.gamsig.out$E.log.sig[,])
 
   elbo <- elbo -sum(new.gamsig.out$E.inv.sigma[,]*new.uts.out$E.uts[,])
   ss <- 0
-  for(j in 2:J){ss <- ss - sum(new.gamsig.out$E.inv.sigma[j,]*new.uts.out_f$E.uts[[j-1]])}
+  for(j in 2:(J+1)){
+    k_forecast <- ranges[j-1]
+    ss <- ss - sum(new.gamsig.out$E.inv.sigma[j,]*new.uts.out_f$E.uts[[j-1]])}
   elbo <- elbo + ss
 
   elbo <- elbo -0.5*sum(new.sts.out$E.sts2[,])-0.5*sum(unlist(new.sts.out_f$E.sts2)) 
   elbo <- elbo +sum(new.gamsig.out$E.prior.sig.gam[,])
 
   elbo <- elbo +sum(new.uts.out$tot.entrop[,])+sum(unlist(new.uts.out_f$tot.entrop))
-  elbo <- elbo +sum(new.sts.out$E.tot.entrop[,])+sum(unlist(new.sts.out_f$tot.entrop)) 
-  elbo <- elbo +sum(new.gamsig.out$E.sig.gam.entrop[,])
+  elbo <- elbo +sum(new.sts.out$tot.entrop[,])+sum(unlist(new.sts.out_f$tot.entrop))
+  elbo <- elbo +sum(new.gamsig.out$entrop[,])
   elbo <- elbo + disc_w_scalar_finite_or_default(new.theta.out$elbo.part, default = 0)
+  # The native kernel returns historical and forecast state terms separately.
+  elbo <- elbo + disc_w_scalar_finite_or_default(new.theta.out$elbo.part_ens, default = 0)
 
   ######################
 
@@ -4702,8 +4714,8 @@ for (j in 1:(J+1)) {
           detail = member_detail,
           code = update_uts(
             y = matrix(ensembles[[j-1]][,i], ncol=1),
-            exps = matrix(new.theta.out$exps[j,(T+1):(T+k_forecast)], ncol=1),
-            exps2 = matrix(new.theta.out$exps2[j,(T+1):(T+k_forecast)], ncol=1),
+            exps = matrix(new.theta.out$exps[j,(TT_sub+1):(TT_sub+k_forecast)], ncol=1),
+            exps2 = matrix(new.theta.out$exps2[j,(TT_sub+1):(TT_sub+k_forecast)], ncol=1),
             new.sts.out_f$E.sts[[j-1]][,i],
             new.sts.out_f$E.sts2[[j-1]][,i],
             cur.gamsig.out$E.inv.sigma[j,],

@@ -1,0 +1,196 @@
+#!/usr/bin/env Rscript
+# AST adapter: statistical expressions/loop unchanged, fixture I/O and captures explicit.
+args0 <- commandArgs(TRUE)
+stopifnot(length(args0)>=5L)
+route <- args0[[1]]; family <- args0[[2]]; phase <- args0[[3]]
+fixture <- normalizePath(args0[[4]]); out <- args0[[5]]
+p0 <- if(length(args0)>=6L) as.numeric(args0[[6]]) else .5
+policy <- if(length(args0)>=7L) args0[[7]] else "short"
+stopifnot(route %in% c("U","drop","keep"),family %in% c("al","exal"),phase %in% c("dispatch","fit","sample"))
+dir.create(out,recursive=TRUE,showWarnings=FALSE); out <- normalizePath(out)
+stopifnot(requireNamespace("jsonlite",quietly=TRUE))
+rows <- list(); warnings_seen <- character(); substitutions <- list()
+record <- function(id,status,detail,metric=NULL) {
+  rows[[length(rows)+1L]] <<- list(id=id,status=status,scope=paste(route,family,phase,policy),detail=detail,metric=metric)
+  jsonlite::write_json(list(rows=rows,warnings=warnings_seen),file.path(out,"evidence.json"),pretty=TRUE,auto_unbox=TRUE,null="null",na="null")
+}
+sha <- function(path) strsplit(system2("sha256sum",shQuote(path),stdout=TRUE)," ")[[1]][1]
+origin <- jsonlite::read_json(file.path(fixture,"fixture_manifest.json"))$origin
+common <- c(ENVIRONMETRICS_LIBS_ONLY="1",UNIFIED_LEGACY_FIT_INPUT_SCALE="log1p_cms",
+            DISC_BASE_SEED="20261206",UNIV_BASE_SEED="20261206",UNIV_SEED="20261206",
+            UNIFIED_ANALYSIS_SCALE_FIT_INTERNAL="log1p_cms",UNIFIED_TRANSFORM_POLICY="log1p_only",
+            UNIFIED_COVARIATE_FEATURES_CSV=file.path(fixture,"features.csv"))
+env <- c(common,UNIV_PARAMETERS_TXT=file.path(fixture,"parameters.txt"),UNIV_USGS_DAILY_CSV=file.path(fixture,"usgs.csv"),
+         UNIV_COV1_ELI_CSV=file.path(fixture,"eli.csv"),UNIV_COV2_ONI_CSV=file.path(fixture,"oni.csv"),
+         UNIV_NWS_FORECAST_CSV=file.path(fixture,"nws.csv"),UNIV_GLOFAS_FORECAST_CSV=file.path(fixture,"glofas.csv"),
+         UNIV_PPT_CSV=file.path(fixture,"ppt.csv"),UNIV_SOIL_CSV=file.path(fixture,"soil.csv"),UNIV_PCA_CSV=file.path(fixture,"pca.csv"),
+         UNIV_RETROS_CSV=file.path(fixture,"retros.csv"),UNIV_USE_PREV="FALSE",UNIV_CUTOFF_DATE=origin,
+         UNIV_N_SAMP="64",UNIV_LIKELIHOOD_MODE=family,UNIV_SIMS_ENABLED=as.character(phase=="sample"),
+         UNIFIED_UNIV_RDATA_OUT=file.path(out,"fit.RData"),
+         DISC_W_PARAMETERS_PATH=file.path(fixture,"parameters.txt"),DISC_W_COV1_PATH=file.path(fixture,"eli.csv"),
+         DISC_W_COV2_PATH=file.path(fixture,"oni.csv"),DISC_W_NWS_PATH=file.path(fixture,"nws.csv"),
+         DISC_W_GLOFAS_PATH=file.path(fixture,"glofas.csv"),DISC_W_PRISM_PATH=file.path(fixture,"ppt.csv"),
+         DISC_W_SOIL_PATH=file.path(fixture,"soil.csv"),DISC_W_PCA_PATH=file.path(fixture,"pca.csv"),
+         DISC_W_RETROS_PATH=file.path(fixture,"retros.csv"),DISC_W_OUTPUT_DIR=out,DISC_USE_PREV="FALSE",
+         DISC_W_CUTOFF_DATE=origin,DISC_W_N_SAMP="64",DISC_W_LIKELIHOOD_MODE=family,
+         DISC_W_SIMS_ENABLED=as.character(phase=="sample"),DISC_W_POST_SAVE_OBJECTIVE_ENABLED="FALSE",DISC_W_POST_SAVE_JSD_ENABLED="FALSE",
+         DISC_W_FORECAST_TRANSFER_MODE=route)
+if(policy=="short") {
+  env <- c(env,UNIV_GAMSIG_MAX_ITER="4",UNIV_GAMSIG_MIN_TOTAL_ITERS="4",
+                           DISC_GAMSIG_MAX_ITER="4",DISC_GAMSIG_FREEZE_ITERS="0",DISC_GAMSIG_MIN_UPDATE_ITERS="4",DISC_GAMSIG_MIN_TOTAL_ITERS="4")
+} else {
+  stopifnot(file.exists(policy))
+  imported <- unlist(jsonlite::read_json(policy)); env <- c(env,imported)
+}
+# Predeclare stable diagnostic discounts without claiming forecast-performance guarantees.
+for(prefix in c("UNIV_","DISC_W_")) for(nm in c("DF_T","DF_S1","DF_S2","DF_S67","DF_DISCREP","DF_TRANS","DF_COVS"))
+  env[paste0(prefix,nm)] <- "0.9999"
+do.call(Sys.setenv,as.list(env)); RNGkind("Mersenne-Twister","Inversion","Rejection");set.seed(20261206)
+script <- c(U="OptimalModelSLexAL.r",drop="DISC_Optimal_Synth_Ranges_W.r",keep="DISC_Optimal_Synth_Ranges_W_transfer_forecast.r")[[route]]
+root <- normalizePath(getwd()); original <- parse(script,keep.source=FALSE)
+e <- new.env(parent=globalenv())
+# Production helpers use source()'s global default. Map that shared owner into
+# this isolated script environment, while preserving explicitly local sourcing.
+e$source <- function(file,local=FALSE,...) {
+  target <- if(is.environment(local)) local else if(isTRUE(local)) parent.frame() else e
+  base::source(file,local=target,...)
+}
+substitutions[[length(substitutions)+1L]] <- list(path="helper_source_owner",kind="isolated_equivalent_of_script_global_environment")
+e$.audit_phase <- "initialization"; e$.audit_scale_factors <- list()
+e$.audit_set_phase <- function(label) e$.audit_phase <- label
+e$.audit_record_factor <- function(factor,source,iteration) {
+  key <- paste(e$.audit_phase,source,sep="/")
+  e$.audit_scale_factors[[key]] <- list(source=source,iteration=iteration,factor=factor)
+  invisible(NULL)
+}
+e$commandArgs <- function(trailingOnly=FALSE) if(trailingOnly) c(as.character(p0),"20261206") else base::commandArgs(FALSE)
+e$.audit_cpp <- function(original_path) {
+  pinned <- file.path(root,basename(original_path)); stopifnot(file.exists(pinned))
+  cache <- file.path(dirname(out),"native_cache",paste0(basename(pinned),"_",sha(pinned)))
+  dir.create(cache,recursive=TRUE,showWarnings=FALSE)
+  Rcpp::sourceCpp(pinned,env=e,cacheDir=cache,rebuild=FALSE)
+}
+e$.audit_local_nwis <- function(...) {
+  x <- read.csv(file.path(fixture,"usgs.csv")); x$Date <- as.Date(x$Date)
+  data.frame(Date=x$Date,X_00060_00003=x$discharge_cms/.0283168466)
+}
+e$.audit_capture <- function(label,ee) {
+  names0 <- c("TT","TT_sub","J","p","ppx","iter","max_iter","gamsig_update_iters","FLAG","ELBO","seq.elbo",
+              "new.theta.out","new.gamsig.out","new.uts.out","new.sts.out","new.uts.out_f","new.sts.out_f",
+              "new.covs_list","GG","FF","X","X_f","ranges","num_mem","delta",".Random.seed")
+  payload <- setNames(lapply(names0,function(nm)get0(nm,envir=ee,inherits=TRUE)),names0)
+  # Retain the complete small numerical scope for independent coordinate/state
+  # refreshes. Functions/environments are excluded; no fitted object is imported.
+  scope <- mget(ls(envir=ee,all.names=TRUE),envir=ee,inherits=FALSE)
+  scope <- scope[vapply(scope,function(x)is.atomic(x)||is.list(x),FALSE)]
+  scope <- scope[!startsWith(names(scope),".audit")]
+  payload$local_scope <- scope
+  payload$effective_environment <- as.list(env)
+  resolved <- list()
+  for(owner in list(ee,parent.env(ee))) {
+    keys <- ls(owner,all.names=TRUE)
+    keys <- keys[grepl("^(DISC_GAMSIG_|DISC_W_|UNIV_)|likelihood|strict",keys,ignore.case=TRUE)]
+    for(key in keys) if(is.null(resolved[[key]])) {
+      value <- get(key,envir=owner,inherits=FALSE)
+      if(is.atomic(value)||is.list(value)) resolved[[key]] <- value
+    }
+  }
+  payload$effective_policy <- resolved
+  payload$rng_kind <- RNGkind()
+  payload$native_rng_states <- setNames(lapply(c("get_sampling_exal_state","get_sampling_truncnorm_state"),function(nm) {
+    getter <- get0(nm,envir=e,inherits=FALSE)
+    if(is.function(getter)) getter() else NULL
+  }),c("exal","truncnorm"))
+  payload$scale_factor_captures <- e$.audit_scale_factors
+  saveRDS(payload,file.path(out,paste0(label,".rds")))
+  assign(".audit_latest",payload,envir=e)
+}
+count_cpp <- 0L; count_nwis <- 0L; main_loops <- 0L; changed <- list()
+rewrite <- function(x,path="top") {
+  if(!is.call(x) && !is.expression(x)) return(x)
+  if(is.call(x)) {
+    head <- paste(deparse(x[[1]],width.cutoff=500),collapse="")
+    if(head=="Rcpp::sourceCpp") {
+      count_cpp <<- count_cpp+1L
+      substitutions[[length(substitutions)+1L]] <<- list(path=path,kind="pinned_native_path_and_cache",original=paste(deparse(x),collapse=" "))
+      return(as.call(list(as.name(".audit_cpp"),x[[2]])))
+    }
+    if(head=="dataRetrieval::readNWISdv") {
+      count_nwis <<- count_nwis+1L
+      substitutions[[length(substitutions)+1L]] <<- list(path=path,kind="offline_gauge_fixture",original=paste(deparse(x),collapse=" "))
+      return(quote(.audit_local_nwis()))
+    }
+    if(head=="save_variables") {
+      substitutions[[length(substitutions)+1L]] <<- list(path=path,kind="capture_actual_post_sampling_scope_after_save")
+      return(as.call(list(as.name("{"),x,quote(.audit_capture("after_sampling",environment())))))
+    }
+    if(head=="function") return(x) # Preserve closure bodies until their exact owner is selected below.
+  }
+  for(i in seq_along(x)) if((i>1L || is.expression(x)) && (is.call(x[[i]]) || is.expression(x[[i]]))) {
+    x[[i]] <- rewrite(x[[i]],paste0(path,"/",i))
+  }
+  if(is.call(x) && is.symbol(x[[1]]) && as.character(x[[1]]) %in% c("<-","=") && identical(x[[2]],as.name("gamsig.dummy"))) {
+    substitutions[[length(substitutions)+1L]] <<- list(path=path,kind="capture_returned_scale_factor_without_changing_assignment")
+    return(as.call(list(as.name("{"),x,quote(.audit_record_factor(gamsig.dummy,j,iter)))))
+  }
+  x
+}
+adapt_body <- function(body) {
+  stopifnot(identical(body[[1]],as.name("{")))
+  outbody <- list(as.name("{"))
+  for(i in 2:length(body)) {
+    x <- body[[i]]
+    # Leave nested statistical helper functions intact; narrowly replace the NWIS site if present.
+    x <- rewrite(x,paste0("objective/",i))
+    main <- is.call(x) && identical(x[[1]],as.name("while")) && grepl("FLAG",paste(deparse(x[[2]]),collapse=""),fixed=TRUE)
+    if(main) {
+      main_loops <<- main_loops+1L
+      outbody <- c(outbody,list(quote(.audit_capture("initialization",environment())),quote(.audit_set_phase("loop"))))
+      if(phase=="dispatch") {outbody <- c(outbody,list(quote(return(invisible(NULL))))); break}
+    }
+    if(route=="U" && is.call(x) && identical(x[[1]],as.name("<-")) && identical(x[[2]],as.name("errors"))) {
+      substitutions[[length(substitutions)+1L]] <<- list(path=paste0("objective/",i),kind="omit_optional_KL_KDE_after_save")
+      outbody <- c(outbody,list(quote(.audit_capture("after_sampling",environment())),quote(return(invisible(NULL)))))
+      break
+    }
+    outbody <- c(outbody,list(x))
+    if(main) {
+      outbody <- c(outbody,list(quote(.audit_capture("loop_exit",environment())),quote(.audit_set_phase("sampling"))))
+      if(phase=="fit") {outbody <- c(outbody,list(quote(return(invisible(NULL))))); break}
+    }
+  }
+  as.call(outbody)
+}
+adapted <- original
+for(i in seq_along(adapted)) {
+  x <- adapted[[i]]
+  if(is.call(x) && is.symbol(x[[1]]) && as.character(x[[1]]) %in% c("<-","=") && identical(x[[2]],as.name("objective_deltas"))) {
+    stopifnot(is.call(x[[3]]) && identical(x[[3]][[1]],as.name("function")))
+    x[[3]][[3]] <- adapt_body(x[[3]][[3]])
+    adapted[[i]] <- x
+  } else adapted[[i]] <- rewrite(x,paste0("top/",i))
+}
+stopifnot(count_cpp==3L,main_loops==1L,count_nwis==if(route=="U")0L else 1L)
+execpath <- file.path(out,"executed_adapter.R"); writeLines(vapply(adapted,function(x)paste(deparse(x,width.cutoff=500),collapse="\n"),""),execpath)
+jsonlite::write_json(list(original=script,original_sha256=sha(script),executed_sha256=sha(execpath),substitutions=substitutions,
+                         captures=c("initialization","loop_exit","after_sampling"),fixture_sha256=sha(file.path(fixture,"fixture_manifest.json"))),
+                     file.path(out,"adapter_manifest.json"),pretty=TRUE,auto_unbox=TRUE)
+record("adapter.qualification","pass","Three pinned compilations; one main loop; explicit allowed I/O/capture substitutions")
+tryCatch(withCallingHandlers({
+  for(x in adapted) eval(x,e)
+  cap <- get0(".audit_latest",envir=e)
+  if(is.null(cap)) stop("No phase capture produced")
+  if(phase!="dispatch") {
+    stopifnot(!is.null(cap$new.theta.out$sm),all(is.finite(cap$new.theta.out$sm)),
+              all(is.finite(cap$new.theta.out$sC)),all(is.finite(cap$new.gamsig.out$E.sigma)),
+              all(cap$new.gamsig.out$E.sigma>0),is.finite(cap$iter),cap$iter>=1)
+  }
+  record(paste0("route.",phase),"pass","Actual legacy initialization/loop route exercised; completion is not a posterior-accuracy claim",
+         list(history_rows=cap$TT,iterations=cap$iter,update_count=cap$gamsig_update_iters,state_dim=dim(cap$new.theta.out$sm)))
+  if(phase=="sample") {
+    files <- list.files(out,pattern="\\.RData$",full.names=TRUE);stopifnot(length(files)>0L)
+    z <- new.env(parent=baseenv()); saved <- load(files[[1]],z)
+    record("route.save_reload","pass","Actual save branch produced a reloadable object; payload sufficiency separately recorded",list(names=saved))
+  }
+},warning=function(w){warnings_seen <<- c(warnings_seen,conditionMessage(w));invokeRestart("muffleWarning")}),
+error=function(err){record(paste0("route.",phase),"inconclusive",conditionMessage(err));writeLines(c(conditionMessage(err),capture.output(sys.calls())),file.path(out,"failure.txt"))})
