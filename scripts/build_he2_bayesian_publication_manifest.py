@@ -12,8 +12,8 @@ from typing import Any
 
 import yaml
 
-ROOT = Path("/data/muscat_data/jaguir26/project1_ucsc_phd")
-RUNTIME_ROOT = ROOT.parent / "project1_ucsc_phd_runtime"
+ROOT = Path(__file__).resolve().parents[1]
+RUNTIME_ROOT = Path(os.environ.get("PROJECT1_RUNTIME_ROOT", "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime"))
 OUT_DIR = ROOT / "reports" / "he2_publication_manifest"
 import sys
 
@@ -21,6 +21,7 @@ if str(ROOT / "scripts") not in sys.path:
     sys.path.insert(0, str(ROOT / "scripts"))
 
 from he2_exdqlm_keep_authoritative import load_authoritative_spec  # noqa: E402
+from current_publication_authority import load_current_authority  # noqa: E402
 
 CUTOFFS = ["20210123", "20211112", "20211221", "20220511", "20221225"]
 CUTOFF_TO_DATE = {
@@ -1073,6 +1074,13 @@ Archival caveat:
 
 
 def main() -> int:
+    current = load_current_authority(ROOT)
+    if current is not None:
+        from write_current_publication_reports import write_current_reports
+        write_current_reports(current, OUT_DIR)
+        print(f"manifest={OUT_DIR / 'he2_bayesian_publication_manifest.csv'}")
+        print("authority=verified_gaussian_correctness_refit; full fits retained")
+        return 0
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     manifest_rows, input_rows, alignment_rows = build_outputs()
     validate(manifest_rows, input_rows, alignment_rows)

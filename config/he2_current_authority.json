@@ -1,0 +1,6 @@
+{
+  "schema_version": 1,
+  "active": false,
+  "kind": "gaussian_correctness_refit",
+  "note": "Activate only after all fifteen corrected fits, independent checks, retained archives and the article authority have been reviewed."
+}

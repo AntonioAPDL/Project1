@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "campaign_root": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/multimodel_v8_he2_gaussian_correctness_refit_20261205_r01",
+  "captured_at": "2026-12-06T08:10:23.455871+00:00",
+  "fitting_source_commit": "0c3f883e9e7955610ef871202832005aa40242c7",
+  "historical_arrays_included": false,
+  "source_directories": [
+    "mc",
+    "portable_forecasts",
+    "article_followup",
+    "report_support"
+  ],
+  "files": [
+    {
+      "source": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/multimodel_v8_he2_gaussian_correctness_refit_20261205_r01/control/article_followup/config.json",
+      "archived_path": "article_followup/config.json",
+      "sha256": "1f6bc186f16528f6681da5f6bd79bcd7c139eb755c655ac6955ecf91a591a325",
+      "bytes": 627
+    },
+    {
+      "source": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/multimodel_v8_he2_gaussian_correctness_refit_20261205_r01/control/article_followup/controller.py",
+      "archived_path": "article_followup/controller.py",
+      "sha256": "fd8b3b5dd2e44a57ae19366187d9e78cd96deed9b466ec05aa193a0bd0b07c88",
+      "bytes": 18942
+    },
+    {
+      "source": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/multimodel_v8_he2_gaussian_correctness_refit_20261205_r01/control/mc/check_actual_cache_monte_carlo.R",
+      "archived_path": "mc/check_actual_cache_monte_carlo.R",
+      "sha256": "1a6f965993d42d59bc025f156121d71154ba6af656b540b7125781ef6aeb33db",
+      "bytes": 5293
+    },
+    {
+      "source": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/multimodel_v8_he2_gaussian_correctness_refit_20261205_r01/control/mc/followup_supervisor.py",
+      "archived_path": "mc/followup_supervisor.py",
+      "sha256": "668c70e6bc8f5a56be36d06311a2b45f495f36a338d431fa96471a35b291c935",
+      "bytes": 2982
+    },
+    {
+      "source": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/multimodel_v8_he2_gaussian_correctness_refit_20261205_r01/control/portable_forecasts/export_distribution.R",
+      "archived_path": "portable_forecasts/export_distribution.R",
+      "sha256": "0a1582c4cc1a65744a0b9c90b1f96d2021d44561d5742280577fd66ef2f03cbc",
+      "bytes": 3452
+    },
+    {
+      "source": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/multimodel_v8_he2_gaussian_correctness_refit_20261205_r01/control/portable_forecasts/export_supervisor.py",
+      "archived_path": "portable_forecasts/export_supervisor.py",
+      "sha256": "86f985f93de843d88437b6b00a96bb17f026a1d4f45b919fd6503532bed773c9",
+      "bytes": 2860
+    },
+    {
+      "source": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/multimodel_v8_he2_gaussian_correctness_refit_20261205_r01/control/portable_forecasts/verify_distribution.R",
+      "archived_path": "portable_forecasts/verify_distribution.R",
+      "sha256": "5610a7f23597e9a6246b640f8c180ff6dc9ca786d7dcf223158c88b61512b352",
+      "bytes": 2312
+    },
+    {
+      "source": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/multimodel_v8_he2_gaussian_correctness_refit_20261205_r01/control/report_support/build_closeout_report.py",
+      "archived_path": "report_support/build_closeout_report.py",
+      "sha256": "ae79e1cac2ab59092e3ddcc3baf11401a4879eaf46404f199b06a52ff828163e",
+      "bytes": 19314
+    }
+  ]
+}

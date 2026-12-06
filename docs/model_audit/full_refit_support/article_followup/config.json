@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "article_worktree": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/article_gaussian_refit_20261205",
+  "article_branch": "audit/gaussian-article-refit-20261205",
+  "article_commit": "15c0198e1632525169f4a7b0681f868d31eb4762",
+  "model_source_commit": "0c3f883e9e7955610ef871202832005aa40242c7",
+  "archive_root": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gaussian_full_fit_archives/gaussian_correctness_refit_20261205_r01",
+  "maximum_archive_gib": 20,
+  "disk_reserve_gib": 20,
+  "maximum_wait_hours": 48,
+  "poll_seconds": 20,
+  "promote_main": false,
+  "push_remote": false
+}

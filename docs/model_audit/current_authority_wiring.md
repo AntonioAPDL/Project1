@@ -1,0 +1,97 @@
+# Current authority after the Gaussian correction campaign
+
+The historical workflow manifest builder contains fixed campaign roots and
+historical requirements that fitted objects have been deleted. Those requirements
+do not describe the corrected Gaussian campaign, which intentionally retains its
+fits. The new current-authority accessor provides a separate, explicit path while
+preserving historical records and all thirty quantile rows.
+
+The pointer [`config/he2_current_authority.json`](../../config/he2_current_authority.json)
+is inactive until the full fifteen-case campaign, article import and final review
+are complete. An active but invalid pointer raises an error; readers never silently
+fall back to the superseded Gaussian results.
+
+Activation requires all fifteen accepted fits, constructor equivalence, exact
+predictive-cache regeneration, Monte Carlo checks, verified portable forecast
+distributions, original retained fits, independent full-fit archive copies and the
+article's actual offline `--check`. The article bundle inventory and its active
+pointer are distinguished from the separate 45-row CSV hash. The source manifest
+pins the independent article comparison to each accepted cache and score export.
+
+Normal consumers hash small proof files, configurations, copied inputs and
+predictive caches, while checking the existence and sizes of the retained full
+fits. Activation and `--deep` also hash every full fit and its archive copy. This
+avoids reading several GiB of fitted objects on every ordinary manifest lookup.
+
+After completion, article promotion and review, merge this inactive wiring into
+the permanent workflow checkout. Activate there, using the permanent article
+checkout rather than the temporary staging worktree:
+
+```bash
+python3 scripts/current_publication_authority.py --activate \
+  --article-root /data/muscat_data/jaguir26/project1_ucsc_phd/Evironmetrics----Corrected-3 \
+  --campaign-root /data/muscat_data/jaguir26/project1_ucsc_phd_runtime/multimodel_v8_he2_gaussian_correctness_refit_20261205_r01 \
+  --archive-manifest /data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gaussian_full_fit_archives/gaussian_correctness_refit_20261205_r01/archive_manifest.json
+python3 scripts/current_publication_authority.py --deep
+python3 scripts/build_he2_bayesian_publication_manifest.py
+python3 scripts/build_he2_crps_table_readiness_audit.py
+python3 scripts/build_publication_replay_matrix.py
+```
+
+The workflow manifest builder then copies the verified authority into its current
+report location. Before replacing older report files it archives their exact
+bytes and hashes under `reports/he2_publication_manifest/history/`. It generates
+current input-alignment and provenance reports without the old cleanup condition.
+Gaussian rows identify the corrected implementation, their preserved predecessor
+and the retained-fit archive. Quantile field values remain unchanged.
+
+The shared relaunch library, current table-readiness report and publication replay
+matrix use the same accessor for their default manifest. Explicit paths to other
+historical snapshots remain explicit historical reads. The dated legacy builders
+are retained as historical analysis code; their fixed campaign assumptions are
+not used by the active current-manifest branch.
+
+The runtime-only support scripts can be retained after their owners confirm final
+versions:
+
+```bash
+python3 scripts/archive_gaussian_refit_support.py
+python3 scripts/archive_gaussian_refit_support.py --check
+```
+
+That source-only snapshot includes the Monte Carlo helper/supervisor, portable
+forecast exporter/verifier/supervisor, article follow-up controller/configuration
+and closeout report generator.
+It excludes fits, forecast samples, logs and changing status files.
+
+The self-contained authority tests exercise complete fifteen-case evidence,
+preserved quantile values, source and configuration identity, missing cases,
+changed inputs, predictive caches and archive copies, package imports, report
+archival and failed article verification. Run them with:
+
+```bash
+PYTHONDONTWRITEBYTECODE=1 python3 -m pytest \
+  tests/python/test_current_publication_authority.py \
+  tests/python/test_he2_publication_relaunch_lib.py \
+  -q -p no:cacheprovider \
+  -k 'not publication_manifest_rows_cover_full_matrix and not selected_window_retros_cover_all_cutoffs'
+```
+
+The two excluded historical integration tests require the ignored, generated
+`reports/he2_publication_manifest/he2_bayesian_publication_manifest.csv` and its
+external selected-window input paths. Those report files are not Git source and
+are absent from a new isolated worktree. The historical report remains in the
+permanent workflow checkout; the refit campaign also pins its predecessor at
+`control/previous_publication_manifest.csv`. Do not substitute a copied old report
+as the new active authority. Once activation and the three report builders above
+have completed, run the full relaunch-library tests and the readiness check:
+
+```bash
+PYTHONDONTWRITEBYTECODE=1 python3 -m pytest \
+  tests/python/test_he2_publication_relaunch_lib.py \
+  tests/python/test_he2_crps_table_readiness_audit.py -q -p no:cacheprovider
+```
+
+The wiring change is prepared in a separate worktree and must not be merged into
+the source checkout used by the running campaign. Its source freeze remains
+unchanged until every fitting and source-dependent consumer process has finished.

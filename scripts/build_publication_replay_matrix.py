@@ -6,6 +6,7 @@ import json
 import re
 from pathlib import Path
 from typing import Any
+from current_publication_authority import load_manifest_rows
 
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -23,8 +24,7 @@ REPRESENTATIVE_ROWS = {
 
 
 def load_rows() -> list[dict[str, str]]:
-    with MANIFEST_CSV.open(newline="", encoding="utf-8") as handle:
-        return list(csv.DictReader(handle))
+    return load_manifest_rows(MANIFEST_CSV, workflow_root=REPO_ROOT)
 
 
 def parse_json_field(value: str) -> dict[str, Any]:
@@ -54,6 +54,10 @@ def lineage_base(campaign_lineage: str) -> str:
 
 
 def derive_compare_bundle_dir(row: dict[str, str]) -> Path:
+    if row.get("compare_dir"):
+        return Path(row["compare_dir"])
+    if str(row.get("campaign_lineage", "")).startswith("gaussian_correctness_refit_20261205:"):
+        return Path(row["score_source"]).parent
     run_root = Path(row["run_root"])
     root = campaign_root_from_run_root(run_root)
     cutoff = row["cutoff"]
@@ -76,7 +80,9 @@ def derive_compare_bundle_dir(row: dict[str, str]) -> Path:
         if set_name is None or eps is None:
             raise ValueError(f"Could not derive set/epsilon from row={row['run_id']}")
         return root / "reports" / f"multimodel_{cutoff}_v8_{set_name}_{eps}_compare"
-    raise ValueError(f"Unhandled campaign lineage: {lineage}")
+    if row.get("score_source") and Path(row["score_source"]).is_file():
+        return Path(row["score_source"]).parent
+    raise ValueError(f"Unhandled campaign lineage without run-local scores: {lineage}")
 
 
 def publication_role(row: dict[str, str]) -> str:
@@ -88,6 +94,8 @@ def publication_role(row: dict[str, str]) -> str:
 
 
 def replay_env_recommendation(row: dict[str, str]) -> str:
+    if str(row.get("campaign_lineage", "")).startswith("gaussian_correctness_refit_20261205:"):
+        return "Use the corrected source record, retained full fit and verified portable marginal forecast distribution"
     if row["cutoff"] == "20221225" and row["manuscript_label"] == "exAL-M-T1":
         return "Use exact-input lineage plus authoritative R 4.4 replay for fit-sensitive checks"
     return "Use publication campaign artifacts first; recreate native campaign runtime before fresh reruns"
@@ -133,6 +141,9 @@ def build_matrix(rows: list[dict[str, str]]) -> list[dict[str, str]]:
             "artifact_report_summary_path": str(artifact_run_root / "report" / "summary.json"),
             "artifact_inputs_shared_path": str(artifact_run_root / "inputs" / "shared"),
             "compare_bundle_dir": str(compare_dir),
+            "comparison_source_kind": "run_local_score_tables" if compare_dir == Path(row["score_source"]).parent else "comparison_bundle",
+            "retained_fit_archive": row.get("retained_fit_archive", ""),
+            "retained_fit_archive_manifest": row.get("retained_fit_archive_manifest", ""),
             "source_provenance_path": str(compare_dir / "source_provenance.csv"),
             "score_source": row["score_source"],
             "crps_forecast_per_time_path": str(artifact_root / "tables" / "crps_forecast_per_time.csv"),

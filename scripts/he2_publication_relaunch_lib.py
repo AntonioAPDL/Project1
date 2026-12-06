@@ -10,6 +10,10 @@ from pathlib import Path
 from typing import Any, Iterable
 
 import yaml
+if __package__:
+    from .current_publication_authority import load_manifest_rows
+else:
+    from current_publication_authority import load_manifest_rows
 
 ROOT = Path(__file__).resolve().parents[1]
 PUBLICATION_MANIFEST_CSV = ROOT / 'reports' / 'he2_publication_manifest' / 'he2_bayesian_publication_manifest.csv'
@@ -180,7 +184,7 @@ def canonical_shared_paths(bundle_artifact_root: str | Path, cutoff: str, bundle
 
 def load_publication_manifest_rows(path: Path | None = None) -> list[dict[str, str]]:
     manifest_path = path or PUBLICATION_MANIFEST_CSV
-    rows = read_csv_rows(manifest_path)
+    rows = load_manifest_rows(manifest_path, workflow_root=ROOT)
     rows.sort(key=lambda row: (EXPECTED_CUTOFFS.index(row['cutoff']), label_rank(row['manuscript_label']), family_rank(row['family'])))
     return rows
 
