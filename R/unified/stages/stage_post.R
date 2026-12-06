@@ -655,6 +655,15 @@ unified_stage_post <- function(cfg, run_root, repo_root, manifest) {
     UNIFIED_NDLM_FORECAST_TRANSFER_MODE = as.character(ndlm_forecast_transfer_mode),
     UNIFIED_NDLM_UNIVAR_FORECAST_TRANSFER_MODE = as.character(ndlm_univar_forecast_transfer_mode),
     UNIFIED_NDLM_CRPS_PRIMARY_FAMILY = as.character(ndlm_crps_primary_family),
+    UNIFIED_NDLM_FORECAST_DRAWS = as.character(unified_get(
+      cfg, c("post", "ndlm_forecast_draws"), default = ""
+    )),
+    UNIFIED_NDLM_FORECAST_RESAMPLE = if (isTRUE(unified_get(
+      cfg, c("post", "ndlm_forecast_resample"), default = FALSE
+    ))) "TRUE" else "FALSE",
+    UNIFIED_NDLM_FORECAST_SEED = as.character(unified_get(
+      cfg, c("post", "ndlm_forecast_seed"), default = ""
+    )),
     UNIFIED_POST_SMOKE_FAST = if (isTRUE(post_smoke_fast_effective)) "TRUE" else "FALSE",
     UNIFIED_POST_MULTIVAR_COMPONENT_DIAGNOSTICS = if (
       isTRUE(multivar_component_diagnostics_enabled) &&

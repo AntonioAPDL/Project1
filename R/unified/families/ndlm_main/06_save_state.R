@@ -3,6 +3,9 @@ ndlm_theory_pack_compat_outputs <- function(fit_result) {
 
   out_env <- new.env(parent = emptyenv())
   theta <- fit_result$new_theta
+  # Retain the gauge variance factor so post-processing can generate many
+  # forecast draws without allocating the same number of historical states.
+  theta$observation_variance <- fit_result$variational_factors$observation_variance
   if (is.list(fit_result$state_registry$lead_specs)) {
     theta$forecast_gauge_loading <- lapply(fit_result$state_registry$lead_specs, function(x) as.numeric(x$h_usgs))
     theta$forecast_covariance_type <- "gaussian_covariance"

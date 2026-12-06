@@ -2268,6 +2268,9 @@ unified_stage_fit <- function(cfg, run_root, repo_root, manifest) {
       NDLM_N_SAMP = as.character(unified_get(
         cfg, c("fit", "ndlm_main", "legacy", "n_samp"), default = 2000L
       )),
+      NDLM_POSTERIOR_DRAWS = as.character(unified_get(
+        cfg, c("models", "ndlm_main", "posterior_draws"), default = 48L
+      )),
       NDLM_SIMS_ENABLED = if (isTRUE(unified_get(
         cfg, c("fit", "ndlm_main", "legacy", "sims_enabled"), default = TRUE
       ))) "TRUE" else "FALSE",

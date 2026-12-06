@@ -745,10 +745,38 @@ post_ndlm_fitted_predictive_draws <- function(
   ndlm_obj, sigma_draws = NULL, direct_predictive_draws = NULL,
   ranges = NULL, FF_list = NULL, n_samp = NULL, p_state = 7L,
   seed = 777L, family = c("multivariate", "univariate"),
-  context = "ndlm.fitted_predictive"
+  context = "ndlm.fitted_predictive", resample = NULL
 ) {
   family <- match.arg(family)
   if (!is.list(ndlm_obj)) stop("ndlm_obj must be a fitted-object list", call. = FALSE)
+  # Forecast-only controls are deliberately independent of the number of
+  # historical state draws retained by the fitter. Absent these controls,
+  # historical saved-draw behavior remains the default.
+  count_env <- Sys.getenv("UNIFIED_NDLM_FORECAST_DRAWS", "")
+  resample_env <- Sys.getenv("UNIFIED_NDLM_FORECAST_RESAMPLE", "")
+  seed_env <- Sys.getenv("UNIFIED_NDLM_FORECAST_SEED", "")
+  if (is.null(n_samp) && nzchar(count_env)) n_samp <- suppressWarnings(as.numeric(count_env))
+  explicit_count <- !is.null(n_samp)
+  if (explicit_count && (length(n_samp) != 1L || !is.finite(n_samp) ||
+      n_samp < 2 || n_samp != floor(n_samp) || n_samp > .Machine$integer.max)) {
+    stop(sprintf("[%s_N_SAMP] forecast draw count must be an integer exceeding one.", context), call. = FALSE)
+  }
+  if (explicit_count) n_samp <- as.integer(n_samp)
+  if (is.null(resample)) {
+    if (nzchar(resample_env) && !tolower(resample_env) %in% c("true", "false", "1", "0")) {
+      stop(sprintf("[%s_RESAMPLE] invalid forecast resample control.", context), call. = FALSE)
+    }
+    resample <- tolower(resample_env) %in% c("true", "1")
+  }
+  if (!is.logical(resample) || length(resample) != 1L || is.na(resample)) {
+    stop(sprintf("[%s_RESAMPLE] resample must be TRUE or FALSE.", context), call. = FALSE)
+  }
+  if (nzchar(seed_env)) seed <- suppressWarnings(as.numeric(seed_env))
+  if (length(seed) != 1L || !is.finite(seed) || seed < 0 ||
+      seed != floor(seed) || seed > .Machine$integer.max) {
+    stop(sprintf("[%s_SEED] forecast seed must be a nonnegative integer.", context), call. = FALSE)
+  }
+  seed <- as.integer(seed)
   spec <- ndlm_obj$predictive_distribution
   internal_scale <- ndlm_obj$internal_scale %||% spec$internal_scale
   scale_source <- "explicit"
@@ -761,6 +789,16 @@ post_ndlm_fitted_predictive_draws <- function(
   if (!internal_scale %in% c("log1p_cms", "log_log1p_cms")) stop("unsupported NDLM internal scale", call. = FALSE)
   direct <- ndlm_obj$predictive_draws_loglog1p
   if (is.null(direct)) direct <- direct_predictive_draws
+  direct_overridden <- FALSE
+  if (!is.null(direct) && (isTRUE(resample) || (explicit_count &&
+      nrow(post_extract_ndlm_mean_sample_mat(direct, paste0(context, ".cached"))) != n_samp))) {
+    if (!is.list(spec) || !identical(spec$family, "student_t")) {
+      stop(sprintf("[%s_CACHE] requested forecast draws require a saved predictive specification.", context), call. = FALSE)
+    }
+    direct <- NULL
+    direct_overridden <- TRUE
+  }
+  direct_generated <- FALSE
   if (is.null(direct) && is.list(spec) && identical(spec$family, "student_t")) {
     df <- as.numeric(spec$df)
     loc <- as.numeric(spec$location)
@@ -778,6 +816,7 @@ post_ndlm_fitted_predictive_draws <- function(
     } else assign(".Random.seed", old, .GlobalEnv), add = TRUE)
     set.seed(as.integer(seed))
     direct <- vapply(seq_along(loc), function(k) loc[k] + sqrt(scale2[k]) * stats::rt(as.integer(n_samp), df), numeric(as.integer(n_samp)))
+    direct_generated <- TRUE
   }
   if (!is.null(direct)) {
     predictive <- post_extract_ndlm_mean_sample_mat(direct, paste0(context, ".direct"))
@@ -794,11 +833,43 @@ post_ndlm_fitted_predictive_draws <- function(
       sigma_source_used = if (identical(family, "univariate")) "integrated_student_t" else "direct",
       predictive_method = if (identical(family, "univariate")) "integrated_student_t" else "direct_predictive_draws",
       predictive_target = spec,
+      forecast_draw_control = list(requested = if (explicit_count) n_samp else NULL,
+        actual = nrow(predictive), resample = resample,
+        cache_used = !direct_generated, cache_overridden = direct_overridden,
+        seed = seed),
       sample_dependence = "marginal_per_lead"
     ))
   }
   if (is.null(n_samp)) n_samp <- if (is.matrix(sigma_draws)) ncol(sigma_draws) else length(sigma_draws)
   raw <- ndlm_obj$forecast_mean_draws_loglog1p
+  cache_overridden <- !is.null(raw) && (isTRUE(resample) ||
+    (explicit_count && nrow(post_extract_ndlm_mean_sample_mat(raw, paste0(context, ".cached_mean"))) != n_samp))
+  if (cache_overridden) raw <- NULL
+  regenerate_variance <- isTRUE(resample) || cache_overridden ||
+    (explicit_count && (if (is.matrix(sigma_draws)) ncol(sigma_draws) else length(sigma_draws)) != n_samp)
+  variance_factor_used <- FALSE
+  if (regenerate_variance) {
+    factor <- ndlm_obj$observation_variance
+    if (is.null(factor)) factor <- ndlm_obj$variational_factors$observation_variance
+    shape <- factor$shape
+    rate <- factor$rate
+    if (is.null(names(shape)) || is.null(names(rate)) ||
+        !"usgs" %in% names(shape) || !"usgs" %in% names(rate) ||
+        !is.finite(shape[["usgs"]]) || !is.finite(rate[["usgs"]]) ||
+        shape[["usgs"]] <= 0 || rate[["usgs"]] <= 0 ||
+        !identical(ndlm_obj$forecast_covariance_type, "gaussian_covariance") ||
+        !is.list(ndlm_obj$forecast_gauge_loading)) {
+      stop(sprintf("[%s_VARIANCE_FACTOR] forecast regeneration requires full gauge loadings, Gaussian state covariances and the saved USGS inverse-gamma factor.", context), call. = FALSE)
+    }
+    old <- if (exists(".Random.seed", .GlobalEnv, inherits = FALSE)) get(".Random.seed", .GlobalEnv) else NULL
+    on.exit(if (is.null(old)) {
+      if (exists(".Random.seed", .GlobalEnv, inherits = FALSE)) rm(".Random.seed", envir = .GlobalEnv)
+    } else assign(".Random.seed", old, .GlobalEnv), add = TRUE)
+    variance_seed <- as.integer((as.double(seed) + 209759) %% .Machine$integer.max)
+    set.seed(variance_seed)
+    sigma_draws <- 1 / stats::rgamma(n_samp, shape = shape[["usgs"]], rate = rate[["usgs"]])
+    variance_factor_used <- TRUE
+  }
   if (is.null(raw)) {
     if (is.null(ranges)) {
       fh <- ndlm_obj$forecast_horizon
@@ -814,6 +885,16 @@ post_ndlm_fitted_predictive_draws <- function(
   out$internal_scale_source <- scale_source
   out$predictive_method <- "gaussian_variational_scale_mixture"
   out$sample_dependence <- "marginal_per_lead"
+  out$forecast_draw_control <- list(requested = if (explicit_count) n_samp else NULL,
+    actual = nrow(out$predictive_internal), resample = resample,
+    cache_used = !is.null(raw) && !cache_overridden &&
+      !is.null(ndlm_obj$forecast_mean_draws_loglog1p),
+    cache_overridden = cache_overridden, seed = seed,
+    variance_factor_used = variance_factor_used)
+  if (variance_factor_used) {
+    out$sigma_source_used <- "saved_usgs_inverse_gamma_factor"
+    out$observation_variance_seed <- variance_seed
+  }
   if (identical(family, "univariate")) {
     post_ndlm_legacy_warning("univariate_distribution", paste0("[NDLM_LEGACY_PREDICTIVE] ", context,
       ": no integrated Student-t draws/specification in this historical bundle; using its legacy Gaussian independent-scale approximation."))
@@ -823,7 +904,7 @@ post_ndlm_fitted_predictive_draws <- function(
     post_ndlm_legacy_warning("gauge_loading", paste0("[NDLM_LEGACY_LOADING] ", context,
       ": no explicit full gauge loading; retaining historical base-state projection."))
     out$gauge_projection <- "legacy_base_state"
-  } else out$gauge_projection <- if (is.null(ndlm_obj$forecast_mean_draws_loglog1p)) "full_state" else "saved_gauge_draws"
+  } else out$gauge_projection <- if (is.null(ndlm_obj$forecast_mean_draws_loglog1p) || cache_overridden) "full_state" else "saved_gauge_draws"
   out
 }
 
