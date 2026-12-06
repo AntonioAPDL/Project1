@@ -178,6 +178,7 @@ def main():
                 s["native_fit_probability_coverage"]="shared_synthetic_fit_only_policy; no_sampling_or_stationarity_claim"
                 s["additional_fit_only_policy_evidence"]=extra["path"]
         s["historical_execution_identity"] = "declared_commit_and_dirty_manifest; exact_runtime_not_proven"
+        s["structured_candidate"] = "audit_only; full_driver_and_draw_integration_pending" if family=="exal" else "not_applied; AL_factor_definition_pending"
         s["recommended_action"] = "retain_current_authority; resolve_method_decisions; refit_corrected_inference_and_refresh_draws"
         s["reason"] = ("objective/stopping, GIG numerics and RNG law" if s["route"] == "U" else
             "forecast source row, state smoother/objective, GIG numerics and RNG law") + (
@@ -190,6 +191,8 @@ def main():
         m["manifest_dirty"]=h.get("manifest_git",{}).get("dirty")
         m["retained_capability"] = "candidate_seven_constituent_draw_cube; source/date/probability_identity_required"
         m["full_fit_continuation_available"] = "not_established_in_authority_roots"
+        m["mathematical_specification"] = "docs/model_audit/quantile_theory.tex"
+        m["candidate_specification"] = "docs/model_audit/quantile_structured_update.tex" if m["model"].startswith("exAL-") else ""
     write_csv(out/"model_register.csv", models)
     write_csv(out/"quantile_slot_register.csv", slots)
     eq = [
@@ -206,6 +209,10 @@ def main():
         ("quantile synthesis", "all six", "interior knots and rearrangement", "R/environmetrics/02_helpers_core.R", "corrected_prediction"),
         ("score normalization", "all six", "empirical CRPS versus quantile-grid approximation", "post quantile-score helpers", "corrected_prediction"),
         ("joint approximation discrepancy", "reduced scalar models only", "integrated posterior versus attained CAVI", "R/model_audit/quantile_math_v3.R", "math_joint"),
+        ("structured original-v kernel and GIG scale conditional", "audit-only exAL candidate", "quantile_structured_update.tex", "R/model_audit/quantile_structured_candidate.R", "structured_basic"),
+        ("structured high-order tail conditionals", "audit-only exAL candidate", "independent normalized log-scale reference", "qsc_gig and qsc_gig_centered", "structured_stress"),
+        ("structured coupled moments, entropy and actual consumers", "audit-only exAL candidate", "independent gamma/log-scale integrals", "qsc_update and qsc_as_legacy", "structured_quadrature"),
+        ("structured comparison at attained native factors", "frozen synthetic exAL source blocks only", "current Delta versus exact Gaussian versus structured", "read-only saved synthetic captures", "structured_attained"),
     ]
     eq_rows=[]
     for x in eq:
@@ -223,11 +230,12 @@ def main():
         ("F06","repeated native random streams","all six","corrected","sampling_corrected","quantile_sampling_findings.md","Independent streams, seed replay and exact checkpoint restore","Regenerate affected factor draws after mathematical decisions"),
         ("F07","interior synthesis knots","all six","corrected","corrected_prediction","quantile_prediction_findings.md","Exact interior knots retained; private namespace and cache v2","Candidate retained cubes permit separately verified resynthesis"),
         ("F08","AL factor definition and variance argument","AL; shared dispatch in exAL","unresolved","corrected_source_contracts","quantile_source_findings.md","Choose point versus IG coordinate and corresponding uncertainty law before field changes","Resolve before replacement campaign; no silent rename"),
-        ("F09","Delta coefficient moment coherence","exAL","unresolved","fit_checks_U_exal|fit_checks_drop_exal|fit_checks_keep_exal","quantile_integrated_findings.md","Common-factor coefficient Gram matrices must be coherent","Resolve coherent moment evaluation before full refits"),
+        ("F09","Delta coefficient moment coherence","current exAL drivers","unresolved_in_production_drivers","fit_checks_U_exal|fit_checks_drop_exal|fit_checks_keep_exal","quantile_integrated_findings.md","Common-factor coefficient Gram matrices must be coherent","Structured candidate checked separately; complete full-driver integration gates before replacement"),
         ("F10","transfer timing and covariance map interpretation","U/M transfer; forecast M covariance","unresolved","math_coordinate","quantile_mathematical_findings.md","Reconcile previous/current-time convention and guarded plug-in map","Document chosen model; rerun affected independent references"),
         ("F11","joint posterior approximation accuracy","all six","not_established_full_model","math_joint","quantile_mathematical_findings.md","Reduced references quantify discrepancies only","Design independent dynamic posterior/calibration study after method choices"),
         ("F12","historical executable attribution","30 model origins / 210 constituents","partially_identified","policy_contracts","quantile_execution_report.md","Declared commits, dirty sources, packages and effective policies distinguished","Freeze exact sources, inputs and identities for new campaign"),
         ("F13","extreme truncated-normal approximation","exAL-M-T1 at standardized mean -40","measured_approximation_discrepancy","math_basic","quantile_mathematical_findings.md","Normalized integration differs substantially in second moment at stress point","Revisit stable tail moments with exAL moment evaluation; attained/historical frequency unmeasured"),
+        ("F14","structured joint scale-skewness alternative","audit-only exAL candidate","components_evaluated; not_enabled_in_production","structured_basic|structured_stress|structured_quadrature|structured_attained","quantile_structured_findings.md","Independent kernel, conditional, coupled-moment/entropy and selected actual-consumer agreement","Complete lifecycle, objective, joint-draw and dynamic-pilot gates; affects105 exAL constituents if adopted"),
     ]
     finding_rows=[]
     for x in findings:
@@ -243,6 +251,8 @@ def main():
                      for kind,suffix in (("integration","_policy_sample"),("fit_checks",""),("post",""))]
     current_cases += ["policy_extra_"+k for k in ("R1","R2","R3")]+["post28_keep_exal"]
     current_cases += ["integration_U_"+f+"_q05_sample" for f in ("al","exal")]
+    structured_cases=["structured_basic","structured_stress","structured_quadrature","structured_attained","structured_theory_build"]
+    current_cases += [c for c in structured_cases if selected(c)]
     write_csv(out/"current_evidence.csv",[{
         "stage":case,"selected_case":selected(case).get("case",""),
         "receipt_status":selected(case).get("receipt_status","not_run"),
@@ -263,6 +273,10 @@ def main():
             "coverage beyond the explicitly exercised policy/guard signatures"],
         "not_run":["full-history quantile refits","article result promotion","real-data subset fits","all 42 native probability/route fits"],
         "conditional_work_reason":"Proven implementation defects already justify affected refits. Remaining method decisions precede longer diagnostics; real data and blanket tail expansion add no necessary diagnosis at this stage."}
+    summary["structured_candidate"]={"status":"isolated_component_comparison; not_enabled_in_production_drivers",
+        "evidence":{c:{k:v for k,v in selected(c).items() if k!="rows"} for c in structured_cases if selected(c)},
+        "preserved_reference_commit":"f3cd08b",
+        "interpretation":"Frozen-coordinate accuracy and coherence are separate from full-driver convergence, variational draws and predictive performance."}
     write_json(out/"execution_summary.json", summary)
     print(json.dumps({k:summary[k] for k in ("models","slots","attempt_count","charged_seconds","protected_unchanged_all_attempts")}))
 

@@ -2,20 +2,20 @@
   "all_attempt_evidence_status_counts": {
     "fail": 129,
     "inconclusive": 48,
-    "measured": 71,
+    "measured": 78,
     "not_applicable": 3,
-    "pass": 1703,
+    "pass": 1845,
     "unsupported_controls": 4
   },
   "artifact_identity_counts": {
     "missing": 5,
-    "verified": 92
+    "verified": 99
   },
-  "attempt_count": 97,
+  "attempt_count": 104,
   "base_commit": "881510de5dd2d4ec56c87555116d23fd746af494",
-  "charged_seconds": 2226.4858798384666,
+  "charged_seconds": 2409.355469252914,
   "charged_seconds_by_tier": {
-    "A": 926.5375486724079,
+    "A": 1109.4071380868554,
     "B": 1299.9483311660588
   },
   "conditional_work_reason": "Proven implementation defects already justify affected refits. Remaining method decisions precede longer diagnostics; real data and blanket tail expansion add no necessary diagnosis at this stage.",
@@ -1182,6 +1182,16 @@
       "recorded_sha256": "a127c44eb1cefca8ff0970a15fe4e3bfdde67c82c1a7ced8f03a5878f0f4b04e",
       "sha256": "a127c44eb1cefca8ff0970a15fe4e3bfdde67c82c1a7ced8f03a5878f0f4b04e"
     },
+    "reporting_contracts_r03": {
+      "attempt": 104,
+      "case": "reporting_contracts_r03",
+      "configuration": {},
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/reporting_contracts_r03/reporting_contracts.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "a127c44eb1cefca8ff0970a15fe4e3bfdde67c82c1a7ced8f03a5878f0f4b04e",
+      "sha256": "a127c44eb1cefca8ff0970a15fe4e3bfdde67c82c1a7ced8f03a5878f0f4b04e"
+    },
     "runner_contracts": {
       "attempt": 21,
       "case": "runner_contracts",
@@ -1242,6 +1252,91 @@
       "recorded_sha256": "112d98c4556127807b119a1a2a7724178040407aa68fe33e7f0dd0f32f591d86",
       "sha256": "112d98c4556127807b119a1a2a7724178040407aa68fe33e7f0dd0f32f591d86"
     },
+    "structured_attained": {
+      "attempt": 102,
+      "case": "structured_attained",
+      "configuration": {
+        "output_dir": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/structured_attained",
+        "repo_root": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/quantile_audit_20261206",
+        "runtime": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01",
+        "suite": "attained"
+      },
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/structured_attained/structured_attained_summary.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "224c28427a9d6352b7980cb3d1df0fec90580ecf946045c385fda74250365125",
+      "sha256": "224c28427a9d6352b7980cb3d1df0fec90580ecf946045c385fda74250365125"
+    },
+    "structured_basic": {
+      "attempt": 99,
+      "case": "structured_basic",
+      "configuration": {
+        "output_dir": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/structured_basic",
+        "repo_root": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/quantile_audit_20261206",
+        "runtime": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01",
+        "suite": "basic"
+      },
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/structured_basic/structured_basic_summary.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "cbfc5549c6792773c5f855353586911c00053c2bccda9ded877438da2f6b3127",
+      "sha256": "cbfc5549c6792773c5f855353586911c00053c2bccda9ded877438da2f6b3127"
+    },
+    "structured_basic_r02": {
+      "attempt": 100,
+      "case": "structured_basic_r02",
+      "configuration": {
+        "output_dir": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/structured_basic_r02",
+        "repo_root": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/quantile_audit_20261206",
+        "runtime": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01",
+        "suite": "basic"
+      },
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/structured_basic_r02/structured_basic_summary.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "b117916c65eb868077972a257b4774701ac62cfc022b9108ed0d29c5c0c7685c",
+      "sha256": "b117916c65eb868077972a257b4774701ac62cfc022b9108ed0d29c5c0c7685c"
+    },
+    "structured_quadrature": {
+      "attempt": 101,
+      "case": "structured_quadrature",
+      "configuration": {
+        "output_dir": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/structured_quadrature",
+        "repo_root": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/quantile_audit_20261206",
+        "runtime": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01",
+        "suite": "quadrature"
+      },
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/structured_quadrature/structured_quadrature_summary.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "3b42391ed7c75a203dbe7a83684aff9cc9ec595a25b6105934893802f83e3479",
+      "sha256": "3b42391ed7c75a203dbe7a83684aff9cc9ec595a25b6105934893802f83e3479"
+    },
+    "structured_stress": {
+      "attempt": 103,
+      "case": "structured_stress",
+      "configuration": {
+        "output_dir": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/structured_stress",
+        "repo_root": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/quantile_audit_20261206",
+        "runtime": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01",
+        "suite": "stress"
+      },
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/structured_stress/structured_stress_summary.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "2ccbb40249d2c214615a2e99e4d6e94236296911054cb9b3e8623ebe3c6a1ba8",
+      "sha256": "2ccbb40249d2c214615a2e99e4d6e94236296911054cb9b3e8623ebe3c6a1ba8"
+    },
+    "structured_theory_build": {
+      "attempt": 98,
+      "case": "structured_theory_build",
+      "configuration": {},
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/theory/structured_compile/typesetting_manifest.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "b6842a51b97687b5e383aeb90e899ef90ff8e9e897140b67989b33f0ba164fa9",
+      "sha256": "b6842a51b97687b5e383aeb90e899ef90ff8e9e897140b67989b33f0ba164fa9"
+    },
     "theory_build": {
       "attempt": 50,
       "case": "theory_build",
@@ -1273,7 +1368,7 @@
   "protected_unchanged_all_attempts": true,
   "receipt_status_counts": {
     "missing_artifact_incomplete": 1,
-    "process_completed": 87,
+    "process_completed": 94,
     "process_failed": 8,
     "source_changed_incomplete": 1
   },
@@ -1401,6 +1496,83 @@
   ],
   "runtime": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01",
   "slots": 210,
+  "structured_candidate": {
+    "evidence": {
+      "structured_attained": {
+        "attempt": 102,
+        "case": "structured_attained",
+        "configuration": {
+          "output_dir": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/structured_attained",
+          "repo_root": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/quantile_audit_20261206",
+          "runtime": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01",
+          "suite": "attained"
+        },
+        "identity": "verified",
+        "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/structured_attained/structured_attained_summary.json",
+        "receipt_status": "process_completed",
+        "recorded_sha256": "224c28427a9d6352b7980cb3d1df0fec90580ecf946045c385fda74250365125",
+        "sha256": "224c28427a9d6352b7980cb3d1df0fec90580ecf946045c385fda74250365125"
+      },
+      "structured_basic": {
+        "attempt": 100,
+        "case": "structured_basic_r02",
+        "configuration": {
+          "output_dir": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/structured_basic_r02",
+          "repo_root": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/quantile_audit_20261206",
+          "runtime": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01",
+          "suite": "basic"
+        },
+        "identity": "verified",
+        "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/structured_basic_r02/structured_basic_summary.json",
+        "receipt_status": "process_completed",
+        "recorded_sha256": "b117916c65eb868077972a257b4774701ac62cfc022b9108ed0d29c5c0c7685c",
+        "sha256": "b117916c65eb868077972a257b4774701ac62cfc022b9108ed0d29c5c0c7685c"
+      },
+      "structured_quadrature": {
+        "attempt": 101,
+        "case": "structured_quadrature",
+        "configuration": {
+          "output_dir": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/structured_quadrature",
+          "repo_root": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/quantile_audit_20261206",
+          "runtime": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01",
+          "suite": "quadrature"
+        },
+        "identity": "verified",
+        "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/structured_quadrature/structured_quadrature_summary.json",
+        "receipt_status": "process_completed",
+        "recorded_sha256": "3b42391ed7c75a203dbe7a83684aff9cc9ec595a25b6105934893802f83e3479",
+        "sha256": "3b42391ed7c75a203dbe7a83684aff9cc9ec595a25b6105934893802f83e3479"
+      },
+      "structured_stress": {
+        "attempt": 103,
+        "case": "structured_stress",
+        "configuration": {
+          "output_dir": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/structured_stress",
+          "repo_root": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/quantile_audit_20261206",
+          "runtime": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01",
+          "suite": "stress"
+        },
+        "identity": "verified",
+        "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/structured_stress/structured_stress_summary.json",
+        "receipt_status": "process_completed",
+        "recorded_sha256": "2ccbb40249d2c214615a2e99e4d6e94236296911054cb9b3e8623ebe3c6a1ba8",
+        "sha256": "2ccbb40249d2c214615a2e99e4d6e94236296911054cb9b3e8623ebe3c6a1ba8"
+      },
+      "structured_theory_build": {
+        "attempt": 98,
+        "case": "structured_theory_build",
+        "configuration": {},
+        "identity": "verified",
+        "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/theory/structured_compile/typesetting_manifest.json",
+        "receipt_status": "process_completed",
+        "recorded_sha256": "b6842a51b97687b5e383aeb90e899ef90ff8e9e897140b67989b33f0ba164fa9",
+        "sha256": "b6842a51b97687b5e383aeb90e899ef90ff8e9e897140b67989b33f0ba164fa9"
+      }
+    },
+    "interpretation": "Frozen-coordinate accuracy and coherence are separate from full-driver convergence, variational draws and predictive performance.",
+    "preserved_reference_commit": "f3cd08b",
+    "status": "isolated_component_comparison; not_enabled_in_production_drivers"
+  },
   "unresolved": [
     "AL V.sig/V.sigma dispatch and plug-in versus conjugate scale-factor definition",
     "exAL Delta coefficient moment coherence and extreme truncated-normal approximation",

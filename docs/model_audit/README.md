@@ -9,6 +9,11 @@ Gaussian replacement results. The dated study below describes the earlier
 Gaussian investigation; its limited quantile coverage is superseded by that
 separate quantile report.
 
+The proposed structured exAL scale/skewness update has its own
+[derivation and integration plan](quantile_structured_update.md) and
+[component findings](quantile_structured_findings.md). It is evaluated as an
+isolated candidate; the current native drivers retain their LD factor.
+
 The subsequent full-history Gaussian campaign is documented in the
 [final refit report](full_history_refit_closeout/closeout.md) and
 [integration record](full_history_refit_closeout/README.md). It replaces all

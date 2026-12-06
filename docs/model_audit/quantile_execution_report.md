@@ -11,6 +11,13 @@ prepared. They have not been replaced by this audit.** Corrected full-history
 quantile refits are recommended after the remaining mathematical choices below
 are resolved. Existing fits should be archived, not deleted.
 
+The requested structured exAL extension is documented in the
+[adaptation and staged integration plan](quantile_structured_update.md) and
+[candidate findings](quantile_structured_findings.md). It preserves a GIG scale
+conditional and computes coupled moments by skewness quadrature. Its isolated
+results are distinguished from the existing native drivers, which retain their
+LD updates. The original bounded audit is checkpointed at `f3cd08b`.
+
 The work is isolated on `audit/quantile-model-theory-20261206`, based on
 `881510de5dd2d4ec56c87555116d23fd746af494`. The publication checkout, its PDF,
 manifests and the fifteen corrected Gaussian results are protected. The original
@@ -79,6 +86,10 @@ retains the extreme-GIG baseline and corrected calculations.
    is `0.000625` versus `0.00124611` from normalized integration. Revisit this
    approximation with the moment calculation; its frequency and effect in
    attained or historical fits have not been established.
+   The structured candidate now supplies an independently checked alternative
+   for the joint scale/skewness coordinate: all seven frozen native source
+   blocks have positive coefficient Gram eigenvalues under that candidate.
+   This does not change the moment law consumed by the current native drivers.
 3. **Transfer timing and covariance interpretation.** The implemented stacked
    transition uses previous-time covariate coefficients. Some canonical notes
    use current-time coefficients with a diagonal innovation covariance, which
@@ -99,7 +110,10 @@ predictive calibration guarantee.
 
 ## Refit decision and next sequence
 
-1. Settle the AL factor definition, exAL moment evaluation and transfer convention;
+1. Settle the AL factor definition and transfer convention. For exAL, use the
+   structured coordinate as the leading candidate and complete its stated
+   factor-lifecycle, objective, save/reload and conditional-draw gates before
+   any production replacement. Then run isolated dynamic integration checks;
    update their mathematical-to-code correspondence and rerun affected small
    references. Keep these decisions separate from forecast-based tuning.
 2. Freeze corrected sources, compiler/package identities, effective per-probability
@@ -163,8 +177,8 @@ Standalone theory typesetting and selected regression tests are also recorded.
 
 ## Final recorded evidence
 
-The ledger contains 97 attempts, including intentional before-correction failures
-and retained incomplete attempts. Charged execution is 37.11 minutes: 15.44 for
+The original audit closeout contains 97 attempts, including intentional before-correction failures
+and retained incomplete attempts. Its charged execution is 37.11 minutes: 15.44 for
 components and 21.67 for integration, within the respective 45/30-minute limits.
 All attempts preserve the protected publication hashes. Final stage evidence is
 selected by latest receipt and verified against its recorded artifact hash;
@@ -191,3 +205,17 @@ early extraction, fixture, CLI and source-drift attempts remain visible and are
 superseded by identified successful replays; intentional failing baseline
 reproducers are not reclassified as successful runs. No production-size fits
 or article changes were made to reach this closeout.
+
+The subsequent structured-candidate attempts continue the same cumulative
+resource ledger without resetting its budget. Their current receipts and
+measured comparisons appear in the consolidated registers and companion
+findings. They add no native fits or publication replacement results.
+
+The combined closeout has **104 terminal attempts and 40.16 charged minutes**
+(18.49 component minutes; 21.67 integration minutes). The final preservation,
+source, evidence, budget, reproduction-plan and process checks record 27 passes
+in the external `structured_closeout_validation.json`. Both mathematical
+documents compile without undefined references or overfull boxes. The structured
+candidate's 53/17/7 passing suite rows and seven frozen-block measurements are
+reported separately from the legacy-driver checks and historical baseline
+failures. The main checkout and article remain at their original commits.

@@ -1,0 +1,233 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,longtable}
+\usepackage[hidelinks]{hyperref}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\IG}{\operatorname{IG}}
+\newcommand{\GIG}{\operatorname{GIG}}
+\newcommand{\N}{\mathcal N}
+\title{Audit-only structured exAL scale--skewness coordinate}
+\author{}
+\date{6 December 2026}
+\begin{document}
+\maketitle
+
+\section{Status and conventions}
+This companion derives an isolated candidate calculation. The three production
+monoliths continue to use their existing Laplace--Delta (LD) updates. No
+substantive fit, forecast advantage, or full-posterior accuracy follows from
+the derivation. The candidate retains a joint block
+$q(\sigma,\gamma)=q(\gamma)q(\sigma\mid\gamma)$ while preserving its
+mean-field independence from states and observation-specific latent factors.
+
+Our source variable \texttt{uts} denotes the original $v$ augmentation below.
+In the pinned Q--DESN source, \texttt{lambda} denotes our signed
+$k_\gamma=C_\gamma|\gamma|$, whereas that source's \texttt{k} denotes
+$A_\gamma/B_\gamma=1/2-p_\gamma$. Its alternative $u=B_\gamma v$
+augmentation is a different coordinate and must not be substituted by name.
+
+For one source, suppress its source index and write
+\begin{align*}
+v_n\mid\sigma&\sim\operatorname{Exp}(1/\sigma),\qquad
+s_n\sim\N^+(0,1),\\
+y_n\mid\eta_n,v_n,s_n,\sigma,\gamma
+ &\sim\N(\eta_n+A_\gamma v_n+\sigma k_\gamma s_n,
+             \sigma B_\gamma v_n).
+\end{align*}
+Here $B_\gamma>0$, $\gamma\in(L,U)$, and $A_\gamma,B_\gamma,C_\gamma$
+are the project's quantile-preserving maps. The independent scale prior is
+\[
+ \pi_\sigma(\sigma)=\frac{b_0^{a_0}}{\Gamma(a_0)}
+ \sigma^{-a_0-1}e^{-b_0/\sigma},\quad \sigma>0.
+\]
+The gamma prior $\pi_\gamma$ is the normalized source prior on $(L,U)$.
+For the existing truncated-$t$ prior with location $m$, scale $s$ and degrees
+of freedom $d$, its denominator is
+$s\{T_d((U-m)/s)-T_d((L-m)/s)\}$. Stable evaluation of this denominator is
+a separate numerical requirement.
+
+\section{Frozen factors and observation counts}
+Freeze $q(x_{0:T})\prod_nq(v_n)q(s_n)$. Define
+\[
+ \bar r_n=y_n-\E\eta_n,\qquad
+ r_n^{(2)}=y_n^2-2y_n\E\eta_n+\E\eta_n^2
+          =\bar r_n^2+\Var(\eta_n).
+\]
+For a state loading $h_n$, $\Var(\eta_n)=h_n^\top C_{t(n)}h_n$;
+the off-diagonal entries of $C_t$ matter. A squared mean residual alone is
+insufficient. Write $\bar v_n=\E v_n$, $v_n^-=\E v_n^{-1}$,
+$\bar s_n=\E s_n$ and $s_n^{(2)}=\E s_n^2$.
+
+For each source, $N$ counts its historical observations and every available
+forecast-member lead. A member observation retains its own latent factors
+and the state mean/variance for its lead. State pseudo-observation compression
+does not reduce $N$ or replace these sufficient statistics. All native
+weights are one. In the candidate statistics, optional nonunit weights
+power both the Gaussian and $v$-prior contributions for each observation,
+with weighted sums and $N=\sum_nw_n$. Weighting only the Gaussian
+likelihood while leaving the $v$ prior unchanged is a different kernel.
+
+\section{Expected complete log joint}
+The Gaussian normalization supplies $-N\log\sigma/2$ and the exponential
+latent prior supplies $-N\log\sigma$. With $\alpha=a_0+3N/2$, let
+\begin{align*}
+\beta_\gamma&=b_0+\sum_n\bar v_n+
+ \frac{\sum_n r_n^{(2)}v_n^- -2A_\gamma\sum_n\bar r_n
+                       +A_\gamma^2\sum_n\bar v_n}{2B_\gamma},\\
+\delta_\gamma&=\frac{k_\gamma^2}{2B_\gamma}
+                 \sum_n s_n^{(2)}v_n^-,\\
+h_\gamma&=\frac{k_\gamma}{B_\gamma}
+ \left(\sum_n\bar r_n\bar s_n v_n^- -A_\gamma\sum_n\bar s_n\right),\\
+c_\gamma&=\log\pi_\gamma(\gamma)-\frac N2\log B_\gamma+h_\gamma.
+\end{align*}
+The divisor $B_\gamma$ in $\delta_\gamma$ is essential. Coherent frozen
+moments give $\beta_\gamma>0$ and $\delta_\gamma\ge0$ under a proper
+scale prior. Up to constants independent of $(\sigma,\gamma)$, the expected
+complete log joint is
+\[
+ \ell(\sigma,\gamma)=c_\gamma-(\alpha+1)\log\sigma
+                  -\beta_\gamma/\sigma-\delta_\gamma\sigma.
+\]
+In particular the scale-prior constant $a_0\log b_0-\log\Gamma(a_0)$
+may be omitted for this coordinate's normalization, but must be restored
+when its normalized prior contribution or an absolute ELBO is reported.
+Frozen likelihood constants also need consistent accounting.
+
+\section{Analytic scale elimination and gamma normalization}
+Set $\nu=-\alpha$, $\chi_\gamma=2\beta_\gamma$ and
+$\psi_\gamma=2\delta_\gamma$. Then
+\[
+ q^*(\sigma,\gamma)\propto e^{c_\gamma}\sigma^{\nu-1}
+  \exp\{-\tfrac12(\chi_\gamma/\sigma+\psi_\gamma\sigma)\}.
+\]
+The native-scale integral is
+\[
+ Z_\sigma(\gamma)=
+ \begin{cases}
+ 2(\chi_\gamma/\psi_\gamma)^{\nu/2}
+ K_\nu(\sqrt{\chi_\gamma\psi_\gamma}),&\psi_\gamma>0,\\
+ \Gamma(-\nu)(\chi_\gamma/2)^\nu,&\psi_\gamma=0,\ \nu<0.
+ \end{cases}
+\]
+For the declared factor support $S_q$, split at zero and compute
+\[
+ Z=\int_{S_q}e^{c_\gamma}Z_\sigma(\gamma)\,d\gamma,\qquad
+ q(\gamma)=\frac{e^{c_\gamma}Z_\sigma(\gamma)}Z,\qquad
+ q(\sigma\mid\gamma)=\GIG(\nu,\chi_\gamma,\psi_\gamma).
+\]
+Discarding $Z_\sigma(\gamma)$ from the gamma weights changes the target.
+This is the optimal frozen joint coordinate subject to $S_q$, before
+numerical integration error; it is not the complete posterior.
+
+The conditional power moments are $M_a(\gamma)=
+Z_\sigma(\nu+a,\chi_\gamma,\psi_\gamma)/
+Z_\sigma(\nu,\chi_\gamma,\psi_\gamma)$. For $\psi>0$ this equals
+$(\chi/\psi)^{a/2}K_{\nu+a}(\sqrt{\chi\psi})/K_\nu(\sqrt{\chi\psi})$.
+At $\psi=0$ it is
+$(\chi/2)^a\Gamma(-\nu-a)/\Gamma(-\nu)$, provided $a<-\nu$.
+Also $M_{\log}(\gamma)=\partial_\nu\log Z_\sigma$, holding
+$\chi,\psi$ fixed. Thus at gamma zero the conditional scale factor is
+$\IG(\alpha,\beta_0)$, with mean $\beta_0/(\alpha-1)$ when
+$\alpha>1$ and inverse mean $\alpha/\beta_0$.
+
+The proper AL submodel fixes gamma at zero and omits its unused $s$ factor.
+It has an IG scale factor, not a continuous gamma entropy or the old LD
+seed/lognormal draw law. A continuous exAL prior density evaluated at zero
+is not the log prior mass of that AL submodel. Requested IG moments must
+exist; for example a second scale moment requires $\alpha>2$.
+
+\section{Coupled moments, entropy and consumers}
+Every needed mixed moment uses the same normalized positive gamma weights:
+\[
+ \E\{f(\gamma)\sigma^a\}=\int_{S_q}q(\gamma)f(\gamma)M_a(\gamma)\,d\gamma.
+\]
+The six coefficients consumed by state and latent updates are
+\[
+ a=\E\frac1{\sigma B},\quad b=\E\frac A{\sigma B},\quad
+ c=\E\frac{A^2}{\sigma B},\quad d=\E\frac kB,\quad
+ e=\E\frac{Ak}B,\quad f=\E\frac{\sigma k^2}B.
+\]
+Products of separately averaged scale and shape functions are generally
+different. Common positive weights and coherent conditional moments imply
+$\E\sigma\E\sigma^{-1}\ge1$ and
+$\left(\begin{smallmatrix}a&b&d\\b&c&e\\d&e&f\end{smallmatrix}\right)
+\succeq0$, subject to numerical error. Further required outputs include
+$\E\sigma$, $\E\sigma^{-1}$, $\E\gamma$, $\E\log\sigma$,
+$\E\log(\sigma B)$ and normalized expected prior log densities.
+
+With all entropies in nats,
+\begin{align*}
+ H(\sigma\mid\gamma)&=\log Z_\sigma-(\nu-1)M_{\log}
+                   +\tfrac12(\chi M_{-1}+\psi M_1),\\
+ H(\sigma,\gamma)&=H(\gamma)+\E_\gamma H(\sigma\mid\gamma)\\
+ &=\log Z-\E c_\gamma-(\nu-1)\E\log\sigma
+          +\tfrac12\E(\chi_\gamma/\sigma+\psi_\gamma\sigma).
+\end{align*}
+The frozen-coordinate identity $\E\ell+H=\log Z$ is a useful accounting
+check when exactly the same omitted constants are used on both sides.
+It is not an ELBO for the full changing-state, plug-in-evolution algorithm.
+Gaussian LD entropy and covariance-based lognormal draws do not describe
+this factor. Approximate structured draws select gamma from its numerical
+representation and then draw the conditional GIG scale; their discretization
+and sampling errors need separate checks.
+
+\section{Support and changes of variables}
+The existing U LD transform uses contracted bounds $(LL,UU)$ inside the
+native $(L,U)$, while its truncated-$t$ prior is normalized on $(L,U)$.
+An initial same-support comparison uses $S_q=(LL,UU)$ with that original
+prior unchanged. Full-native-support structured results use a larger
+variational family and must be labeled separately. Renormalizing the prior
+on $(LL,UU)$ changes a model constant; it is not required to normalize $q$.
+M uses native $(L,U)$.
+
+Native gamma quadrature requires no transformation Jacobian. If
+$\gamma=T(\xi)$ is used for integration, include $\log|T'(\xi)|$ once.
+For bounded logit $T=L+(U-L)\operatorname{logit}^{-1}\xi$, this is
+$\log(U-L)+\log p_\xi+\log(1-p_\xi)$. For U's ideal map
+$T=LL+(UU-LL)e^{-e^\xi}$ it is
+$\log(UU-LL)+\xi-e^\xi$. A direct two-dimensional reference in
+$u=\log\sigma$ additionally includes $u$. Native-scale GIG entropy
+already accounts for the scale measure, so it must not receive that scale
+Jacobian again. Clipping maps may introduce atoms and cannot be treated
+silently as ideal bijections.
+
+\section{Independent references and numerical limits}
+The existing \texttt{qm3\_frozen\_stats},
+\texttt{qm3\_gig\_log\_normalizer} and
+\texttt{qm3\_collapsed\_reference} already implement this kernel,
+scale elimination and three marginal summaries. They do not yet expose
+the complete consumer moment vector, joint entropy or a candidate draw law.
+Their moderate-fixture agreement is not a large-history stability result.
+
+The scale order here is $\nu=-(a_0+3N/2)$, not the latent-$v$ order $1/2$.
+The recently corrected half-order E1 identity therefore cannot evaluate
+the structured scale factor. Exponentially scaled Bessel functions remove
+argument-related exponential underflow but can still overflow at large order.
+Require independently normalized, concentration-scaled log-sigma quadrature
+and near-zero-gamma IG-limit checks. For $\alpha=-\nu>0$,
+$\beta=\chi/2$ and $\delta=\psi/2$, another independent identity is
+\[
+ Z_\sigma=\Gamma(\alpha)\beta^{-\alpha}
+       \E_{S\sim\IG(\alpha,\beta)}e^{-\delta S}.
+\]
+Small positive $\psi$ remains a GIG target; treating it as IG is a numerical
+approximation requiring an error assessment, not an exact boundary identity.
+Gamma quadrature must test both branches, endpoint concentration, node/panel
+refinement, and stability of every consumed moment and entropy, not only mass.
+References must not silently delete invalid nodes and renormalize the rest.
+
+\section{Pinned primary sources}
+The matching original-$v$ derivation is
+\href{https://github.com/AntonioAPDL/Article-Q-DESN---Version-2/blob/ce54c280153723f97a2ad46dce33cedefbd8a505/qdesn-supplement.tex#L417-L497}{Q--DESN supplement, commit ce54c280},
+with expanded entropy/objective qualifications in
+\href{https://github.com/AntonioAPDL/Article-Q-DESN---Version-2/blob/1b249255018715dd3bdc3c95389c80702d26c8c9/qdesn-supplement.tex#L657-L787}{commit 1b249255}.
+The corresponding implementation is
+\href{https://github.com/AntonioAPDL/Article-Q-DESN---Version-2/blob/ce54c280153723f97a2ad46dce33cedefbd8a505/application/R/joint_exqdesn_exact_structured_inference.R#L874-L1185}{the article structured-v branch}.
+The shared package calculation is
+\href{https://github.com/AntonioAPDL/exdqlm/blob/e51045a4324901cced27ca2aaa22569afbc8e0e6/R/exal_sigmagam_structured.R}{exdqlm commit e51045a}.
+Their quadrature and limiting approximations differ. The
+\href{https://github.com/AntonioAPDL/Article-Q-DESN---Version-2/blob/ce54c280153723f97a2ad46dce33cedefbd8a505/docs/implementation_notes/pricefm_stage_r65_early_stop_r66_corrected_structured_exal_vb_20260829.md#L56-L103}{documented overwrite defect}
+requires explicit proof that structured moments, entropy and draws reach
+consumers. It is not enough to calculate them in an unused helper.
+\end{document}

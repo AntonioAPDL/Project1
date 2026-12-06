@@ -108,6 +108,16 @@ def commands(runtime):
         jobs.append(entry(case,out/"evidence.json",rscript("run_quantile_audit_integration.R","drop",family,"fit",r/"synthetic_inputs",out,p,r/f"policy_contracts/extra_environments/{key}.json"),"B",240))
     out=r/"post_checks/post28_keep_exal"
     jobs.append(entry("post28_keep_exal",out/"post_summary.json",rscript("run_quantile_audit_post.R","--repo-root",w,"--output-dir",out,"--fixture-dir",r/"synthetic_inputs_28day","--route","keep","--family","exal","--mode","independent_fixture"),"B",210))
+    # The structured candidate is tested after the legacy witnesses have been
+    # preserved. It never changes their driver selector or launches extra fits.
+    for suite in ("basic","stress","quadrature","attained"):
+        out=r/("structured_"+suite)
+        jobs.append(entry("structured_"+suite,out/("structured_"+suite+"_summary.json"),
+            rscript("run_quantile_audit_structured.R","--repo-root",w,"--output-dir",out,
+                    "--suite",suite,"--runtime",r),seconds=180 if suite in ("basic","stress") else 300))
+    jobs.append(entry("structured_theory_build",r/"theory/structured_compile/typesetting_manifest.json",
+        [sys.executable,"scripts/compile_quantile_audit_theory.py","docs/model_audit/quantile_structured_update.tex",
+         str(r/"theory/structured_compile")],seconds=90))
     return jobs
 
 
