@@ -98,7 +98,9 @@ for (case in cases) {
       context = paste0("mc.", case$run_id))
     log_draws <- generated$predictive_log1p
     stopifnot(identical(dim(log_draws), c(as.integer(n_draws), 28L)), all(is.finite(log_draws)))
-    raw_draws <- pmax(expm1(log_draws), 0)
+    # Match the article's declared inverse transformation exactly. Truncation
+    # would change the fitted predictive distribution and its discharge score.
+    raw_draws <- expm1(log_draws)
     log_scores <- mc_scores(y_log, log_draws, paste0(case$run_id, ".log1p"))
     raw_scores <- mc_scores(y_raw, raw_draws, paste0(case$run_id, ".cms"))
     summary <- rbind(transform(log_scores$summary, score_scale = "log1p_cms"),
@@ -181,7 +183,7 @@ result <- list(completed = successful == length(cases), checked_cases = length(r
   definitions = list(production_quantile_grid = "2/m times sum of check losses at sorted draws and tau=k/(m+1)",
     empirical_distribution = "mean absolute observation error minus half the exact empirical pairwise absolute difference",
     seven_quantile_grid = "2/7 times sum of check losses at type-7 quantiles .05,.2,.35,.5,.65,.8,.95; additional diagnostic",
-    raw_cms_transform = "max(expm1(draw on log1p scale),0)", sample_dependence = "marginal_per_lead",
+    raw_cms_transform = "expm1(draw on log1p scale)", sample_dependence = "marginal_per_lead",
     escalation = "16384 independent draws if any 4096-versus-8192 production or empirical mean CRPS changes by more than one percent",
     limitations = "A two-stream sensitivity comparison is descriptive and is not a Monte Carlo confidence interval."),
   publication_changed = FALSE, parameter_fitting_performed = FALSE)
