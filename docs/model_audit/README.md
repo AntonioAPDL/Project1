@@ -1,5 +1,14 @@
 # Model theory and implementation audit
 
+The subsequent full-history Gaussian campaign is documented in the
+[final refit report](full_history_refit_closeout/closeout.md) and
+[integration record](full_history_refit_closeout/README.md). It replaces all
+fifteen Gaussian publication fits, retaining all thirty quantile results.
+The dated bounded-study reports below preserve their original scope and
+decisions; statements there about pending Gaussian refits describe that earlier
+stage. The [current-authority guide](current_authority_wiring.md) explains how
+workflow reports use the verified replacement set.
+
 This audit implements the staged investigation agreed on 2026-12-05. It concerns
 the nine N/AL/exAL × U-T1/M-T0/M-T1 variants, with Gaussian implementations first.
 The article, its tables, figures and reported numerical results are preserved.

@@ -1,6 +1,71 @@
 {
   "schema_version": 1,
-  "active": false,
+  "active": true,
   "kind": "gaussian_correctness_refit",
-  "note": "Activate only after all fifteen corrected fits, independent checks, retained archives and the article authority have been reviewed."
+  "activated_at": "2026-12-06T11:48:57.695826+00:00",
+  "article_root": "/data/muscat_data/jaguir26/project1_ucsc_phd/Evironmetrics----Corrected-3",
+  "campaign_root": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/multimodel_v8_he2_gaussian_correctness_refit_20261205_r01",
+  "publication_manifest": "/data/muscat_data/jaguir26/project1_ucsc_phd/Evironmetrics----Corrected-3/artifacts/gaussian_refit_revision/publication_manifest.csv",
+  "manifest_sha256": "3887bd70d2caea5ca6b5effccb6a826d471dcea427a7fd06bec3c8dbf5f7d633",
+  "article_offline_check": {
+    "command": [
+      "/home/jaguir26/python39/bin/python3",
+      "/data/muscat_data/jaguir26/project1_ucsc_phd/Evironmetrics----Corrected-3/scripts/promote_gaussian_refits.py",
+      "--article-root",
+      "/data/muscat_data/jaguir26/project1_ucsc_phd/Evironmetrics----Corrected-3",
+      "--check"
+    ],
+    "script_path": "/data/muscat_data/jaguir26/project1_ucsc_phd/Evironmetrics----Corrected-3/scripts/promote_gaussian_refits.py",
+    "script_sha256": "b60e03773eccb336a0a4ca662357e3fd6112a80ca58ea6a2aad9d309f4d39615",
+    "returncode": 0,
+    "checked_at": "2026-12-06T11:48:57.695761+00:00",
+    "stdout_sha256": "c941368109f9d2c89cad7c842b5a93531bde1296117c93bdde94762541b92202",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "proofs": {
+    "campaign": {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/multimodel_v8_he2_gaussian_correctness_refit_20261205_r01/control/campaign.json",
+      "sha256": "943f850ea3cf3ffbbe682c45b5ea8f3a5994f82d7b9d00bbb7294191c11e438c"
+    },
+    "source_freeze": {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/multimodel_v8_he2_gaussian_correctness_refit_20261205_r01/control/source_freeze.json",
+      "sha256": "66fc3530729d37b801d3e415b4aab761519e845cc082015fddfef456b8c65c9c"
+    },
+    "campaign_status": {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/multimodel_v8_he2_gaussian_correctness_refit_20261205_r01/control/status.json",
+      "sha256": "e02f3aaf9a85bf5b7af81527836e81b6dc6393e0b806b09fdbdcf194053e59e5"
+    },
+    "input_equivalence": {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/multimodel_v8_he2_gaussian_correctness_refit_20261205_r01/control/input_equivalence.json",
+      "sha256": "5a8c436be8fbd48edd68d063f3b1ec2509dcf22c21779c61f2ba9e80ebcfdb76"
+    },
+    "monte_carlo": {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/multimodel_v8_he2_gaussian_correctness_refit_20261205_r01/control/mc/all_accepted.actual_cache.json",
+      "sha256": "6fba62bdd5e14ed97fb5c57d9d1b50e597a2a834eb5cd65e4059c6e54e816187"
+    },
+    "monte_carlo_status": {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/multimodel_v8_he2_gaussian_correctness_refit_20261205_r01/control/mc/followup_status.json",
+      "sha256": "e96a4880bd43332bd2132fc4f8f1aba163c6b9b9a181caaca47e3f7763977072"
+    },
+    "portable_status": {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/multimodel_v8_he2_gaussian_correctness_refit_20261205_r01/control/portable_forecasts/status.json",
+      "sha256": "843df5c9c09fac828203ffeeada7da2d89724de14a3c7b0a50067dc891579378"
+    },
+    "fit_archive": {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gaussian_full_fit_archives/gaussian_correctness_refit_20261205_r01/archive_manifest.json",
+      "sha256": "9674f2c6ce0a656127a99cdfb269b02e33e326f390f750937164327e95032c98"
+    },
+    "article_pointer": {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd/Evironmetrics----Corrected-3/config/publication_authority.json",
+      "sha256": "7e96f19f1ce911e24af02b5190cd7c758cac946c71d4d359464d2969ff4bb383"
+    },
+    "article_sources": {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd/Evironmetrics----Corrected-3/artifacts/gaussian_refit_revision/source_manifest.json",
+      "sha256": "6b804c7277753e8afe5be2a76edda8014220b479d9737ffe7f813fbd13d2033e"
+    },
+    "article_bundle": {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd/Evironmetrics----Corrected-3/artifacts/gaussian_refit_revision/manifest.json",
+      "sha256": "72cb0b0761a62106d4bb7d4bd1ec8f660e03736fd0cfc53f519f926bf4122428"
+    }
+  }
 }

@@ -1,0 +1,18 @@
+{
+  "passed": true,
+  "independent_of_table_generator_render_functions": true,
+  "decimal_full_precision_extrema_and_five_decimal_rounding": true,
+  "tables_verified": [
+    "main_aggregate.tex",
+    "si_exact_score_sensitivity.tex",
+    "si_discharge_score.tex",
+    "si_origin_crps.tex",
+    "main_calibration.tex",
+    "si_origin_coverage.tex"
+  ],
+  "gaussian_authority_replacements": 15,
+  "quantile_authority_rows_exactly_preserved": 30,
+  "submitted_figures_exactly_preserved": 7,
+  "coverage_counts_verified": true,
+  "coverage_and_width_not_misclassified_as_scores": true
+}

@@ -1,5 +1,13 @@
 # Full-history Gaussian refit execution
 
+All fifteen full-history Gaussian fits have completed. The
+[final report](full_history_refit_closeout/closeout.md) records each fit's
+acceptance, cost, predictive checks and comparison with its predecessor.
+The [integration record](full_history_refit_closeout/README.md) identifies the
+reviewed article, active authority and completed stages. The instructions below
+document execution of the preserved campaign; its existing outputs must not be
+overwritten for a new experiment.
+
 The campaign replaces the fifteen Gaussian fits only after their corrected
 implementations and exports pass the stated checks. Existing fits, quantile
 results and the article authority remain preserved. The campaign's candidate
@@ -66,7 +74,9 @@ this supervisor are stopped on its interruption or timeout.
 
 The source commit, relevant source files, plotting configuration, generated
 configurations, source inputs, truth and prerequisite evidence are pinned.
-Changes prevent further launches. An exclusive lock prevents two supervisors
+Changes prevent further launches. The final fitting source is commit
+`0c3f883e9e7955610ef871202832005aa40242c7`; its isolated checkout remains
+unchanged. An exclusive lock prevents two supervisors
 from controlling this campaign simultaneously. Accepted runs can be skipped
 only while their retained fit, predictive cache and acceptance hashes agree.
 An existing incomplete run is retained and requires diagnosis before another

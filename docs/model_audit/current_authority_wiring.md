@@ -7,8 +7,9 @@ fits. The new current-authority accessor provides a separate, explicit path whil
 preserving historical records and all thirty quantile rows.
 
 The pointer [`config/he2_current_authority.json`](../../config/he2_current_authority.json)
-is inactive until the full fifteen-case campaign, article import and final review
-are complete. An active but invalid pointer raises an error; readers never silently
+identifies the completed fifteen-case campaign and reviewed article. The
+[integration record](full_history_refit_closeout/README.md) records its activation
+and final checks. An active but invalid pointer raises an error; readers never silently
 fall back to the superseded Gaussian results.
 
 Activation requires all fifteen accepted fits, constructor equivalence, exact
@@ -23,20 +24,23 @@ predictive caches, while checking the existence and sizes of the retained full
 fits. Activation and `--deep` also hash every full fit and its archive copy. This
 avoids reading several GiB of fitted objects on every ordinary manifest lookup.
 
-After completion, article promotion and review, merge this inactive wiring into
-the permanent workflow checkout. Activate there, using the permanent article
-checkout rather than the temporary staging worktree:
+The prepared wiring was merged into the permanent workflow checkout. Activation
+uses the reviewed permanent article checkout rather than the temporary staging
+worktree. The following sequence documents activation and report regeneration:
 
 ```bash
 python3 scripts/current_publication_authority.py --activate \
   --article-root /data/muscat_data/jaguir26/project1_ucsc_phd/Evironmetrics----Corrected-3 \
   --campaign-root /data/muscat_data/jaguir26/project1_ucsc_phd_runtime/multimodel_v8_he2_gaussian_correctness_refit_20261205_r01 \
   --archive-manifest /data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gaussian_full_fit_archives/gaussian_correctness_refit_20261205_r01/archive_manifest.json
-python3 scripts/current_publication_authority.py --deep
 python3 scripts/build_he2_bayesian_publication_manifest.py
 python3 scripts/build_he2_crps_table_readiness_audit.py
 python3 scripts/build_publication_replay_matrix.py
 ```
+
+Activation already performs deep verification of every original full fit and
+archive copy. `python3 scripts/current_publication_authority.py --deep` repeats
+that verification for a later audit; it need not immediately repeat activation.
 
 The workflow manifest builder then copies the verified authority into its current
 report location. Before replacing older report files it archives their exact
@@ -76,8 +80,9 @@ The final closeout generator also verifies the captured inventory of 1,625 files
 across the fifteen previous Gaussian runs, checking exact file membership, sizes
 and SHA-256 hashes. It checks retained previous article snapshots separately from
 the revised active article text. This preservation check runs at final closeout;
-updating the archived generator source does not perform the historical hash pass
-or generate a final report.
+updating the archived generator source alone does not perform the historical hash
+pass. The completed pass is recorded in the
+[final report](full_history_refit_closeout/closeout.md).
 
 The self-contained authority tests exercise complete fifteen-case evidence,
 preserved quantile values, source and configuration identity, missing cases,
@@ -107,6 +112,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 -m pytest \
   tests/python/test_he2_crps_table_readiness_audit.py -q -p no:cacheprovider
 ```
 
-The wiring change is prepared in a separate worktree and must not be merged into
-the source checkout used by the running campaign. Its source freeze remains
-unchanged until every fitting and source-dependent consumer process has finished.
+The wiring was prepared separately from the frozen fitting checkout. That
+checkout remains at its original commit; integration into the permanent workflow
+checkout does not alter the fitting-source evidence.

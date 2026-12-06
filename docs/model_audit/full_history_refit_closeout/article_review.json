@@ -1,0 +1,34 @@
+{
+  "passed": true,
+  "material_scientific_or_table_issues": [],
+  "final_single_suite_receipt": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/multimodel_v8_he2_gaussian_correctness_refit_20261205_r01/control/article_followup/root_review/final_tests_receipt.json",
+  "final_tests_run": 180,
+  "independent_table_and_authority_receipt": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/multimodel_v8_he2_gaussian_correctness_refit_20261205_r01/control/article_followup/root_review/independent_table_and_authority_audit.json",
+  "final_build_summary": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/multimodel_v8_he2_gaussian_correctness_refit_20261205_r01/control/article_followup/build/package_build_summary.json",
+  "final_pdf": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/multimodel_v8_he2_gaussian_correctness_refit_20261205_r01/control/article_followup/build/main/main.pdf",
+  "final_pdf_sha256": "a6cbae25e70e33c381c79d3ab9f16689000670135afab645b1faa31a89b81b04",
+  "final_pages": 31,
+  "initial_build_preserved": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/multimodel_v8_he2_gaussian_correctness_refit_20261205_r01/control/article_followup/build_before_aggregate_claim",
+  "parallel_build_preserved": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/multimodel_v8_he2_gaussian_correctness_refit_20261205_r01/control/article_followup/build_after_claim_before_sequential_compile",
+  "sequential_compile_after_final_suite": true,
+  "source_hashes_match_final_tests_and_build": true,
+  "gaussian_replacements": 15,
+  "quantile_authority_rows_exactly_preserved": 30,
+  "submitted_figures_exactly_preserved": 7,
+  "main_claim_lines": [
+    183,
+    239,
+    278,
+    307,
+    311,
+    315,
+    353
+  ],
+  "all_six_dependent_tables_verified": true,
+  "unchanged_template_warnings": {
+    "overfull_horizontal_boxes": 1,
+    "overfull_vertical_boxes": 1
+  },
+  "staging_edits_complete": true,
+  "main_or_remote_changed": false
+}

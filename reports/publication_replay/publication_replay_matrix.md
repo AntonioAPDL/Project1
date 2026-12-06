@@ -15,19 +15,23 @@ to explicit run roots, compare bundles, score files, and output contracts.
 
 | Campaign lineage | Rows |
 |---|---:|
-| `exalm_t1_discount_grid_exact_20260424:set09_override` | 1 |
-| `featurecov_cf1_eps_sweep_20260416` | 19 |
-| `ndlm_featurecov_rerun_postfix_20260421` | 15 |
-| `univar_featurecov_he2_rerun_20260422` | 10 |
+| `dqlm_multivar_al_drop_p5_production_20260606:canonical_bundle_promoted` | 3 |
+| `dqlm_multivar_al_keep_from_exal_winners_20260602:canonical_bundle_promoted` | 4 |
+| `exdqlm_multivar_drop_current_relaunch_q50repair_20260602:canonical_bundle_promoted` | 1 |
+| `exdqlm_multivar_keep_canonical_grid_20260524:authoritative_winner` | 2 |
+| `exdqlm_multivar_keep_partial_authority_refresh_20260623:clean_replay` | 3 |
+| `gaussian_correctness_refit_20261205:corrected_implementation_retained_fits` | 15 |
+| `he2_table1_targeted_repair_20260612:canonical_bundle_targeted_repair` | 7 |
+| `he2_univar_al_exal_scale_repair_20260629:log1p_scale_repair` | 10 |
 
 ## Representative rows
 
 | Cutoff | Label | Campaign lineage | Replay environment recommendation |
 |---|---|---|---|
-| 01/23/2021 | `N-M-T1` | `ndlm_featurecov_rerun_postfix_20260421` | Use publication campaign artifacts first; recreate native campaign runtime before fresh reruns |
-| 01/23/2021 | `exAL-U-T1` | `univar_featurecov_he2_rerun_20260422` | Use publication campaign artifacts first; recreate native campaign runtime before fresh reruns |
-| 01/23/2021 | `exAL-M-T1` | `featurecov_cf1_eps_sweep_20260416` | Use publication campaign artifacts first; recreate native campaign runtime before fresh reruns |
-| 12/25/2022 | `exAL-M-T1` | `exalm_t1_discount_grid_exact_20260424:set09_override` | Use exact-input lineage plus authoritative R 4.4 replay for fit-sensitive checks |
+| 01/23/2021 | `N-M-T1` | `gaussian_correctness_refit_20261205:corrected_implementation_retained_fits` | Use the corrected source record, retained full fit and verified portable marginal forecast distribution |
+| 01/23/2021 | `exAL-U-T1` | `he2_univar_al_exal_scale_repair_20260629:log1p_scale_repair` | Use publication campaign artifacts first; recreate native campaign runtime before fresh reruns |
+| 01/23/2021 | `exAL-M-T1` | `exdqlm_multivar_keep_canonical_grid_20260524:authoritative_winner` | Use publication campaign artifacts first; recreate native campaign runtime before fresh reruns |
+| 12/25/2022 | `exAL-M-T1` | `exdqlm_multivar_keep_partial_authority_refresh_20260623:clean_replay` | Use exact-input lineage plus authoritative R 4.4 replay for fit-sensitive checks |
 
 ## Important note
 

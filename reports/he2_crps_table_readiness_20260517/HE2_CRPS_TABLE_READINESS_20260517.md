@@ -1,4 +1,4 @@
-# HE2 CRPS Table Readiness Audit (2026-06-08)
+# HE2 CRPS Table Readiness Audit
 
 ## Decision
 
@@ -6,14 +6,15 @@ The revised-doc CRPS benchmark table should now be refreshed from the current wo
 
 ## Why
 
-- All 45 Bayesian table cells are canonical-bundle promoted.
-- The three NDLM families now resolve to the June 7 promotion root and the same `20260510` shared-input bundle contract.
+- All 45 Bayesian table cells have verified publication authority.
+- Fifteen Gaussian cells resolve to the corrected full-history campaign, with retained full fits and verified archive copies; thirty quantile cells remain unchanged.
+- Active article CSV: `/data/muscat_data/jaguir26/project1_ucsc_phd/Evironmetrics----Corrected-3/artifacts/gaussian_refit_revision/publication_manifest.csv`.
 - The publication parity gate reports 45 promoted rows, 0 pending rows, and `final_9_model_benchmark_ready = true`.
 
 ## Current Benchmark Source
 
-- Bayesian source: `artifacts/he2_publication_freeze/he2_bayesian_publication_manifest.csv`
-- Note: Generated from the frozen HE2 publication manifest plus the raw-baseline rows in the five authoritative exAL-M-T1 CRPS summaries. All nine Bayesian benchmark families are promoted onto the canonical 20260510 input-bundle contract; this is the final CRPS table source for the current publication snapshot.
+- Bayesian source: `/data/muscat_data/jaguir26/project1_ucsc_phd/Evironmetrics----Corrected-3/artifacts/gaussian_refit_revision/publication_manifest.csv`
+- Note: Verified current 45-row authority: fifteen corrected Gaussian fits and thirty unchanged quantile rows; full Gaussian fits remain retained.
 
 ## Family Gates
 

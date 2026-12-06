@@ -1,0 +1,87 @@
+{
+  "passed": true,
+  "checks": [
+    {
+      "name": "01-activate",
+      "command": [
+        "python3",
+        "scripts/current_publication_authority.py",
+        "--activate",
+        "--article-root",
+        "/data/muscat_data/jaguir26/project1_ucsc_phd/Evironmetrics----Corrected-3",
+        "--campaign-root",
+        "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/multimodel_v8_he2_gaussian_correctness_refit_20261205_r01",
+        "--archive-manifest",
+        "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gaussian_full_fit_archives/gaussian_correctness_refit_20261205_r01/archive_manifest.json"
+      ],
+      "returncode": 0,
+      "elapsed_seconds": 40.55808986350894,
+      "log": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/multimodel_v8_he2_gaussian_correctness_refit_20261205_r01/control/final_integration/01-activate.log",
+      "sha256": "500859da770d3dcf380332b0097b39e1b0c007e03d644adccd95eda4fde4d260"
+    },
+    {
+      "name": "02-manifest",
+      "command": [
+        "python3",
+        "scripts/build_he2_bayesian_publication_manifest.py"
+      ],
+      "returncode": 0,
+      "elapsed_seconds": 22.110965490341187,
+      "log": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/multimodel_v8_he2_gaussian_correctness_refit_20261205_r01/control/final_integration/02-manifest.log",
+      "sha256": "3ac673a323fed70a22142789beaf3d0689031511e7f9a1fe3abbcc444dd826a4"
+    },
+    {
+      "name": "03-replay",
+      "command": [
+        "python3",
+        "scripts/build_publication_replay_matrix.py"
+      ],
+      "returncode": 0,
+      "elapsed_seconds": 0.8704059608280659,
+      "log": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/multimodel_v8_he2_gaussian_correctness_refit_20261205_r01/control/final_integration/03-replay.log",
+      "sha256": "2bad65cb5f2482d52412a93d4ae7b7b04bce763c3124388e057b244df2d8da5c"
+    },
+    {
+      "name": "04-readiness",
+      "command": [
+        "python3",
+        "scripts/build_he2_crps_table_readiness_audit.py"
+      ],
+      "returncode": 0,
+      "elapsed_seconds": 0.6685207672417164,
+      "log": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/multimodel_v8_he2_gaussian_correctness_refit_20261205_r01/control/final_integration/04-readiness.log",
+      "sha256": "c74241a6fcfd7dceba6f2eaf0e9a24845c7caf27e01d14f954c24a8b5807b731"
+    },
+    {
+      "name": "05-tests",
+      "command": [
+        "python3",
+        "-m",
+        "pytest",
+        "tests/python/test_current_publication_authority.py",
+        "tests/python/test_he2_publication_relaunch_lib.py",
+        "tests/python/test_he2_crps_table_readiness_audit.py",
+        "-q",
+        "-p",
+        "no:cacheprovider"
+      ],
+      "returncode": 0,
+      "elapsed_seconds": 5.892487455159426,
+      "log": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/multimodel_v8_he2_gaussian_correctness_refit_20261205_r01/control/final_integration/05-tests.log",
+      "sha256": "9e197180e35b5a42964f2c32887fd0460ca0ad71505681a6d936701ada681fa1"
+    },
+    {
+      "name": "06-support",
+      "command": [
+        "python3",
+        "scripts/archive_gaussian_refit_support.py",
+        "--check"
+      ],
+      "returncode": 0,
+      "elapsed_seconds": 0.06700503081083298,
+      "log": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/multimodel_v8_he2_gaussian_correctness_refit_20261205_r01/control/final_integration/06-support.log",
+      "sha256": "eb034dba34dfb710dd525798d238afcd14787142ab37d72499f0ad3a4ac7e62a"
+    }
+  ],
+  "updated_utc": "2026-12-06T11:50:02.547093+00:00"
+}
