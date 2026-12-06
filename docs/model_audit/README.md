@@ -5,11 +5,30 @@ the nine N/AL/exAL × U-T1/M-T0/M-T1 variants, with Gaussian implementations fir
 The article, its tables, figures and reported numerical results are preserved.
 Diagnostic results are not publication replacements.
 
+The completed study passed **659 assertions across 12 test files** and all
+**35 recorded commands**. It includes five paired Gaussian simulations
+(15 baseline fits), two sensitivity fits, three real-data subset fits and the
+terminal historical filter. Both multivariate subset fits converged, with
+returned-factor residuals below 9e-8. The univariate model uses conjugate
+normal–inverse-gamma filtering; the multivariate models use variational inference.
+The six AL/exAL variants have theory/source mappings and targeted component
+checks, rather than complete new fits.
+
+The [execution report](execution_summary.md) gives the findings, results and
+required next fits. All three Gaussian variants need replacement fits before
+their corrected results can replace publication results. AL/exAL replacement
+decisions depend on the affected route. Full dynamic posterior accuracy remains
+a further validation question. The article's source, PDF and result manifest
+retain their original hashes.
+
 ## Evidence and specifications
 
 - [Gaussian derivations](gaussian_theory.tex): common-scale conjugate univariate
   inference, Student-t prediction, fixed-sequence multivariate CAVI and its
   relationship to adaptive discount covariances.
+  The [compiled PDF](/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/model_audit_20261205_r03/theory/compile/gaussian_theory.pdf)
+  has a clean two-pass build; its source/PDF hashes and final logs are recorded in
+  [the typesetting manifest](/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/model_audit_20261205_r03/theory/compile/typesetting_manifest.json).
 - [All-nine model and equation map](theory_and_code_map.md).
 - [Gaussian core findings](core_findings.md): mathematical reference calculations,
   active likelihood and covariance updates, and source-level corrections.

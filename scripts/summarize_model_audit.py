@@ -617,6 +617,7 @@ def render(data):
         f"have matching completed evidence. Planned repetitions: {cfg.get('simulation_repetitions', 'not recorded')}; "
         f"history length: {cfg.get('simulation_length', 'not recorded')}. Discounts are controlled settings, not guarantees.\n",
         "The table averages paired series equally; SD is between simulated series. Sensitivity cases are excluded. "
+        "N-U-T1 uses conjugate filtering; its completion flag is distinct from a VB stopping result. "
         "Five series cannot establish precise coverage, universal predictive adequacy or superiority.\n"]
     rows = []
     for row in data["synthetic"]["baseline_aggregates"]:
@@ -677,7 +678,9 @@ def render(data):
     sections.append("## Failed, incomplete and superseded attempts\n")
     sections.append(table(["Case", "Recorded status", "Superseded", "Latest case status", "Log"], [
         (a.get("case"), a.get("status"), a["superseded"], a["latest_case_status"], f"[log]({a.get('log', '')})")
-        for a in execution["failed_or_incomplete_attempts"]]))
+        for a in execution["failed_or_incomplete_attempts"]]) if execution["failed_or_incomplete_attempts"] else
+        "No failed, incomplete or superseded attempts are recorded in this final output directory. "
+        "The preserved preliminary runs and their interruption decisions are described in the [audit overview](README.md).\n")
     if execution["missing_planned_cases"]:
         sections.append("Planned cases without a recorded completed attempt: " + ", ".join(f"`{p}`" for p in execution["missing_planned_cases"]) + ".\n")
     if execution["unrecorded_command_logs"]:
