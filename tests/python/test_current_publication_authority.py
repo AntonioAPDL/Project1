@@ -184,8 +184,8 @@ class CurrentAuthorityTests(unittest.TestCase):
     def test_readiness_report_describes_current_gaussian_authority(self):
         import build_he2_crps_table_readiness_audit as readiness
         article_manifest = self.fx.root / "article_assets.json"
-        dump(article_manifest, {"tables": {"tab:benchmark_crps_models": {
-            "sources": {"bayesian_manifest_csv": str(self.fx.manifest)}, "note": "Verified current scores"}}})
+        # The active path must work without the historical article asset file;
+        # that file can still name the superseded frozen Gaussian rows.
         output = self.fx.root / "readiness"
         output.mkdir()
         current = authority.verify_authority(self.fx.config)
@@ -195,6 +195,7 @@ class CurrentAuthorityTests(unittest.TestCase):
             readiness.main()
         value = authority.read_json(output / "crps_table_readiness.json")
         self.assertTrue(value["all_ready"])
+        self.assertEqual(value["benchmark_table_source"], str(self.fx.manifest))
         self.assertTrue(all(r["authoritative_state"] == "verified_current_publication_authority" for r in value["family_gates"]))
         text = (output / "HE2_CRPS_TABLE_READINESS_20260517.md").read_text()
         self.assertIn("Fifteen Gaussian cells", text)

@@ -40,10 +40,14 @@ def main() -> None:
                        'corrected_gaussian_rows': 15, 'preserved_quantile_rows': 30,
                        'authority_manifest_sha256': active.config['manifest_sha256'], 'full_gaussian_fits_retained': True}
                       if active is not None else read_json(PUBLICATION_PARITY))
-    article_manifest = read_json(ARTICLE_MANIFEST)
-
-    benchmark_src = article_manifest['tables']['tab:benchmark_crps_models']['sources']['bayesian_manifest_csv']
-    benchmark_note = article_manifest['tables']['tab:benchmark_crps_models']['note']
+    if active is not None:
+        benchmark_src = str(active.manifest_path)
+        benchmark_note = ('Verified current 45-row authority: fifteen corrected Gaussian fits and '
+                          'thirty unchanged quantile rows; full Gaussian fits remain retained.')
+    else:
+        article_manifest = read_json(ARTICLE_MANIFEST)
+        benchmark_src = article_manifest['tables']['tab:benchmark_crps_models']['sources']['bayesian_manifest_csv']
+        benchmark_note = article_manifest['tables']['tab:benchmark_crps_models']['note']
 
     rows = []
     for row in manifest_rows:
