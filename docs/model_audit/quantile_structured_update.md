@@ -1,5 +1,11 @@
 # Audit-only structured scale–skewness adaptation
 
+> Later preparation checkpoint, 6 December 2026: the component has now been
+> integrated into all six native variants behind a synthetic-only opt-in. The
+> [preparation report](quantile_preparation_report.md) records the completed
+> lifecycle, sampling and serialization checks. This document preserves the
+> original mathematical contract; production adoption still requires approval.
+
 The proposed candidate computes the frozen variational block `q(gamma) q(sigma | gamma)` for this project's original scale-mixture augmentation. It changes neither the model priors nor the state/latent factorization. The three current monoliths remain Laplace–Delta (LD); the new `qsc_*` module is an isolated candidate until the component, consumer, factor-lifecycle, draw, and objective gates below pass. No substantive fit, article replacement, forecasting improvement, or full-posterior accuracy is established by this document. The standalone derivation is [quantile_structured_update.tex](quantile_structured_update.tex).
 
 The existing LD factor also allows dependence between scale and skewness through

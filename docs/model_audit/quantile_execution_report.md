@@ -1,5 +1,11 @@
 # Quantile model audit and refit decision
 
+> Later preparation checkpoint, 6 December 2026: opt-in structured AL/exAL driver
+> integration and bounded checks are now complete. See the
+> [preparation report](quantile_preparation_report.md) for the current status.
+> LD-only descriptions and open implementation gates below refer to the original
+> audit checkpoint; the current publication fits remain unchanged.
+
 Audit date: 2026-12-06. Scope: AL/exAL × U-T1/M-T0/M-T1.
 
 The bounded investigation identified and corrected implementation errors in the

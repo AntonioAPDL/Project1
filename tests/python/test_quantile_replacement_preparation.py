@@ -130,6 +130,10 @@ class PreparationTests(unittest.TestCase):
         self.assertNotIn("private_unrelated_setting", (bundle / "historical_model_settings.json").read_text())
         inputs = prep.read_json(bundle / "input_metadata.json")
         self.assertEqual(inputs["origins"]["20221225"]["historical_rows"], 12995)
+        study = prep.read_json(bundle / "validation_protocol.json")
+        self.assertFalse(study["execution_permitted"])
+        self.assertIsNone(study["selection_rule"])
+        self.assertEqual(study["development_origins"], [])
 
     def test_configuration_cannot_grant_fit_or_replacement_permission(self):
         for key in ("execution_permitted", "authority_replacement_permitted"):
@@ -140,6 +144,12 @@ class PreparationTests(unittest.TestCase):
         cfg = copy.deepcopy(self.fx.config); cfg["approval_policy"] = "already_approved"
         with self.assertRaisesRegex(ValueError, "[Ee]ach full-data"):
             prep.validate_config(cfg)
+        for key, value in (("execution_permitted", True),
+                           ("each_full_history_confirmation_requires_explicit_user_approval", False)):
+            cfg = copy.deepcopy(self.fx.config)
+            cfg["development_validation"][key] = value
+            with self.assertRaisesRegex(ValueError, "cannot authorize"):
+                prep.validate_config(cfg)
 
     def test_pending_parameter_fields_accept_proposals_without_authorizing_them(self):
         cfg = copy.deepcopy(self.fx.config)

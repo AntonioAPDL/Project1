@@ -33,6 +33,7 @@ The versioned [configuration](../../config/quantile_replacement_preparation.json
 - the evolution-covariance anchor multiplier `c` and anchor weight `epsilon`;
 - feature mode/custom columns, scaling, supplied climate-factor versus possible ordinary-PC1 choice, index selection and estimation window;
 - fixed scale/skewness priors and separate initialization choices.
+- the existing lagged transfer convention and guarded forecast-covariance map.
 
 The [parameter semantics register](quantile_parameter_semantics.md) defines their route-specific meanings. In particular, transfer persistence is distinct from discounting; prior `c` is distinct from `C.fn(gamma)`; forecast `epsilon` is distinct from numerical jitter; and a PCA-named imported file does not establish an ordinary first principal component. Proposed forecast discount multipliers must be positive, but admissibility of their products with component discounts remains a later route-specific decision. No proposed value is materialized into a fitting configuration by this tool.
 
@@ -44,7 +45,7 @@ Run these from the audit worktree. The external runtime below is deliberately se
 
 ```bash
 python3 scripts/prepare_quantile_replacement.py review-cran \
-  --tarball /tmp/exdqlm_cran_readonly_4zaaoubv/exdqlm_1.1.2.tar.gz \
+  --tarball /data/muscat_data/jaguir26/project1_ucsc_phd_runtime/exdqlm_cran_review_20261206_r01/exdqlm_1.1.2.tar.gz \
   --output-dir /data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_preparation_20261206_r01/cran_source_review
 
 python3 scripts/prepare_quantile_replacement.py prepare \
@@ -64,6 +65,7 @@ The preparation bundle contains:
 | `preparation_manifest.json` | Authority/source identities, plan-only scope, 210-slot count and generated-file hashes |
 | `pending_slots.json`, `pending_slots.csv` | One separately approval-pending record per family/origin/probability |
 | `pending_choices.json` | Unselected proposals, kept separate from historical settings |
+| `validation_protocol.json` | Pending development origins, grouped candidates, scoring rule and explicit full-history approval boundary |
 | `input_metadata.json` | Input hashes, daily history scans and linked constructor comparison |
 | `source_identity.json` | Actual selected source hashes, commit and dirty flag |
 | `package_identity.json` | Selected installed dependency identities and current byte checks |
@@ -72,6 +74,15 @@ The preparation bundle contains:
 | `retained_gaussian_fit_metadata.json` | Existing full-fit/archive identities, with no redundant full-fit read |
 
 `verify` checks exact bundle membership, generated hashes, protected-file hashes and all 210 unique pending slots. It cannot grant approval or execute a run. Any later fitting/replacement supervisor must obtain and record explicit approval for each full-data run through its own separately reviewed execution interface.
+
+The validation protocol leaves origins, profiles, primary score, response scale
+and selection rule unchosen. It specifies 2010-based diagnostic histories ending
+no later than 25 December 2022, separate final comparison periods, representative
+quantiles for screening and all seven probabilities for finalists. The declared
+cost is counted by grouped candidate, origin, route and probability; the preparer
+does not launch a Cartesian search or a validation study. Any full-history
+confirmation requires explicit approval. The completed bounded work and its
+retained limitations are in the [preparation report](quantile_preparation_report.md).
 
 ## Pinned CRAN comparison
 
@@ -87,5 +98,6 @@ The source-only tests use tiny local archive/file fixtures. They cover refused e
 
 ```bash
 PYTHONDONTWRITEBYTECODE=1 python3 -m pytest \
-  tests/python/test_quantile_replacement_preparation.py -q -p no:cacheprovider
+  tests/python/test_quantile_replacement_preparation.py \
+  tests/python/test_execute_quantile_preparation_checks.py -q -p no:cacheprovider
 ```

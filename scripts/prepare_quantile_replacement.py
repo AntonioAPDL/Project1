@@ -41,7 +41,7 @@ CHOICE_NAMES = (
     "scale_skewness_method", "AL_scale_factor", "lambda_transfer_persistence",
     "state_discounts", "forecast_discount_multipliers", "prior_c_multiplier",
     "epsilon_anchor_weight", "features", "feature_scaling", "climate_covariate",
-    "prior_scale_skewness", "initialization",
+    "prior_scale_skewness", "initialization", "transfer_timing", "forecast_evolution_covariance",
 )
 INPUT_FILES = {"retros/retros.csv", "forecasts/nws_forecast.csv", "forecasts/glofas_forecast.csv",
                "covariates/covariate_features.csv", "covariates/cov_01_PPT.csv",
@@ -133,6 +133,12 @@ def validate_config(config):
     for rel in config.get("source_paths", []):
         p = PurePosixPath(rel)
         require(not p.is_absolute() and ".." not in p.parts, "Source paths must be repository-relative")
+    study = config.get("development_validation")
+    if study is not None:
+        require(study.get("execution_permitted") is False and
+                study.get("status") == "pending_specification_discussion" and
+                study.get("each_full_history_confirmation_requires_explicit_user_approval") is True,
+                "Validation planning cannot authorize a study or full-history confirmation")
     return config
 
 
@@ -324,6 +330,8 @@ def prepare(repo, config_path, output, pointer_path=None):
         writer = csv.DictWriter(stream, fieldnames=fields, extrasaction="ignore")
         writer.writeheader(); writer.writerows(slots)
     dump(out / "pending_choices.json", config["choices"])
+    dump(out / "validation_protocol.json", config.get("development_validation", {
+        "status": "pending_specification_discussion", "execution_permitted": False}))
     report = {"schema_version": 1, "kind": "quantile_replacement_preparation", "status": "approval_pending_plan_only",
               "execution_permitted": False, "authority_replacement_permitted": False,
               "approval_policy": config["approval_policy"], "created_utc": dt.datetime.now(dt.timezone.utc).isoformat(),

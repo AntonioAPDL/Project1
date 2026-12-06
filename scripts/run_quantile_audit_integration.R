@@ -6,6 +6,8 @@ route <- args0[[1]]; family <- args0[[2]]; phase <- args0[[3]]
 fixture <- normalizePath(args0[[4]]); out <- args0[[5]]
 p0 <- if(length(args0)>=6L) as.numeric(args0[[6]]) else .5
 policy <- if(length(args0)>=7L) args0[[7]] else "short"
+factor_mode <- if(length(args0)>=8L) args0[[8]] else "legacy"
+stopifnot(factor_mode %in% c("legacy", "structured_ig"))
 stopifnot(route %in% c("U","drop","keep"),family %in% c("al","exal"),phase %in% c("dispatch","fit","sample"))
 dir.create(out,recursive=TRUE,showWarnings=FALSE); out <- normalizePath(out)
 stopifnot(requireNamespace("jsonlite",quietly=TRUE))
@@ -17,6 +19,8 @@ record <- function(id,status,detail,metric=NULL) {
 sha <- function(path) strsplit(system2("sha256sum",shQuote(path),stdout=TRUE)," ")[[1]][1]
 origin <- jsonlite::read_json(file.path(fixture,"fixture_manifest.json"))$origin
 common <- c(ENVIRONMETRICS_LIBS_ONLY="1",UNIFIED_LEGACY_FIT_INPUT_SCALE="log1p_cms",
+            QUANTILE_SCALE_FACTOR_MODE=factor_mode,QUANTILE_FACTOR_SCOPE="synthetic",
+            QUANTILE_SYNTHETIC_MANIFEST=file.path(fixture,"fixture_manifest.json"),
             DISC_BASE_SEED="20261206",UNIV_BASE_SEED="20261206",UNIV_SEED="20261206",
             UNIFIED_ANALYSIS_SCALE_FIT_INTERNAL="log1p_cms",UNIFIED_TRANSFORM_POLICY="log1p_only",
             UNIFIED_COVARIATE_FEATURES_CSV=file.path(fixture,"features.csv"))
@@ -120,7 +124,11 @@ rewrite <- function(x,path="top") {
       substitutions[[length(substitutions)+1L]] <<- list(path=path,kind="offline_gauge_fixture",original=paste(deparse(x),collapse=" "))
       return(quote(.audit_local_nwis()))
     }
-    if(head=="save_variables") {
+    if(head=="requireNamespace" && length(x)>=2L && identical(x[[2]],"dataRetrieval")) {
+      substitutions[[length(substitutions)+1L]] <<- list(path=path,kind="offline_fixture_requires_no_network_package")
+      return(TRUE)
+    }
+    if(head %in% c("save_variables","disc_w_save_state")) {
       substitutions[[length(substitutions)+1L]] <<- list(path=path,kind="capture_actual_post_sampling_scope_after_save")
       return(as.call(list(as.name("{"),x,quote(.audit_capture("after_sampling",environment())))))
     }
@@ -185,12 +193,45 @@ tryCatch(withCallingHandlers({
               all(is.finite(cap$new.theta.out$sC)),all(is.finite(cap$new.gamsig.out$E.sigma)),
               all(cap$new.gamsig.out$E.sigma>0),is.finite(cap$iter),cap$iter>=1)
   }
+  if(factor_mode=="structured_ig" && phase!="dispatch") {
+    initial <- readRDS(file.path(out,"initialization.rds"))
+    initial_factors <- initial$new.gamsig.out$factors
+    stopifnot(length(initial_factors)==length(cap$new.gamsig.out$E.sigma),
+      all(vapply(initial_factors,function(f)f$update_count==0L &&
+        identical(f$commit_status,"initialization"),FALSE)))
+    record("factor.initialization_identity","pass","Complete history-only starting factors carry zero actual updates")
+    e$qph_assert_bundle(cap$new.gamsig.out)
+    factors <- cap$new.gamsig.out$factors
+    stopifnot(length(factors)==length(cap$new.gamsig.out$E.sigma))
+    record("factor.committed_consumption","pass","Every source retains the complete factor used by its consumed moments",
+      list(method=factor_mode,factor_ids=vapply(factors,function(f)f$factor_id,""),
+        commit_ids=vapply(factors,function(f)f$commit_id,"")))
+    if(phase=="sample") {
+      loop <- readRDS(file.path(out,"loop_exit.rds"))
+      loop_factors <- loop$new.gamsig.out$factors
+      stopifnot(identical(cap$new.gamsig.out$sampling_factor_phase,"loop_exit_no_terminal_refresh"),
+        identical(cap$new.gamsig.out$sampled_factor_ids,vapply(loop_factors,function(f)f$factor_id,"")),
+        identical(cap$new.gamsig.out$sampled_commit_ids,vapply(loop_factors,function(f)f$commit_id,"")))
+      for(key in c("new.sts.out","new.uts.out","new.sts.out_f","new.uts.out_f"))
+        stopifnot(identical(cap[[key]]$sampling_parameters,loop[[key]]$sampling_parameters))
+      record("factor.sampling_identity","pass","Sampling retained the loop-exit factor and performed no terminal factor refresh")
+    }
+  }
   record(paste0("route.",phase),"pass","Actual legacy initialization/loop route exercised; completion is not a posterior-accuracy claim",
          list(history_rows=cap$TT,iterations=cap$iter,update_count=cap$gamsig_update_iters,state_dim=dim(cap$new.theta.out$sm)))
   if(phase=="sample") {
     files <- list.files(out,pattern="\\.RData$",full.names=TRUE);stopifnot(length(files)>0L)
     z <- new.env(parent=baseenv()); saved <- load(files[[1]],z)
     record("route.save_reload","pass","Actual save branch produced a reloadable object; payload sufficiency separately recorded",list(names=saved))
+    if(factor_mode=="structured_ig") {
+      key <- saved[grepl("^new.gamsig.out_",saved)]
+      stopifnot(length(key)==1L)
+      restored <- get(key,z,inherits=FALSE)
+      e$qph_assert_bundle(restored)
+      stopifnot(identical(restored$factors,cap$new.gamsig.out$factors),
+        identical(restored$sampled_commit_ids,cap$new.gamsig.out$sampled_commit_ids))
+      record("factor.actual_save_reload_identity","pass","Serialized complete factors and sampled commit identities agree with the actual saved scope")
+    }
   }
 },warning=function(w){warnings_seen <<- c(warnings_seen,conditionMessage(w));invokeRestart("muffleWarning")}),
 error=function(err){record(paste0("route.",phase),"inconclusive",conditionMessage(err));writeLines(c(conditionMessage(err),capture.output(sys.calls())),file.path(out,"failure.txt"))})

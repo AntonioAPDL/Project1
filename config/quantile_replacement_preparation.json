@@ -6,10 +6,31 @@
   "approval_policy": "explicit_user_approval_for_each_full_data_run",
   "authority_pointer": "config/he2_current_authority.json",
   "history_start": "1987-05-29",
-  "cutoffs": ["20210123", "20211112", "20211221", "20220511", "20221225"],
+  "cutoffs": [
+    "20210123",
+    "20211112",
+    "20211221",
+    "20220511",
+    "20221225"
+  ],
   "forecast_horizon_days": 28,
-  "probabilities": [0.05, 0.20, 0.35, 0.50, 0.65, 0.80, 0.95],
-  "families": ["dqlm_univar_al", "dqlm_multivar_al_drop", "dqlm_multivar_al_keep", "exdqlm_univar", "exdqlm_multivar_drop", "exdqlm_multivar_keep"],
+  "probabilities": [
+    0.05,
+    0.2,
+    0.35,
+    0.5,
+    0.65,
+    0.8,
+    0.95
+  ],
+  "families": [
+    "dqlm_univar_al",
+    "dqlm_multivar_al_drop",
+    "dqlm_multivar_al_keep",
+    "exdqlm_univar",
+    "exdqlm_multivar_drop",
+    "exdqlm_multivar_keep"
+  ],
   "dependency_identity_receipt": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/inventory/dependency_identity.json",
   "cran_review_directory": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_preparation_20261206_r01/cran_source_review",
   "cran": {
@@ -20,65 +41,111 @@
   },
   "choices": {
     "scale_skewness_method": {
-      "status": "pending_user_discussion", "value": null,
-      "allowed_values": ["legacy_LD_comparison", "structured_ig"],
+      "status": "pending_user_discussion",
+      "value": null,
+      "allowed_values": [
+        "legacy_LD_comparison",
+        "structured_ig"
+      ],
       "candidate_execution_scope": "synthetic_opt_in_only",
       "note": "structured_ig requires verified deterministic_synthetic inputs of at most 512 rows. Full-data adoption remains pending and is never executed by this preparer."
     },
     "AL_scale_factor": {
-      "status": "pending_user_discussion", "value": null,
+      "status": "pending_user_discussion",
+      "value": null,
       "note": "Resolve point summary, exact inverse-gamma moments and draw-law contracts together."
     },
     "lambda_transfer_persistence": {
-      "status": "pending_user_discussion", "value": null,
+      "status": "pending_user_discussion",
+      "value": null,
       "note": "Transfer persistence in the state evolution; distinct from covariance discounts."
     },
     "state_discounts": {
-      "status": "pending_user_discussion", "value": null,
+      "status": "pending_user_discussion",
+      "value": null,
       "note": "Future named component values must be in (0,1]; no values are selected here."
     },
     "forecast_discount_multipliers": {
-      "status": "pending_user_discussion", "value": null,
+      "status": "pending_user_discussion",
+      "value": null,
       "note": "Legacy lam1/lam2 are distinct from transfer persistence; route constraints require review."
     },
     "prior_c_multiplier": {
-      "status": "pending_user_discussion", "value": null,
+      "status": "pending_user_discussion",
+      "value": null,
       "note": "Positive evolution-covariance anchor multiplier; distinct from C.fn(gamma)."
     },
     "epsilon_anchor_weight": {
-      "status": "pending_user_discussion", "value": null,
+      "status": "pending_user_discussion",
+      "value": null,
       "note": "Positive anchor weight or explicit history_length convention; not numerical jitter."
     },
     "features": {
-      "status": "pending_user_discussion", "value": null,
-      "allowed_values": ["none", "base_only", "full", "custom"],
+      "status": "pending_user_discussion",
+      "value": null,
+      "allowed_values": [
+        "none",
+        "base_only",
+        "full",
+        "custom"
+      ],
       "custom_columns": [],
       "note": "Record actual selected columns; none need not remove the transfer-level state."
     },
     "feature_scaling": {
-      "status": "pending_user_discussion", "value": null,
-      "allowed_values": ["history_sd", "history_zscore", "none"],
+      "status": "pending_user_discussion",
+      "value": null,
+      "allowed_values": [
+        "history_sd",
+        "history_zscore",
+        "none"
+      ],
       "note": "Fit transform parameters on the declared historical window and retain them."
     },
     "climate_covariate": {
-      "status": "pending_user_discussion", "value": null,
-      "allowed_values": ["none", "current_supplied_climate_factor", "ordinary_PC1_future_option"],
-      "selected_indices": [], "estimation_window": null,
+      "status": "pending_user_discussion",
+      "value": null,
+      "allowed_values": [
+        "none",
+        "current_supplied_climate_factor",
+        "ordinary_PC1_future_option"
+      ],
+      "selected_indices": [],
+      "estimation_window": null,
       "note": "An imported PCA-named file does not prove an ordinary first principal component."
     },
     "prior_scale_skewness": {
-      "status": "pending_user_discussion", "value": null,
+      "status": "pending_user_discussion",
+      "value": null,
       "note": "Future route/source-specific normalized priors and supports require review."
     },
     "initialization": {
-      "status": "pending_user_discussion", "value": null,
+      "status": "pending_user_discussion",
+      "value": null,
       "note": "Keep starting values separate from fixed priors and the eventual committed factor."
+    },
+    "transfer_timing": {
+      "status": "pending_user_discussion",
+      "value": null,
+      "allowed_values": [
+        "lagged_coefficients"
+      ],
+      "note": "Existing stacked transition uses previous-time coefficients. A current-time alternative requires a new joint innovation-covariance derivation and checks."
+    },
+    "forecast_evolution_covariance": {
+      "status": "pending_user_discussion",
+      "value": null,
+      "allowed_values": [
+        "guarded_plugin_map"
+      ],
+      "note": "The implemented forecast covariance update is a guarded plug-in map; it is not certified as an exact inverse-Wishart variational coordinate."
     }
   },
   "source_paths": [
     "OptimalModelSLexAL.r",
     "DISC_Optimal_Synth_Ranges_W.r",
     "DISC_Optimal_Synth_Ranges_W_transfer_forecast.r",
+    "kalman.cpp",
     "DISC_kalman_synth.cpp",
     "DISC_kalman_synth_transfer_forecast.cpp",
     "sampling_exal.cpp",
@@ -97,6 +164,72 @@
     "scripts/prepare_quantile_replacement.py",
     "tests/python/test_quantile_replacement_preparation.py",
     "config/quantile_replacement_preparation.json",
-    "docs/model_audit/quantile_replacement_preparation.md"
-  ]
+    "docs/model_audit/quantile_replacement_preparation.md",
+    "R/model_audit/quantile_factor_initialization.R",
+    "scripts/execute_quantile_preparation_checks.py",
+    "tests/python/test_execute_quantile_preparation_checks.py",
+    "scripts/run_quantile_driver_hook_checks.R",
+    "scripts/run_quantile_cran_distribution_checks.R",
+    "scripts/run_quantile_factor_engine_checks.R",
+    "scripts/run_quantile_stable_moments_audit.R",
+    "R/unified/config.R",
+    "R/unified/families/exdqlm_multivar_structure.R",
+    "scripts/run_quantile_audit_regressions.R",
+    "tests/testthat/test_covariate_feature_engineering.R",
+    "tests/testthat/test_univar_featurecov_design_contract.R",
+    "tests/testthat/test_exdqlm_multivar_structure_contract.R",
+    "scripts/check_quantile_preparation_outputs.R",
+    "R/unified/univar_legacy_scale_contract.R",
+    "R/unified/utils_scale.R",
+    "scripts/prepare_quantile_audit_fixtures.py",
+    "scripts/run_quantile_model_audit.py",
+    "R/disc_w/00_debug.R",
+    "R/disc_w/01_paths_inputs.R",
+    "R/disc_w/04_ensemble_bookkeeping.R",
+    "R/disc_w/05_save_state.R",
+    "R/disc_w/06_ensemble_spec.R",
+    "R/disc_w/07_sampling_contracts.R",
+    "R/disc_w/08_gamsig_schedule.R",
+    "R/disc_w/09_fit_guards.R",
+    "R/disc_w/09_state_blend.R",
+    "R/disc_w/10_gamsig_laplace.R",
+    "R/disc_w/11_latent_pseudodata_audit_helpers.R",
+    "R/disc_w/_init.R"
+  ],
+  "development_validation": {
+    "status": "pending_specification_discussion",
+    "execution_permitted": false,
+    "diagnostic_history_start": "2010-01-01",
+    "diagnostic_observation_cap": "2022-12-25",
+    "development_origins": [],
+    "final_comparison_periods_separate": true,
+    "primary_score": null,
+    "primary_response_scale": null,
+    "horizons_days": [
+      8,
+      28
+    ],
+    "candidate_profiles": [],
+    "candidate_feature_recipes": [],
+    "screening_probabilities": [
+      0.05,
+      0.5,
+      0.95
+    ],
+    "finalist_probabilities": [
+      0.05,
+      0.2,
+      0.35,
+      0.5,
+      0.65,
+      0.8,
+      0.95
+    ],
+    "selection_rule": null,
+    "origin_specific_selection_rule": null,
+    "subset_choices_require_full_history_confirmation": true,
+    "each_full_history_confirmation_requires_explicit_user_approval": true,
+    "cost_rule": "cost each grouped candidate x development origin x model route x probability before execution; avoid a Cartesian search",
+    "fit_quality_rule": "a failed numerical check or an iteration cap is not accepted convergence and must not be hidden by scoring"
+  }
 }

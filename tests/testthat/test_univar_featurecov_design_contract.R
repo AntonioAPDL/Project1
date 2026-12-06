@@ -34,7 +34,8 @@ test_that("engineered featurecov design matrices keep engineered columns without
     fill_value = 0
   )
 
-  expect_identical(out$mode, "engineered_feature_table")
+  expect_identical(out$mode, "engineered_feature_table_sd")
+  expect_identical(out$scaling_mode, "sd")
   expect_equal(dim(out$X), c(4L, 12L))
   expect_equal(dim(out$X_f), c(2L, 12L))
   expect_identical(
@@ -48,6 +49,7 @@ test_that("engineered featurecov design matrices keep engineered columns without
   expect_false("intercept" %in% colnames(out$X))
   expect_equal(out$X[, "PPT"], (1:4) / stats::sd(1:4))
   expect_equal(out$X[, "SOIL"], (11:14) / stats::sd(11:14))
+  expect_equal(out$X_f[, "PPT"], (5:6) / stats::sd(1:4))
 })
 
 test_that("engineered featurecov design matrices can select a reduced transfer subset", {
@@ -77,13 +79,15 @@ test_that("engineered featurecov design matrices can select a reduced transfer s
     selected_feature_names = "PPT"
   )
 
-  expect_identical(out$mode, "engineered_feature_table")
+  expect_identical(out$mode, "engineered_feature_table_sd")
+  expect_identical(out$scaling_mode, "sd")
   expect_equal(dim(out$X), c(4L, 1L))
   expect_equal(dim(out$X_f), c(2L, 1L))
   expect_identical(colnames(out$X), "PPT")
   expect_identical(out$feature_names, "PPT")
   expect_false("intercept" %in% colnames(out$X))
   expect_equal(out$X[, "PPT"], (1:4) / stats::sd(1:4))
+  expect_equal(out$X_f[, "PPT"], (5:6) / stats::sd(1:4))
 })
 
 test_that("legacy fallback design matrices preserve the eight-column no-intercept layout", {
@@ -108,7 +112,8 @@ test_that("legacy fallback design matrices preserve the eight-column no-intercep
     fill_value = 0
   )
 
-  expect_identical(out$mode, "legacy_precip_extension")
+  expect_identical(out$mode, "legacy_precip_extension_sd")
+  expect_identical(out$scaling_mode, "sd")
   expect_equal(dim(out$X), c(4L, 8L))
   expect_equal(dim(out$X_f), c(2L, 8L))
   expect_identical(
@@ -119,4 +124,6 @@ test_that("legacy fallback design matrices preserve the eight-column no-intercep
     )
   )
   expect_false("intercept" %in% colnames(out$X))
+  expect_equal(out$X[, "PPT"], history_df$ppt / stats::sd(history_df$ppt))
+  expect_equal(out$X_f[, "PPT"], forecast_df$ppt / stats::sd(history_df$ppt))
 })

@@ -58,7 +58,29 @@ def sources(argv=None):
     if argv:
         command=' '.join(argv)
         common=['scripts/run_quantile_model_audit.py']
-        if 'check_quantile_audit_runner.py' in command or any(Path(a).name=='dummy_child.py' for a in argv):
+        if 'prepare_quantile_audit_fixtures.py' in command:
+            patterns=common+['scripts/prepare_quantile_audit_fixtures.py']
+        elif 'run_quantile_cran_distribution_checks.R' in command:
+            patterns=common+['scripts/run_quantile_cran_distribution_checks.R']
+        elif 'run_quantile_stable_moments' in command:
+            patterns=common+['R/model_audit/quantile_stable_moments.R','scripts/run_quantile_stable_moments*.R']
+        elif 'run_quantile_factor_engine_checks.R' in command:
+            patterns=common+['R/model_audit/quantile_factor_engine.R','R/model_audit/quantile_stable_moments.R',
+                'R/model_audit/quantile_structured_candidate.R','scripts/run_quantile_factor_engine_checks.R']
+        elif 'check_quantile_preparation_outputs.R' in command:
+            patterns=common+['scripts/check_quantile_preparation_outputs.R',
+                'OptimalModelSLexAL.r','DISC_Optimal_Synth_Ranges_W*.r']
+        elif 'run_quantile_driver_hook_checks.R' in command:
+            patterns=common+['scripts/run_quantile_driver_hook_checks.R','R/model_audit/quantile*.R']
+        elif 'test_quantile_replacement_preparation.py' in command:
+            patterns=common+['scripts/prepare_quantile_replacement.py','tests/python/test_quantile_replacement_preparation.py',
+                'scripts/execute_quantile_preparation_checks.py','tests/python/test_execute_quantile_preparation_checks.py',
+                'config/quantile_replacement_preparation.json']
+        elif 'prepare_quantile_replacement.py' in command:
+            patterns=common+['scripts/prepare_quantile_replacement.py','config/quantile_replacement_preparation.json',
+                'scripts/current_publication_authority.py','R/model_audit/*.R',
+                'OptimalModelSLexAL.r','DISC_Optimal_Synth_Ranges_W*.r','scripts/run_quantile_audit_integration.R']
+        elif 'check_quantile_audit_runner.py' in command or any(Path(a).name=='dummy_child.py' for a in argv):
             patterns=common+['scripts/check_quantile_audit_runner.py']
         elif 'check_quantile_audit_reporting.py' in command:
             patterns=common+['scripts/check_quantile_audit_reporting.py',
@@ -69,6 +91,8 @@ def sources(argv=None):
             patterns=common+['scripts/run_quantile_audit_regressions.R','tests/testthat/test_*quantile*.R',
                 'tests/testthat/test_disc_w*.R','tests/testthat/test_univar_legacy_scale_contract.R',
                 'tests/testthat/test_exdqlm_keep_kalman_fixture.R','repro/audits/run_exdqlm_keep_kalman_fixture.R',
+                'tests/testthat/test_covariate_feature_engineering.R','tests/testthat/test_univar_featurecov_design_contract.R',
+                'tests/testthat/test_exdqlm_multivar_structure_contract.R','R/unified/families/exdqlm_multivar_structure.R',
                 'R/model_audit/*.R','R/environmetrics/*.R','R/disc_w/*.R','R/unified/*.R',
                 'R/unified/families/exdqlm_univar/*.R','OptimalModelSLexAL.r','DISC_Optimal_Synth_Ranges_W*.r',
                 '*kalman*.cpp','sampling*.cpp']
@@ -107,6 +131,9 @@ def sources(argv=None):
             patterns=common+[script,kernel,'sampling*.cpp','R/unified/families/shared_input_helpers.R',
                              'R/unified/univar_legacy_scale_contract.R','R/unified/utils_scale.R','scripts/run_quantile_audit_integration.R']
             if route!='U': patterns+=['R/disc_w/*.R','R/unified/families/exdqlm_multivar_structure.R']
+            patterns+=['R/model_audit/quantile_driver_hooks.R','R/model_audit/quantile_factor_engine.R',
+                       'R/model_audit/quantile_stable_moments.R','R/model_audit/quantile_structured_candidate.R',
+                       'R/model_audit/quantile_factor_initialization.R']
     paths = set(p for pat in patterns for p in ROOT.glob(pat) if p.is_file())
     return {str(p.relative_to(ROOT)):sha(p) for p in sorted(paths)}
 
@@ -317,13 +344,13 @@ def run(out, case, argv, seconds=90, tier='A', expected=None, env_extra=None, me
         attempt.mkdir(parents=True,exist_ok=False)
         env=os.environ.copy()
         for k in list(env):
-            if k.startswith(('DISC_','UNIV_','UNIFIED_','MODEL_AUDIT_')): del env[k]
+            if k.startswith(('DISC_','UNIV_','UNIFIED_','MODEL_AUDIT_','QUANTILE_')): del env[k]
         env.update({'OMP_NUM_THREADS':'1','OPENBLAS_NUM_THREADS':'1','MKL_NUM_THREADS':'1',
                     'VECLIB_MAXIMUM_THREADS':'1','NUMEXPR_NUM_THREADS':'1','TZ':'UTC','LC_ALL':'C',
                     'TMPDIR':str(attempt/'tmp'),'R_PROFILE_USER':'/dev/null','R_ENVIRON_USER':'/dev/null'})
         (attempt/'tmp').mkdir()
         if env_extra: env.update({str(k):str(v) for k,v in env_extra.items()})
-        relevant={k:v for k,v in env.items() if k.startswith(('R_','DISC_','UNIV_','UNIFIED_','OMP_','OPENBLAS_','MKL_','MODEL_AUDIT_')) or k in ('TZ','LC_ALL','LD_LIBRARY_PATH')}
+        relevant={k:v for k,v in env.items() if k.startswith(('R_','DISC_','UNIV_','UNIFIED_','OMP_','OPENBLAS_','MKL_','MODEL_AUDIT_','QUANTILE_')) or k in ('TZ','LC_ALL','LD_LIBRARY_PATH')}
         before=sources(argv); initial=json.loads((out/'source_manifest.initial.json').read_text())
         explicit_files={}
         for arg in argv:
@@ -379,7 +406,7 @@ def run(out, case, argv, seconds=90, tier='A', expected=None, env_extra=None, me
                 if receipt['artifact_valid']:
                     evidence=json.loads(p.read_text()); receipt['artifact_sha256']=sha(p)
                     rows=evidence.get('rows',[]) if isinstance(evidence,dict) else evidence
-                    receipt['evidence_counts']={s:sum(r.get('status')==s for r in rows) for s in ['pass','fail','inconclusive','not_run']}
+                    receipt['evidence_counts']={s:sum(str(r.get('status','')).lower()==s for r in rows) for s in ['pass','fail','inconclusive','not_run']}
                     if not rows and receipt['status']=='process_completed': receipt['status']='empty_evidence_incomplete'
                 elif receipt['status']=='process_completed': receipt['status']='missing_artifact_incomplete'
         except BaseException as e:

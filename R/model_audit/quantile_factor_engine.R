@@ -149,7 +149,11 @@ qfe_update <- function(y, nn, prior_g, prior_s, exps, exps2, sts, sts2, uts, inv
                         iteration = NA_integer_, previous_factor = NULL,
                         orders = c(8L, 16L, 32L), tolerance = 1e-7,
                         policy = list(damping = 1, draw_phase = "frozen_loop_exit")) {
-  family <- match.arg(family); nn <- as.integer(nn)
+  family <- match.arg(family)
+  raw_nn <- suppressWarnings(as.numeric(nn))
+  if (length(raw_nn)!=1L || !is.finite(raw_nn) || raw_nn!=floor(raw_nn))
+    stop("nn must be an integer historical count.", call. = FALSE)
+  nn <- as.integer(raw_nn)
   if (length(nn) != 1L || is.na(nn) || nn < 1L) stop("nn must be a positive historical count.", call. = FALSE)
   inputs <- lapply(list(y = y, exps = exps, exps2 = exps2, sts = sts, sts2 = sts2, uts = uts, inv.uts = inv.uts), as.numeric)
   if (any(lengths(inputs) < nn)) stop("Historical moment arrays are shorter than nn.", call. = FALSE)

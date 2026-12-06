@@ -1,5 +1,10 @@
 # Structured scale–skewness candidate: isolated findings
 
+> Later preparation checkpoint, 6 December 2026: these are the original isolated
+> candidate findings. Subsequent actual-driver integration is documented in the
+> [preparation report](quantile_preparation_report.md). Statements below that
+> describe integration as future work refer to the earlier checkpoint.
+
 The audit-only `qsc_*` candidate accurately evaluates the frozen variational block `q(gamma) q(sigma | gamma)` for this project's **original `v` augmentation** on the cases tested. The current basic suite passed 53 checks, the joint/quadrature/consumer suite passed 17, and all seven attained synthetic blocks produced converged, measured factors. The combined near-boundary/high-order stress suite also passed all seven rows (manifest plus six conditionals). These four current suites recorded no warnings, failures or inconclusive rows.
 
 This is component evidence for a possible replacement of the **scale–skewness update**. It is not a production implementation, a full-model refit, a comparison with a full posterior, or evidence of improved forecast calibration. The current U–T1, M–T0 and M–T1 monoliths retain their Laplace–Delta (LD) scale–skewness factors. The [derivation and adoption gates](quantile_structured_update.md), [standalone mathematical derivation](quantile_structured_update.tex), [candidate module](../../R/model_audit/quantile_structured_candidate.R) and [test harness](../../scripts/run_quantile_audit_structured.R) define the separate candidate scope.

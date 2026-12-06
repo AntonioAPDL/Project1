@@ -9,7 +9,8 @@ files <- c("test_post_quantile_synthesis_rearrangement.R","test_post_quantile_su
            "test_disc_w_sampling_contracts.R","test_disc_w_state_blend.R","test_disc_w_fit_guards.R",
            "test_disc_w_gamsig_laplace.R","test_disc_w_state_refresh_schedule.R",
            "test_univar_legacy_scale_contract.R","test_model_audit_quantile.R",
-           "test_exdqlm_keep_kalman_fixture.R")
+           "test_exdqlm_keep_kalman_fixture.R", "test_covariate_feature_engineering.R",
+           "test_univar_featurecov_design_contract.R", "test_exdqlm_multivar_structure_contract.R")
 rows <- list()
 for(file in files) {
   result <- tryCatch(testthat::test_file(file.path("tests/testthat",file),reporter="silent",

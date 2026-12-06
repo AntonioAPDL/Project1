@@ -1,3 +1,7 @@
+# Opt-in preparation only; published results are unchanged.
+.qph_mode <- Sys.getenv("QUANTILE_SCALE_FACTOR_MODE", "legacy")
+if (!.qph_mode %in% c("legacy", "structured_ig")) stop("Unknown quantile scale-factor method")
+if (.qph_mode == "structured_ig") source(file.path("R", "model_audit", "quantile_driver_hooks.R"))
 #!/usr/bin/env Rscript
 libs_only <- identical(Sys.getenv("ENVIRONMETRICS_LIBS_ONLY", "0"), "1")
 if (!libs_only) {
@@ -1201,6 +1205,7 @@ p <- length(model$m0)
 idx <- 1:TT
 y <- Y[,idx]
 TT_sub <- length(idx)
+if (identical(Sys.getenv("QUANTILE_SCALE_FACTOR_MODE", "legacy"), "structured_ig")) qph_guard(TT_sub, "U")
 
 if (is.null(nrow(y))) {
   JJJ <- 1
@@ -1454,6 +1459,8 @@ seq.gamma = new.gamsig.out$E.gam
 seq.sigma = new.gamsig.out$E.sigma
 ###########################################################################################
 update_sts<-function(y, exps,inv.uts,c2.invb.absgam2.sigma,c.invb.absgam,c.a.invb.absgam){
+  if (identical(Sys.getenv("QUANTILE_SCALE_FACTOR_MODE", "legacy"), "structured_ig") && !isTRUE(UNIV_AL_MODE)) return(qph_tn_update(y, exps, inv.uts, c2.invb.absgam2.sigma, c.invb.absgam, c.a.invb.absgam))
+
   nn_local <- length(y)
   if (isTRUE(UNIV_AL_MODE)) {
     z <- rep(0, nn_local)
@@ -1530,6 +1537,8 @@ PriorGammaDens <- function(gamma, prior) {
 LL <- min(L+0.01,0)
 UU <- max(U-0.01,0)
 update_gamma_sigma<-function(y, nn, prior_g, prior_s, gamma,var.gam,sigma,var.sig,exps,exps2,sts,sts2,uts,inv.uts, s_init, g_init){
+  if (identical(Sys.getenv("QUANTILE_SCALE_FACTOR_MODE", "legacy"), "structured_ig")) return(qph_update_from_driver(environment(), "U", p0, c(LL, UU), c(L, U)))
+
   #############################################################################################################################################
   gamma_from_theta <- function(theta_g) {
     LL + (UU - LL) * exp(-exp(theta_g))
@@ -2128,6 +2137,11 @@ if(USE_PREV){
   tictoc::tic("run time")
   
   ########################
+  if (identical(Sys.getenv("QUANTILE_SCALE_FACTOR_MODE", "legacy"), "structured_ig")) {
+    new.gamsig.out <- qph_initialize_bundle(new.gamsig.out, environment(), "U")
+    seq.gamma <- new.gamsig.out$E.gam
+    seq.sigma <- new.gamsig.out$E.sigma
+  }
   while (FLAG & iter < max_iter) {
  
 
@@ -2191,6 +2205,7 @@ if(USE_PREV){
                               cur.gamsig.out$E.c.invb.absgam[j,], 
                               cur.gamsig.out$E.c.a.invb.absgam[j,])
       new.sts.out$E.sts[j,] <- sts.dummy$E.sts
+      if (identical(Sys.getenv("QUANTILE_SCALE_FACTOR_MODE", "legacy"), "structured_ig")) new.sts.out <- qph_record_latent(new.sts.out, sts.dummy, j)
       new.sts.out$E.sts2[j,] <- sts.dummy$E.sts2
       new.sts.out$tot.entrop[j,] <-  sts.dummy$tot.entrop
       ########################
@@ -2205,6 +2220,7 @@ if(USE_PREV){
                               cur.gamsig.out$E.c.invb.absgam[j,], 
                               cur.gamsig.out$E.c2.invb.absgam2.sigma[j,]) 
       new.uts.out$E.uts[j,] <- uts.dummy$E.uts
+      if (identical(Sys.getenv("QUANTILE_SCALE_FACTOR_MODE", "legacy"), "structured_ig")) new.uts.out <- qph_record_latent(new.uts.out, uts.dummy, j)
       new.uts.out$E.inv.uts[j,] <- uts.dummy$E.inv.uts
       new.uts.out$E.log.uts[j,] <- uts.dummy$E.log.uts
       new.uts.out$tot.entrop[j,] <- uts.dummy$tot.entrop
@@ -2237,6 +2253,7 @@ if(USE_PREV){
       new.gamsig.out$E.log.sig[j,] <- gamsig.dummy$E.log.sig
       new.gamsig.out$E.prior.sig.gam[j,] <- gamsig.dummy$E.prior.sig.gam
       new.gamsig.out$entrop[j,] <- gamsig.dummy$entrop
+      if (identical(Sys.getenv("QUANTILE_SCALE_FACTOR_MODE", "legacy"), "structured_ig")) new.gamsig.out <- qph_store_result(new.gamsig.out, gamsig.dummy, j, iter)
     }
     ##########
     old.gam = seq.gamma[,dim(seq.gamma)[2]]
@@ -2251,6 +2268,7 @@ if(USE_PREV){
     ##########
     # ELBO
     ##########
+    if (identical(Sys.getenv("QUANTILE_SCALE_FACTOR_MODE", "legacy"), "structured_ig")) qph_assert_bundle(new.gamsig.out, require_updated = FALSE)
     elbo <- 0
     elbo <- elbo -TT/2*sum(new.gamsig.out$E.log.sig.b[,])
     elbo <- elbo -0.5*sum(new.uts.out$E.log.uts[,])
@@ -2292,6 +2310,10 @@ n.samp <- read_env_int("UNIV_N_SAMP", n.samp, min_val = 1L)
 if(SIMS){
 tictoc::tic("run time")
 ########################
+if (identical(Sys.getenv("QUANTILE_SCALE_FACTOR_MODE", "legacy"), "structured_ig")) {
+  list2env(qph_sample_scope(environment(), n.samp, "U"), envir = environment())
+  result <- generate_samples(n.samp, TT, p+ppx, J, FF, new.theta.out$sC, new.theta.out$sm, samp.sigma, p0, samp.gamma, samp.sts)
+} else {
 samp.gamma = array(NA_real_, c(J+1, n.samp))
 samp.sigma = array(NA_real_, c(J+1, n.samp))
 samp.uts = array(NA_real_, c(J+1, TT, n.samp))
@@ -2305,6 +2327,7 @@ for (j in 1:(J+1) ) {
                               cur.gamsig.out$E.c.invb.absgam[j,], 
                               cur.gamsig.out$E.c.a.invb.absgam[j,])
       new.sts.out$E.sts[j,] <- sts.dummy$E.sts
+      if (identical(Sys.getenv("QUANTILE_SCALE_FACTOR_MODE", "legacy"), "structured_ig")) new.sts.out <- qph_record_latent(new.sts.out, sts.dummy, j)
       new.sts.out$E.sts2[j,] <- sts.dummy$E.sts2
       ########################
       uts.dummy <- update_uts(y[j,],
@@ -2318,6 +2341,7 @@ for (j in 1:(J+1) ) {
                               cur.gamsig.out$E.c.invb.absgam[j,], 
                               cur.gamsig.out$E.c2.invb.absgam2.sigma[j,]) 
       new.uts.out$E.uts[j,] <- uts.dummy$E.uts
+      if (identical(Sys.getenv("QUANTILE_SCALE_FACTOR_MODE", "legacy"), "structured_ig")) new.uts.out <- qph_record_latent(new.uts.out, uts.dummy, j)
       new.uts.out$E.inv.uts[j,] <- uts.dummy$E.inv.uts
       ########################
      gamsig.dummy <- update_gamma_sigma(y[j,], TT, 
@@ -2402,6 +2426,8 @@ new.theta.out$exps  <- exps
 new.theta.out$exps2  <- exps2
 new.theta.out$vars  <- vars
 result <- generate_samples(n.samp, TT, p+ppx, J, FF, new.theta.out$sC, new.theta.out$sm, samp.sigma, p0, samp.gamma, samp.sts)
+
+} # Legacy terminal-refresh branch.
 run.time = tictoc::toc(quiet = TRUE)
 ########################
 if (verbose) {

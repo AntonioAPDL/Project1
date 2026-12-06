@@ -1,3 +1,7 @@
+# Opt-in preparation only; published results are unchanged.
+.qph_mode <- Sys.getenv("QUANTILE_SCALE_FACTOR_MODE", "legacy")
+if (!.qph_mode %in% c("legacy", "structured_ig")) stop("Unknown quantile scale-factor method")
+if (.qph_mode == "structured_ig") source(file.path("R", "model_audit", "quantile_driver_hooks.R"))
 #!/usr/bin/env Rscript
 disc_libs_only <- identical(Sys.getenv("ENVIRONMETRICS_LIBS_ONLY", "0"), "1")
 if (!disc_libs_only) {
@@ -1621,6 +1625,7 @@ p <- structure_model$p
 idx <- 1:TT
 y <- Y[,idx]
 TT_sub <- length(idx)
+if (identical(Sys.getenv("QUANTILE_SCALE_FACTOR_MODE", "legacy"), "structured_ig")) qph_guard(TT_sub, "keep")
 #
 if (is.null(nrow(y))) {
   JJJ <- 1
@@ -2081,6 +2086,8 @@ disc_w_pos_truncnorm_moments <- function(mu, sig2) {
 }
 
 update_sts<-function(y, exps,inv.uts,c2.invb.absgam2.sigma,c.invb.absgam,c.a.invb.absgam, TTT){
+  if (identical(Sys.getenv("QUANTILE_SCALE_FACTOR_MODE", "legacy"), "structured_ig") && !isTRUE(DISC_W_AL_MODE)) return(qph_tn_update(y, exps, inv.uts, c2.invb.absgam2.sigma, c.invb.absgam, c.a.invb.absgam))
+
   if (isTRUE(DISC_W_AL_MODE)) {
     z <- rep(0, TTT)
     return(list(sts.sig2=rep(1, TTT),sts.mu=z,
@@ -2325,6 +2332,8 @@ update_gamma_sigma<-function( y, nn, prior_g, prior_s,
                               sts_f = NULL,sts2_f = NULL,
                               uts_f= NULL,inv.uts_f= NULL,
                               context_label = ""){
+  if (identical(Sys.getenv("QUANTILE_SCALE_FACTOR_MODE", "legacy"), "structured_ig")) return(qph_update_from_driver(environment(), "keep", p0, c(L, U), c(L, U)))
+
 
 log_guard_failure <- function(msg) {
   if (isTRUE(DISC_GAMSIG_OBJECTIVE_GUARD_LOG_FAILURES)) {
@@ -4761,6 +4770,7 @@ disc_w_gamsig_source_snapshot <- function(gamsig_out, source_index) {
 }
 
 disc_w_prepare_gamsig_for_commit <- function(gamsig_candidate, current_gamsig, source_index, iter, context_label) {
+  if (identical(Sys.getenv("QUANTILE_SCALE_FACTOR_MODE", "legacy"), "structured_ig")) { qfe_assert_result(gamsig_candidate, require_committed = FALSE); return(gamsig_candidate) }
   reject <- FALSE
   reason <- ""
   detail <- ""
@@ -4826,6 +4836,7 @@ disc_w_prepare_gamsig_for_commit <- function(gamsig_candidate, current_gamsig, s
 }
 
 disc_w_assign_gamsig_source <- function(target_gamsig, source_index, gamsig_source) {
+  if (identical(Sys.getenv("QUANTILE_SCALE_FACTOR_MODE", "legacy"), "structured_ig")) return(qph_store_result(target_gamsig, gamsig_source, source_index, get("iter", parent.frame())))
   for (field in disc_w_gamsig_commit_fields) {
     if (!is.null(target_gamsig[[field]]) && !is.null(gamsig_source[[field]])) {
       target_gamsig[[field]][source_index, ] <- gamsig_source[[field]]
@@ -5391,6 +5402,11 @@ if (identical(DISC_GAMSIG_FREEZE_TARGET, "states")) {
 }
 
   
+if (identical(Sys.getenv("QUANTILE_SCALE_FACTOR_MODE", "legacy"), "structured_ig")) {
+  new.gamsig.out <- qph_initialize_bundle(new.gamsig.out, environment(), "keep")
+  seq.gamma <- new.gamsig.out$E.gam
+  seq.sigma <- new.gamsig.out$E.sigma
+}
 while (isTRUE(FLAG) && iter < max_iter) {
 
 
@@ -5807,6 +5823,7 @@ while (isTRUE(FLAG) && iter < max_iter) {
                               cur.gamsig.out$E.c.invb.absgam[j,], 
                               cur.gamsig.out$E.c.a.invb.absgam[j,], TT_sub)
       new.sts.out$E.sts[j,] <- sts.dummy$E.sts
+      if (identical(Sys.getenv("QUANTILE_SCALE_FACTOR_MODE", "legacy"), "structured_ig")) new.sts.out <- qph_record_latent(new.sts.out, sts.dummy, j)
       new.sts.out$E.sts2[j,] <- sts.dummy$E.sts2
       new.sts.out$tot.entrop[j,] <-  sts.dummy$tot.entrop
       ########################
@@ -5821,6 +5838,7 @@ while (isTRUE(FLAG) && iter < max_iter) {
                               cur.gamsig.out$E.c.invb.absgam[j,], 
                               cur.gamsig.out$E.c2.invb.absgam2.sigma[j,]) 
       new.uts.out$E.uts[j,] <- uts.dummy$E.uts
+      if (identical(Sys.getenv("QUANTILE_SCALE_FACTOR_MODE", "legacy"), "structured_ig")) new.uts.out <- qph_record_latent(new.uts.out, uts.dummy, j)
       new.uts.out$E.inv.uts[j,] <- uts.dummy$E.inv.uts
       new.uts.out$E.log.uts[j,] <- uts.dummy$E.log.uts
       new.uts.out$tot.entrop[j,] <- uts.dummy$tot.entrop
@@ -5912,6 +5930,7 @@ while (isTRUE(FLAG) && iter < max_iter) {
                           k_forecast)
 
           new.sts.out_f$E.sts[[j-1]][,i] <- sts.dummy$E.sts
+          if (identical(Sys.getenv("QUANTILE_SCALE_FACTOR_MODE", "legacy"), "structured_ig")) new.sts.out_f <- qph_record_latent(new.sts.out_f, sts.dummy, j-1L, i)
           new.sts.out_f$E.sts2[[j-1]][,i] <- sts.dummy$E.sts2
           new.sts.out_f$tot.entrop[[j-1]][i] <-  sts.dummy$tot.entrop
 
@@ -5928,6 +5947,7 @@ while (isTRUE(FLAG) && iter < max_iter) {
                           cur.gamsig.out$E.c2.invb.absgam2.sigma[j,]) 
                           
           new.uts.out_f$E.uts[[j-1]][,i] <- uts.dummy$E.uts
+          if (identical(Sys.getenv("QUANTILE_SCALE_FACTOR_MODE", "legacy"), "structured_ig")) new.uts.out_f <- qph_record_latent(new.uts.out_f, uts.dummy, j-1L, i)
           new.uts.out_f$E.inv.uts[[j-1]][,i] <- uts.dummy$E.inv.uts
           new.uts.out_f$E.log.uts[[j-1]][i] <- uts.dummy$E.log.uts
           new.uts.out_f$tot.entrop[[j-1]][i] <- uts.dummy$tot.entrop
@@ -6073,7 +6093,8 @@ while (isTRUE(FLAG) && iter < max_iter) {
   ##########
   # ELBO
   ##########
-  elbo <- 0
+  if (identical(Sys.getenv("QUANTILE_SCALE_FACTOR_MODE", "legacy"), "structured_ig")) qph_assert_bundle(new.gamsig.out, require_updated = FALSE)
+    elbo <- 0
 
   elbo <- elbo -1/2*sum(T_size*new.gamsig.out$E.log.sig.b[,])
 
@@ -6636,6 +6657,9 @@ if (verbose) {
     as.integer(n.samp)
   ), "\n")
 }
+if (identical(Sys.getenv("QUANTILE_SCALE_FACTOR_MODE", "legacy"), "structured_ig")) {
+  list2env(qph_sample_scope(environment(), n.samp, "keep"), envir = environment())
+} else {
 disc_sampling_diag_mark("sampling_allocate", sprintf("forecast_blocks=%d", length(num_mem)))
 samp.uts_ens <- vector("list", length(num_mem))
 for (i in seq_along(num_mem)) {
@@ -6670,6 +6694,7 @@ for (j in 1:(J+1)) {
                             cur.gamsig.out$E.c.invb.absgam[j,], 
                             cur.gamsig.out$E.c.a.invb.absgam[j,], TT_sub)
     new.sts.out$E.sts[j,] <- sts.dummy$E.sts
+    if (identical(Sys.getenv("QUANTILE_SCALE_FACTOR_MODE", "legacy"), "structured_ig")) new.sts.out <- qph_record_latent(new.sts.out, sts.dummy, j)
     new.sts.out$E.sts2[j,] <- sts.dummy$E.sts2
     new.sts.out$tot.entrop[j,] <-  sts.dummy$tot.entrop
     ########################
@@ -6684,6 +6709,7 @@ for (j in 1:(J+1)) {
                             cur.gamsig.out$E.c.invb.absgam[j,], 
                             cur.gamsig.out$E.c2.invb.absgam2.sigma[j,]) 
     new.uts.out$E.uts[j,] <- uts.dummy$E.uts
+    if (identical(Sys.getenv("QUANTILE_SCALE_FACTOR_MODE", "legacy"), "structured_ig")) new.uts.out <- qph_record_latent(new.uts.out, uts.dummy, j)
     new.uts.out$E.inv.uts[j,] <- uts.dummy$E.inv.uts
     new.uts.out$E.log.uts[j,] <- uts.dummy$E.log.uts
     new.uts.out$tot.entrop[j,] <- uts.dummy$tot.entrop
@@ -6835,6 +6861,7 @@ for (j in 1:(J+1)) {
         )
 
         new.sts.out_f$E.sts[[j-1]][,i] <- sts.dummy$E.sts
+        if (identical(Sys.getenv("QUANTILE_SCALE_FACTOR_MODE", "legacy"), "structured_ig")) new.sts.out_f <- qph_record_latent(new.sts.out_f, sts.dummy, j-1L, i)
         new.sts.out_f$E.sts2[[j-1]][,i] <- sts.dummy$E.sts2
         new.sts.out_f$tot.entrop[[j-1]][i] <-  sts.dummy$tot.entrop
         disc_sampling_diag_mark(
@@ -6866,6 +6893,7 @@ for (j in 1:(J+1)) {
         )
 
         new.uts.out_f$E.uts[[j-1]][,i] <- uts.dummy$E.uts
+        if (identical(Sys.getenv("QUANTILE_SCALE_FACTOR_MODE", "legacy"), "structured_ig")) new.uts.out_f <- qph_record_latent(new.uts.out_f, uts.dummy, j-1L, i)
         new.uts.out_f$E.inv.uts[[j-1]][,i] <- uts.dummy$E.inv.uts
         new.uts.out_f$E.log.uts[[j-1]][i] <- uts.dummy$E.log.uts
         new.uts.out_f$tot.entrop[[j-1]][i] <- uts.dummy$tot.entrop
@@ -7038,6 +7066,8 @@ disc_sampling_diag_mark("sampling_gamma_sigma", sprintf("forecast_blocks=%d", as
         ########################
         ########################
 }
+
+} # Legacy terminal-refresh branch.
 disc_sampling_diag_mark("sampling_gamma_sigma_done", sprintf("forecast_blocks=%d", as.integer(J)))
 
 ########################
