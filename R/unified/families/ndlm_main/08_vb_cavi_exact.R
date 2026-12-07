@@ -97,7 +97,10 @@ ndlm_exact_sequential_update <- function(m_in, C_in, y_vec, H_mat, R_vec, consta
   list(m = m_cur, C = C_cur, loglik = loglik)
 }
 
-ndlm_exact_hist_forward_pass <- function(inputs, registry, tau_by_source, constants) {
+ndlm_exact_hist_forward_pass <- function(inputs, registry, tau_by_source, constants, retain_intermediates = TRUE) {
+  if (!is.logical(retain_intermediates) || length(retain_intermediates) != 1L || is.na(retain_intermediates)) {
+    stop("retain_intermediates must be one non-missing logical value.", call. = FALSE)
+  }
   Tn <- as.integer(inputs$T)
   d <- as.integer(registry$hist_dim)
   m_prev <- as.numeric(registry$m0)
@@ -121,8 +124,8 @@ ndlm_exact_hist_forward_pass <- function(inputs, registry, tau_by_source, consta
     )
   }
 
-  hist_filter_mean <- matrix(NA_real_, nrow = d, ncol = Tn)
-  hist_filter_cov <- array(NA_real_, dim = c(d, d, Tn))
+  hist_filter_mean <- if (retain_intermediates) matrix(NA_real_, nrow = d, ncol = Tn) else NULL
+  hist_filter_cov <- if (retain_intermediates) array(NA_real_, dim = c(d, d, Tn)) else NULL
 
   for (t in seq_len(Tn)) {
     if (t == 1L) {
@@ -140,8 +143,10 @@ ndlm_exact_hist_forward_pass <- function(inputs, registry, tau_by_source, consta
     obs_t <- build_hist_obs(t)
     R_vec <- vapply(obs_t$sources, function(nm) 1 / max(as.numeric(tau_by_source[[nm]]), 1e-10), numeric(1))
     upd <- ndlm_exact_sequential_update(a_t, R_t, obs_t$y, obs_t$H, R_vec, constants = constants)
-    hist_filter_mean[, t] <- upd$m
-    hist_filter_cov[, , t] <- upd$C
+    if (retain_intermediates) {
+      hist_filter_mean[, t] <- upd$m
+      hist_filter_cov[, , t] <- upd$C
+    }
     loglik <- loglik + as.numeric(upd$loglik)
     m_prev <- upd$m
     C_prev <- upd$C
@@ -613,7 +618,8 @@ ndlm_exact_fit <- function(inputs, constants) {
     inputs = inputs,
     registry = registry,
     tau_by_source = ndlm_exact_sigma_precision(sigma_shape, sigma_rate),
-    constants = constants
+    constants = constants,
+    retain_intermediates = FALSE
   )
   prior_anchor <- ndlm_exact_forecast_prior_anchor(
     registry = registry,
@@ -725,7 +731,7 @@ ndlm_exact_fit <- function(inputs, constants) {
 
   for (iter in seq_len(max_iter)) {
     tau_by_source <- ndlm_exact_sigma_precision(sigma_shape, sigma_rate)
-    hist_forward <- ndlm_exact_hist_forward_pass(inputs = inputs, registry = registry, tau_by_source = tau_by_source, constants = constants)
+    hist_forward <- ndlm_exact_hist_forward_pass(inputs = inputs, registry = registry, tau_by_source = tau_by_source, constants = constants, retain_intermediates = FALSE)
     Q_fore <- lapply(w_factors, function(fac) ndlm_exact_iw_pseudo_cov(fac$nu, fac$S, constants = constants))
     sequence <- ndlm_exact_build_unified_sequence(
       inputs = inputs,
@@ -876,7 +882,7 @@ ndlm_exact_fit <- function(inputs, constants) {
   # historical discount recursion. This is not another variance update and
   # does not change the stopping decision or imply a variational fixed point.
   hist_forward <- ndlm_exact_hist_forward_pass(
-    inputs, registry, ndlm_exact_sigma_precision(sigma_shape, sigma_rate), constants
+    inputs, registry, ndlm_exact_sigma_precision(sigma_shape, sigma_rate), constants, retain_intermediates = FALSE
   )
   cur_Q <- lapply(w_factors, function(fac) ndlm_exact_iw_pseudo_cov(fac$nu, fac$S, constants))
   sequence <- ndlm_exact_build_unified_sequence(
