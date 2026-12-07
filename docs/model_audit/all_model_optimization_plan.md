@@ -9,6 +9,14 @@ The revision audit rechecked all 53 selected preparation source hashes: none
 changed. Future implementation must freeze the actual all-model source bytes
 again before comparison.
 
+Read-only confirmation after revision 2, still based on `b2a69dc`: the inspected
+Gaussian campaign remains complete (15 accepted, zero pending/running), the 43
+quantile attempts remain terminal, no matching model worker was found, and all
+53 frozen preparation-source hashes still match. The third review found no
+additional mathematical defect requiring a new optimization work package.
+The clarification below concerns final combined-release comparisons; the scope,
+priorities, tolerances and approval boundary are retained.
+
 The agreed sequence is now **optimization and equivalence qualification →
 user-defined selection procedure → selected input/parameter specifications →
 explicit full-data approval → rerun all nine variants → verified result
@@ -457,6 +465,14 @@ additional method separately: three shared Gaussian cases plus 18 cases per
 quantile method. An unchanged comparison branch may use affected compatibility
 checks rather than repeat its entire numerical matrix without a reason.
 
+These are native-driver cases at three probabilities, not a complete seven-fit
+predictive synthesis. Existing independent seven-grid fixtures can qualify
+downstream synthesis/scoring helpers without additional fitting. Keep that
+helper evidence distinct from an actual seven-constituent end-to-end run;
+duplicating, padding or aliasing three fitted levels into seven labels cannot
+supply the missing evidence. Full constituent results remain part of the later
+separately approved fitting and integration campaign.
+
 Reuse `R/model_audit/gaussian_reference.R`,
 `tests/testthat/test_model_audit_gaussian_core.R`,
 `test_ndlm_univar_wh_recursions.R`, `test_ndlm_kalman_backend.R`,
@@ -569,6 +585,34 @@ noise, verification risk outweighs expected saving, or the agreed bounded budget
 is reached. Report what remains and proceed to selection only with a clearly
 qualified source version. Production-size speed and memory claims remain pending
 an explicitly approved production-size confirmation.
+
+### Combined release and decision checklist
+
+Keep two comparison identities: the immediately preceding qualified version for
+attributing an individual change, and the original frozen baseline for the
+combined release. Final numerical discrepancies must satisfy the original
+per-quantity tolerances against that baseline and the independent references;
+passing a sequence of local comparisons does not grant an accumulating error
+budget. Report cumulative time/memory effects against the original baseline
+alongside each change's incremental effect. Evaluate representative affected
+routes so an average gain does not conceal an unexplained large regression.
+
+Proceed to selection only when all of the following are recorded:
+
+- the declared all-nine/method case set and required equivalence evidence are
+  complete, with actual loaded-code/input identities and no unresolved failures;
+- every enabled optimization has a documented measured benefit or justified
+  trade-off, with final combined behavior checked against the original baseline;
+- unqualified or unsuccessful candidates are reverted or disabled outside
+  benchmarks, and deferred packages are identified rather than marked complete;
+- protected references remain intact, a new source bundle matches the qualified
+  code, and exact replay commands and resource limits are recorded;
+- the user's parameter-selection procedure remains pending, and no full-data
+  execution or replacement is inferred from optimization readiness.
+
+If a budget or qualification gate prevents completion, stop at the last qualified
+version and report the outstanding evidence. Do not carry an active unqualified
+candidate into parameter selection or a later approved fitting campaign.
 
 ## 8. Planned deliverables
 
