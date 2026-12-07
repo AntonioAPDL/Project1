@@ -73,7 +73,33 @@ def sources(argv=None):
                 'R/unified/families/exdqlm_multivar_structure.R','R/unified/utils_scale.R',
                 'R/unified/univar_legacy_scale_contract.R']
         elif 'run_quantile_optimization_components.R' in command:
-            patterns=common+['scripts/run_quantile_optimization_components.R','R/model_audit/quantile*.R']
+            patterns=common+['scripts/run_quantile_optimization_components.R',
+                'R/model_audit/quantile_optimization_components.R','R/model_audit/quantile_structured_candidate.R',
+                'R/model_audit/quantile_stable_moments.R','R/model_audit/quantile_factor_engine.R',
+                'scripts/run_quantile_factor_engine_checks.R']
+        elif 'check_all_model_optimization_outputs.R' in command:
+            patterns=common+['scripts/check_all_model_optimization_outputs.R',
+                'R/model_audit/all_model_optimization_guards.R','scripts/all_model_optimization_evidence.py']
+        elif 'prepare_all_model_optimization_comparison_contracts.R' in command:
+            patterns=common+['scripts/prepare_all_model_optimization_comparison_contracts.R',
+                'scripts/check_all_model_optimization_outputs.R','R/model_audit/all_model_optimization_guards.R',
+                'scripts/all_model_optimization_evidence.py']
+        elif 'run_quantile_optimization_equivalence.R' in command:
+            patterns=common+['scripts/run_quantile_optimization_equivalence.R',
+                'R/model_audit/quantile_optimization_components.R','R/model_audit/quantile_structured_candidate.R',
+                'R/model_audit/quantile_stable_moments.R','R/model_audit/quantile_factor_engine.R',
+                'scripts/run_quantile_factor_engine_checks.R']
+        elif 'run_gaussian_g1_components.R' in command:
+            patterns=common+['scripts/run_gaussian_g1_components.R',
+                'R/model_audit/all_model_optimization_guards.R','R/model_audit/gaussian_reference.R',
+                'R/unified/families/ndlm_main/*','R/unified/families/shared_input_helpers.R',
+                'scripts/prepare_quantile_audit_fixtures.py']
+        elif 'run_all_model_optimization_regressions.R' in command:
+            patterns=common+['scripts/run_all_model_optimization_regressions.R',
+                'scripts/check_all_model_optimization_outputs.R','scripts/run_quantile_optimization_equivalence.R',
+                'scripts/run_gaussian_g1_components.R','R/model_audit/*.R','tests/testthat/*.R',
+                'R/unified/**/*.R','R/unified/**/*.cpp','R/environmetrics/*.R','R/disc_w/*.R',
+                'repro/audits/run_exdqlm_keep_kalman_fixture.R']
         elif 'test_all_model_optimization' in command:
             patterns=common+['scripts/*all_model*optimization*.py','scripts/run_all_model_optimization*.R',
                 'R/model_audit/all_model*.R','tests/python/test_all_model_optimization*.py',
@@ -157,8 +183,9 @@ def sources(argv=None):
     paths = set(p for pat in patterns for p in ROOT.glob(pat) if p.is_file())
     if argv:
         source_roots=[]
-        if '--source-root' in argv:
-            source_roots.append(Path(argv[argv.index('--source-root')+1]))
+        for option in ('--source-root','--baseline-root','--candidate-root'):
+            if option in argv:
+                source_roots.append(Path(argv[argv.index(option)+1]))
         for i,a in enumerate(argv):
             if Path(a).name in ('run_all_model_gaussian_benchmark.R','run_all_model_quantile_benchmark.R') and len(argv)>i+1:
                 source_roots.append(Path(argv[i+1]))

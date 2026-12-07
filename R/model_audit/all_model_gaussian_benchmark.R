@@ -157,7 +157,8 @@ agb_run <- function(spec, bootstrap_root) {
   if (any(threads != "1")) stop("Launch the benchmark with all declared numerical thread controls set to one.", call. = FALSE)
   guard_path <- file.path(bootstrap_root, "R", "model_audit", "all_model_optimization_guards.R")
   if (!file.exists(guard_path)) stop("Common all-model fixture guard is required.", call. = FALSE)
-  guard_env <- new.env(parent = baseenv()); sys.source(guard_path, guard_env)
+  guard_env <- new.env(parent = baseenv()); guard_env$setNames <- stats::setNames
+  sys.source(guard_path, guard_env)
   manifest_path <- file.path(spec$fixture, "fixture_manifest.json")
   manifest <- jsonlite::read_json(manifest_path, simplifyVector = TRUE)
   if (!identical(as.integer(manifest$history_rows), 48L) ||

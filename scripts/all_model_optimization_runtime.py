@@ -13,6 +13,8 @@ ALLOWED_SCRIPTS={
     'run_quantile_audit_regressions.R','run_all_model_optimization_regressions.R',
     'check_quantile_preparation_outputs.R','run_quantile_driver_hook_checks.R',
     'check_all_model_optimization_outputs.R','prepare_quantile_replacement.py'}
+ALLOWED_SCRIPTS.update({'run_quantile_optimization_equivalence.R','run_gaussian_g1_components.R',
+    'prepare_all_model_optimization_comparison_contracts.R'})
 
 _spec=importlib.util.spec_from_file_location('all_model_closed_evidence',ROOT/'scripts/all_model_optimization_evidence.py')
 _evidence=importlib.util.module_from_spec(_spec);_spec.loader.exec_module(_evidence)
@@ -145,6 +147,8 @@ def validate_artifact(path,command,required_ids=None,required_metrics=None):
             'check_quantile_audit_runner.py':{'schema_version','kind','rows','runner','nested_runtime','nested_charged_seconds','interpretation'},
             'check_quantile_preparation_outputs.R':{'rows','input_files','inputs_unchanged'},
             'run_quantile_driver_hook_checks.R':{'rows'},
+            'run_quantile_optimization_equivalence.R':{'schema_version','configuration','expected_case_ids',
+                'baseline_source_sha256','candidate_source_sha256','counts','warnings','rows','complete','scope'},
         }.get(script)
         if allowed_top is None:
             # Other declared checks must already supply canonical closed evidence.

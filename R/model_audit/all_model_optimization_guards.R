@@ -129,7 +129,7 @@ amo_guard_inputs <- function(manifest_path, consumed_paths, history_rows, histor
   hashes <- unlist(spec$files, use.names = TRUE)
   if (!length(hashes) || is.null(names(hashes)) || anyDuplicated(names(hashes)) ||
       any(!grepl("^[A-Za-z0-9_.-]+$", names(hashes))) || any(!grepl("^[a-f0-9]{64}$", hashes))) amo_fail("Malformed fixture file/hash register")
-  all_paths <- setNames(file.path(fixture, names(hashes)), names(hashes))
+  all_paths <- stats::setNames(file.path(fixture, names(hashes)), names(hashes))
   for (name in names(all_paths)) {
     path <- amo_resolve_path(all_paths[[name]])
     if (!amo_inside(path, fixture) || !identical(digest::digest(file = path, algo = "sha256"), hashes[[name]])) amo_fail(paste("Fixture bytes changed or escape fixture root:", name))

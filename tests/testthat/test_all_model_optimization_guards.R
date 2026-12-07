@@ -65,6 +65,18 @@ testthat::test_that("all nine variants admit only exact48/128-row recipe inputs 
   }
 })
 
+testthat::test_that("scope guards work without attached non-base packages", {
+  f <- amo_test_fixture(); on.exit(unlink(f$root, recursive = TRUE), add = TRUE)
+  isolated <- new.env(parent = baseenv())
+  sys.source(testthat::test_path("..", "..", "R", "model_audit", "all_model_optimization_guards.R"), isolated)
+  for (model in isolated$amo_models()) {
+    required <- if(startsWith(model,"N-")) c("retros.csv","nws.csv","glofas.csv","features.csv") else names(f$paths)
+    value <- isolated$amo_guard_inputs(f$manifest,f$paths[required],f$n,f$start,f$cutoff,
+      file.path(f$root,"isolated_output"),model,repo_root=f$repo)
+    testthat::expect_identical(value$status,"pass")
+  }
+})
+
 testthat::test_that("every model refuses warm external full-history and nonoffline scopes before launch", {
   f <- amo_test_fixture(); on.exit(unlink(f$root, recursive = TRUE), add = TRUE)
   for (model in amo_models()) {
