@@ -32,7 +32,12 @@ gaussian_input_fixture <- function() {
   policy <- list(interval = list(status = "approximate_accepted", evidence = "synthetic interval fixture"),
     release = list(status = "declared", decision_time_utc = paste0(origin, "T23:30:00Z"),
       gefs_available_utc = paste0(origin, "T06:00:00Z"), historical_available_through = origin,
-      evidence = "synthetic release fixture"))
+      latest_history_interval_end_utc = paste0(origin, "T12:00:00Z"),
+      historical_available_utc = paste0(origin, "T18:00:00Z"),
+      historical_evidence = "synthetic noon-ending intervals; not an asserted real-source UTC calendar",
+      evidence = "synthetic release fixture", products = list(
+        nwm = list(status = "declared", available_utc = paste0(origin, "T18:00:00Z"), evidence = "synthetic NWM availability"),
+        glofas = list(status = "declared", available_utc = paste0(origin, "T06:00:00Z"), evidence = "synthetic GloFAS availability"))))
   spec <- list(schema_version = 1L, manifest_path = manifest_path, expected_manifest_sha256 = calibration_input_sha256(manifest_path),
     origin = origin, recipe = "ppt_soil_antecedent", policy = policy, initial_lag = "zero_before_start", scaling = "none")
   path <- file.path(root, "spec.json"); jsonlite::write_json(spec, path, auto_unbox = TRUE)
@@ -135,4 +140,28 @@ testthat::test_that("prepared M inputs construct the actual day-eight/day-nine s
   testthat::expect_equal(unname(drop$hist_G_list[[2]][zeta, zeta]), .97)
   testthat::expect_equal(unname(keep$forecast_G[[1]][keep$lead_specs[[1]]$idx_zeta, keep$idx_hist$psi]),
     as.numeric(inputs$X_future[1, ]))
+})
+
+testthat::test_that("every consumed product must be published after issuance and before the decision", {
+  f <- gaussian_input_fixture(); on.exit(unlink(f$root, recursive = TRUE), add = TRUE)
+  withr::local_envvar(c(UNIFIED_CUTOFF_DATE = NA_character_))
+  for (variant in c("N-U-T1", "N-M-T0", "N-M-T1")) {
+    pending <- f$spec; pending$policy$release$products <- NULL
+    jsonlite::write_json(pending, f$path, auto_unbox = TRUE)
+    testthat::expect_error(calibration_gaussian_load_inputs(f$path, variant), "nwm_release_pending")
+    early <- f$spec
+    early$policy$release$decision_time_utc <- paste0(f$spec$origin, "T02:00:00Z")
+    early$policy$release$gefs_available_utc <- paste0(f$spec$origin, "T01:00:00Z")
+    early$policy$release$latest_history_interval_end_utc <- paste0(f$spec$origin, "T00:00:00Z")
+    early$policy$release$historical_available_utc <- paste0(f$spec$origin, "T01:00:00Z")
+    jsonlite::write_json(early, f$path, auto_unbox = TRUE)
+    testthat::expect_error(calibration_gaussian_load_inputs(f$path, variant), "nwm forecast is unavailable")
+  }
+  for (source in c("nwm", "glofas")) {
+    invalid <- f$spec
+    invalid$policy$release$products[[source]]$available_utc <- if (source == "nwm")
+      paste0(f$spec$origin, "T10:00:00Z") else paste0(as.Date(f$spec$origin) - 1, "T23:00:00Z")
+    jsonlite::write_json(invalid, f$path, auto_unbox = TRUE)
+    testthat::expect_error(calibration_gaussian_load_inputs(f$path, "N-M-T1"), "forecast is unavailable")
+  }
 })

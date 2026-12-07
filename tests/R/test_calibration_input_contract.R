@@ -158,6 +158,8 @@ testthat::test_that("declared availability is checked and never supplies model a
   policy <- list(interval = list(status = "approximate_accepted", evidence = "synthetic interval witness"),
     release = list(status = "declared", decision_time_utc = "1993-01-05T23:30:00Z",
       gefs_available_utc = "1993-01-05T06:00:00Z", historical_available_through = f$origin,
+      latest_history_interval_end_utc = "1993-01-05T12:00:00Z", historical_available_utc = "1993-01-05T18:00:00Z",
+      historical_evidence = "synthetic noon-ending historical intervals, not a UTC-start calendar",
       evidence = "synthetic release witness"))
   out <- calibration_prepare_inputs(f$path, f$origin, policy = policy)
   testthat::expect_true(out$readiness$fit_inputs_ready)
@@ -170,6 +172,25 @@ testthat::test_that("declared availability is checked and never supplies model a
   testthat::expect_false(trimmed$readiness$fit_inputs_ready)
   testthat::expect_true("historical_to_origin_bridge_not_qualified" %in% trimmed$readiness$pending)
   testthat::expect_equal(trimmed$feature_spec$center[["PPT"]], 2.5)
+})
+
+testthat::test_that("date availability alone never certifies historical interval and publication clocks", {
+  f <- input_fixture_bundle(); on.exit(unlink(f$root, recursive = TRUE), add = TRUE)
+  policy <- list(interval = list(status = "approximate_accepted", evidence = "synthetic interval witness"),
+    release = list(status = "declared", decision_time_utc = "1993-01-05T23:30:00Z",
+      gefs_available_utc = "1993-01-05T06:00:00Z", historical_available_through = f$origin, evidence = "synthetic release"))
+  missing <- calibration_prepare_inputs(f$path, f$origin, policy = policy)
+  testthat::expect_false(missing$readiness$fit_inputs_ready)
+  testthat::expect_true("historical_interval_and_release_clocks_pending" %in% missing$readiness$pending)
+  policy$release$latest_history_interval_end_utc <- "1993-01-06T00:00:00Z"
+  policy$release$historical_available_utc <- "1993-01-06T02:00:00Z"
+  policy$release$historical_evidence <- "synthetic next-day publication"
+  testthat::expect_error(calibration_prepare_inputs(f$path, f$origin, policy = policy), "Historical interval end/publication")
+  policy$release$latest_history_interval_end_utc <- "1993-01-05T12:00:00Z"
+  policy$release$historical_available_utc <- "1993-01-05T18:00:00Z"
+  policy$interval$historical_utc_daily_start_sources <- "soil"
+  policy$interval$historical_clock_evidence <- "synthetic independently established UTC daily-start witness"
+  testthat::expect_error(calibration_prepare_inputs(f$path, f$origin, policy = policy), "UTC daily-start convention")
 })
 
 testthat::test_that("nine-route controls distinguish historical transfer, inapplicable priors and silent reader changes", {

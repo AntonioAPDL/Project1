@@ -1508,6 +1508,15 @@ preallocate_matrix_list <- function(column_counts, num_rows) {
   return(matrix_list)
 }
 
+# Strict issued-data preparation is opt-in; all existing input behavior is retained below.
+if (nzchar(Sys.getenv("CALIBRATION_INPUT_SPEC", ""))) {
+  .calibration_input_env <- new.env(parent = baseenv())
+  sys.source(file.path(Sys.getenv("CALIBRATION_CODE_ROOT", getwd()), "R", "calibration", "quantile_inputs.R"), envir = .calibration_input_env)
+  .calibration_quantile_inputs <- .calibration_input_env$calibration_quantile_load_opt_in(
+    Sys.getenv("CALIBRATION_INPUT_SPEC"),
+    paste0(if (isTRUE(DISC_W_AL_MODE)) "AL" else "exAL", "-M-T1"))
+  list2env(.calibration_quantile_inputs$legacy_frame, envir = environment())
+} else {
 # Read and process ELI_lon data
 covariates <- disc_w_read_covariates(disc_w_paths$cov_1_eli_path, disc_w_paths$cov_2_oni_path)
 ELI_lon <- covariates$ELI_lon
@@ -1586,6 +1595,8 @@ TT <- covariate_bundle$TT
 J <- covariate_bundle$J
 disc_w_history_dates <- covariate_bundle$history_dates
 disc_w_forecast_dates <- covariate_bundle$forecast_dates
+
+}
 
 if(use_covariates){
   ending <- "_exAL_synth_DISC"

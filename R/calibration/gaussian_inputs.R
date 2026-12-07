@@ -36,10 +36,36 @@ calibration_gaussian_member_matrix <- function(identity, origin, source) {
     transform = "log1p_each_member_then_arithmetic_mean")
 }
 
-calibration_gaussian_load_inputs <- function(spec_path, variant, horizon_cap = 28L,
+calibration_discharge_availability <- function(policy, origin) {
+  pending <- character(); checked <- list()
+  if (!identical(policy$release$status, "declared"))
+    return(list(pending = c("nwm_release_pending", "glofas_release_pending"), checked = checked))
+  time <- function(value) {
+    if (!is.character(value) || length(value) != 1L || !grepl("Z$", value)) calibration_input_error("Product availability must use an explicit UTC timestamp")
+    out <- as.POSIXct(value, format = "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
+    if (is.na(out)) calibration_input_error("Invalid product availability time")
+    out
+  }
+  decision <- time(policy$release$decision_time_utc)
+  for (source in c("nwm", "glofas")) {
+    evidence <- policy$release$products[[source]]
+    if (is.null(evidence) || !identical(evidence$status, "declared")) {
+      pending <- c(pending, paste0(source, "_release_pending")); next
+    }
+    if (!is.character(evidence$evidence) || length(evidence$evidence) != 1L || !nzchar(evidence$evidence))
+      calibration_input_error("Each consumed discharge product requires release evidence")
+    available <- time(evidence$available_utc)
+    issue <- time(paste0(as.character(origin), if (source == "nwm") "T12:00:00Z" else "T00:00:00Z"))
+    if (available < issue || available > decision)
+      calibration_input_error("Consumed ", source, " forecast is unavailable at the declared decision")
+    checked[[source]] <- c(evidence, list(known_issue_utc = format(issue, "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")))
+  }
+  list(pending = pending, checked = checked)
+}
+
+calibration_issued_load_inputs <- function(spec_path, variant, horizon_cap = 28L,
     expected_spec_sha256 = NULL) {
   route <- calibration_variant_parts(variant)
-  if (route$family != "N") calibration_input_error("Gaussian input adapter requires an N variant")
   if (length(horizon_cap) != 1L || !is.finite(horizon_cap) || horizon_cap < 3 || horizon_cap != as.integer(horizon_cap))
     calibration_input_error("Invalid Gaussian horizon cap")
   selected <- calibration_gaussian_read_spec(spec_path, expected_spec_sha256)
@@ -58,6 +84,10 @@ calibration_gaussian_load_inputs <- function(spec_path, variant, horizon_cap = 2
     antecedent_days = value("antecedent_days", 3L), scaling = value("scaling", "zscore"),
     initial_lag = value("initial_lag", NULL), carry_in = carry,
     precip_transform = value("precip_transform", "identity"))
+  availability <- calibration_discharge_availability(spec$policy, as.Date(spec$origin))
+  prepared$readiness$pending <- unique(c(prepared$readiness$pending, availability$pending))
+  prepared$readiness$fit_inputs_ready <- isTRUE(prepared$readiness$fit_inputs_ready) && !length(availability$pending)
+  prepared$readiness$consumed_discharge_availability <- availability$checked
   if (!isTRUE(prepared$readiness$fit_inputs_ready))
     calibration_input_error("Calibration model loader refuses pending input readiness: ", paste(prepared$readiness$pending, collapse = ","))
   history <- prepared$history
@@ -102,6 +132,12 @@ calibration_gaussian_load_inputs <- function(spec_path, variant, horizon_cap = 2
     common$X <- prepared$X_history; common$T <- nrow(history)
   } else common$X_hist <- prepared$X_history
   common
+}
+
+calibration_gaussian_load_inputs <- function(spec_path, variant, horizon_cap = 28L,
+    expected_spec_sha256 = NULL) {
+  if (calibration_variant_parts(variant)$family != "N") calibration_input_error("Gaussian input adapter requires an N variant")
+  calibration_issued_load_inputs(spec_path, variant, horizon_cap, expected_spec_sha256)
 }
 
 calibration_gaussian_load_opt_in <- function(spec_path, variant, horizon_cap) {

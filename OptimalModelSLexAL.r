@@ -813,6 +813,15 @@ compute_kl_divergence <- function(sample) {
 #####################################################
 #####################################################
 
+# Strict issued-data preparation is opt-in; all existing input behavior is retained below.
+if (nzchar(Sys.getenv("CALIBRATION_INPUT_SPEC", ""))) {
+  .calibration_input_env <- new.env(parent = baseenv())
+  sys.source(file.path(Sys.getenv("CALIBRATION_CODE_ROOT", getwd()), "R", "calibration", "quantile_inputs.R"), envir = .calibration_input_env)
+  .calibration_quantile_inputs <- .calibration_input_env$calibration_quantile_load_opt_in(
+    Sys.getenv("CALIBRATION_INPUT_SPEC"),
+    paste0(if (isTRUE(UNIV_AL_MODE)) "AL" else "exAL", "-U-T1"), scale_contract = UNIV_LEGACY_SCALE_CONTRACT)
+  list2env(.calibration_quantile_inputs$legacy_frame, envir = environment())
+} else {
 # Read and process ELI_lon data
 ELI_lon <- read.csv(resolve_covariate_path(
   env_key = "UNIV_COV1_ELI_CSV",
@@ -1179,6 +1188,8 @@ X <- design$X
 X_f <- design$X_f
 cat(sprintf("[univar_legacy] covariate_mode=%s covariate_cols=%d\n", design$mode, ncol(X)))
 flush.console()
+
+}
 
 if(use_covariates){
   ending <- "_exAL_synth_DISC_uni"

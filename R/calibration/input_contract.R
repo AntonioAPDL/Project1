@@ -176,6 +176,26 @@ calibration_input_policy <- function(policy, origin, history_end) {
     if (forecast_release < issue || decision < forecast_release || decision >= day_start || available < history_end || available > origin)
       calibration_input_error("Declared release policy cannot support this decision and historical prefix")
     if (is.null(policy$release$evidence) || !nzchar(policy$release$evidence)) calibration_input_error("Release policy requires an evidence reference")
+    history_clock_fields <- c("latest_history_interval_end_utc", "historical_available_utc", "historical_evidence")
+    has_clock <- vapply(history_clock_fields, function(key) is.character(policy$release[[key]]) &&
+      length(policy$release[[key]]) == 1L && nzchar(policy$release[[key]]), logical(1))
+    if (!all(has_clock)) reasons <- c(reasons, "historical_interval_and_release_clocks_pending") else {
+      history_interval_end <- parse_time(policy$release$latest_history_interval_end_utc)
+      history_available <- parse_time(policy$release$historical_available_utc)
+      if (history_interval_end > history_available || history_available > decision)
+        calibration_input_error("Historical interval end/publication is unavailable at the declared decision")
+      utc_sources <- unlist(policy$interval$historical_utc_daily_start_sources, use.names = FALSE)
+      if (length(utc_sources)) {
+        if (is.null(policy$interval$historical_clock_evidence) || !is.character(policy$interval$historical_clock_evidence) ||
+            length(policy$interval$historical_clock_evidence) != 1L || !nzchar(policy$interval$historical_clock_evidence))
+          reasons <- c(reasons, "historical_utc_daily_convention_evidence_pending") else {
+          minimum_end <- as.POSIXct(paste0(as.character(history_end + 1), "T00:00:00Z"),
+            format = "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
+          if (history_interval_end < minimum_end)
+            calibration_input_error("Historical interval clock contradicts the established UTC daily-start convention")
+        }
+      }
+    }
   }
   if (history_end != origin) reasons <- c(reasons, "historical_to_origin_bridge_not_qualified")
   list(fit_inputs_ready = length(reasons) == 0L, fitting_authorized = FALSE, pending = reasons, policy = policy)
