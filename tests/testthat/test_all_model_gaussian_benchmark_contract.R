@@ -1,5 +1,17 @@
 source(testthat::test_path("..", "..", "R", "model_audit", "all_model_gaussian_benchmark.R"))
 
+test_that("Gaussian evidence uses the closed common schema and a fixed required case set", {
+  spec <- list(model = "N-U-T1", mode = "capture", backend = "r", repeats = 1L)
+  doc <- agb_evidence_document(list(list(id = "gaussian.guard", status = "pass", scope = spec$model)), character(), spec)
+  expect_setequal(names(doc), c("schema_version", "kind", "rows", "metadata"))
+  expect_identical(doc$schema_version, 1L)
+  expect_identical(doc$metadata$warnings, list())
+  expect_identical(doc$metadata$full_data, FALSE)
+  expect_length(agb_required_case_ids(1L), 8L)
+  expect_length(agb_required_case_ids(3L), 14L)
+  expect_false(anyDuplicated(agb_required_case_ids(7L)) > 0L)
+})
+
 test_that("Gaussian benchmark CLI refuses broader or ambiguous workloads", {
   root <- normalizePath(testthat::test_path("..", ".."))
   argv <- c(root, tempfile(), root, "drop", "capture", "r", "3")

@@ -11,6 +11,19 @@ agb_version <- function() "gaussian_actual_route_benchmark_v1"
 agb_hash <- function(x) digest::digest(x, algo = "sha256", serialize = TRUE, serializeVersion = 2L)
 agb_file_hash <- function(x) digest::digest(file = x, algo = "sha256")
 
+agb_required_case_ids <- function(repeats) {
+  c("gaussian.guard", "gaussian.call_path", unlist(lapply(seq_len(repeats), function(rep)
+    paste0(c("gaussian.route.repeat_", "gaussian.save_reload.repeat_", "gaussian.rng_capture.repeat_"), rep))),
+    "gaussian.native_ownership", "gaussian.source_unchanged", "gaussian.warnings")
+}
+
+agb_evidence_document <- function(rows, warnings, spec) {
+  list(schema_version = 1L, kind = "bounded_gaussian_driver_benchmark", rows = rows,
+    metadata = list(adapter = agb_version(), warnings = as.list(warnings), full_data = FALSE,
+      model = spec$model, mode = spec$mode, backend = spec$backend,
+      required_case_ids = as.list(agb_required_case_ids(spec$repeats))))
+}
+
 agb_parse_args <- function(args) {
   if (!length(args) %in% c(7L, 8L)) stop(paste(
     "Usage: run_all_model_gaussian_benchmark.R SCIENTIFIC_ROOT OUT FIXTURE",
@@ -158,9 +171,13 @@ agb_run <- function(spec, bootstrap_root) {
   write_json <- function(value, name) jsonlite::write_json(value, file.path(spec$out, name),
     pretty = TRUE, auto_unbox = TRUE, null = "null", na = "null", digits = 16)
   record <- function(id, status, detail, metrics = list()) {
-    rows[[length(rows) + 1L]] <<- list(id = id, status = status, scope = spec$model,
-      detail = detail, metrics = metrics)
-    write_json(list(rows = rows, warnings = warns), "evidence.json")
+    row <- list(id = id, status = status, scope = spec$model, detail = detail)
+    if (length(metrics)) {
+      if (is.null(names(metrics)) || any(!nzchar(names(metrics)))) stop("Evidence metrics must be named.", call. = FALSE)
+      row$metrics <- metrics
+    }
+    rows[[length(rows) + 1L]] <<- row
+    write_json(agb_evidence_document(rows, warns, spec), "evidence.json")
   }
   record("gaussian.guard", "pass", "Common verified synthetic input/output guard passed before output creation.",
     list(fixture_sha256 = agb_file_hash(manifest_path), model = spec$model))
@@ -355,7 +372,9 @@ agb_run <- function(spec, bootstrap_root) {
   record("gaussian.native_ownership", "pass", "Backend choice and version-owned compilation are explicit.",
     list(backend = spec$backend, compilations = length(builds), builds = builds))
   record("gaussian.source_unchanged", "pass", "Scientific source and consumed fixture hashes agree before and after execution.")
-  if (length(warns)) record("gaussian.warnings", "inconclusive", "Warnings were retained and require classification.", as.list(warns))
+  record("gaussian.warnings", if (length(warns)) "inconclusive" else "pass",
+    if (length(warns)) "Warnings were retained and require classification." else "No model or adapter warnings were observed.",
+    list(count = length(warns), warnings = as.list(warns)))
   write_json(list(schema_version = 1L, adapter = agb_version(), spec = spec, guard = guard,
     source_sha256 = as.list(source_sha), bootstrap_sha256 = list(
       helper = agb_file_hash(file.path(bootstrap_root, "R", "model_audit", "all_model_gaussian_benchmark.R")),
