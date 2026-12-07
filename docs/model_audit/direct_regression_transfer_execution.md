@@ -88,7 +88,12 @@ all families.
 ## Evidence and reproducibility
 
 The [validation register](direct_regression_execution/validation_summary.json)
-contains the final automated check totals and source identities. Larger
+records **1,653 passing assertions across 20 R test files**, six Python checks,
+five exact input-expression comparisons and frozen source identities for 135
+code files. There were no failures, errors, warnings or skipped tests in that
+R check run. The independent frozen native rerun passed 100 numerical
+comparisons; the earlier combined 128-comparison run additionally checked
+bitwise archived-source parity. Larger
 immutable receipts, captures, compiler products and logs are outside git:
 
 - Main evidence: `/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/direct_regression_extension_20261207_r01/`.
