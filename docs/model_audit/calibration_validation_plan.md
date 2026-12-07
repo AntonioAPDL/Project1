@@ -2,6 +2,11 @@
 
 Date: 7 December 2026, America/Los_Angeles.
 
+Refined after the [readiness audit](calibration_validation_readiness_audit.md)
+of the initial plan at revision a41217c. The audit retains the chronological
+design and compact retention policy, while making method availability,
+effective parameters, scoring targets and execution costs prerequisites.
+
 **Status: proposed study and output specification for agreement.** The common
 1993 history start is selected and prepared for the existing 28 origins. The
 15-day expansion, candidate settings, selection criterion and storage limits
@@ -30,6 +35,11 @@ fit states retained only for explicitly selected diagnostic or restart needs.
 | Inference | Qualified Gaussian corrections and bounded quantile/optimization evidence exist | Freeze the chosen numerical methods before selection; decide explicitly whether to adopt the structured scale and skewness factor |
 | Reference results | Existing fits and article remain the current references | New study outputs have separate identities and locations until an approved replacement |
 | Storage | This plan specifies a smaller future output format | No existing file is selected for deletion |
+
+At the audit snapshot no project fitting process was identified; unrelated
+research fits were active. The 51-origin study and compact-output mode have
+not been implemented. Existing legacy monitoring processes do not establish
+that this calibration study is running.
 
 The [1993 history decision](common_history_start_1993.md) and its
 [release record](common_history_1993_release.json) identify the prepared views.
@@ -79,6 +89,22 @@ chronological assessment because some original case outcomes have already been
 examined. Rolling-origin evaluation provides the temporal framework
 ([Hyndman and Athanasopoulos](https://otexts.com/fpp3/toolbox.html#time-series-cross-validation)).
 
+Keep the 51-date input catalogue as the proposed design. Before fitting,
+choose its assessment density using measured cost, not predictive results.
+The embedded 30-day assessment has 12 origins and requires 540 solver fits
+for all nine variants, versus 1,035 on all 23 assessment origins. If the full
+15-day campaign is affordable it remains the preferred common comparison;
+otherwise agree on the 30-day common comparison before examining assessment
+scores. Any dense-grid extension must report its own common origin set.
+A larger overlapping sample should not displace essential baseline,
+calibration and approximation evidence.
+
+Completing all 51 input sets requires 23 additional GEFS origins. Two of those
+new dates are separation-only dates. If preparation is restricted to the 48
+modeled calibration, assessment and illustrative dates, 21 additional bundles
+are sufficient; the existing separation date is already prepared. Select and
+record the preparation scope rather than treating separation origins as fits.
+
 ## 3 Inputs available at a forecast decision
 
 At each origin record the decision timestamp, product issue times, target
@@ -90,6 +116,14 @@ day. Trim historical endpoints when a complete observation day was not yet
 released. Where historical publication vintages cannot be verified, record the
 scope of the retrospective reconstruction rather than asserting exact
 operational availability.
+
+Also establish the actual observation and forecast intervals, timezones and
+daylight-saving conventions. Matching date strings do not prove that gauge,
+precipitation, soil and forecast values cover the same 24 hours. The current
+release deliberately preserves source-reported historical daily dates.
+Classify interval alignment as established or approximate before approving
+model inputs. A required reaggregation is a separate data change; no mismatch
+is assumed merely because this evidence remains incomplete.
 
 Use the qualified GloFAS 51-member discharge ensemble through day 28 and the
 NWM seven-member ensemble through day 8. Do not extend NWM by fabricated
@@ -148,6 +182,14 @@ covariates solely because approximate variational Bayes (VB) 95% parameter
 intervals exclude zero. Predictive validation is the selection criterion;
 parameter summaries support interpretation.
 
+Lambda also changes the long-run response gain. For constant x and coefficient
+psi, the transfer equilibrium is x'psi/(1-lambda). The same immediate-coefficient
+prior therefore implies five times the steady response gain at 0.99 as at 0.95.
+Declare whether priors describe immediate coefficients or long-run effects.
+A prior on the latter requires an explicit lambda-dependent coefficient
+transformation and is a statistical choice, not an equivalent implementation.
+Fix that rule before comparing persistence values.
+
 ### Discount profiles
 
 Start with constant covariate coefficients if the route supports that model.
@@ -163,6 +205,14 @@ prior. Values extremely close to one may also be dominated by covariance
 floors. Check the attained innovation matrices, positive definiteness and
 regularization activity; a nearly singular anchor is not a scientifically
 meaningful static-model comparison.
+
+Current Gaussian readers cap these probability controls at 1-1e-8; requesting
+1 or 1-1e-10 does not yield the requested model. Quantile M's reader rejects
+exactly one and returns its default. Log requested and effective values and
+reject unexplained differences. Use a documented near-static baseline unless
+an exact constant-coefficient route is separately implemented and qualified.
+Keep daily discount rules fixed as the 1993 history expands; automatic
+observation-count adaptation would be an additional selection rule.
 
 ### Covariance and other priors
 
@@ -183,6 +233,13 @@ also enters the native expected precision through a dimension-dependent
 factor. The audit has not established the plug-in update as an exact
 conjugate inverse-Wishart posterior.
 
+The provisional epsilon values 30, 100 and 365 already give approximately
+96.77%, 99.01% and 99.73% anchor weight in this map. They mainly compare strong
+anchoring. Decide whether that is the intended scientific range after examining
+the dimension-dependent precision implications; do not call them a broad
+weak-to-strong prior study. Supply epsilon explicitly instead of inheriting
+the history-length default.
+
 The Gaussian M route instead uses an explicit inverse-Wishart distribution
 with degrees of freedom d + a + epsilon and scale epsilon times c times W_T,
 apart from its additional scale multiplier and numerical regularization.
@@ -202,6 +259,22 @@ AL/exAL scale priors. Distinguish prior hyperparameters from initialization.
 Use small synthetic prior predictive checks to exclude implausible implied
 variability or tails ([Gelman et al.](https://arxiv.org/abs/2011.01808)).
 
+Some prior settings are currently fixed in code rather than exposed as
+validated inputs, including Gaussian M observation-prior defaults and legacy
+quantile scale/skewness defaults. A selectable prior requires an explicit
+interface, validation and an effective-prior record first. Include initial
+state priors, seasonal periods and harmonics in the same complete specification.
+Prespecify those structural quantities or derive them from permitted earlier
+history; do not inherit unexamined fitted constants.
+
+Freeze the scale/skewness approximation and support before calibration.
+The structured factor currently accepts only verified synthetic fixtures
+with at most 512 historical rows. Production adoption needs a separately
+authorized and qualified route; do not remove this restriction or relabel
+real observations as synthetic to enable a run. Changing contracted versus
+native skewness support changes the variational family and is a method
+decision, not a storage optimization.
+
 Origin-specific W_T, scaling and posterior updates may vary according to a
 fixed rule. Initially select one configuration per model variant, rather than
 independently optimizing every origin. Any later adaptive selection rule must
@@ -219,55 +292,85 @@ recipe and shortlist. Each of the nine variants then has an explicit rule for
 inherited settings and its own bounded calibration of active controls.
 In particular, c/epsilon apply to the M covariance updates, not to U routes.
 Parameters removed by a structural variant are marked inapplicable rather
-than tuned. For AL/exAL, choose a declared rule for any quantile-specific
+than tuned. M-T0 retains historical predictors and lambda even though forecast
+transfer is removed; those historical controls remain active. For AL/exAL,
+choose a declared rule for any quantile-specific
 priors and evaluate that rule through the synthesized distribution; avoid
 seven independent unrestricted hyperparameter searches. Report common-setting
 component comparisons separately when they are needed to isolate a component.
 
 ## 5 Staged selection and numerical eligibility
 
-1. **Complete input and method specifications.** Agree on the calendar roles,
-   release rules, predictors, parameter interpretations, inference method,
-   scoring and storage profiles. Complete the extra GEFS preparation and
-   qualify all required origins. The six screening dates below already have
-   qualified source bundles, but the revised model consumers still need
-   qualification.
-2. **Qualify compact outputs before large fits.** Exercise the future exporter,
-   reader, scorer and plotting summaries on synthetic fixtures and existing
-   qualified small outputs. Check lossless serialization, required fields,
-   score reproduction, marginal intervals and honest restart capability.
-   This stage needs no new full-history fit.
-3. **Measure one authorized workload.** After explicit approval, measure
-   actual wall time, peak memory, scratch bytes and retained bytes on a
-   representative fit. Revise campaign estimates from that measurement.
-   Approval restricted to a pilot does not authorize the remaining campaign.
-4. **Gaussian structural screen.** Use the complete Gaussian transfer model
+1. **Resolve the study specification.** Agree on calendar roles, release
+   times and interval alignment, predictor definitions, effective controls,
+   inference method, scoring target and output capabilities. Separate
+   preserved existing defaults from deliberately selected new controls.
+2. **Prepare inputs and compact consumers.** Under later implementation
+   authorization, complete the required GEFS origins and 1993 views. Define a
+   versioned output schema, then qualify its reader, scorer, scientific
+   summaries and completion checks using existing small outputs. Keep
+   calibration, assessment, illustrations and failures explicitly role-tagged;
+   selection reads listed approved run IDs rather than discovering convenient
+   directories or falling back to old reference runs.
+3. **Qualify producers and execution controls.** First export compact records
+   while preserving the existing fit and sampling sequence. Only then qualify
+   optional omission of historical sampling. Check changed paths across all
+   nine routes, the seven quantile probabilities, the day-8/day-9 dimension
+   transition, effective priors and missing-date failures using small synthetic
+   fixtures. Disable inherited broad cleanup and verify any claimed restart
+   capability before an expensive run. Reuse existing unchanged component
+   evidence instead of repeating every earlier audit. No new fit or test is
+   authorized by writing this plan.
+4. **Measure an authorized pilot list.** Measure a Gaussian M-T1 fit and an
+   exAL M-T1 constituent on the agreed 1993-start history, after their routes
+   are ready and approved. Add a tail constituent only if needed to estimate
+   the actual bottleneck. Record wall time, iterations, peak memory, scratch
+   and retained bytes by route. Do not extrapolate exAL cost from a Gaussian
+   pilot or bounded synthetic component speedups. A pilot-only approval
+   covers only its listed cases.
+5. **Gaussian structural screen.** Use the complete Gaussian transfer model
    at 2021-01-23, 2021-03-24, 2021-05-23, 2021-07-22, 2021-09-20 and
    2021-11-19. Three feature recipes times three lambda values at six
-   origins gives 54 fits. Keep two or three plausible configurations.
-5. **Bounded discount and prior screen.** Allocate at most 54 additional
-   Gaussian fits initially, with an explicit decision before expanding up to
-   108. Compare selected profiles and concentration settings, including
-   limited interaction checks across retained structures. Record the actual
-   combinations; do not describe a staged search as an exhaustive optimum.
-6. **Quantile confirmation and calibration finalists.** Screen retained
+   origins gives 54 fits. Keep two or three plausible configurations and
+   protect one prespecified simple physical candidate for quantile
+   confirmation regardless of its Gaussian ranking.
+6. **Bounded discount and prior screen.** Initially allow 54 additional
+   Gaussian fits: six declared discount/prior profiles at the leading
+   structure and six origins give 36 fits; checking three retained structures
+   under the selected profile gives 18. Reuse identical completed cases,
+   rather than rerunning duplicates. This checks predictor-prior interactions
+   within 108 total structural/profile-screen fits. A material ranking reversal
+   requires a recorded decision about any further bounded pass, not an
+   automatic expansion or claim of exhaustive optimality.
+7. **Quantile confirmation and calibration finalists.** Screen retained
    structures at the actual fitted probabilities 0.05, 0.50 and 0.95.
    Give AL/exAL variants a bounded opportunity to select their relevant
-   priors and discounts. Promote at most three configurations per variant
-   to all seven probabilities and the 21 calibration origins. Full
-   synthesis, not three-quantile performance, determines final ranking.
-   Prefer a smaller shortlist when screening clearly separates candidates;
-   approve the measured total before expanding to the three-candidate ceiling.
-7. **Freeze selection.** Record the chosen settings, candidate scores,
-   numerical outcomes, tie-break rule, source and input identities. Prefer
-   fewer features and fewer independently varying controls when a small
-   improvement is inconsistent across calibration origins. Define the
-   numerical tie tolerance before ranking; do not import an independence
-   assumption through an automatic one-standard-error rule.
-8. **Assessment and approved replacement.** Run every agreed Gaussian,
-   AL and exAL variant at the 23 assessment origins under the frozen
-   protocol. Export paired results and prespecified sensitivities. Replacing
-   current fits, tables or article figures is a separate approved step.
+   priors and discounts. Confirm the full seven-quantile synthesis at the
+   screening origins before promoting one leading candidate per variant to
+   all 21 calibration origins. An additional full-calendar challenger needs
+   a prespecified practical-gain or diagnostic reason and a measured budget.
+   Three full-calendar finalists are an exceptional ceiling, not the default.
+8. **Freeze selection.** Record settings, scores, numerical outcomes, source
+   and input identities. Before ranking, define numerical uncertainty and a
+   practical score tolerance separately. Among eligible candidates within
+   max(numerical tolerance, practical tolerance) of the lowest objective,
+   apply a fixed complexity order and final candidate-ID tie-break. Define
+   any calibration-stability requirement in advance rather than treating
+   inconsistent origin results as an unwritten veto.
+9. **Assess the frozen methods.** Run every agreed Gaussian, AL and exAL
+   variant on the chosen common assessment grid. Export paired results,
+   numerical failures and prespecified sensitivities without reselection.
+10. **Consider replacement separately.** Review scientific and numerical
+   evidence before any approved replacement of current fits, tables or
+   article figures.
+
+Product versions change across this calendar. Before freezing selection,
+summarize calibration comparisons by the documented product-version regimes
+and prespecified wet/dry conditions. A winner driven only by an older regime
+deserves investigation within calibration. Do not create version-specific
+tuning rules from a few cases or adapt the winner after inspecting assessment
+regimes. The version labels follow documented chronology; native vintage
+certification remains limited as recorded in the input manifests.
 
 Before predictive ranking, require qualified dates and inputs, valid covariance
 matrices and factor supports, finite admissible forecasts and the agreed
@@ -286,18 +389,66 @@ labelled subsequent study. Restricted searches reduce selection overfitting
 
 ## 6 Forecast scoring and fair comparisons
 
-The recommended selection objective is discharge-scale continuous ranked
-probability score (CRPS), averaged equally across calibration origins and with
-equal weight to two lead groups:
+First agree on the predictive object being scored. A finite saved empirical
+forecast, a deterministic quantile forecast and the underlying continuous
+predictive law are different targets. The initial plan recommended raw-scale
+continuous ranked probability score (CRPS) without resolving this distinction.
+
+The Gaussian U predictor is Student-t on the log1p discharge scale. Its
+inverse transformation has a right tail proportional to a power of log(x);
+the continuous raw-scale CRPS tail integral diverges for finite degrees of
+freedom and positive scale. An analogous question applies to a fully
+integrated inverse-gamma variance mixture in Gaussian M. Finite saved forecast
+matrices still have finite empirical scores. Increasing sample size or using
+a fair estimator does not establish a finite continuous-law score. See the
+[readiness audit](calibration_validation_readiness_audit.md) for the derivation
+and source evidence. This does not establish a fitting failure or change any
+current article result.
+
+**Proposed refinement for agreement:** use a fixed-grid discharge-scale
+weighted interval score (WIS) for primary selection, retaining explicitly
+labelled finite-forecast CRPS and log-scale scores as companion measures.
+At the existing probabilities
+\(\mathcal P=\{0.05,0.20,0.35,0.50,0.65,0.80,0.95\}\),
+
+\[
+ S(F,y)=\frac{2}{7}\sum_{\tau\in\mathcal P}
+             \rho_\tau(y-Q_F(\tau)).
+\]
+
+Here Q_F(tau) is the predictive quantile and
+\(\rho_\tau(u)=u\{\tau-\mathbf 1(u<0)\}\) is the pinball loss.
+
+With the standard median and interval weights this is exactly WIS for the
+central 90%, 60% and 30% intervals. It scores the declared predictive
+quantiles, rather than a full unbounded-tail CRPS, and is not identical to the
+existing 2,000-value approximation
+([Bracher et al.](https://doi.org/10.1371/journal.pcbi.1008618),
+[correction](https://doi.org/10.1371/journal.pcbi.1010592)).
+Use quantiles of each method's final issued predictive distribution, not VB
+parameter intervals. Lock analytic, interpolation or empirical quantile
+conventions and any Monte Carlo approximation. A common grid does not remove
+small-ensemble sampling effects; retain the declared raw-ensemble
+interpretation and suitable sensitivity analysis.
+
+If continuous raw-scale CRPS is retained instead, qualify a finite-score
+predictive tail specification before selection. Any altered tail is a
+statistical specification change, not a storage repair. Do not silently
+truncate extreme values to obtain a convenient score.
+
+Average the chosen score equally across calibration origins, with equal
+weight to two lead groups:
 
 \[
  J = \frac{1}{|\mathcal V|}\sum_{T\in\mathcal V}
- \left\{\frac{1}{2}\overline{\mathrm{CRPS}}_{T,1:8}
-       +\frac{1}{2}\overline{\mathrm{CRPS}}_{T,9:28}\right\}.
+ \left\{\frac{1}{2}\overline S_{T,1:8}
+       +\frac{1}{2}\overline S_{T,9:28}\right\}.
 \]
 
 This gives short and extended forecasts equal importance despite their
-different numbers of days. Agree on this scientific weighting before fitting.
+different numbers of days. Each short-range day consequently has 2.5 times
+the weight of an individual day in the longer group. Agree on that scientific
+weighting before fitting.
 Report the two groups, full 28-day average and lead-specific results
 separately. Compare NWM only where its eight-day forecast exists. Log-scale
 scores are a sensitivity analysis; they cannot be converted into raw-scale
@@ -318,7 +469,10 @@ subset if sampling could change close rankings. A seven-quantile score can be
 reported as such, but must not be presented as an unchanged 2,000-value score.
 
 Retain quantile coverage events and interval coverage, width and interval score
-at prespecified levels, for example central 80% and 95%. Evaluate wet/dry
+at prespecified levels. Include central 90% as a direct 0.05/0.95-anchor
+diagnostic; central 95% uses 0.025/0.975 and therefore depends on extrapolation
+outside the fitted grid for the quantile synthesis. Central 80% can be retained
+as another prespecified diagnostic. Evaluate wet/dry
 conditions and high flows using thresholds defined from historical or
 calibration data, not optimized on assessment outcomes. Mean-path weather
 conditioning should accompany the interpretation of coverage.
@@ -394,6 +548,14 @@ and the retained forecast law; deleting after writing does not avoid memory
 or I/O cost. Verify random-number traversal when optional sampling is removed:
 changing earlier draws can change later forecasts under the same seed.
 
+There are R and native random-number states. Preserve the old sampling
+traversal for an exact fixed-seed storage-only comparison, even if unwanted
+draws are temporarily discarded in small chunks. Removing their computation
+requires separately versioned sampling phases and distributional/score
+qualification if exact stream equivalence is unavailable. Do not claim both
+bitwise equivalence and arbitrary skipped draws. Neither retention mode may
+change inference initialization or coordinate updates.
+
 Retain complete fitted factors only for a declared diagnostic subset, or when
 they are actually necessary to reproduce a selected analysis. A forecast
 record and terminal-state summary do not constitute an exact CAVI restart.
@@ -403,6 +565,13 @@ Complete production dynamic-fit restart has not yet been demonstrated;
 successful scale/skewness-factor serialization alone does not establish it.
 Until a save, reload and continuation comparison qualifies the full route,
 describe a saved checkpoint as diagnostic state rather than a proven restart.
+
+Bind any future full checkpoint to its route/schema, executing R and native
+source identities, input/design/scaling, effective priors and supports,
+iteration/coordinate schedule, complete factors and every required RNG state.
+Reject mismatches before restoring state, and qualify uninterrupted versus
+save/reload/continue behavior at declared boundaries. The current factor
+content hash alone does not establish this full contract.
 
 During an expensive active run, allow one latest complete restart checkpoint
 and, if atomic replacement needs it, one preceding valid checkpoint. Write and
@@ -446,6 +615,13 @@ than 1,980 MiB for these records. Measure real sizes before adopting this cap;
 do not remove necessary fields to make a misleading budget pass. Stop new
 launches and revise the written budget if measurements exceed it.
 
+Seven 2,000-by-28 forecast matrices plus a synthesis matrix contain 3,584,000
+uncompressed numeric bytes, leaving about 1.58 MiB under that target for other
+routine records. Measure the whole record, constituent files and metadata
+together. Report both logical and physical bytes, including active scratch
+copies and shared-asset accounting; do not lower the approved sample count
+or hide exceptions to make the size target appear satisfied.
+
 Maintain at least 20 GiB free disk. Before each launch account for retained
 outputs, active checkpoints, temporary serialization copies, projected peak
 scratch use and an operational margin. Start serially with one numerical
@@ -468,14 +644,21 @@ therefore not one constituent fit. The table excludes search alternatives,
 retries, external baselines and optional diagnostics; already completed
 identical calibration fits can be referenced rather than repeated.
 
-Budget at most three finalists per variant, not an unrestricted Cartesian
-product. The upper ceiling of three finalists for all six quantile variants
+Default to one full-calendar finalist per variant after full-synthesis
+screening; a challenger needs a predeclared reason and approved cost.
+Three finalists are an exceptional ceiling, not an unrestricted Cartesian
+product. That ceiling for all six quantile variants
 over 21 calibration origins is 2,646 constituent fits, before the 966 quantile
 assessment fits. It is not a default launch list. Confirm a smaller shortlist
 where possible and approve its measured total before promotion.
 Record wall time and bytes by route and constituent, then compute the
 remaining campaign cost from the approved list. Do not infer full-history
 timing from a synthetic component speedup.
+
+List every planned solver attempt by variant, configuration, origin,
+probability, replicate/seed and attempt number before approving a queue.
+Bind retained results to that list and their data/source/score identities;
+the count of directories or output filenames is not a fit budget.
 
 Reuse immutable input extraction, fixed preprocessing/designs for an identical
 origin and recipe, and compiled kernels. The current multivariate algorithms
@@ -490,10 +673,15 @@ they do not guarantee the same fitted solution.
 The compact policy is a future output mode, not a statement that existing
 drivers and readers already implement it.
 
+Follow the dependency order in section 5; the inventory below does not
+authorize simultaneous changes to inference, sampling and storage.
+
 | Area | Current evidence | Required change and verification |
 |---|---|---|
 | Covariate input | The old materializer reads realized future covariates even when their mixing weight is zero | Consume qualified issued-forecast files directly; absence of future observations must not prevent fitting |
 | Feature construction | Old defaults can require PCA and replace missing features with zero | Support the declared precipitation/soil recipe without unused components; reject missing required forecast dates |
+| Method availability | The structured-factor route currently requires verified synthetic inputs of at most 512 rows | Qualify a separately approved production route and freeze method/support; do not bypass the guard |
+| Effective controls | Readers can clamp or default requested discounts; some prior values are hardcoded | Verify realized parameters and expose validated prior inputs before selecting them |
 | Quantile saving | Historical state and latent draw cubes are created/saved by legacy routes | Add a forecast-focused producer mode with verified forecasts, diagnostics and explicitly retained factors |
 | Score replay | The current scorer uses all available forecast values with k/(m+1) | Retain the actual matrix and estimator metadata; reproduce raw/log results after reload |
 | Output readiness | Existing univariate postprocessing requires historical cubes; Gaussian postprocessing saves duplicated forecast matrices | Add an explicit compact-output reader and completion profile; do not label missing legacy outputs complete under the old profile |
@@ -522,12 +710,14 @@ retention decision, not a claim that all discarded information is recoverable.
 
 Before execution, settle the following in a versioned study specification:
 
-1. The 15-day grid, calendar roles, availability rules and 1993 history views.
+1. The proposed input grid, assessment density, calendar roles, availability
+   and target intervals, and 1993 history views.
 2. Exact feature recipes, transformations and historical/forecast alignment.
 3. The lambda grid, discount profiles, c/epsilon interpretation, other priors,
    structured-factor adoption and family-specific tuning allowances.
-4. The scoring estimator, sample/probability representation, lead weighting,
-   baseline fitting rules, tie tolerance, eligibility and retry criteria.
+4. The scoring target and estimator, including the proposed WIS refinement,
+   sample/probability representation, lead weighting, baseline fitting rules,
+   numerical/practical tie tolerances, eligibility and retry criteria.
 5. The compact output fields, diagnostic cases, restart requirements, measured
    per-run costs, total storage allowance and approved execution scope.
 
@@ -539,6 +729,8 @@ diagnostics. A main article can describe the selection design concisely and
 place detailed grids and sensitivities in its referenced appendix; no
 supplement or article changes are part of this planning task.
 
-The immediate deliverable is this plan and its navigation link. Data expansion,
-compact-output implementation, tests, pilot fitting, the selection study and
-final refits remain subsequent work under their stated approval boundaries.
+The deliverables at this stage are this refined plan, its
+[readiness audit](calibration_validation_readiness_audit.md) and navigation.
+Data expansion, compact-output implementation, tests, pilot fitting, the
+selection study and final refits remain subsequent work under their stated
+approval boundaries.
