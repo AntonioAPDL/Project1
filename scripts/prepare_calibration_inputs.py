@@ -26,11 +26,10 @@ import pandas as pd
 from origin_bundle_history import PRIMARY_POLICY, coverage, read_origin_history
 from prepare_origin_input_bundles import (
     checked_stage_files, expected_dates, expected_operational_versions,
-    independently_check_native_daily, qualify_history_stage, qualify_nwm_stage,
+    independently_check_native_daily, qualify_nwm_stage,
     validate_covariate_members, validate_member_matrix,
 )
 
-REPO = Path(__file__).resolve().parents[1]
 RUNTIME = Path('/data/muscat_data/jaguir26/project1_ucsc_phd_runtime')
 FORECAST_NAMES = (
     'inputs/glofas_members.csv', 'inputs/nws_members.csv',
@@ -140,7 +139,7 @@ def validate_forecast_means(means, members, origin):
     return {'days': 28, 'members': 31, 'summary': 'arithmetic_mean_on_physical_scale'}
 
 
-def register_history(cfg, output):
+def register_history(cfg, output, config_path):
     """Fresh origin metadata references unchanged qualified source components."""
     path = output / 'history_registration.json'
     parent = read_json(require_identity(cfg['parent_history_manifest']))
@@ -152,7 +151,7 @@ def register_history(cfg, output):
     result = copy.deepcopy(parent)
     result.update(data_start=cfg['common_start'], origins={},
                   parent_registration=cfg['parent_history_manifest'],
-                  registration_configuration=identity(REPO / 'config/calibration_input_preparation_20261207.json'))
+                  registration_configuration=identity(config_path))
     # Old reference audit is preserved in its parent, not replicated as study data.
     result.pop('original_reference_audit', None)
     for item in cfg['origins']:
@@ -196,6 +195,8 @@ def verification_view(cfg, origin, destination, history_manifest):
 def create_origin(cfg, config_path, item, history_manifest, output):
     temporary = None
     if not (output / f"origin={item['date']}").exists():
+        if shutil.disk_usage(output).free < cfg['resource_limits']['minimum_free_bytes'] + 16 * 1024**2:
+            raise RuntimeError('Free disk reserve would be threatened by a new origin view')
         temporary = Path(tempfile.mkdtemp(prefix=f".origin={item['date']}.", dir=output))
     try:
         return _create_origin(cfg, config_path, item, history_manifest, output, temporary)
@@ -301,6 +302,10 @@ def verify_view(manifest, *, include_verification=True):
             or manifest.get('reference_replacement_authorized') is not False):
         raise ValueError('Unsupported or executable model input view')
     origin = manifest['origin']
+    declared = {row['date']: row for row in declared_origins()}
+    if origin not in declared or any(manifest.get('study_role', {}).get(key) != value
+                                      for key, value in declared[origin].items()):
+        raise ValueError('View date and study role differ from the frozen calendar')
     history = pd.read_csv(require_identity(manifest['history_file'], 'history'))
     validate_history(history, origin)
     if manifest.get('rows') != len(history):
@@ -331,6 +336,9 @@ def resolve_calibration_origin(catalogue, origin, *, include_verification=False,
             or Counter(r['role'] for r in cat['origins']) != EXPECTED_ROLES
             or cat.get('model_fitting_executed') is not False):
         raise ValueError('Expected the qualified51 common1993 catalogue')
+    expected_roles = [(row['date'], row['role']) for row in declared_origins()]
+    if [(row['origin'], row['role']) for row in cat['origins']] != expected_roles:
+        raise ValueError('Catalogue calendar roles differ from the frozen date-role mapping')
     matches = [record for record in cat['origins'] if record['origin'] == origin]
     if len(matches) != 1:
         raise ValueError('Origin is absent or duplicated')
@@ -365,7 +373,8 @@ def verify_catalogue(catalogue):
     cat = read_json(catalogue)
     if (cat.get('origin_count') != 51 or len(cat.get('origins', [])) != 51
             or Counter(r['role'] for r in cat['origins']) != EXPECTED_ROLES
-            or [r['origin'] for r in cat['origins']] != [r['date'] for r in declared_origins()]):
+            or [(r['origin'], r['role']) for r in cat['origins']]
+                != [(r['date'], r['role']) for r in declared_origins()]):
         raise ValueError('Incomplete catalogue/calendar roles')
     for record in cat['origins']:
         resolve_calibration_origin(catalogue, record['origin'], include_verification=True,
@@ -392,14 +401,15 @@ def _assemble(config_path, cfg, output):
         if cat['configuration'] != identity(config_path):
             raise ValueError('Completed release configuration differs')
         return verify_catalogue(output / 'catalogue.json')
-    history_manifest = register_history(cfg, output)
+    history_manifest = register_history(cfg, output, config_path)
     rows, failures = [], []
     for item in cfg['origins']:
         try:
             rows.append(create_origin(cfg, config_path, item, history_manifest, output))
         except (FileNotFoundError, KeyError, ValueError, RuntimeError) as exc:
             failures.append({'origin': item['date'], 'reason': f'{type(exc).__name__}: {exc}'})
-    summary = {'qualified': len(rows), 'expected': 51, 'complete': not failures,
+    summary = {'qualified': len(rows), 'expected': 51, 'complete': False,
+               'phase': 'origins_pending' if failures else 'origins_qualified_awaiting_final_verification',
                'failures': failures, 'configuration': identity(config_path), 'model_fitting_executed': False}
     atomic_json(output / 'assembly_status.json', summary)
     if failures:
@@ -413,8 +423,20 @@ def _assemble(config_path, cfg, output):
         'history_registration': identity(history_manifest), 'preparation_script': identity(__file__),
         'parent_catalogue': cfg['parent_catalogue'], 'qualification_limits': cfg['qualification_limits'],
         'model_fitting_executed': False, 'reference_results_changed': False, 'article_changes': False}
-    atomic_json(output / 'catalogue.json', cat)
-    return verify_catalogue(output / 'catalogue.json')
+    candidate = output / '.catalogue.candidate.json'
+    atomic_json(candidate, cat)
+    try:
+        verification = verify_catalogue(candidate)
+        load_configuration(config_path)
+        os.replace(candidate, output / 'catalogue.json')
+    except BaseException as exc:
+        summary.update(phase='final_verification_failed', failures=[{
+            'phase': 'saved_catalogue_verification', 'reason': f'{type(exc).__name__}: {exc}'}])
+        atomic_json(output / 'assembly_status.json', summary)
+        raise
+    summary.update(complete=True, phase='complete_data_preparation', verification=verification)
+    atomic_json(output / 'assembly_status.json', summary)
+    return verification
 
 
 def main():
@@ -429,7 +451,7 @@ def main():
     args = parser.parse_args()
     if args.command == 'register':
         cfg = load_configuration(args.config); output = Path(cfg['output_root']); output.mkdir(parents=True, exist_ok=True)
-        result = {'history_registration': str(register_history(cfg, output)), 'model_fitting_executed': False}
+        result = {'history_registration': str(register_history(cfg, output, args.config)), 'model_fitting_executed': False}
     elif args.command == 'assemble':
         result = assemble(args.config)
     elif args.command == 'verify':

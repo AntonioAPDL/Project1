@@ -143,6 +143,27 @@ def test_wrong_role_and_mutated_forecasts_are_rejected(view):
         mod.resolve_calibration_origin(view['catalogue'], view['origin'])
 
 
+@pytest.mark.parametrize('reader', ['resolve', 'verify'])
+def test_paired_calendar_role_swap_cannot_hide_behind_matching_counts(view, reader):
+    cat = mod.read_json(view['catalogue'])
+    assessment = next(row for row in cat['origins'] if row['role'] == 'assessment')
+    cat['origins'][0]['role'], assessment['role'] = 'assessment', 'calibration'
+    # Forge a matching selected-view role too; the frozen mapping must still reject it.
+    manifest = copy.deepcopy(view['manifest']); manifest['study_role']['role'] = 'assessment'
+    mod.atomic_json(view['root']/'manifest.json', manifest)
+    cat['origins'][0]['manifest'] = mod.identity(view['root']/'manifest.json')
+    mod.atomic_json(view['catalogue'], cat)
+    assert mod.Counter(row['role'] for row in cat['origins']) == mod.EXPECTED_ROLES
+    with pytest.raises(ValueError, match='calendar roles'):
+        if reader == 'resolve': mod.resolve_calibration_origin(view['catalogue'], view['origin'])
+        else: mod.verify_catalogue(view['catalogue'])
+
+
+def test_view_role_must_match_its_date_without_catalogue(view):
+    manifest = copy.deepcopy(view['manifest']); manifest['study_role']['role'] = 'assessment'
+    with pytest.raises(ValueError, match='frozen calendar'): mod.verify_view(manifest)
+
+
 def test_metadata_cannot_mask_incomplete_history(view):
     manifest = copy.deepcopy(view['manifest']); manifest['rows'] -= 1
     with pytest.raises(ValueError, match='Declared history length'):
@@ -167,3 +188,43 @@ def test_configuration_rejects_changed_grid_and_fit_permission(tmp_path, monkeyp
     with pytest.raises(ValueError, match='data-only'): mod.load_configuration(path, verify_sources=False)
     cfg['permissions']['model_fitting'] = False; cfg['origins'][0]['role'] = 'assessment'; mod.atomic_json(path, cfg)
     with pytest.raises(ValueError, match='calendar roles'): mod.load_configuration(path, verify_sources=False)
+
+
+def test_new_view_preserves_free_space_and_removes_only_its_unpublished_stage(tmp_path, monkeypatch):
+    from collections import namedtuple
+    usage = namedtuple('usage', 'total used free')
+    cfg = {'resource_limits': {'minimum_free_bytes': 20 * 1024**3}}
+    item = {'date': '2021-02-07'}
+    monkeypatch.setattr(mod.shutil, 'disk_usage', lambda _: usage(100, 99, 1))
+    with pytest.raises(RuntimeError, match='Free disk reserve'):
+        mod.create_origin(cfg, tmp_path/'configuration.json', item, tmp_path/'history.json', tmp_path)
+    assert list(tmp_path.iterdir()) == []
+    monkeypatch.setattr(mod.shutil, 'disk_usage', lambda _: usage(100 * 1024**3, 0, 100 * 1024**3))
+    sentinel = tmp_path/'existing_reference.txt'; sentinel.write_text('preserved')
+    def fail(*args): raise ValueError('simulated source qualification failure')
+    monkeypatch.setattr(mod, '_create_origin', fail)
+    with pytest.raises(ValueError, match='source qualification'):
+        mod.create_origin(cfg, tmp_path/'configuration.json', item, tmp_path/'history.json', tmp_path)
+    assert list(tmp_path.iterdir()) == [sentinel] and sentinel.read_text() == 'preserved'
+
+
+def test_final_verification_failure_never_publishes_complete_catalogue(tmp_path, monkeypatch):
+    cfg = json.loads((ROOT/'config/calibration_input_preparation_20261207.json').read_text())
+    config_path = tmp_path/'configuration.json'; mod.atomic_json(config_path, cfg)
+    history = tmp_path/'history_registration.json'; mod.atomic_json(history, {})
+    monkeypatch.setattr(mod, 'register_history', lambda *_: history)
+    monkeypatch.setattr(mod, 'load_configuration', lambda *_: cfg)
+    monkeypatch.setattr(mod, 'create_origin', lambda _, __, item, *rest:
+                        {'origin': item['date'], 'role': item['role'], 'rows': 10000})
+    def rejected(candidate):
+        assert candidate.name == '.catalogue.candidate.json'
+        assert not (tmp_path/'catalogue.json').exists()
+        status = mod.read_json(tmp_path/'assembly_status.json')
+        assert status['qualified'] == 51 and status['complete'] is False
+        raise ValueError('independent final read-back failed')
+    monkeypatch.setattr(mod, 'verify_catalogue', rejected)
+    with pytest.raises(ValueError, match='final read-back'):
+        mod._assemble(config_path, cfg, tmp_path)
+    assert not (tmp_path/'catalogue.json').exists()
+    status = mod.read_json(tmp_path/'assembly_status.json')
+    assert status['complete'] is False and status['phase'] == 'final_verification_failed'

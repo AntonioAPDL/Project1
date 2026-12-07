@@ -19,6 +19,9 @@ The runtime root is
 `/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/calibration_preparation_20261207_r01/inputs`.
 Its `catalogue.json` is published only after every origin qualifies. Before
 that, `assembly_status.json` states the qualified count and explicit failures.
+The final catalogue is read back in a private staging path before atomic
+publication. Calendar roles are checked against the complete date-role map,
+rather than aggregate counts alone.
 No missing source is repaired using another date or observations after the
 cutoff. Existing histories and forecasts are referenced by identity instead
 of copied into each candidate result.
