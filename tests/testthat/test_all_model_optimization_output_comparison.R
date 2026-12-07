@@ -45,9 +45,10 @@ testthat::test_that("classed payload fields attrs membership and scientific hash
 })
 
 testthat::test_that("only explicit path fields are rebased and NULL membership is preserved", {
-  x <- list(UNIV_RETROS_CSV = "/a/retros.csv", scientific_label = "/a/retros.csv", nothing = NULL)
+  x <- list(UNIV_RETROS_CSV = "/a/retros.csv", QUANTILE_SYNTHETIC_MANIFEST = "/a/fixture_manifest.json", scientific_label = "/a/retros.csv", nothing = NULL)
   z <- amoc_rebase(x, c(FIXTURE = "/a"))
   testthat::expect_identical(z$UNIV_RETROS_CSV, "<FIXTURE>/retros.csv")
+  testthat::expect_identical(z$QUANTILE_SYNTHETIC_MANIFEST, "<FIXTURE>/fixture_manifest.json")
   testthat::expect_identical(z$scientific_label, x$scientific_label)
   testthat::expect_identical(names(z), names(x))
   testthat::expect_null(z$nothing)
@@ -92,4 +93,18 @@ testthat::test_that("source contracts validate bytes in each version without equ
   testthat::expect_true(amoc_source_check(root, list(component.R = amoc_hash(file))))
   testthat::expect_false(amoc_source_check(root, list()))
   testthat::expect_false(amoc_source_check(root, setNames(list("anything"), "../component.R")))
+})
+
+testthat::test_that("external scientific source hashes take precedence over controller paths", {
+  dependencies <- list(OptimalModelSLexAL.r = "controller-hash")
+  dependencies[["/frozen/science/OptimalModelSLexAL.r"]] <- "actual-scientific-hash"
+  dependencies[["/frozen/science/R/disc_w/05_save_state.R"]] <- "actual-helper-hash"
+  dependencies[["/frozen/science/scripts/run_quantile_audit_integration.R"]] <- "instrumentation-hash"
+  selected <- amoc_quantile_sources(dependencies, "/frozen/science")
+  testthat::expect_identical(selected$scientific$OptimalModelSLexAL.r, "actual-scientific-hash")
+  testthat::expect_identical(selected$scientific[["R/disc_w/05_save_state.R"]], "actual-helper-hash")
+  testthat::expect_false("scripts/run_quantile_audit_integration.R" %in% names(selected$scientific))
+  testthat::expect_identical(selected$ownership, "selected_absolute_scientific_root")
+  old <- amoc_quantile_sources(list(OptimalModelSLexAL.r = "historical"), "/immutable/archive")
+  testthat::expect_identical(old$scientific$OptimalModelSLexAL.r, "historical")
 })

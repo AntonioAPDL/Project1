@@ -56,7 +56,7 @@ amoc_compare <- function(baseline, candidate, path = "payload") {
   rows
 }
 
-amoc_path_keys <- function() c("UNIV_PARAMETERS_TXT", "UNIV_USGS_DAILY_CSV", "UNIV_RETROS_CSV",
+amoc_path_keys <- function() c("QUANTILE_SYNTHETIC_MANIFEST", "UNIV_PARAMETERS_TXT", "UNIV_USGS_DAILY_CSV", "UNIV_RETROS_CSV",
   "UNIV_COV1_ELI_CSV", "UNIV_COV2_ONI_CSV", "UNIV_NWS_FORECAST_CSV", "UNIV_GLOFAS_FORECAST_CSV",
   "UNIV_PPT_CSV", "UNIV_SOIL_CSV", "UNIV_PCA_CSV", "UNIFIED_COVARIATE_FEATURES_CSV", "UNIFIED_UNIV_RDATA_OUT",
   "DISC_W_PARAMETERS_PATH", "DISC_W_COV1_PATH", "DISC_W_COV2_PATH", "DISC_W_NWS_PATH", "DISC_W_GLOFAS_PATH",
@@ -161,17 +161,31 @@ amoc_find_receipt <- function(out, register = NULL) {
   stop("No matching supervisor receipt for quantile capture: ", out)
 }
 
+amoc_quantile_sources <- function(dependencies, root) {
+  # New supervisor receipts keep controller keys relative, but external selected
+  # source checkouts have absolute keys. Never substitute the controller's source
+  # bytes for the actually selected scientific version.
+  absolute <- startsWith(names(dependencies), paste0(root, "/"))
+  if (any(absolute)) {
+    selected <- dependencies[absolute]
+    names(selected) <- substring(names(selected), nchar(root) + 2L)
+  } else selected <- dependencies[!startsWith(names(dependencies), "/")]
+  science <- names(selected)[grepl("^(OptimalModelSLexAL\\.r|DISC_Optimal_Synth_Ranges_W.*\\.r|.*kalman.*\\.cpp|sampling.*\\.cpp|R/disc_w/.*|R/unified/families/.*|R/unified/univar_legacy_scale_contract\\.R|R/unified/utils_scale\\.R|R/model_audit/quantile_(driver_hooks|factor_engine|stable_moments|structured_candidate|factor_initialization)\\.R)$", names(selected))]
+  list(scientific = selected[science], recorded_dependencies = dependencies,
+       ownership = if (any(absolute)) "selected_absolute_scientific_root" else "relative_historical_source_snapshot")
+}
+
 amoc_quantile_provenance <- function(out, root, register = NULL) {
   adapter <- amoc_read_json(file.path(out, "adapter_manifest.json"), register)
   receipt <- amoc_find_receipt(out, register)
-  deps <- receipt$value$dependencies$sources
-  science <- names(deps)[grepl("^(OptimalModelSLexAL\\.r|DISC_Optimal_Synth_Ranges_W.*\\.r|.*kalman.*\\.cpp|sampling.*\\.cpp|R/disc_w/.*|R/unified/families/.*|R/unified/univar_legacy_scale_contract\\.R|R/unified/utils_scale\\.R|R/model_audit/quantile_(driver_hooks|factor_engine|stable_moments|structured_candidate|factor_initialization)\\.R)$", names(deps))]
+  source <- amoc_quantile_sources(receipt$value$dependencies$sources, root)
   original <- basename(adapter$original)
   valid <- identical(receipt$value$status, "process_completed") && isTRUE(receipt$value$sources_unchanged) &&
     isTRUE(receipt$value$protected_unchanged) && identical(amoc_hash(file.path(root, original)), adapter$original_sha256) &&
-    amoc_source_check(root, deps[science], register)
+    amoc_source_check(root, source$scientific, register)
   list(valid = valid, adapter = adapter, supervisor_receipt = receipt$path,
-       scientific_source_sha256 = deps[science], other_recorded_source_sha256 = deps[setdiff(names(deps), science)])
+       scientific_source_sha256 = source$scientific, recorded_dependencies = source$recorded_dependencies,
+       source_ownership = source$ownership)
 }
 
 amoc_main <- function(args = commandArgs(TRUE)) {
