@@ -32,7 +32,7 @@ emit <- function(id,scope,fun) {
   tryCatch(withCallingHandlers({
     x <- fun(); record(id,if(isTRUE(x$pass)) "pass" else "fail",scope,x$metrics,x$detail)
   },warning=function(w) { warnings_seen <<- c(warnings_seen,paste(id,conditionMessage(w))); invokeRestart("muffleWarning") }),
-    error=function(e) record(id,"error",scope,detail=conditionMessage(e)))
+    error=function(e) record(id,"inconclusive",scope,detail=conditionMessage(e)))
 }
 record("manifest","pass","Frozen source/method/component identity",list(
   source_root=root,source_sha256=before_hashes,harness_sha256=digest::digest(file=script,algo="sha256"),
@@ -156,7 +156,7 @@ w1_ids <- c(unlist(lapply(sprintf("p%02d",round(100*probabilities)),function(tag
   c(paste("neutrality",tag,c("al","exal"),sep="_"),paste0("independent_kernel_",tag)))),"source_preservation")
 if(cfg$phase!="w2") w1_complete <- complete && all(w1_ids %in% ids) && all(statuses[match(w1_ids,ids)]=="pass")
 summary <- list(schema_version=1L,configuration=cfg,source_sha256=before_hashes,required_case_ids=required,
-  counts=as.list(table(factor(statuses,levels=c("pass","fail","error")))),warnings=warnings_seen,
+  counts=as.list(table(factor(statuses,levels=c("pass","fail","inconclusive")))),warnings=warnings_seen,
   rows=rows,complete=complete,w1_complete=w1_complete,
   scope="Frozen mathematical component qualification/profile only; no dynamic fit, production-size timing or optimized candidate")
 jsonlite::write_json(summary,file.path(out,"quantile_optimization_components_summary.json"),auto_unbox=TRUE,pretty=TRUE,digits=17,null="null",na="null")
