@@ -100,7 +100,7 @@ for (p in probabilities) local({
           detail="Elapsed/user/system time includes only the named component batch; no forced GC inside timing; call counts are measured separately. A timer-resolution warning is not a speed claim.")
       })
     })
-    emit(paste0("counts_profile_",tag),"Separate counted/line-profiled baseline update neutrality",function() {
+    emit(paste0("counts_profile_",tag),"Separate counted/line-profiled selected-source update neutrality",function() {
       mf <- qoc_fixture(root,measured,p0); instrumentation$reset()
       profile <- file.path(out,paste0("Rprof_",tag,".out")); set.seed(seed); before <- qoc_rng()
       utils::Rprof(profile,interval=.01,line.profiling=TRUE)
@@ -158,7 +158,7 @@ if(cfg$phase!="w2") w1_complete <- complete && all(w1_ids %in% ids) && all(statu
 summary <- list(schema_version=1L,configuration=cfg,source_sha256=before_hashes,required_case_ids=required,
   counts=as.list(table(factor(statuses,levels=c("pass","fail","inconclusive")))),warnings=warnings_seen,
   rows=rows,complete=complete,w1_complete=w1_complete,
-  scope="Frozen mathematical component qualification/profile only; no dynamic fit, production-size timing or optimized candidate")
+  scope="Frozen selected-source mathematical component qualification/profile only; no dynamic fit or production-size timing")
 jsonlite::write_json(summary,file.path(out,"quantile_optimization_components_summary.json"),auto_unbox=TRUE,pretty=TRUE,digits=17,null="null",na="null")
 cat(jsonlite::toJSON(list(complete=complete,w1_complete=w1_complete,counts=summary$counts,output=out),auto_unbox=TRUE),"\n")
 quit(status=if(complete) 0L else 1L)
