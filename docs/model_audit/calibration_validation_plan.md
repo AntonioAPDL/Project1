@@ -172,11 +172,16 @@ per-origin arrival times for all consumed sources. This includes historical
 discharge products, not only weather: the existing matching audit classifies
 same-version NWM pairings as conditional because retrospective publication
 dates are incomplete (`repro/NWS_NWM_GLOFAS_DATA_AUDIT_PLAN.md`, Section 9.1).
-The next information request is whether the user has original dated input
-snapshots or retrieval logs outside the audited locations. Public archive and
-release evidence can also support reconstruction; absence of a local snapshot
-does not prove that recovery is impossible. Preserve all 51 prepared bundles
-while establishing which components can be reused under the selected policy.
+The user reports no known original dated input copies or retrieval logs outside
+the audited locations. The [public recovery audit](historical_publication_recovery.md)
+records a completed eight-source metadata capture and dated NWM registry
+evidence. In particular, PRISM overwrites routine preliminary releases, so a
+new standard download cannot restore those missing vintages. The next choice
+is whether availability-qualified alternative weather products may replace
+unrecoverable recent inputs. No replacement is yet selected. Public archive
+evidence can support reconstruction even without a local snapshot. Preserve
+all 51 prepared bundles while establishing which components can be reused
+under the selected policy.
 
 At each origin record the decision timestamp, product issue times, target
 intervals, historical observation availability and source versions. An issue

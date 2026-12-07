@@ -1,0 +1,241 @@
+{
+  "schema_version": 1,
+  "scope": "public_metadata_recovery_audit",
+  "finished_at_utc": "2026-12-07T21:22:54.364838+00:00",
+  "user_decisions": {
+    "origin": "forecast_issue_day_T",
+    "information_cutoff_utc": "23:59:00 on T",
+    "first_daily_target": "T+1",
+    "historical_availability": "reconstruct_publication_availability",
+    "historical_start": "1993-01-01",
+    "original_copies": "user_reports_no_known_copies"
+  },
+  "metadata_capture": {
+    "identity": {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/historical_publication_recovery_20261207_r01/metadata/receipt.json",
+      "bytes": 7721,
+      "sha256": "6f1034aedd884846c3159373833c4253133c69361381cef559139be64506d88b"
+    },
+    "source_requests": 8,
+    "successful_captures": 8,
+    "response_bytes": 191051,
+    "probe": {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/historical_publication_recovery_20261207_r01/metadata_probe.py",
+      "bytes": 3707,
+      "sha256": "2c97118c738a093594e1c19dbae13b3e49d0a26a37633fe4c1a5466e6b634984"
+    },
+    "sources": [
+      {
+        "name": "prism_faq",
+        "requested_url": "https://prism.oregonstate.edu/faq/",
+        "requested_at_utc": "2026-12-07T21:22:50.514284+00:00",
+        "status": 200,
+        "final_url": "https://prism.oregonstate.edu/faq/",
+        "response_headers": {
+          "Content-Type": "text/html; charset=UTF-8",
+          "Date": "Mon, 07 Dec 2026 21:22:50 GMT",
+          "ETag": null,
+          "Last-Modified": null
+        },
+        "read_bytes": 37097,
+        "saved_path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/historical_publication_recovery_20261207_r01/metadata/prism_faq.response",
+        "sha256": "044f078f81b51f39ce23c412c689c8e6e30e5fb62eb8be1386f5714a430f2ec8",
+        "outcome": "captured",
+        "finished_at_utc": "2026-12-07T21:22:50.755729+00:00"
+      },
+      {
+        "name": "prism_prior_ppt_index",
+        "requested_url": "https://data.prism.oregonstate.edu/prior_versions/ppt/",
+        "requested_at_utc": "2026-12-07T21:22:50.755881+00:00",
+        "status": 200,
+        "final_url": "https://data.prism.oregonstate.edu/prior_versions/ppt/",
+        "response_headers": {
+          "Content-Type": "text/html;charset=ISO-8859-1",
+          "Date": "Mon, 07 Dec 2026 21:22:51 GMT",
+          "ETag": null,
+          "Last-Modified": null
+        },
+        "read_bytes": 1135,
+        "saved_path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/historical_publication_recovery_20261207_r01/metadata/prism_prior_ppt_index.response",
+        "sha256": "479612af75f9b058c3d64c61943b5cec995b3976b607cd798bf04662bf686112",
+        "outcome": "captured",
+        "finished_at_utc": "2026-12-07T21:22:51.083401+00:00"
+      },
+      {
+        "name": "prism_release_calibration_prefix",
+        "requested_url": "https://services.nacse.org/prism/data/get/releaseDate/us/4km/ppt/20210122?json=true",
+        "requested_at_utc": "2026-12-07T21:22:51.083544+00:00",
+        "status": 200,
+        "final_url": "https://services.nacse.org/prism/data/get/releaseDate/us/4km/ppt/20210122?json=true",
+        "response_headers": {
+          "Content-Type": "text/html; charset=UTF-8",
+          "Date": "Mon, 07 Dec 2026 21:22:51 GMT",
+          "ETag": null,
+          "Last-Modified": null
+        },
+        "read_bytes": 105,
+        "saved_path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/historical_publication_recovery_20261207_r01/metadata/prism_release_calibration_prefix.response",
+        "sha256": "6cd92f17cf0d82b18feef7f8b537c511993519a4126f06b0bb95ef1d9d274856",
+        "outcome": "captured",
+        "finished_at_utc": "2026-12-07T21:22:51.469549+00:00"
+      },
+      {
+        "name": "prism_release_assessment_prefix",
+        "requested_url": "https://services.nacse.org/prism/data/get/releaseDate/us/4km/ppt/20221213?json=true",
+        "requested_at_utc": "2026-12-07T21:22:51.469690+00:00",
+        "status": 200,
+        "final_url": "https://services.nacse.org/prism/data/get/releaseDate/us/4km/ppt/20221213?json=true",
+        "response_headers": {
+          "Content-Type": "text/html; charset=UTF-8",
+          "Date": "Mon, 07 Dec 2026 21:22:51 GMT",
+          "ETag": null,
+          "Last-Modified": null
+        },
+        "read_bytes": 105,
+        "saved_path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/historical_publication_recovery_20261207_r01/metadata/prism_release_assessment_prefix.response",
+        "sha256": "f06807e714e3cf1263b06ebea521492be25ca66bf1c62d729eeb45e8057c9a4a",
+        "outcome": "captured",
+        "finished_at_utc": "2026-12-07T21:22:51.543789+00:00"
+      },
+      {
+        "name": "era5_land_t_announcement",
+        "requested_url": "https://forum.ecmwf.int/t/release-of-era5-land-t-data-and-new-selection-limit-in-place/1249",
+        "requested_at_utc": "2026-12-07T21:22:51.543949+00:00",
+        "status": 200,
+        "final_url": "https://forum.ecmwf.int/t/release-of-era5-land-t-data-and-new-selection-limit-in-place/1249",
+        "response_headers": {
+          "Content-Type": "text/html; charset=utf-8",
+          "Date": "Mon, 07 Dec 2026 21:22:52 GMT",
+          "ETag": null,
+          "Last-Modified": "Sun, 11 Feb 2024 09:59:57 GMT"
+        },
+        "read_bytes": 30801,
+        "saved_path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/historical_publication_recovery_20261207_r01/metadata/era5_land_t_announcement.response",
+        "sha256": "670b3a404200834365cea858337ea471b8558f3c56e6e69ad3701657528424cb",
+        "outcome": "captured",
+        "finished_at_utc": "2026-12-07T21:22:52.590993+00:00"
+      },
+      {
+        "name": "nldas_reprocessing_notice",
+        "requested_url": "https://ldas.gsfc.nasa.gov/nldas/news/nldas-2-data-re-processed-2022-08-01-2024-03-01",
+        "requested_at_utc": "2026-12-07T21:22:52.591136+00:00",
+        "status": 200,
+        "final_url": "https://ldas.gsfc.nasa.gov/nldas/news/nldas-2-data-re-processed-2022-08-01-2024-03-01",
+        "response_headers": {
+          "Content-Type": "text/html; charset=utf-8",
+          "Date": "Mon, 07 Dec 2026 21:22:52 GMT",
+          "ETag": null,
+          "Last-Modified": null
+        },
+        "read_bytes": 57267,
+        "saved_path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/historical_publication_recovery_20261207_r01/metadata/nldas_reprocessing_notice.response",
+        "sha256": "08e3c42149d4448675e74f703fd425cb539c29a23291b414021f00b07efe88fa",
+        "outcome": "captured",
+        "finished_at_utc": "2026-12-07T21:22:53.079662+00:00"
+      },
+      {
+        "name": "noaa_gefs_archive_description",
+        "requested_url": "https://www.ncei.noaa.gov/products/weather-climate-models/global-ensemble-forecast",
+        "requested_at_utc": "2026-12-07T21:22:53.079814+00:00",
+        "status": 200,
+        "final_url": "https://www.ncei.noaa.gov/products/weather-climate-models/global-ensemble-forecast",
+        "response_headers": {
+          "Content-Type": "text/html; charset=UTF-8",
+          "Date": "Mon, 07 Dec 2026 21:22:53 GMT",
+          "ETag": "\"1796677069-gzip\"",
+          "Last-Modified": "Mon, 07 Dec 2026 20:57:49 GMT"
+        },
+        "read_bytes": 38072,
+        "saved_path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/historical_publication_recovery_20261207_r01/metadata/noaa_gefs_archive_description.response",
+        "sha256": "e54090e499740d695e282b33f214578c905d0b32803306cda239b77c6d107b73",
+        "outcome": "captured",
+        "finished_at_utc": "2026-12-07T21:22:53.780185+00:00"
+      },
+      {
+        "name": "usgs_daily_schema",
+        "requested_url": "https://api.waterdata.usgs.gov/ogcapi/v1/collections/daily/schema?f=html",
+        "requested_at_utc": "2026-12-07T21:22:53.780342+00:00",
+        "status": 200,
+        "final_url": "https://api.waterdata.usgs.gov/ogcapi/v1/collections/daily/schema?f=html",
+        "response_headers": {
+          "Content-Type": "text/html; charset=utf-8",
+          "Date": "Mon, 07 Dec 2026 21:22:54 GMT",
+          "ETag": null,
+          "Last-Modified": null
+        },
+        "read_bytes": 26469,
+        "saved_path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/historical_publication_recovery_20261207_r01/metadata/usgs_daily_schema.response",
+        "sha256": "ae6663297694c6e2e2d6ade1b8531ad2bbfd3f4cf6ca107ef24eda04dbbfca50",
+        "outcome": "captured",
+        "finished_at_utc": "2026-12-07T21:22:54.364683+00:00"
+      }
+    ]
+  },
+  "github_registry_evidence": {
+    "identity": {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/historical_publication_recovery_20261207_r01/github_registry_evidence.json",
+      "bytes": 15218,
+      "sha256": "32939ca5d69c73e7420c850c341801952484514f7d972e9e20c1109a35900da4"
+    },
+    "records": [
+      {
+        "number": 330,
+        "url": "https://github.com/awslabs/open-data-registry/pull/330",
+        "merged_at": "2019-08-19T15:02:10Z",
+        "merge_commit_sha": "e4632604c8a5d4f2d0a47612726a26bbbf78e5a0",
+        "dataset_ids": [
+          "noaa-nwm-retro-v2.0-pds",
+          "nwm-archive"
+        ],
+        "quote_free_fact": "The public registry description already identifies the version 2.0 retrospective covering January 1993 through December 2018."
+      },
+      {
+        "number": 785,
+        "url": "https://github.com/awslabs/open-data-registry/pull/785",
+        "merged_at": "2021-01-12T17:37:07Z",
+        "merge_commit_sha": "ef87929b76bc0eb36c9d9161674c97f353862e03",
+        "dataset_ids": [
+          "noaa-nwm-retro-v2-zarr-pds"
+        ],
+        "quote_free_fact": "The public registry adds a version 2.0 Zarr streamflow archive with the same bucket identity used by the current project source."
+      },
+      {
+        "number": 1168,
+        "url": "https://github.com/awslabs/open-data-registry/pull/1168",
+        "merged_at": "2021-11-02T14:51:28Z",
+        "merge_commit_sha": "fbeaadadaf698018dc67e4aa172a0cef4527e35c",
+        "dataset_ids": [
+          "noaa-nwm-retrospective-2-1-pds",
+          "noaa-nwm-retrospective-2-1-zarr-pds"
+        ],
+        "quote_free_fact": "The public registry adds version 2.1 retrospective output and its NetCDF and Zarr archive identities."
+      }
+    ],
+    "interpretation": "dated public documentation bounds, not exact first-publication dates or proof that present values are unchanged"
+  },
+  "prism_current_release_examples": {
+    "prism_release_calibration_prefix": [
+      "2021-01-22",
+      "2024-12-17",
+      "ppt",
+      "8",
+      "https://services.nacse.org/prism/data/get/us/4km/ppt/20210122"
+    ],
+    "prism_release_assessment_prefix": [
+      "2022-12-13",
+      "2024-12-17",
+      "ppt",
+      "8",
+      "https://services.nacse.org/prism/data/get/us/4km/ppt/20221213"
+    ]
+  },
+  "status": {
+    "raw_model_inputs_downloaded": false,
+    "model_fits_started": 0,
+    "historical_publication_reconstruction_complete": false,
+    "source_alternative_selected": false,
+    "article_modified": false,
+    "reference_fits_modified": false
+  },
+  "next_choice": "whether availability-qualified alternative weather products may replace unrecoverable recent releases"
+}

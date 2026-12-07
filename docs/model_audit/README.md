@@ -4,6 +4,11 @@ The [current health check and next stages](calibration_health_and_next_steps.md)
 confirm completed preparation, distinguish future model fits from input tasks,
 and give the remaining decisions, run-count scenarios and California timing.
 
+The [historical publication recovery audit](historical_publication_recovery.md)
+records the agreed issue-day information rule, public metadata evidence,
+unrecoverable routine PRISM vintages and the next source-availability choice.
+It does not qualify reconstructed inputs or authorize model fitting.
+
 The [calibration preparation execution report](calibration_preparation_execution.md)
 is the current implementation status. It documents the 51-origin input
 registration, strict issued-input branches, prior interfaces, compact forecast

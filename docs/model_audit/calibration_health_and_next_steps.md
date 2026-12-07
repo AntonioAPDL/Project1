@@ -13,10 +13,13 @@ day, with the first daily target on T+1, and then selected 23:59 UTC on T as
 the retrospective study's information cutoff. The user subsequently selected
 reconstruction of historical publication availability. Source-specific release
 evidence, usable historical endpoints and any necessary source changes or
-missing-data treatment remain to be established. The next information request
-concerns any original dated input snapshots or retrieval logs outside the
-audited locations. The policy agreement does not authorize fitting or change
-the released input records.
+missing-data treatment remain to be established. The user reports no known
+original copies elsewhere. The [public recovery audit](historical_publication_recovery.md)
+records completed metadata checks and dated registry evidence; input
+reconstruction is not yet complete. The next choice is whether qualified
+alternative weather products may replace unrecoverable recent releases.
+The policy agreement does not authorize fitting or change the released input
+records.
 See the [timing decision record](calibration_validation_plan.md#3-inputs-available-at-a-forecast-decision).
 
 The [live health snapshot](/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/calibration_preparation_20261207_r01/health_20261207/health.json)
