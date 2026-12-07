@@ -7,8 +7,9 @@
 
 amoc_hash <- function(path) digest::digest(file = path, algo = "sha256")
 amoc_row <- function(id, ok, detail, metrics = list(), scope = "exact_saved_output_comparison") {
-  list(id = id, status = if (isTRUE(ok)) "pass" else "fail", scope = scope,
-       detail = detail, metrics = metrics)
+  row <- list(id = id, status = if (isTRUE(ok)) "pass" else "fail", scope = scope, detail = detail)
+  if (length(metrics)) row$metrics <- metrics
+  row
 }
 
 amoc_compare <- function(baseline, candidate, path = "payload") {
@@ -188,11 +189,70 @@ amoc_quantile_provenance <- function(out, root, register = NULL) {
        source_ownership = source$ownership)
 }
 
+amoc_expected_ids <- function(baselineOUT, kind, expected_candidate_mode, expected_capture_scope) {
+  # Independent release register: membership is generated from the immutable
+  # BASELINE and caller-declared scope, never from candidate rows or contents.
+  out <- normalizePath(baselineOUT, mustWork = TRUE)
+  if (!kind %in% c("gaussian", "quantile") || !expected_candidate_mode %in% c("capture", "profile", "timing"))
+    stop("Unknown baseline contract kind or candidate mode")
+  files <- list(); track <- function(path) files[[path]] <<- amoc_hash(path)
+  read_rds <- function(path) { track(path); readRDS(path) }
+  rows <- list()
+  fixed <- function(id) rows[[length(rows) + 1L]] <<- amoc_row(id, TRUE, "Caller-declared baseline release gate")
+  if (kind == "gaussian") {
+    wanted <- if (expected_candidate_mode == "timing") "final" else "full"
+    if (!identical(expected_capture_scope, wanted)) stop("Gaussian scope must be full for capture/profile or final for timing")
+    receipt <- amoc_read_json(file.path(out, "receipt.json"), track)
+    if (!length(receipt$results)) stop("Baseline Gaussian repeats are missing")
+    fixed("gaussian/source_identity"); fixed("gaussian/workload")
+    for (i in seq_along(receipt$results)) {
+      prefix <- sprintf("repeat_%02d", i)
+      path <- file.path(out, prefix, "scientific_payload.rds")
+      if (!identical(amoc_hash(path), receipt$results[[i]]$scientific_payload_sha256)) stop("Baseline Gaussian payload hash differs from its receipt")
+      fixed(paste0(prefix, "/payload_identity"))
+      payload <- read_rds(path)
+      rows <- c(rows, amoc_compare(payload, payload, paste0(prefix, "/scientific_payload")))
+      trajectory <- file.path(out, prefix, "sweep_trajectory.rds")
+      if (expected_capture_scope == "full") {
+        if (!file.exists(trajectory)) stop("Full trajectory contract needs a retained baseline trajectory")
+        x <- read_rds(trajectory)
+        rows <- c(rows, amoc_compare(x, x, paste0(prefix, "/sweep_trajectory")))
+      } else {
+        if (file.exists(trajectory)) track(trajectory)
+        fixed(paste0(prefix, "/trajectory_scope"))
+      }
+    }
+  } else {
+    if (!expected_capture_scope %in% c("full", "compact")) stop("Quantile scope must be full or compact")
+    adapter <- amoc_read_json(file.path(out, "adapter_manifest.json"), track)
+    route <- if (basename(adapter$original) == "OptimalModelSLexAL.r") "U" else "M"
+    mode <- "full"
+    if (file.exists(file.path(out, "timings.json"))) mode <- amoc_read_json(file.path(out, "timings.json"), track)$capture_mode
+    if (!mode %in% c("full", "compact")) stop("Baseline capture mode is unclassified")
+    if (expected_capture_scope == "full" && mode != "full") stop("A compact baseline cannot establish full forensic equivalence")
+    fixed("quantile/source_identity"); fixed("quantile/fixture_identity")
+    for (phase in c("initialization", "loop_exit", "after_sampling")) {
+      a <- read_rds(file.path(out, paste0(phase, ".rds"))); b <- a
+      if (expected_capture_scope == "compact") b$local_scope <- b$local_scope[intersect(amoc_compact_names(), names(b$local_scope))]
+      rows <- c(rows, amoc_compare_quantile(a, b, character(), character(), phase, mode, expected_capture_scope, route))
+    }
+  }
+  fixed("comparison/inputs_unchanged")
+  if (any(!vapply(rows, function(row) identical(row$status, "pass"), FALSE))) stop("Baseline cannot establish the declared comparison contract")
+  ids <- vapply(rows, `[[`, "", "id")
+  if (anyDuplicated(ids)) stop("Baseline comparison IDs are not unique")
+  attr(ids, "baseline_files") <- files
+  attr(ids, "comparison_scope") <- list(kind = kind, candidate_mode = expected_candidate_mode, capture_scope = expected_capture_scope)
+  ids
+}
+
 amoc_main <- function(args = commandArgs(TRUE)) {
   keys <- c("kind", "baseline", "candidate", "output", "baseline-root", "candidate-root")
-  if (length(args) != 12L || any(!startsWith(args[seq(1L, 12L, 2L)], "--"))) stop("Require --kind --baseline --candidate --output --baseline-root --candidate-root")
-  names0 <- sub("^--", "", args[seq(1L, 12L, 2L)]); if (!setequal(names0, keys) || anyDuplicated(names0)) stop("Unknown or duplicate CLI fields")
-  spec <- as.list(setNames(args[seq(2L, 12L, 2L)], names0)); if (!spec$kind %in% c("gaussian", "quantile")) stop("Unknown comparison kind")
+  if (!length(args) || length(args) %% 2L || any(!startsWith(args[seq(1L, length(args), 2L)], "--"))) stop("Require paired comparison CLI fields")
+  names0 <- sub("^--", "", args[seq(1L, length(args), 2L)])
+  if (!all(keys %in% names0) || any(!names0 %in% c(keys, "contract", "case-id")) || anyDuplicated(names0)) stop("Unknown, missing or duplicate CLI fields")
+  if (xor("contract" %in% names0, "case-id" %in% names0)) stop("--contract and --case-id must be supplied together")
+  spec <- as.list(setNames(args[seq(2L, length(args), 2L)], names0)); if (!spec$kind %in% c("gaussian", "quantile")) stop("Unknown comparison kind")
   self <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE))
   bootstrap <- dirname(dirname(normalizePath(self)))
   guards <- new.env(parent = baseenv()); sys.source(file.path(bootstrap, "R/model_audit/all_model_optimization_guards.R"), guards)
@@ -209,9 +269,22 @@ amoc_main <- function(args = commandArgs(TRUE)) {
   }
   read_rds <- function(path) { track(path); readRDS(path) }
   record <- function(id, ok, detail, metrics = list()) rows[[length(rows) + 1L]] <<- amoc_row(id, ok, detail, metrics)
+  release <- NULL
   tryCatch({
+    if (!is.null(spec$contract)) {
+      contract_doc <- amoc_read_json(spec$contract, track)
+      release <- contract_doc$contracts[[spec[["case-id"]]]]
+      if (is.null(release) || !identical(release$kind, spec$kind) ||
+          !identical(normalizePath(release$baselineOUT, mustWork = TRUE), aout) ||
+          !identical(normalizePath(release$baseline_root, mustWork = TRUE), aroot)) stop("Independent contract does not match this baseline/kind/root")
+      for (path in names(release$baseline_files)) {
+        track(path)
+        if (!identical(inputs[[path]], release$baseline_files[[path]])) stop("Contract baseline bytes changed: ", path)
+      }
+    }
     if (spec$kind == "gaussian") {
       ra <- amoc_read_json(file.path(aout, "receipt.json"), track); rb <- amoc_read_json(file.path(bout, "receipt.json"), track)
+      if (!is.null(release) && !identical(rb$spec$mode, release$candidate_mode)) stop("Candidate Gaussian mode differs from the independent contract")
       provenance <- list(baseline = ra, candidate = rb)
       record("gaussian/source_identity", amoc_source_check(aroot, ra$source_sha256, track) && amoc_source_check(broot, rb$source_sha256, track), "Each scientific source register matches its selected source root; source changes are recorded separately")
       work <- function(r) r$spec[c("route", "backend", "sweeps", "repeats", "seed", "draws", "model")]
@@ -241,6 +314,10 @@ amoc_main <- function(args = commandArgs(TRUE)) {
         value
       }
       ma <- mode(aout); mb <- mode(bout)
+      if (!is.null(release)) {
+        declared <- amoc_read_json(file.path(bout, "timings.json"), track)
+        if (!identical(declared$mode, release$candidate_mode) || !identical(mb, release$capture_scope)) stop("Candidate quantile timing/capture mode differs from the independent contract")
+      }
       for (phase in c("initialization", "loop_exit", "after_sampling")) {
         a <- read_rds(file.path(aout, paste0(phase, ".rds"))); b <- read_rds(file.path(bout, paste0(phase, ".rds")))
         roots <- function(x, out, root) {
@@ -263,7 +340,7 @@ amoc_main <- function(args = commandArgs(TRUE)) {
       compact_scope = as.list(amoc_compact_names())))
   evidence <- file.path(output, "evidence.json")
   jsonlite::write_json(document, evidence, auto_unbox = TRUE, pretty = TRUE, null = "null", na = "null", digits = 17)
-  required <- vapply(rows, `[[`, "", "id")
+  required <- if (is.null(release)) vapply(rows, `[[`, "", "id") else unlist(release$required_case_ids, use.names = FALSE)
   contract <- file.path(output, "required_case_ids.json"); jsonlite::write_json(as.list(required), contract, auto_unbox = FALSE, pretty = TRUE)
   # The complete computed case register is retained. A caller's release contract
   # must additionally require the intended kind/phases/repeats, never only exit0.

@@ -1,6 +1,11 @@
 # Small comparison fixtures only. No model, native compilation or subprocess.
 source(testthat::test_path("..", "..", "scripts", "check_all_model_optimization_outputs.R"))
 amoc_test_pass <- function(rows) all(vapply(rows, function(x) identical(x$status, "pass"), FALSE))
+testthat::test_that("empty metrics are omitted instead of serializing as a JSON array", {
+  row <- amoc_row("gate", TRUE, "No optional metric is required")
+  testthat::expect_false("metrics" %in% names(row))
+  testthat::expect_true("metrics" %in% names(amoc_row("gate", TRUE, "Measured", list(error = 0))))
+})
 amoc_test_capture <- function() {
   x <- setNames(rep(list(NULL), length(amoc_quantile_top())), amoc_quantile_top())
   x$TT <- 48L; x$TT_sub <- 48L; x$iter <- 4L; x$max_iter <- 4L
@@ -107,4 +112,44 @@ testthat::test_that("external scientific source hashes take precedence over cont
   testthat::expect_identical(selected$ownership, "selected_absolute_scientific_root")
   old <- amoc_quantile_sources(list(OptimalModelSLexAL.r = "historical"), "/immutable/archive")
   testthat::expect_identical(old$scientific$OptimalModelSLexAL.r, "historical")
+})
+
+testthat::test_that("Gaussian required IDs derive only from frozen baseline and declared mode", {
+  out <- tempfile("amoc_baseline_"); dir.create(out); on.exit(unlink(out, recursive = TRUE), add = TRUE)
+  rep <- file.path(out, "repeat_01"); dir.create(rep)
+  payload_path <- file.path(rep, "scientific_payload.rds")
+  saveRDS(list(fit = list(mean = 1:3), rng = list(before = 1:3, after = 4:6)), payload_path)
+  saveRDS(list(list(objective = -5, sigma_shape = c(a = 2))), file.path(rep, "sweep_trajectory.rds"))
+  receipt <- list(results = list(list(scientific_payload_sha256 = amoc_hash(payload_path))))
+  jsonlite::write_json(receipt, file.path(out, "receipt.json"), auto_unbox = TRUE)
+  full <- amoc_expected_ids(out, "gaussian", "profile", "full")
+  testthat::expect_true("repeat_01/scientific_payload/rng/after" %in% full)
+  testthat::expect_true(any(startsWith(full, "repeat_01/sweep_trajectory/")))
+  testthat::expect_false("repeat_01/trajectory_scope" %in% full)
+  testthat::expect_length(attr(full, "baseline_files"), 3L)
+  final <- amoc_expected_ids(out, "gaussian", "timing", "final")
+  testthat::expect_true("repeat_01/trajectory_scope" %in% final)
+  testthat::expect_false(any(startsWith(final, "repeat_01/sweep_trajectory/")))
+  testthat::expect_error(amoc_expected_ids(out, "gaussian", "profile", "final"), "scope")
+  saveRDS(list(changed = TRUE), payload_path)
+  testthat::expect_error(amoc_expected_ids(out, "gaussian", "profile", "full"), "hash differs")
+})
+
+testthat::test_that("quantile contract has all three baseline phases and explicit compact coverage", {
+  out <- tempfile("amoc_quantile_baseline_"); dir.create(out); on.exit(unlink(out, recursive = TRUE), add = TRUE)
+  a <- amoc_test_capture(); a$local_scope$forensic_only <- 15
+  for (phase in c("initialization", "loop_exit", "after_sampling")) saveRDS(a, file.path(out, paste0(phase, ".rds")))
+  jsonlite::write_json(list(original = "OptimalModelSLexAL.r"), file.path(out, "adapter_manifest.json"), auto_unbox = TRUE)
+  ids <- amoc_expected_ids(out, "quantile", "profile", "compact")
+  for (phase in c("initialization", "loop_exit", "after_sampling")) {
+    testthat::expect_true(paste0(phase, "/scientific/.Random.seed") %in% ids)
+    testthat::expect_true(paste0(phase, "/declared_compact_scope") %in% ids)
+  }
+  testthat::expect_true("after_sampling/required_sampled_arrays" %in% ids)
+  testthat::expect_false(any(grepl("forensic_only", ids, fixed = TRUE)))
+  full <- amoc_expected_ids(out, "quantile", "capture", "full")
+  testthat::expect_true(any(grepl("full_local_scope/forensic_only", full, fixed = TRUE)))
+  a$unclassified_capture <- 9
+  saveRDS(a, file.path(out, "loop_exit.rds"))
+  testthat::expect_error(amoc_expected_ids(out, "quantile", "profile", "compact"), "Baseline cannot establish")
 })
