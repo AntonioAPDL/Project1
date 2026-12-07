@@ -32,7 +32,8 @@ fit states retained only for explicitly selected diagnostic or restart needs.
 
 | Item | Current position | Consequence |
 |---|---|---|
-| Forecast origin | User agreed on 7 December 2026 that T is the forecast issue day; the first daily forecast target is T+1 | Set the within-day information deadline next; source intervals and publication times still determine the usable historical prefix |
+| Forecast origin | User agreed on 7 December 2026 that T is the forecast issue day; the first daily forecast target is T+1 | Source intervals and publication policy still determine the usable historical prefix |
+| Information cutoff | User agreed on 7 December 2026 to 23:59 UTC on T for the retrospective study | This sets the information deadline, not a guarantee of historical product availability or finished-forecast publication |
 | Historical start | 1993-01-01, selected for every Gaussian and quantile variant | Use the same start in calibration and assessment; do not revert to older 2010 or 1987 plans |
 | Input registration | 51 origins, with the original 28 releases preserved | Use the strict catalogue and its saved-file qualification receipt |
 | Expanded calendar | 47 regular 15-day origins plus four original off-grid cases, 51 unique dates | Preparation includes 23 additional dates; decide fitting density before assessment |
@@ -124,18 +125,40 @@ parent 2010 histories. The existing builders and released inputs are preserved.
 
 **Agreed origin convention, 7 December 2026:** T denotes the forecast issue
 day, with daily targets beginning on T+1. It does not denote the last completed
-observation day. This agreement does not establish the time within T, the last
-available historical observation, or publication timing for individual sources.
-
-The next decision is the within-day information deadline. End-of-day T
-(23:59 UTC) is a proposed convention for the retrospective study, not an agreed
-setting or a certified historical publication time. An information deadline
-is distinct from issuing a finished forecast: an operational schedule must
-also leave time for computation before its first target interval starts.
+observation day. In the subsequent decision on the same date, the user selected
+**23:59 UTC on T as the information cutoff for the retrospective study**.
+This clock does not certify publication times for individual sources. An
+information cutoff is distinct from issuing a finished forecast: an operational
+schedule must also leave time for computation before its first target interval
+starts.
 Use the existing UTC target labels provisionally while observation intervals
 are investigated; the issue-day choice alone does not certify calendar
 alignment. Keep the released input records and their pending readiness flags
 unchanged until these remaining requirements are resolved.
+
+**Next decision: historical publication policy.** Reconstructing data available
+at each historical cutoff and conditioning on finalized historical archives are
+different study assumptions. Neither is selected by the clock agreement.
+ECMWF's [December 2022 release announcement](https://forum.ecmwf.int/t/release-of-era5-land-t-data-and-new-selection-limit-in-place/1249)
+states that ERA5-Land-T began on 19 December 2022 with a five-day delay,
+compared with the prior two-to-three-month delay for validated ERA5-Land.
+The [2021 dataset paper](https://essd.copernicus.org/articles/13/4349/2021/)
+independently describes the earlier delay. Do not apply today's five-day rule
+to all 2021–2022 origins. PRISM's [published update schedule](https://prism.oregonstate.edu/documents/PRISM_update_schedule.pdf)
+defines its day as ending at 12 UTC and its first daily release as about
+24 hours later; subsequent revisions mean a currently retrieved grid is not
+automatically the value available at its original release.
+
+For availability-based reconstruction, establish feasible source products and
+their observation/publication intervals before fixing the historical endpoint.
+For a conditional retrospective study, specify explicitly which finalized
+historical values are assumed available and limit its interpretation accordingly.
+A common T-1 endpoint alone does not resolve publication delays. The current
+consumer blocks any history ending before T until the state/covariate bridge
+has been qualified (`R/calibration/input_contract.R`); no such bridge is yet
+qualified. Existing GEFS archives contain issue-day weather values, but these
+do not establish a complete state bridge or resolve months of soil-data delay.
+The historical policy remains pending; no new data recipe is adopted here.
 
 At each origin record the decision timestamp, product issue times, target
 intervals, historical observation availability and source versions. An issue
