@@ -32,6 +32,7 @@ fit states retained only for explicitly selected diagnostic or restart needs.
 
 | Item | Current position | Consequence |
 |---|---|---|
+| Forecast origin | User agreed on 7 December 2026 that T is the forecast issue day; the first daily forecast target is T+1 | Set the within-day information deadline next; source intervals and publication times still determine the usable historical prefix |
 | Historical start | 1993-01-01, selected for every Gaussian and quantile variant | Use the same start in calibration and assessment; do not revert to older 2010 or 1987 plans |
 | Input registration | 51 origins, with the original 28 releases preserved | Use the strict catalogue and its saved-file qualification receipt |
 | Expanded calendar | 47 regular 15-day origins plus four original off-grid cases, 51 unique dates | Preparation includes 23 additional dates; decide fitting density before assessment |
@@ -120,6 +121,21 @@ The opt-in fitting input branches resolve that catalogue, with no fallback to
 parent 2010 histories. The existing builders and released inputs are preserved.
 
 ## 3 Inputs available at a forecast decision
+
+**Agreed origin convention, 7 December 2026:** T denotes the forecast issue
+day, with daily targets beginning on T+1. It does not denote the last completed
+observation day. This agreement does not establish the time within T, the last
+available historical observation, or publication timing for individual sources.
+
+The next decision is the within-day information deadline. End-of-day T
+(23:59 UTC) is a proposed convention for the retrospective study, not an agreed
+setting or a certified historical publication time. An information deadline
+is distinct from issuing a finished forecast: an operational schedule must
+also leave time for computation before its first target interval starts.
+Use the existing UTC target labels provisionally while observation intervals
+are investigated; the issue-day choice alone does not certify calendar
+alignment. Keep the released input records and their pending readiness flags
+unchanged until these remaining requirements are resolved.
 
 At each origin record the decision timestamp, product issue times, target
 intervals, historical observation availability and source versions. An issue
