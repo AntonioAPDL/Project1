@@ -7,6 +7,8 @@ fixture <- normalizePath(args0[[4]]); out <- args0[[5]]
 p0 <- if(length(args0)>=6L) as.numeric(args0[[6]]) else .5
 policy <- if(length(args0)>=7L) args0[[7]] else "short"
 factor_mode <- if(length(args0)>=8L) args0[[8]] else "legacy"
+capture_mode <- Sys.getenv("MODEL_AUDIT_CAPTURE_MODE", "full")
+stopifnot(capture_mode %in% c("full", "compact"))
 stopifnot(factor_mode %in% c("legacy", "structured_ig"))
 stopifnot(route %in% c("U","drop","keep"),family %in% c("al","exal"),phase %in% c("dispatch","fit","sample"))
 dir.create(out,recursive=TRUE,showWarnings=FALSE); out <- normalizePath(out)
@@ -70,7 +72,9 @@ e$.audit_record_factor <- function(factor,source,iteration) {
 e$commandArgs <- function(trailingOnly=FALSE) if(trailingOnly) c(as.character(p0),"20261206") else base::commandArgs(FALSE)
 e$.audit_cpp <- function(original_path) {
   pinned <- file.path(root,basename(original_path)); stopifnot(file.exists(pinned))
-  cache <- file.path(dirname(out),"native_cache",paste0(basename(pinned),"_",sha(pinned)))
+  abi <- Sys.getenv("MODEL_AUDIT_NATIVE_BUILD_KEY", "")
+  if(nzchar(abi)) stopifnot(grepl("^[a-f0-9]{64}$",abi))
+  cache <- file.path(dirname(out),"native_cache",paste0(basename(pinned),"_",sha(pinned),if(nzchar(abi))paste0("_",abi)else""))
   dir.create(cache,recursive=TRUE,showWarnings=FALSE)
   Rcpp::sourceCpp(pinned,env=e,cacheDir=cache,rebuild=FALSE)
 }
@@ -88,6 +92,8 @@ e$.audit_capture <- function(label,ee) {
   scope <- mget(ls(envir=ee,all.names=TRUE),envir=ee,inherits=FALSE)
   scope <- scope[vapply(scope,function(x)is.atomic(x)||is.list(x),FALSE)]
   scope <- scope[!startsWith(names(scope),".audit")]
+  if(capture_mode=="compact") scope <- scope[intersect(names(scope),c("ranges","num_mem","y","PriorGamma","PriorSigma",
+    "samp.gamma","samp.sigma","samp.sts","samp.uts","samp.sts_ens","samp.uts_ens","result","result_retro","result_forecast"))]
   payload$local_scope <- scope
   payload$effective_environment <- as.list(env)
   resolved <- list()

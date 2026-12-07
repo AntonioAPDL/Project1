@@ -53,12 +53,32 @@ def protected():
 def sources(argv=None):
     patterns = ['OptimalModelSLexAL.r','DISC_Optimal_Synth_Ranges_W*.r','*kalman*.cpp',
                 'sampling*.cpp','R/disc_w/*.R','R/model_audit/*.R',
+                'R/unified/families/ndlm_main/*','R/unified/families/ndlm_univar/*',
                 'scripts/run_quantile*audit*','R/environmetrics/02_helpers_core.R',
                 'R/unified/stages/stage_fit.R']
     if argv:
         command=' '.join(argv)
         common=['scripts/run_quantile_model_audit.py']
-        if 'prepare_quantile_audit_fixtures.py' in command:
+        if 'run_all_model_gaussian_benchmark.R' in command:
+            patterns=common+['scripts/run_all_model_gaussian_benchmark.R',
+                'R/model_audit/all_model*.R','R/model_audit/gaussian_reference.R',
+                'R/unified/families/ndlm_main/*','R/unified/families/ndlm_univar/*',
+                'R/unified/families/shared_input_helpers.R','R/unified/utils_scale.R',
+                'R/unified/univar_legacy_scale_contract.R']
+        elif 'run_all_model_quantile_benchmark.R' in command:
+            patterns=common+['scripts/run_all_model_quantile_benchmark.R','scripts/run_quantile_audit_integration.R',
+                'R/model_audit/quantile*.R','R/model_audit/all_model_optimization_guards.R','R/model_audit/all_model_gaussian_benchmark.R',
+                'OptimalModelSLexAL.r','DISC_Optimal_Synth_Ranges_W*.r','*kalman*.cpp','sampling*.cpp',
+                'R/disc_w/*.R','R/unified/families/shared_input_helpers.R',
+                'R/unified/families/exdqlm_multivar_structure.R','R/unified/utils_scale.R',
+                'R/unified/univar_legacy_scale_contract.R']
+        elif 'run_quantile_optimization_components.R' in command:
+            patterns=common+['scripts/run_quantile_optimization_components.R','R/model_audit/quantile*.R']
+        elif 'test_all_model_optimization' in command:
+            patterns=common+['scripts/*all_model*optimization*.py','scripts/run_all_model_optimization*.R',
+                'R/model_audit/all_model*.R','tests/python/test_all_model_optimization*.py',
+                'tests/testthat/test_all_model_optimization*.R']
+        elif 'prepare_quantile_audit_fixtures.py' in command:
             patterns=common+['scripts/prepare_quantile_audit_fixtures.py']
         elif 'run_quantile_cran_distribution_checks.R' in command:
             patterns=common+['scripts/run_quantile_cran_distribution_checks.R']
@@ -135,7 +155,17 @@ def sources(argv=None):
                        'R/model_audit/quantile_stable_moments.R','R/model_audit/quantile_structured_candidate.R',
                        'R/model_audit/quantile_factor_initialization.R']
     paths = set(p for pat in patterns for p in ROOT.glob(pat) if p.is_file())
-    return {str(p.relative_to(ROOT)):sha(p) for p in sorted(paths)}
+    if argv:
+        source_roots=[]
+        if '--source-root' in argv:
+            source_roots.append(Path(argv[argv.index('--source-root')+1]))
+        for i,a in enumerate(argv):
+            if Path(a).name in ('run_all_model_gaussian_benchmark.R','run_all_model_quantile_benchmark.R') and len(argv)>i+1:
+                source_roots.append(Path(argv[i+1]))
+        for root in source_roots:
+            for pat in patterns:
+                paths.update(p for p in root.glob(pat) if p.is_file())
+    return {str(p.relative_to(ROOT)) if p.is_relative_to(ROOT) else str(p):sha(p) for p in sorted(paths)}
 
 def inventory(out):
     import yaml
@@ -344,13 +374,13 @@ def run(out, case, argv, seconds=90, tier='A', expected=None, env_extra=None, me
         attempt.mkdir(parents=True,exist_ok=False)
         env=os.environ.copy()
         for k in list(env):
-            if k.startswith(('DISC_','UNIV_','UNIFIED_','MODEL_AUDIT_','QUANTILE_')): del env[k]
+            if k.startswith(('DISC_','UNIV_','UNIFIED_','MODEL_AUDIT_','QUANTILE_','NDLM_')): del env[k]
         env.update({'OMP_NUM_THREADS':'1','OPENBLAS_NUM_THREADS':'1','MKL_NUM_THREADS':'1',
                     'VECLIB_MAXIMUM_THREADS':'1','NUMEXPR_NUM_THREADS':'1','TZ':'UTC','LC_ALL':'C',
                     'TMPDIR':str(attempt/'tmp'),'R_PROFILE_USER':'/dev/null','R_ENVIRON_USER':'/dev/null'})
         (attempt/'tmp').mkdir()
         if env_extra: env.update({str(k):str(v) for k,v in env_extra.items()})
-        relevant={k:v for k,v in env.items() if k.startswith(('R_','DISC_','UNIV_','UNIFIED_','OMP_','OPENBLAS_','MKL_','MODEL_AUDIT_','QUANTILE_')) or k in ('TZ','LC_ALL','LD_LIBRARY_PATH')}
+        relevant={k:v for k,v in env.items() if k.startswith(('R_','DISC_','UNIV_','UNIFIED_','NDLM_','OMP_','OPENBLAS_','MKL_','MODEL_AUDIT_','QUANTILE_')) or k in ('TZ','LC_ALL','LD_LIBRARY_PATH')}
         before=sources(argv); initial=json.loads((out/'source_manifest.initial.json').read_text())
         explicit_files={}
         for arg in argv:
