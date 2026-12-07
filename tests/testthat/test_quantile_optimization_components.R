@@ -29,6 +29,8 @@ testthat::test_that("count wrappers retain dynamic dependencies and RNG exactly"
   testthat::expect_identical(.Random.seed,before)
   testthat::expect_identical(counts$counts()$qsc_constants,1L)
   counts$reset(); testthat::expect_identical(counts$counts()$qsc_constants,0L)
+  # The closed IG branch exercises the explicit non-base setNames import.
+  testthat::expect_equal(a$qsc_gig_centered(-6,4,0)$powers,c(`-1`=3,`1`=.4,`2`=.2))
 })
 
 testthat::test_that("sampler prefix is deterministic and excludes the IG draw branch", {
