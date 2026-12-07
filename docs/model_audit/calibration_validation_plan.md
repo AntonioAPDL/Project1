@@ -6,6 +6,8 @@ Refined after the [readiness audit](calibration_validation_readiness_audit.md)
 of the initial plan at revision a41217c. The audit retains the chronological
 design and compact retention policy, while making method availability,
 effective parameters, scoring targets and execution costs prerequisites.
+The follow-up review at revision 4aed974 closes selection/confirmation,
+quantile-stage and first-release scope ambiguities without adding a new study.
 
 **Status: proposed study and output specification for agreement.** The common
 1993 history start is selected and prepared for the existing 28 origins. The
@@ -82,9 +84,12 @@ posterior with newly available observations is different from reselecting a
 specification using assessment scores.
 
 The 15-day grid offers more origins, not twice as many independent events.
-Adjacent 28-day target windows share 13 days. Report a sensitivity analysis on
-the embedded 30-day grid, retaining the same fitted specifications rather than
-selecting a second winner there. Describe the study as retrospective
+Adjacent 28-day target windows share 13 days. If full 15-day assessment is
+chosen, report a sensitivity analysis on the embedded 30-day grid, retaining
+the same fitted specifications rather than selecting a second winner there.
+If the 30-day fallback is chosen, it is the primary all-nine comparison; do
+not promise a dense-grid sensitivity without the corresponding fits.
+Describe the study as retrospective
 chronological assessment because some original case outcomes have already been
 examined. Rolling-origin evaluation provides the temporal framework
 ([Hyndman and Athanasopoulos](https://otexts.com/fpp3/toolbox.html#time-series-cross-validation)).
@@ -104,6 +109,14 @@ new dates are separation-only dates. If preparation is restricted to the 48
 modeled calibration, assessment and illustrative dates, 21 additional bundles
 are sufficient; the existing separation date is already prepared. Select and
 record the preparation scope rather than treating separation origins as fits.
+
+The existing assembler enforces 28 origins, 30-day spacing and 2010 historical
+views; the archived 1993 view builder also assumes 28 origins and parent
+bundles. Updating a configuration alone cannot produce the expansion.
+A later small, versioned registration/view builder must add the new dates to
+fresh history metadata, create 1993 views and register unchanged issued
+forecast references. Fitting then resolves that catalogue, with no fallback
+to parent 2010 histories. Preserve the existing builders and released inputs.
 
 ## 3 Inputs available at a forecast decision
 
@@ -364,6 +377,15 @@ component comparisons separately when they are needed to isolate a component.
    evidence before any approved replacement of current fits, tables or
    article figures.
 
+Under the one-finalist default, the six screening origins select the
+configuration; all 21 calibration origins confirm its numerical eligibility
+and prescribed stability diagnostics. This is not a 21-origin comparison of
+competing configurations. If a challenger is promoted for final selection,
+evaluate both on the same 21-origin set before applying the objective and
+tie rule. Never compare an incumbent's 21-origin average with a challenger's
+six-origin average. Failed confirmation triggers the declared review or
+bounded challenger procedure, not unrestricted retuning.
+
 Product versions change across this calendar. Before freezing selection,
 summarize calibration comparisons by the documented product-version regimes
 and prespecified wet/dry conditions. A winner driven only by an older regime
@@ -431,6 +453,15 @@ conventions and any Monte Carlo approximation. A common grid does not remove
 small-ensemble sampling effects; retain the declared raw-ensemble
 interpretation and suitable sensitivity analysis.
 
+Record the final-quantile source explicitly. Existing exports distinguish
+raw fitted curves, synthesis anchors and empirical quantiles of synthesized
+forecasts; they are not interchangeable. For an empirical representation,
+save the seven final quantiles together with estimator type, estimation scale
+and transformation order. The current helper defaults to type 7 interpolation.
+Quantile estimation before a nonlinear inverse transform need not equal
+estimation afterward. Select the convention before scoring, and preserve the
+exact reported values so replay does not depend on an implicit default.
+
 If continuous raw-scale CRPS is retained instead, qualify a finite-score
 predictive tail specification before selection. Any altered tail is a
 statistical specification change, not a storage repair. Do not silently
@@ -469,10 +500,12 @@ subset if sampling could change close rankings. A seven-quantile score can be
 reported as such, but must not be presented as an unchanged 2,000-value score.
 
 Retain quantile coverage events and interval coverage, width and interval score
-at prespecified levels. Include central 90% as a direct 0.05/0.95-anchor
-diagnostic; central 95% uses 0.025/0.975 and therefore depends on extrapolation
-outside the fitted grid for the quantile synthesis. Central 80% can be retained
-as another prespecified diagnostic. Evaluate wet/dry
+at prespecified levels. Include central 90% using the final predictive
+distribution's 0.05/0.95 quantiles. Coverage of raw fitted locations or
+synthesis anchors is a distinct diagnostic, not automatically predictive
+coverage. Central 95% uses 0.025/0.975, outside the fitted anchor grid; its
+predictive coverage depends on the declared synthesis/tail representation.
+Central 80% can be retained as another prespecified diagnostic. Evaluate wet/dry
 conditions and high flows using thresholds defined from historical or
 calibration data, not optimized on assessment outcomes. Mean-path weather
 conditioning should accompany the interpretation of coverage.
@@ -486,6 +519,16 @@ outcomes have already been released: ordering origins alone is insufficient
 when their target windows overlap. Apply the same availability rule to any
 adaptive reselection procedure. Probabilistic baselines need explicitly
 specified distributions, not only point predictions.
+
+For a minimal baseline set, a persistence forecast may be a point mass at the
+latest available gauge value: all seven quantiles coincide and its WIS is
+absolute error. Seasonal climatology uses the permitted historical prefix
+and a prespecified seasonal window. Choose one established postprocessor
+with fixed lead pooling, support and regularization rules before fitting it
+to calibration pairs. Do not add a large baseline hyperparameter search.
+For raw ensembles, declare the empirical-quantile convention and one
+inexpensive member-count sensitivity using saved forecasts; identify it as a
+sensitivity rather than making the primary as-issued comparison size-neutral.
 
 Share histories, issued inputs, forecast targets and scoring across methods.
 Distinguish common-specification component comparisons from comparisons of
@@ -503,17 +546,32 @@ For a quantile variant, its total includes the constituent records and synthesis
 outputs together. Inputs and raw member series are stored once and referenced
 by identity. Do not save an entire R workspace as the routine deliverable.
 
+The first release requires forecast rescoring, predictive-quantile plots,
+endpoint parameter summaries and truthful numerical status. Full-history
+figures, unrestricted resynthesis and exact restart are optional capabilities,
+reported as unsupported until separately qualified. They do not block the
+initial compact release. A bounded cold-restart policy is acceptable if its
+attempt costs and failure rules are agreed.
+
 ### Permanent records
 
 | Record | Essential contents | Purpose |
 |---|---|---|
 | Run identity | Source revision and hashes, loaded package/native identities, input references, origin/role, decision time, effective configuration, features/scaling, priors, dimensions, initialization and random-number settings | Reproduce the specification without copying histories into every result |
 | Forecast representation | Exact float64 forecast-only matrix behind reported scores, target dates, model scale, transform/inverse, representation kind, actual size and probability or sampling rule | Recompute scores and predictive quantiles |
-| Quantile synthesis | Seven anchor probabilities, fitted and rearranged anchor values, crossing summaries, interpolation/tail settings and fitted-quantile uncertainty summaries when used | Reproduce the synthesis and distinguish its stages |
+| Final predictive quantiles | Origin, target date, lead, seven scoring probabilities, float64 values, scale, predictive stage and quantile convention | Replay WIS and the declared predictive intervals directly |
+| Quantile synthesis | Seven anchor probabilities, fitted and rearranged anchor values, crossing summaries, interpolation/tail settings and fitted-quantile uncertainty summaries when used | Trace synthesis stages; full resynthesis requires separately qualified retained information |
 | Per-target scores | Raw/log score values, estimator identity, effective sample counts, interval widths/scores/coverage and quantile coverage events; verification reference | Reaggregate horizons, compare pairs and estimate dependence-aware uncertainty |
 | Numerical evidence | Status, iteration count, objective/change sequence, final residuals where available, warnings, support/boundary checks, covariance safeguards, time, memory and actual bytes | Assess eligibility and computational cost |
 | Scientific summaries | Source scale/skewness summaries, coefficient summaries and requested state/component posterior summaries | Interpret methods without retaining full historical draw cubes |
 | Completion record | File hashes, sizes, reader checks and completed capabilities | Distinguish complete forecasts from partial or diagnostic outputs |
+
+WIS replay needs the seven declared final predictive quantiles, not every
+constituent forecast cube. Keep the actual synthesized forecast matrix for
+the companion finite-forecast scores and required predictive intervals.
+Retain constituent forecast matrices only for a named diagnostic or
+resynthesis need. Canonical numeric records are lossless; readable CSV
+exports may be derived from them.
 
 Keep the actual forecast matrix used for scoring even for losing configurations
 when it is small. At 2,000 values by 28 leads, one float64 matrix contains
@@ -573,10 +631,11 @@ Reject mismatches before restoring state, and qualify uninterrupted versus
 save/reload/continue behavior at declared boundaries. The current factor
 content hash alone does not establish this full contract.
 
-During an expensive active run, allow one latest complete restart checkpoint
-and, if atomic replacement needs it, one preceding valid checkpoint. Write and
-verify the replacement before retiring the older one. At completion, retain
-only the checkpoints designated in the campaign plan. Preserve a bounded
+If full restart has been qualified and enabled, allow one latest complete
+checkpoint and, if atomic replacement needs it, one preceding valid checkpoint.
+Write and verify the replacement before retiring the older one. Otherwise
+report restart as unsupported and use the agreed cold-retry policy.
+At completion, retain only checkpoints designated in the campaign plan. Preserve a bounded
 failure record with the error and last diagnostics; keep a large failed state
 only when required for a named unresolved investigation.
 
@@ -615,9 +674,11 @@ than 1,980 MiB for these records. Measure real sizes before adopting this cap;
 do not remove necessary fields to make a misleading budget pass. Stop new
 launches and revise the written budget if measurements exceed it.
 
-Seven 2,000-by-28 forecast matrices plus a synthesis matrix contain 3,584,000
+If all seven constituent matrices are retained for a named diagnostic,
+their 2,000-by-28 forecasts plus a synthesis matrix contain 3,584,000
 uncompressed numeric bytes, leaving about 1.58 MiB under that target for other
-routine records. Measure the whole record, constituent files and metadata
+records. The default release can be smaller because those matrices are not
+mandatory. Measure the whole record, constituent files and metadata
 together. Report both logical and physical bytes, including active scratch
 copies and shared-asset accounting; do not lower the approved sample count
 or hide exceptions to make the size target appear satisfied.
@@ -678,6 +739,7 @@ authorize simultaneous changes to inference, sampling and storage.
 
 | Area | Current evidence | Required change and verification |
 |---|---|---|
+| Origin registration | Frozen builders assume the existing 28 origins and 2010 parent views | Add a small versioned registration/1993-view resolver for the new study, preserving old releases |
 | Covariate input | The old materializer reads realized future covariates even when their mixing weight is zero | Consume qualified issued-forecast files directly; absence of future observations must not prevent fitting |
 | Feature construction | Old defaults can require PCA and replace missing features with zero | Support the declared precipitation/soil recipe without unused components; reject missing required forecast dates |
 | Method availability | The structured-factor route currently requires verified synthetic inputs of at most 512 rows | Qualify a separately approved production route and freeze method/support; do not bypass the guard |
@@ -706,20 +768,33 @@ rescoring, predictive plots, state/component plots, resynthesis and exact
 restart are supported. Losing the latter capabilities is an explicit
 retention decision, not a claim that all discarded information is recoverable.
 
+Reuse existing small quantile exports and parameter summaries where they
+provide the declared quantities. The first release needs small route-specific
+exporters with a common reader/scorer, rather than a generic framework,
+full-history plotting overhaul or full-resume engine.
+
 ## 10 Decisions to agree and completion evidence
 
-Before execution, settle the following in a versioned study specification:
+Use this register to close the study specification before execution. Selected
+facts and proposed choices are distinguished; a proposal is not an active
+configuration or permission to fit.
 
-1. The proposed input grid, assessment density, calendar roles, availability
-   and target intervals, and 1993 history views.
-2. Exact feature recipes, transformations and historical/forecast alignment.
-3. The lambda grid, discount profiles, c/epsilon interpretation, other priors,
-   structured-factor adoption and family-specific tuning allowances.
-4. The scoring target and estimator, including the proposed WIS refinement,
-   sample/probability representation, lead weighting, baseline fitting rules,
-   numerical/practical tie tolerances, eligibility and retry criteria.
-5. The compact output fields, diagnostic cases, restart requirements, measured
-   per-run costs, total storage allowance and approved execution scope.
+| Decision | Selected rule or current recommendation | Required closure |
+|---|---|---|
+| History | Selected: common 1993 start; 28 views released | Resolve the selected catalogue and available historical endpoint for every origin |
+| Origin preparation | Proposed: complete 51-date catalogue; 48 modeled dates are sufficient if separation-only preparation is deferred | Choose scope and qualify the new registration/view builder without changing old releases |
+| Information and predictors | Issued forecasts, GEFS means and the declared small feature recipes | Fix decision times, target intervals, transforms, lag rule and feature definitions |
+| Method and parameters | Structured method remains a candidate; lambda/discount/c/epsilon choices are provisional | Qualify the chosen production route and effective prior/control interfaces; freeze support and seasonal structure |
+| Selection and confirmation | Default: select on six origins, confirm the winner on 21 | Fix candidate IDs and tolerances; any final challenger comparison uses the same complete 21-origin set |
+| Primary scoring | Proposed: raw-scale seven-level WIS with 50:50 lead-group weights | Fix final predictive quantile source, estimator, scale/transform order, companion estimators and practical/numerical tie rules |
+| Baselines | Point-mass persistence, seasonal climatology, one established fixed postprocessor | Fix seasonal window, postprocessor lead pooling/support, chronological fitting and raw-ensemble member sensitivity |
+| Numerical failures | No silent omission or parameter changes; bounded cold retries are allowed | Fix retry/initialization and failure eligibility rules, recording every attempt and charging it to the budget |
+| Compact release | Forecast/score replay, predictive plots, endpoint parameter summaries and numerical status | Qualify all required fields; keep restart/resynthesis false unless demonstrated; list exceptional diagnostics |
+| Assessment and resources | Proposed: common 15-day assessment, with a 30-day cost fallback | Use measured Gaussian/exAL pilot costs to choose density and approve the explicit run/storage list before assessment results |
+
+The remaining work is decision closure and the focused preparation in
+sections 5 and 9. No additional nested validation layer, broad methodological
+study or generic infrastructure is required to make this plan reviewable.
 
 The completed study should provide the origin/role register, input catalogue,
 candidate and decision table, per-target scores and forecasts, numerical

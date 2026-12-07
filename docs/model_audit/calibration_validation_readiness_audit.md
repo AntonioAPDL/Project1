@@ -52,7 +52,7 @@ Current input status is established by
 | Scale/skewness method | Bounded structured-factor evidence is relevant | A qualified production route is still needed; the synthetic restriction remains |
 | Prior selection | Observation, state and skewness priors matter | Expose and record actual controls before claiming hardcoded defaults were tuned |
 | Scoring | Raw-scale predictive evaluation remains important | Resolve continuous-tail versus finite-forecast targets; propose fixed-grid WIS before calibration |
-| Quantile diagnostics | Retain coverage and width | Add direct 90% anchor coverage; identify 95% synthesis coverage as outside-anchor dependent |
+| Quantile diagnostics | Retain coverage and width | Add final predictive 90% coverage; distinguish anchor coverage and outside-anchor 95% synthesis coverage |
 | Compact outputs | Strongly justified by existing array sizes | Qualify readers before producer reductions; retain exact scoring representations |
 | Random sampling | Omission of unwanted draws can save resources | Separate storage-only equivalence from changed sampling streams |
 | Restart and cleanup | Terminal summaries are not full restart states | Bind and qualify checkpoints; disable inherited broad deletion |
@@ -219,8 +219,9 @@ all six quantile variants alone require 2,646 constituents; that remains an
 exceptional ceiling rather than an approved queue.
 
 The 5 MiB routine storage goal includes seven constituent records plus
-synthesis, diagnostics and metadata. Seven 2,000-by-28 forecast matrices
-plus one synthesis matrix occupy 3,584,000 raw bytes, leaving 1,658,880
+synthesis, diagnostics and metadata. If all seven constituent forecast matrices
+are retained, their 2,000-by-28 values plus one synthesis matrix occupy
+3,584,000 raw bytes, leaving 1,658,880
 bytes under 5 MiB before compression. Feasibility therefore depends on
 actual draw counts, diagnostics and interpretation requirements.
 Historical state/component tables and complete checkpoints need listed cases,
@@ -248,3 +249,58 @@ Only planning documentation and its navigation are changed. Decisions on
 the score target, effective controls and priors, structured-method adoption,
 daily interval treatment, grid density and fitting/storage budgets remain
 to be agreed before implementation or fitting.
+
+## 7 Follow up review of revision 4aed974
+
+The follow-up snapshot at 2026-12-07 08:33:09 UTC again showed 28 qualified
+origins, no identified project fitting process, eight unrelated R processes
+and approximately 88.58 GiB available. The source worktree was clean before
+the planning edits. No implementation of the expansion or compact output
+policy had appeared. The prior mathematical findings, fit counts and
+chronological design remain sound.
+
+The useful refinements are decision closure and a smaller first release:
+
+- **Selection and confirmation:** with one finalist, the six screening
+  origins select settings and all 21 check the chosen configuration.
+  A challenger must be compared with the incumbent on the same 21 origins;
+  unequal-origin averages do not select a winner. State this scope rather
+  than claiming a 21-origin optimization.
+- **Final predictive quantiles:** WIS and predictive coverage use the declared
+  final predictive quantities. The existing helper exports distinct raw
+  curves, synthesis anchors and empirical synthesized quantiles. Anchor
+  coverage is not automatically predictive coverage. Save the final seven
+  values, estimation scale/type and transformation order explicitly.
+- **Minimal retention:** forecast/score replay, predictive plots, numerical
+  evidence and endpoint parameter summaries are required. Exact restart and
+  unrestricted resynthesis can remain unsupported. Do not make a generic
+  resume engine or full-history plotting redesign prerequisites.
+- **Input expansion:** the frozen assembler enforces 28 origins, 30-day
+  spacing and 2010 historical views. The archived 1993 builder also assumes
+  28 origins and parent bundles. A small new registration/view resolver is
+  needed; changing a configuration alone cannot qualify the proposed release.
+- **Fallback and baselines:** a 30-day fallback is the primary common
+  assessment if chosen. Do not promise an unfitted 15-day sensitivity.
+  Specify simple baselines, postprocessor lead pooling and raw-ensemble
+  quantile/member-count treatment in the existing decision register.
+
+Source inspection supporting these refinements:
+
+| Existing source | Finding and focused later work |
+|---|---|
+| [Frozen assembler](../../scripts/prepare_origin_input_bundles.py), configuration and history assembly | Preserve this release; add a new versioned study registration/1993-view consumer and qualify dates, lineage and no 2010 fallback |
+| Archived 1993 preparation script pinned in [the release](common_history_1993_release.json) | Reuse the documented history reader and identity checks, without claiming its 28-origin assumptions support new dates |
+| [Synthesis helpers](../../R/environmetrics/02_helpers_core.R) | Preserve distinct anchor and empirical quantile stages; qualify primary-score replay from final quantities |
+| [Quantile utilities](../../R/environmetrics/utils_data.R) | Current estimator defaults to type 7; freeze scale and inverse-transform order rather than treating interpolation as transformation-invariant |
+| [Univariate exports](../../R/environmetrics/40_figures_univar_only.R) and [Gaussian exports](../../R/environmetrics/40_figures_ndlm_only.R) | Reuse existing small quantile tables and available parameter/numerical summaries; add only missing fields |
+| [Readiness checks](../../R/unified/post_artifact_contract.R) | Define a compact profile with required score/plot capabilities and honest false values for optional capabilities |
+
+Future checks should target those changed paths: historical bounds and source
+identities, small hand-calculated WIS cases, saved-file replay, quantile-stage
+distinctions, unchanged fitted factors/retained forecasts, missing fields and
+scoped cleanup. Existing unchanged numerical qualifications remain reusable.
+No such checks, fits or code changes were performed during this review.
+
+The main plan's decision register is the place to record agreement. This
+follow-up does not introduce another plan, new candidate grid, scoring
+decision, mathematical model change or execution authorization.
