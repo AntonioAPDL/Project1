@@ -413,9 +413,39 @@ qsc_update <- function(stats, p0, a_sigma, b_sigma, log_prior_gamma,
     g$branch <- if (cut[i + 1L] <= 0) "negative" else "positive"
     g
   })
+  # Canonical engine inputs have plain scalar fields. Keep the original row
+  # builder for accepted named/attributed scalars, whose attributes can affect
+  # data.frame columns and row names. This inspects no prior callback.
+  plain_scalar <- function(x) is.numeric(x) && length(x) == 1L && is.null(attributes(x))
+  plain_grid <- !is.object(stats) && all(vapply(list(p0, a_sigma, b_sigma,
+    stats$N, stats$sum_r2_inv, stats$sum_r, stats$sum_v,
+    stats$sum_sr_inv, stats$sum_s, stats$sum_s2_inv), plain_scalar, logical(1L)))
+  active_panels <- sum(vapply(geometry, function(branch)
+    sum(branch$breaks[-1L] > branch$breaks[-length(branch$breaks)]), numeric(1L)))
   previous <- NULL; diagnostics <- list(); final <- NULL
   for (ii in seq_along(orders)) {
     rule <- qsc_legendre(orders[ii]); rows <- list()
+    node_capacity <- length(rule$nodes) * active_panels
+    use_columns <- plain_grid && is.finite(node_capacity) && node_capacity <= .Machine$integer.max
+    if (use_columns) {
+      node_capacity <- as.integer(node_capacity); row_index <- 0L
+      columns <- list(
+        gamma = numeric(node_capacity), branch = character(node_capacity), panel = integer(node_capacity),
+        quadrature_weight = numeric(node_capacity), log_quadrature_weight = numeric(node_capacity),
+        log_target = numeric(node_capacity), log_mass = numeric(node_capacity),
+        nu = numeric(node_capacity), chi = numeric(node_capacity), psi = numeric(node_capacity),
+        A = numeric(node_capacity), B = numeric(node_capacity), D = numeric(node_capacity),
+        cross = numeric(node_capacity), log_c = numeric(node_capacity), log_prior_gamma = numeric(node_capacity),
+        E_sigma = numeric(node_capacity), E_inv_sigma = numeric(node_capacity),
+        E_sigma2 = numeric(node_capacity), E_log_sigma = numeric(node_capacity),
+        H_sigma_given_gamma = numeric(node_capacity), gig_backend = character(node_capacity),
+        H_sigma_given_gamma_algebra = numeric(node_capacity),
+        conditional_entropy_identity_error = numeric(node_capacity),
+        conditional_entropy_identity_relative_error = numeric(node_capacity),
+        gig_fallback = logical(node_capacity), gig_error = numeric(node_capacity),
+        bessel_logmass = numeric(node_capacity), logmass_crosscheck_error = numeric(node_capacity),
+        active_logmass_crosscheck_error = numeric(node_capacity), gig_fallback_reason = character(node_capacity))
+    }
     for (branch in geometry) for (j in seq_len(length(branch$breaks) - 1L)) {
       a <- branch$breaks[j]; b <- branch$breaks[j + 1L]
       if (b <= a) next
@@ -423,7 +453,40 @@ qsc_update <- function(stats, p0, a_sigma, b_sigma, log_prior_gamma,
       weight <- (b - a) * rule$weights / 2
       for (k in seq_along(gamma)) {
         t <- term_at(gamma[k]); gig <- qsc_gig(t$nu, t$chi, t$psi, rel.tol = inner_tol)
-        rows[[length(rows) + 1L]] <- data.frame(
+        if (use_columns) {
+          row_index <- row_index + 1L
+          columns$gamma[row_index] <- gamma[k]
+          columns$branch[row_index] <- branch$branch
+          columns$panel[row_index] <- j
+          columns$quadrature_weight[row_index] <- weight[k]
+          columns$log_quadrature_weight[row_index] <- log(weight[k])
+          columns$log_target[row_index] <- t$log_c + gig$log_mass
+          columns$log_mass[row_index] <- gig$log_mass
+          columns$nu[row_index] <- t$nu
+          columns$chi[row_index] <- t$chi
+          columns$psi[row_index] <- t$psi
+          columns$A[row_index] <- t$A
+          columns$B[row_index] <- t$B
+          columns$D[row_index] <- t$D
+          columns$cross[row_index] <- t$cross
+          columns$log_c[row_index] <- t$log_c
+          columns$log_prior_gamma[row_index] <- t$log_prior_gamma
+          columns$E_sigma[row_index] <- gig$E_sigma
+          columns$E_inv_sigma[row_index] <- gig$E_inv_sigma
+          columns$E_sigma2[row_index] <- gig$E_sigma2
+          columns$E_log_sigma[row_index] <- gig$E_log_sigma
+          columns$H_sigma_given_gamma[row_index] <- gig$entropy
+          columns$gig_backend[row_index] <- gig$backend
+          columns$H_sigma_given_gamma_algebra[row_index] <- gig$algebra_entropy
+          columns$conditional_entropy_identity_error[row_index] <- gig$entropy_identity_error
+          columns$conditional_entropy_identity_relative_error[row_index] <- gig$entropy_identity_relative_error
+          columns$gig_fallback[row_index] <- gig$used_fallback
+          columns$gig_error[row_index] <- gig$numerical_error
+          columns$bessel_logmass[row_index] <- gig$bessel_logmass
+          columns$logmass_crosscheck_error[row_index] <- gig$logmass_crosscheck_error
+          columns$active_logmass_crosscheck_error[row_index] <- gig$active_logmass_crosscheck_error
+          columns$gig_fallback_reason[row_index] <- gig$fallback_reason
+        } else rows[[length(rows) + 1L]] <- data.frame(
           gamma = gamma[k], branch = branch$branch, panel = j,
           quadrature_weight = weight[k], log_quadrature_weight = log(weight[k]),
           log_target = t$log_c + gig$log_mass, log_mass = gig$log_mass,
@@ -444,7 +507,12 @@ qsc_update <- function(stats, p0, a_sigma, b_sigma, log_prior_gamma,
           stringsAsFactors = FALSE)
       }
     }
-    grid <- do.call(rbind, rows)
+    grid <- if (use_columns) {
+      if (row_index != node_capacity) stop("Internal quadrature column capacity mismatch.", call. = FALSE)
+      # Match rbind.data.frame's names, row.names, class attribute order as
+      # well as compact automatic row names; factor hashes serialize attributes.
+      structure(columns, row.names = .set_row_names(node_capacity), class = "data.frame")
+    } else do.call(rbind, rows)
     if (is.null(grid) || !nrow(grid) || any(!is.finite(grid$log_target)) || any(grid$quadrature_weight <= 0)) {
       stop("Structured quadrature has invalid nodes; no nodes were silently removed.", call. = FALSE)
     }
