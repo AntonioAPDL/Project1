@@ -1,5 +1,12 @@
 # Model theory and implementation audit
 
+The [calibration preparation execution report](calibration_preparation_execution.md)
+is the current implementation status. It documents the 51-origin input
+registration, strict issued-input branches, prior interfaces, compact forecast
+consumers and bounded qualification. Production producer qualification and
+scientific decision closure precede any new calibration campaign. Existing
+reference fits and the article are preserved.
+
 The proposed [calibration and validation plan](calibration_validation_plan.md)
 sets out the 1993 history rule, chronological origin split, issued-forecast
 inputs, staged parameter selection and compact output retention for the next

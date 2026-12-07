@@ -9,12 +9,15 @@ effective parameters, scoring targets and execution costs prerequisites.
 The follow-up review at revision 4aed974 closes selection/confirmation,
 quantile-stage and first-release scope ambiguities without adding a new study.
 
-**Status: proposed study and output specification for agreement.** The common
-1993 history start is selected and prepared for the existing 28 origins. The
-15-day expansion, candidate settings, selection criterion and storage limits
-below are recommendations. Writing this plan does not authorize model fits,
-data retrieval, deletion of existing results, or replacement of article results.
-Approve the fitting scope and resource budget before execution. Any full-data
+**Status: study specification for agreement; preparation implemented separately.**
+The [preparation execution report](calibration_preparation_execution.md) and its
+evidence index distinguish completed input/output work from remaining production
+qualification and scientific decisions. The 51-date registration and common
+1993 history rule are implemented; the input release record establishes when
+all saved bundles are qualified. Candidate settings, the selection criterion
+and fitting budgets below remain proposals. No parameter search or reference
+replacement is authorized merely by this document. Agree on the scientific
+choices and approve the fitting scope and resource budget before execution. Any full-data
 run intended to replace current reference work requires the user's explicit
 approval; an approved campaign may cover its listed runs together.
 
@@ -30,18 +33,18 @@ fit states retained only for explicitly selected diagnostic or restart needs.
 | Item | Current position | Consequence |
 |---|---|---|
 | Historical start | 1993-01-01, selected for every Gaussian and quantile variant | Use the same start in calibration and assessment; do not revert to older 2010 or 1987 plans |
-| Qualified input sets | 28 origins on the existing 30-day grid plus original cases | Reuse their unchanged forecast files and the prepared 1993 history views |
-| Proposed expansion | 47 regular 15-day origins plus four original off-grid cases, 51 unique dates | Add 23 origins; GEFS extraction and complete input qualification remain necessary |
-| Forecast covariates | Qualified daily GEFS member data and arithmetic means exist for the current 28 origins | Read these directly; do not require future realized covariates or an unused climate component |
+| Input registration | 51 origins, with the original 28 releases preserved | Use the strict catalogue and its saved-file qualification receipt |
+| Expanded calendar | 47 regular 15-day origins plus four original off-grid cases, 51 unique dates | Preparation includes 23 additional dates; decide fitting density before assessment |
+| Forecast covariates | Daily GEFS member data and arithmetic means have a strict issued-input consumer | Require complete qualified files; do not require future realized covariates or an unused climate component |
 | Historical products | Cutoff-specific retrospective versions and documented NWM issued-forecast fills | Preserve source versions, dates, the four approved historical exceptions and their exact leads |
 | Inference | Qualified Gaussian corrections and bounded quantile/optimization evidence exist | Freeze the chosen numerical methods before selection; decide explicitly whether to adopt the structured scale and skewness factor |
 | Reference results | Existing fits and article remain the current references | New study outputs have separate identities and locations until an approved replacement |
-| Storage | This plan specifies a smaller future output format | No existing file is selected for deletion |
+| Storage | Compact readers, scoring, figures and forecast finalizers are implemented; automatic fit producers still require qualification | No existing file is selected for deletion; do not run the old queue assuming it saves compact outputs |
 
-At the audit snapshot no project fitting process was identified; unrelated
-research fits were active. The 51-origin study and compact-output mode have
-not been implemented. Existing legacy monitoring processes do not establish
-that this calibration study is running.
+The earlier audit snapshot predates implementation. The preparation release
+launches no model fits; its runtime monitor tracks data retrieval, input
+assembly, storage limits and protected-file identities. Existing legacy
+monitoring processes do not establish that the calibration study is running.
 
 The [1993 history decision](common_history_start_1993.md) and its
 [release record](common_history_1993_release.json) identify the prepared views.
@@ -104,19 +107,17 @@ scores. Any dense-grid extension must report its own common origin set.
 A larger overlapping sample should not displace essential baseline,
 calibration and approximation evidence.
 
-Completing all 51 input sets requires 23 additional GEFS origins. Two of those
-new dates are separation-only dates. If preparation is restricted to the 48
-modeled calibration, assessment and illustrative dates, 21 additional bundles
-are sufficient; the existing separation date is already prepared. Select and
-record the preparation scope rather than treating separation origins as fits.
+The preparation scope is all 51 input sets, including the 23 additional GEFS
+origins. Two new dates are separation-only dates. Preparing those inputs does
+not make them fitting or assessment cases.
 
 The existing assembler enforces 28 origins, 30-day spacing and 2010 historical
 views; the archived 1993 view builder also assumes 28 origins and parent
 bundles. Updating a configuration alone cannot produce the expansion.
-A later small, versioned registration/view builder must add the new dates to
-fresh history metadata, create 1993 views and register unchanged issued
-forecast references. Fitting then resolves that catalogue, with no fallback
-to parent 2010 histories. Preserve the existing builders and released inputs.
+The new versioned registration/view builder adds the dates to fresh history
+metadata, creates 1993 views and registers unchanged issued forecast references.
+The opt-in fitting input branches resolve that catalogue, with no fallback to
+parent 2010 histories. The existing builders and released inputs are preserved.
 
 ## 3 Inputs available at a forecast decision
 
@@ -318,8 +319,9 @@ component comparisons separately when they are needed to isolate a component.
    times and interval alignment, predictor definitions, effective controls,
    inference method, scoring target and output capabilities. Separate
    preserved existing defaults from deliberately selected new controls.
-2. **Prepare inputs and compact consumers.** Under later implementation
-   authorization, complete the required GEFS origins and 1993 views. Define a
+2. **Prepare inputs and compact consumers.** This preparation is now covered
+   by its separate implementation report and release evidence. Complete the
+   required GEFS origins and 1993 views. Define a
    versioned output schema, then qualify its reader, scorer, scientific
    summaries and completion checks using existing small outputs. Keep
    calibration, assessment, illustrations and failures explicitly role-tagged;
@@ -729,24 +731,26 @@ once and rerunning only forecast updates is not an equivalent shortcut.
 Warm starts require checked numerical behavior and declared initialization;
 they do not guarantee the same fitted solution.
 
-## 9 Implementation work required before using this format
+## 9 Preparation and remaining production qualification
 
-The compact policy is a future output mode, not a statement that existing
-drivers and readers already implement it.
+The compact consumer/finalizer implementation is documented in the
+[execution report](calibration_preparation_execution.md). It is not an automatic
+compact-output mode for the existing fit queues. The original-driver inventory
+below explains the production changes and qualification still required.
 
 Follow the dependency order in section 5; the inventory below does not
 authorize simultaneous changes to inference, sampling and storage.
 
 | Area | Current evidence | Required change and verification |
 |---|---|---|
-| Origin registration | Frozen builders assume the existing 28 origins and 2010 parent views | Add a small versioned registration/1993-view resolver for the new study, preserving old releases |
-| Covariate input | The old materializer reads realized future covariates even when their mixing weight is zero | Consume qualified issued-forecast files directly; absence of future observations must not prevent fitting |
-| Feature construction | Old defaults can require PCA and replace missing features with zero | Support the declared precipitation/soil recipe without unused components; reject missing required forecast dates |
+| Origin registration | A new versioned 51-origin/common-1993 resolver preserves the frozen 28-origin release | Use the pinned published catalogue and its complete qualification receipt |
+| Covariate input | New opt-in branches consume issued forecasts without opening verification | Freeze interval/publication rules and qualify complete production fitting through those branches |
+| Feature construction | Strict precipitation/soil recipes and past-only scaling are implemented | Agree transforms, lags and any history-to-decision bridge before fitting |
 | Method availability | The structured-factor route currently requires verified synthetic inputs of at most 512 rows | Qualify a separately approved production route and freeze method/support; do not bypass the guard |
-| Effective controls | Readers can clamp or default requested discounts; some prior values are hardcoded | Verify realized parameters and expose validated prior inputs before selecting them |
+| Effective controls | Requested/effective checks and explicit existing scale/skewness prior interfaces are implemented | Select family-appropriate rules; verify their effective values in actual production fits |
 | Quantile saving | Historical state and latent draw cubes are created/saved by legacy routes | Add a forecast-focused producer mode with verified forecasts, diagnostics and explicitly retained factors |
-| Score replay | The current scorer uses all available forecast values with k/(m+1) | Retain the actual matrix and estimator metadata; reproduce raw/log results after reload |
-| Output readiness | Existing univariate postprocessing requires historical cubes; Gaussian postprocessing saves duplicated forecast matrices | Add an explicit compact-output reader and completion profile; do not label missing legacy outputs complete under the old profile |
+| Score replay | Compact records preserve the actual matrix and separate final WIS, finite-ECDF CRPS and k/(m+1) estimators | Reuse the qualified reader; do not reinterpret old article scores |
+| Output readiness | Compact completion/plot readers exist; old univariate postprocessing still requires historical cubes | Qualify the producer/consumer combination; do not label missing legacy outputs complete under the old profile |
 | Scientific figures | Several multivariate summaries already have compact tabular exports | Use the same quantities across routes, preserving joint information for component uncertainty |
 | Restart | Terminal summaries are smaller than full fitted factors | Declare forecast replay, figure replay and exact restart as separate capabilities |
 | Cleanup defaults | Existing wrappers can recursively delete RData files after postprocessing or failure | Disable inherited broad cleanup for the new campaign; retire only explicitly listed new scratch files after validated export or checkpoint replacement |
@@ -781,19 +785,19 @@ configuration or permission to fit.
 
 | Decision | Selected rule or current recommendation | Required closure |
 |---|---|---|
-| History | Selected: common 1993 start; 28 views released | Resolve the selected catalogue and available historical endpoint for every origin |
-| Origin preparation | Proposed: complete 51-date catalogue; 48 modeled dates are sufficient if separation-only preparation is deferred | Choose scope and qualify the new registration/view builder without changing old releases |
+| History | Selected: common 1993 start; new catalogue retains the original 28 views | Resolve the qualified catalogue and genuinely available historical endpoint for every origin |
+| Origin preparation | Selected preparation scope: all 51 dates, including separation dates | Use the completed input-release receipt; agree fitting density separately |
 | Information and predictors | Issued forecasts, GEFS means and the declared small feature recipes | Fix decision times, target intervals, transforms, lag rule and feature definitions |
 | Method and parameters | Structured method remains a candidate; lambda/discount/c/epsilon choices are provisional | Qualify the chosen production route and effective prior/control interfaces; freeze support and seasonal structure |
 | Selection and confirmation | Default: select on six origins, confirm the winner on 21 | Fix candidate IDs and tolerances; any final challenger comparison uses the same complete 21-origin set |
 | Primary scoring | Proposed: raw-scale seven-level WIS with 50:50 lead-group weights | Fix final predictive quantile source, estimator, scale/transform order, companion estimators and practical/numerical tie rules |
 | Baselines | Point-mass persistence, seasonal climatology, one established fixed postprocessor | Fix seasonal window, postprocessor lead pooling/support, chronological fitting and raw-ensemble member sensitivity |
 | Numerical failures | No silent omission or parameter changes; bounded cold retries are allowed | Fix retry/initialization and failure eligibility rules, recording every attempt and charging it to the budget |
-| Compact release | Forecast/score replay, predictive plots, endpoint parameter summaries and numerical status | Qualify all required fields; keep restart/resynthesis false unless demonstrated; list exceptional diagnostics |
+| Compact release | Forecast/score replay, predictive plots, explicit endpoint summaries and numerical status have bounded qualification | Complete automatic producer qualification; keep restart/resynthesis false unless demonstrated; list exceptional diagnostics |
 | Assessment and resources | Proposed: common 15-day assessment, with a 30-day cost fallback | Use measured Gaussian/exAL pilot costs to choose density and approve the explicit run/storage list before assessment results |
 
-The remaining work is decision closure and the focused preparation in
-sections 5 and 9. No additional nested validation layer, broad methodological
+The remaining work is decision closure and the focused production qualification
+in sections 5 and 9. No additional nested validation layer, broad methodological
 study or generic infrastructure is required to make this plan reviewable.
 
 The completed study should provide the origin/role register, input catalogue,
@@ -804,8 +808,8 @@ diagnostics. A main article can describe the selection design concisely and
 place detailed grids and sensitivities in its referenced appendix; no
 supplement or article changes are part of this planning task.
 
-The deliverables at this stage are this refined plan, its
-[readiness audit](calibration_validation_readiness_audit.md) and navigation.
-Data expansion, compact-output implementation, tests, pilot fitting, the
-selection study and final refits remain subsequent work under their stated
-approval boundaries.
+The plan and its original [readiness audit](calibration_validation_readiness_audit.md)
+are retained alongside the new preparation execution report and evidence index.
+That report is the current implementation status. Production qualification,
+pilot fitting, the selection study and final refits remain separate stages
+under their stated decisions and approval boundaries.
