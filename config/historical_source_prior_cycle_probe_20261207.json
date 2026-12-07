@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "kind": "historical_source_metadata_only",
+  "max_body_bytes": 65536,
+  "total_body_bytes_cap": 1048576,
+  "timeout_seconds": 15,
+  "scope": "Nine small object listings for prior-day forecast candidate; no grids, recipe adoption or all-member qualification",
+  "sources": [
+    {
+      "name": "gefs_20210122_gec00_f720",
+      "url": "https://noaa-gefs-pds.s3.amazonaws.com/?list-type=2&prefix=gefs.20210122%2F00%2Fatmos%2Fpgrb2ap5%2Fgec00.t00z.pgrb2a.0p50.f720&max-keys=2"
+    },
+    {
+      "name": "gefs_20210122_gep25_f720",
+      "url": "https://noaa-gefs-pds.s3.amazonaws.com/?list-type=2&prefix=gefs.20210122%2F00%2Fatmos%2Fpgrb2ap5%2Fgep25.t00z.pgrb2a.0p50.f720&max-keys=2"
+    },
+    {
+      "name": "gefs_20210122_gep30_f720",
+      "url": "https://noaa-gefs-pds.s3.amazonaws.com/?list-type=2&prefix=gefs.20210122%2F00%2Fatmos%2Fpgrb2ap5%2Fgep30.t00z.pgrb2a.0p50.f720&max-keys=2"
+    },
+    {
+      "name": "gefs_20210606_gec00_f720",
+      "url": "https://noaa-gefs-pds.s3.amazonaws.com/?list-type=2&prefix=gefs.20210606%2F00%2Fatmos%2Fpgrb2ap5%2Fgec00.t00z.pgrb2a.0p50.f720&max-keys=2"
+    },
+    {
+      "name": "gefs_20210606_gep25_f720",
+      "url": "https://noaa-gefs-pds.s3.amazonaws.com/?list-type=2&prefix=gefs.20210606%2F00%2Fatmos%2Fpgrb2ap5%2Fgep25.t00z.pgrb2a.0p50.f720&max-keys=2"
+    },
+    {
+      "name": "gefs_20210606_gep30_f720",
+      "url": "https://noaa-gefs-pds.s3.amazonaws.com/?list-type=2&prefix=gefs.20210606%2F00%2Fatmos%2Fpgrb2ap5%2Fgep30.t00z.pgrb2a.0p50.f720&max-keys=2"
+    },
+    {
+      "name": "gefs_20211019_gec00_f720",
+      "url": "https://noaa-gefs-pds.s3.amazonaws.com/?list-type=2&prefix=gefs.20211019%2F00%2Fatmos%2Fpgrb2ap5%2Fgec00.t00z.pgrb2a.0p50.f720&max-keys=2"
+    },
+    {
+      "name": "gefs_20211019_gep25_f720",
+      "url": "https://noaa-gefs-pds.s3.amazonaws.com/?list-type=2&prefix=gefs.20211019%2F00%2Fatmos%2Fpgrb2ap5%2Fgep25.t00z.pgrb2a.0p50.f720&max-keys=2"
+    },
+    {
+      "name": "gefs_20211019_gep30_f720",
+      "url": "https://noaa-gefs-pds.s3.amazonaws.com/?list-type=2&prefix=gefs.20211019%2F00%2Fatmos%2Fpgrb2ap5%2Fgep30.t00z.pgrb2a.0p50.f720&max-keys=2"
+    }
+  ]
+}

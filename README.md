@@ -68,6 +68,13 @@ source-specific forecast horizons.
 Run-scoped environment captures are the active reproducibility mechanism until
 the planned formal `renv` migration is complete.
 
+The current nine-model calibration preparation is tracked in
+[the next-stage execution record](docs/model_audit/calibration_next_stage_execution_20261207.md),
+with its [study plan](docs/model_audit/calibration_validation_plan.md) and
+[direct-plus-transfer implementation](docs/model_audit/direct_regression_transfer_execution.md).
+Source qualification, bounded synthetic checks and approved fitting campaigns
+have separate evidence and status; preparing inputs does not authorize refits.
+
 ## Validation
 
 Core cross-repository gates from the workflow repository are:

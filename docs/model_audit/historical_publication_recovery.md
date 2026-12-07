@@ -2,6 +2,12 @@
 
 Date: 7 December 2026, America/Los_Angeles.
 
+Follow-up: the [next-stage execution record](calibration_next_stage_execution_20261207.md)
+adds reproducible archive captures, current access findings and the accepted
+previous-day GEFS qualification candidate. This dated recovery capture and its
+receipt remain unchanged; permitting investigation is not adopting a complete
+replacement historical source recipe.
+
 ## Agreed rule and present scope
 
 T is the issue day, the information cutoff is 23:59 UTC on T, and daily

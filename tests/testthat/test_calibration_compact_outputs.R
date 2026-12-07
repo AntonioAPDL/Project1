@@ -89,6 +89,9 @@ testthat::test_that("lossless compact round trip replays final scores and distin
   testthat::expect_equal(out$manifest$target_count, 2)
   testthat::expect_equal(out$manifest$probability_count, 7)
   testthat::expect_true(out$references_verified)
+  testthat::expect_identical(out$record$schema, "calibration_compact_forecast_v2")
+  testthat::expect_true(out$record$capabilities$endpoint_summaries_saved)
+  testthat::expect_false(out$record$capabilities$endpoint_parameter_plots)
   testthat::expect_false(out$record$capabilities$exact_restart)
   testthat::expect_false(out$record$capabilities$unrestricted_resynthesis)
   testthat::expect_identical(sort(list.files(file.path(f$root, "complete"))),
@@ -106,11 +109,72 @@ testthat::test_that("forecast-only path neither requires nor reads verification"
   testthat::expect_null(out$record$verification)
   testthat::expect_null(out$record$scores)
   testthat::expect_false(out$record$capabilities$scores_saved)
+  testthat::expect_false(out$record$capabilities$endpoint_summaries_saved)
+  testthat::expect_false(out$record$capabilities$endpoint_parameter_plots)
   testthat::expect_error(cco_export(f$matrix, f$targets, f$metadata,
     file.path(f$root, "forbidden"), verification_refs = list(list(path = f$truth, sha256 = "bad"))),
     "must not inspect verification")
   testthat::expect_error(cco_export(f$matrix, f$targets, f$metadata,
     file.path(f$root, "unbound_truth"), observed_raw = c(1.5, 4)), "verification references")
+})
+
+testthat::test_that("immutable v1 records retain their historical metadata when read", {
+  f <- compact_fixture(); on.exit(unlink(f$root, recursive = TRUE))
+  for (has_endpoint in c(FALSE, TRUE)) {
+    fresh <- cco_export(f$matrix, f$targets, f$metadata,
+      file.path(f$root, paste0("v2_", has_endpoint)),
+      observed_raw = c(1.5, 4), verification_refs = list(cco_file_ref(f$truth)),
+      endpoint_summaries = if (has_endpoint) list(beta = .2) else NULL)
+    # Independently spell the original v1 contract. This creates a new synthetic
+    # compatibility fixture; no existing exported record is migrated or edited.
+    legacy <- fresh$record
+    legacy$schema <- "calibration_compact_forecast_v1"
+    legacy$capabilities <- list(forecast_replay = TRUE,
+      score_replay_with_explicit_observations = TRUE, scores_saved = TRUE,
+      predictive_plots = TRUE, endpoint_parameter_plots = has_endpoint,
+      exact_restart = FALSE, unrestricted_resynthesis = FALSE)
+    legacy_dir <- file.path(f$root, paste0("legacy_", has_endpoint))
+    dir.create(legacy_dir)
+    payload <- file.path(legacy_dir, "forecast.rds")
+    saveRDS(legacy, payload, compress = FALSE, version = 3L)
+    manifest <- fresh$manifest
+    manifest$schema <- legacy$schema
+    manifest$capabilities <- legacy$capabilities
+    manifest$files[[1L]]$sha256 <- cco_sha256(payload)
+    manifest$files[[1L]]$bytes <- unname(file.info(payload)$size)
+    manifest$storage$payload_bytes <- unname(file.info(payload)$size)
+    manifest_path <- file.path(legacy_dir, "manifest.json")
+    jsonlite::write_json(manifest, manifest_path,
+      auto_unbox = TRUE, digits = NA, null = "null")
+    before <- vapply(c(payload, manifest_path), cco_sha256, "")
+    out <- cco_read(legacy_dir)
+    testthat::expect_identical(out$record, legacy)
+    testthat::expect_identical(out$record$forecast_matrix, fresh$record$forecast_matrix)
+    testthat::expect_identical(out$record$scores, fresh$record$scores)
+    testthat::expect_identical(out$record$capabilities$endpoint_parameter_plots, has_endpoint)
+    testthat::expect_null(out$record$capabilities$endpoint_summaries_saved)
+    testthat::expect_identical(vapply(c(payload, manifest_path), cco_sha256, ""), before)
+  }
+})
+
+testthat::test_that("new capability claims and manifest/payload schema must agree", {
+  f <- compact_fixture(); on.exit(unlink(f$root, recursive = TRUE))
+  path <- file.path(f$root, "new_schema")
+  out <- cco_export(f$matrix, f$targets, f$metadata, path,
+    endpoint_summaries = list(beta = .2))
+  bad <- out$record
+  bad$capabilities$endpoint_parameter_plots <- TRUE
+  testthat::expect_error(cco_record_validate(bad), "Invalid capabilities")
+  bad <- out$record
+  bad$capabilities$endpoint_summaries_saved <- FALSE
+  testthat::expect_error(cco_record_validate(bad), "Invalid capabilities")
+  bad <- out$record; bad$schema <- "unrecognized_schema"
+  testthat::expect_error(cco_record_validate(bad), "Unknown compact schema")
+  manifest <- out$manifest
+  manifest$schema <- "calibration_compact_forecast_v1"
+  jsonlite::write_json(manifest, file.path(path, "manifest.json"),
+    auto_unbox = TRUE, digits = NA, null = "null")
+  testthat::expect_error(cco_read(path), "Manifest/payload compact schema mismatch")
 })
 
 testthat::test_that("identity and date failures do not fall back to previous results", {

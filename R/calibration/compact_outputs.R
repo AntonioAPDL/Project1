@@ -3,7 +3,13 @@
 # changes a forecast support policy, or retrieves verification observations.
 
 cco_probabilities <- c(.05, .20, .35, .50, .65, .80, .95)
-cco_schema <- "calibration_compact_forecast_v1"
+cco_schema <- "calibration_compact_forecast_v2"
+cco_readable_schemas <- c("calibration_compact_forecast_v1", cco_schema)
+
+cco_schema_supported <- function(schema) {
+  is.character(schema) && length(schema) == 1L && !is.na(schema) &&
+    schema %in% cco_readable_schemas
+}
 
 cco_require <- function(ok, message) {
   if (!isTRUE(ok)) stop(message, call. = FALSE)
@@ -258,16 +264,27 @@ cco_anchor_record <- function(anchors, horizon) {
        used_as_final_predictive_quantiles = FALSE)
 }
 
-cco_capabilities <- function(scores, endpoint_summaries) {
-  list(forecast_replay = TRUE, score_replay_with_explicit_observations = TRUE,
-    scores_saved = !is.null(scores), predictive_plots = TRUE,
-    endpoint_parameter_plots = !is.null(endpoint_summaries), exact_restart = FALSE,
-    unrestricted_resynthesis = FALSE)
+cco_capabilities <- function(scores, endpoint_summaries, schema = cco_schema) {
+  cco_require(cco_schema_supported(schema), "Unknown compact schema")
+  capabilities <- list(forecast_replay = TRUE,
+    score_replay_with_explicit_observations = TRUE,
+    scores_saved = !is.null(scores), predictive_plots = TRUE)
+  if (identical(schema, "calibration_compact_forecast_v1")) {
+    # Preserve the immutable v1 metadata contract for old records. Its endpoint
+    # flag recorded retained summaries, not a qualified parameter-plot reader.
+    capabilities$endpoint_parameter_plots <- !is.null(endpoint_summaries)
+  } else {
+    capabilities$endpoint_summaries_saved <- !is.null(endpoint_summaries)
+    capabilities$endpoint_parameter_plots <- FALSE
+  }
+  capabilities$exact_restart <- FALSE
+  capabilities$unrestricted_resynthesis <- FALSE
+  capabilities
 }
 
 cco_record_validate <- function(record, verify_refs = TRUE,
                                 verify_verification_refs = verify_refs) {
-  cco_require(is.list(record) && identical(record$schema, cco_schema), "Unknown compact schema")
+  cco_require(is.list(record) && cco_schema_supported(record$schema), "Unknown compact schema")
   record$metadata <- cco_metadata(record$metadata, verify_refs)
   cco_targets(record$target_dates, record$metadata$origin)
   matrices <- cco_matrix(record$forecast_matrix, record$scale)
@@ -282,7 +299,7 @@ cco_record_validate <- function(record, verify_refs = TRUE,
     "Unknown final predictive quantile definition")
   cco_anchor_record(record$anchors, ncol(matrices$stored))
   cco_require(identical(record$capabilities,
-    cco_capabilities(record$scores, record$endpoint_summaries)),
+    cco_capabilities(record$scores, record$endpoint_summaries, record$schema)),
     "Invalid capabilities; restart/resynthesis are unsupported and other capabilities require saved fields")
   if (!is.null(record$endpoint_summaries)) cco_check_small(record$endpoint_summaries, "endpoint summaries")
   if (!is.null(record$verification)) {
@@ -372,13 +389,14 @@ cco_read <- function(output_dir, verify_refs = TRUE, expected_role = NULL,
   manifest <- jsonlite::read_json(manifest_path, simplifyVector = FALSE)
   cco_require(identical(sort(list.files(output_dir, all.files = TRUE, no.. = TRUE)),
                         c("forecast.rds", "manifest.json")), "Unexpected compact output files")
-  cco_require(identical(manifest$schema, cco_schema) && length(manifest$files) == 1L &&
+  cco_require(cco_schema_supported(manifest$schema) && length(manifest$files) == 1L &&
                 identical(manifest$files[[1L]]$path, "forecast.rds"), "Invalid compact manifest")
   payload <- file.path(output_dir, "forecast.rds")
   cco_require(identical(cco_sha256(payload), manifest$files[[1L]]$sha256) &&
                 identical(as.numeric(file.info(payload)$size), as.numeric(manifest$files[[1L]]$bytes)),
               "Compact payload source/hash mismatch")
   record <- readRDS(payload)
+  cco_require(identical(manifest$schema, record$schema), "Manifest/payload compact schema mismatch")
   cco_record_validate(record, verify_refs, verify_verification_refs)
   if (!is.null(record$metadata$model_specification)) {
     cco_require(identical(manifest$model_specification_id,

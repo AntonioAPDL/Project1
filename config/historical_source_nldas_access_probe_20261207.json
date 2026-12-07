@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "kind": "historical_source_metadata_only",
+  "max_body_bytes": 131072,
+  "total_body_bytes_cap": 1048576,
+  "timeout_seconds": 15,
+  "scope": "Anonymous DDS access checks only; redirects not followed, no credentials or data arrays; endpoint access is not as-of edition qualification",
+  "sources": [
+    {
+      "name": "nldas_fora_002_dds",
+      "url": "https://hydro1.gesdisc.eosdis.nasa.gov/dods/NLDAS_FORA0125_H.002.dds"
+    },
+    {
+      "name": "nldas_fora_2_0_dds",
+      "url": "https://hydro1.gesdisc.eosdis.nasa.gov/dods/NLDAS_FORA0125_H.2.0.dds"
+    },
+    {
+      "name": "nldas_noah_002_dds",
+      "url": "https://hydro1.gesdisc.eosdis.nasa.gov/dods/NLDAS_NOAH0125_H.002.dds"
+    },
+    {
+      "name": "nldas_noah_2_0_dds",
+      "url": "https://hydro1.gesdisc.eosdis.nasa.gov/dods/NLDAS_NOAH0125_H.2.0.dds"
+    },
+    {
+      "name": "nasa_nldas_access_forum",
+      "url": "https://forum.earthdata.nasa.gov/viewtopic.php?t=4606"
+    }
+  ]
+}
