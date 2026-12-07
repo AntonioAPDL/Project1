@@ -1,5 +1,11 @@
 # Forecast-origin input preparation
 
+**Subsequent decision:** the user selected a common 1993-01-01 start for all
+models and all 28 cutoffs. See the [active history rule and prepared views](common_history_start_1993.md).
+This supersedes the earlier 1987-start question and the use of the retained
+2010 historical views for the planned study. The record below describes the
+original data preparation; those published inputs remain preserved.
+
 Date: 6 December 2026, America/Los_Angeles. This plan extends the completed
 local inventory at `origin_grid_inventory_20261206_r01`. It prepares data;
 it does not select model parameters, fit models, replace reference results,

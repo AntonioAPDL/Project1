@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "status": "complete_data_preparation",
+  "recorded_utc": "2026-12-07T07:38:54.614305+00:00",
+  "common_history_start": "1993-01-01",
+  "applies_to": "all Gaussian and quantile models; all 28 cutoffs; planned calibration and final comparisons",
+  "origin_count": 28,
+  "minimum_historical_rows": 10250,
+  "maximum_historical_rows": 10951,
+  "configuration": {
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/origin_inputs_20261206/config/origin_common_history_1993.json",
+    "sha256": "c8cc146c0a1b16de0f5beefbde1cc16b6e16930dd55db14f3b32b5da95ccca71",
+    "bytes": 7547
+  },
+  "catalogue": {
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/origin_input_bundles_common1993_20261206_r01/catalogue.json",
+    "sha256": "e43e6e83c2f1b492232ad99cd8c33dd895947a2170906619b2fe7762a63cc839",
+    "bytes": 11406
+  },
+  "preparation_script": {
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/origin_input_bundles_common1993_20261206_r01/prepare_history_views.py",
+    "sha256": "6be90c226daedbb9e3dd3658230c5b857d86eaf38c56f43f07899afe7ddf07ed",
+    "bytes": 5479
+  },
+  "verification": "all saved files and 140 forecast/verification references rehashed after preparation; saved dates, numeric round trips, log1p definitions and 2010 suffix equivalence passed",
+  "model_fitting_executed": false,
+  "reference_results_changed": false,
+  "article_modified": false
+}
