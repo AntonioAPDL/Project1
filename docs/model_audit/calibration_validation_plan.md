@@ -36,6 +36,7 @@ fit states retained only for explicitly selected diagnostic or restart needs.
 | Forecast origin | User agreed on 7 December 2026 that T is the forecast issue day; the first daily forecast target is T+1 | Source intervals and publication policy still determine the usable historical prefix |
 | Information cutoff | User agreed on 7 December 2026 to 23:59 UTC on T for the retrospective study | This sets the information deadline, not a guarantee of historical product availability or finished-forecast publication |
 | Historical publication policy | User selected reconstruction of information actually published by each cutoff on 7 December 2026 | Establish source-specific available versions and historical endpoints; finalized archives are not automatically valid substitutes for their historical releases |
+| Alternative weather resources | User is open to valid, compatible alternatives and requests investigation before selection | Preserve the agreed issued GEFS paths; compare historical-source compatibility and any justified adjustment before adopting a new recipe |
 | Historical start | 1993-01-01, selected for every Gaussian and quantile variant | Use the same start in calibration and assessment; do not revert to older 2010 or 1987 plans |
 | Input registration | 51 origins, with the original 28 releases preserved | Use the strict catalogue and its saved-file qualification receipt |
 | Expanded calendar | 47 regular 15-day origins plus four original off-grid cases, 51 unique dates | Preparation includes 23 additional dates; decide fitting density before assessment |
@@ -176,12 +177,14 @@ The user reports no known original dated input copies or retrieval logs outside
 the audited locations. The [public recovery audit](historical_publication_recovery.md)
 records a completed eight-source metadata capture and dated NWM registry
 evidence. In particular, PRISM overwrites routine preliminary releases, so a
-new standard download cannot restore those missing vintages. The next choice
-is whether availability-qualified alternative weather products may replace
-unrecoverable recent inputs. No replacement is yet selected. Public archive
-evidence can support reconstruction even without a local snapshot. Preserve
-all 51 prepared bundles while establishing which components can be reused
-under the selected policy.
+new standard download cannot restore those missing vintages. The user is open
+to valid alternatives, subject to investigation of their compatibility and
+systematic differences. The [source recommendation](historical_forecast_source_recommendation.md)
+preserves GEFS future paths and discharge version matching while proposing a
+bounded historical-source comparison; no replacement is yet selected. Public
+archive evidence can support reconstruction even without a local snapshot.
+Preserve all 51 prepared bundles while establishing which components can be
+reused under the selected policy.
 
 At each origin record the decision timestamp, product issue times, target
 intervals, historical observation availability and source versions. An issue

@@ -37,11 +37,12 @@ objects retrieved now; they are not treated alone as historical release proof.
 
 ## The next scientific choice
 
-Decide whether **alternative historical weather products may replace
-unrecoverable recent releases**, conditional on source qualification. This is
-recommended to preserve the chosen information rule without silently treating
-finalized PRISM or ERA5-Land values as their unavailable early releases. It is
-not a choice of a particular replacement, and no splice is implemented here.
+The user is willing to consider alternative resources if they are valid and
+compatible, and requests investigation of their systematic differences before
+selection. The [compatibility recommendation](historical_forecast_source_recommendation.md)
+therefore preserves the issued GEFS future paths and discharge version-matching
+principle, while proposing a bounded historical-source comparison. No particular
+replacement or splice has been selected or implemented.
 
 Archived GEFS analyses or short-lead forecasts are candidates for recent
 weather history: NOAA documents [operational archive coverage from 2017](https://www.ncei.noaa.gov/products/weather-climate-models/global-ensemble-forecast).

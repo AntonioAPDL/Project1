@@ -9,6 +9,11 @@ records the agreed issue-day information rule, public metadata evidence,
 unrecoverable routine PRISM vintages and the next source-availability choice.
 It does not qualify reconstructed inputs or authorize model fitting.
 
+The [historical/forecast source recommendation](historical_forecast_source_recommendation.md)
+distinguishes discharge version matching from weather-predictor compatibility,
+examines GEFS and long-history alternatives, and proposes a bounded comparison
+before selecting sources or model parameters.
+
 The [calibration preparation execution report](calibration_preparation_execution.md)
 is the current implementation status. It documents the 51-origin input
 registration, strict issued-input branches, prior interfaces, compact forecast

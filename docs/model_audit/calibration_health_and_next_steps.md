@@ -16,8 +16,10 @@ evidence, usable historical endpoints and any necessary source changes or
 missing-data treatment remain to be established. The user reports no known
 original copies elsewhere. The [public recovery audit](historical_publication_recovery.md)
 records completed metadata checks and dated registry evidence; input
-reconstruction is not yet complete. The next choice is whether qualified
-alternative weather products may replace unrecoverable recent releases.
+reconstruction is not yet complete. The user is open to compatible alternatives
+but requests investigation before selection. The [source recommendation](historical_forecast_source_recommendation.md)
+proposes preserving issued GEFS future paths and comparing historical-source
+compatibility before adopting any replacement.
 The policy agreement does not authorize fitting or change the released input
 records.
 See the [timing decision record](calibration_validation_plan.md#3-inputs-available-at-a-forecast-decision).
