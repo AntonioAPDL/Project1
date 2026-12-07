@@ -2,7 +2,8 @@
 
 Campaign date: 6 December 2026, America/Los_Angeles. This record accompanies
 the [plan](origin_input_bundles_plan.md) and the
-[configuration](../../config/origin_input_bundles_20261206.json).
+[approved configuration](../../config/origin_input_bundles_20261206_approved.json).
+The initial configuration remains preserved separately.
 
 ## Scope and locations
 
@@ -58,12 +59,63 @@ source over all 12,995 dates from 1987-05-29 through 2022-12-25.
 
 All five old NWM forecast matrices reproduce numerically at absolute tolerance
 `1e-10` under their historical convention. The evidence is retained in
-`nwm_pilot/reference_double_log_replay/manifest.json`; alternative reconstructions
+`nwm_pilot/reference_replay_final/manifest.json`; the maximum absolute difference
+over 280 cells is `4.12e-13` cubic metres per second. Alternative reconstructions
 that do not reproduce it are retained as diagnostic evidence.
+An independent reduction of 34,944 native forecast points also agrees exactly
+with all 1,568 new NWM member-day means across 28 origins. It separately parses
+issue keys, constructs 12 UTC valid times, checks the complete one-/three-hour
+grids and uses physical-scale arithmetic sums; it does not call the extraction
+routine. Its reproducible script, comparisons and receipt are retained under
+`evidence/nwm_independent_forecast_daily/`.
+
+The local native GloFAS check covers all 28 origins, 42,840 GRIB messages and
+39,984 cached member-days. It verifies the 51 members, 00 UTC issue, physical
+units, selected cell at 37.05 N, 122.05 W, and the native 24-hour mean intervals.
+Targets T+1 through T+28 correspond to native interval ends at leads 48 through
+696 hours: the documented 24-hour shift labels the interval start. Maximum
+native-double versus CSV discrepancy is `6.66e-16` cubic metres per second;
+the native float32 representation agrees exactly. Requests, download records,
+cell metadata and generation code are pinned in
+`evidence/glofas_native_provenance/`. This verifies the local values and time
+mapping; the requests and process identifier do not independently certify a
+numeric operational model version or historical publication vintage.
 
 The GEFS six-hour inventory verified 166,842 required objects and indexes for
 the 23 new origins. The five original native caches are reused without changing
 their values; only missing accumulation-interval metadata is retrieved.
+Those five daily outputs passed an independent reconstruction from saved native
+records, with maximum discrepancy `1.42e-14`. Their 17,980 interval-metadata
+requests completed without failures and transferred 93,779,721 payload bytes.
+
+The integrated offline suite passed **118 tests**. The machine-readable record is
+`evidence/qualified_tests.xml`; the corresponding log is
+`evidence/qualified_tests.log`. The first complete-bundle smoke check qualified
+four original-date bundles and correctly withheld the early v2.0 origin with
+unresolved historical dates. Its partial summary is retained in
+`evidence/assembly_initial_snapshot.json`.
+
+## Additional historical input approval
+
+All 28 NWM future forecast matrices are complete. The first synthetic historical
+stage had 1,452 complete dates out of 1,455; only 2020-03-15, 2020-03-16 and
+2020-03-17 were missing. All available cycles of their previous-day issues
+were checked, and the missing native cells and failed requests are retained.
+These gaps affected only the 2021-01-23, 2021-02-22 and 2021-03-24 origins, whose
+primary histories use the v2.0 retrospective.
+
+The user approved the additional dated exceptions. Availability checks verified a complete
+seven-member forecast from 2020-03-13 at 06 UTC for each missing target. This
+would give two-, three- and four-calendar-day issue differences, with native
+lead ranges 42–63, 66–87 and 90–111 hours, respectively. Those earlier-issued
+values are retrieved only after that approval. The request and supporting
+identities remain in `plan/march2020_exception_request.json` and
+`nwm_pilot/older_issue_proposal_availability.json`; the subsequent decision is
+recorded in `plan/march2020_exception_user_approval.json`. The full four-date
+ledger is `plan/approved_historical_issue_exceptions.json`. NWM extraction and
+historical construction consume the same ledger and verify its hash. The earlier
+partial stages and their configuration are retained unchanged, while final
+assets use the separate approved configuration. No exception authorizes fitting.
 
 ## Retained unsuccessful and superseded work
 
@@ -143,7 +195,64 @@ superseded stage receipts remain in their original runtime directories.
 
 ## Final release status
 
-Retrieval and final assembly are in progress. This paragraph will be replaced
-with the measured completion, independent verification, preservation and source
-revision results before release. No incomplete stage is counted as a completed
-origin.
+**All 28 data bundles are complete and verified.** The release catalogue is
+[origin_input_bundles_release.json](origin_input_bundles_release.json). Final
+assets are in `bundles/`, with shared source assets in `history_final/`,
+`nwm_final/`, `gefs_v03/` and `gefs_reused/`. Every bundle contains dated raw
+and log1p history views, physical covariates, issued ensemble forecasts,
+separate verification observations and source lineage. All 280 published files
+and their bound external sources passed a fresh read-only verification.
+
+The independent GEFS check covers 202,244 native point records and 24,304 daily
+member records over all 28 origins; maximum discrepancy is `2.84e-14` in their
+respective physical units. Final NWM history covers all 1,455 dates. The approved
+update changes only the three previously missing historical dates; all future
+NWM matrices remain byte-identical to the independently verified matrices.
+All four dated exceptions have explicit issue/cycle/lead/approval lineage.
+
+GEFS retrieval completed without failures: 83,421 required file tasks, including
+6,768 retained tasks. The main resumed invocation took 1,815 seconds. Unique
+retained GEFS payload ledgers total 16,575,796,103 bytes, counting the migrated
+charges once; this includes retained failures, smokes, cache metadata and the
+full six-hour inventory. NWM gap recovery used 457,572,352 cumulative reserved
+payload bytes. The v2.0 physical-mean restoration used 2,514,388,562 bytes.
+These figures describe recorded payloads, excluding HTTP protocol overhead.
+
+Preservation checks pass for all **455 protected identities**. The main checkout
+retains its pre-existing local changes; the article and qualified optimization
+checkout remain clean at their original revisions. The earlier partial stages
+remain retained rather than overwritten. Source code is committed and published
+on `audit/origin-input-bundles-20261206`; this release does not merge or replace
+the reference analysis.
+
+Historical data qualification here means complete physical data from **2010 to
+each origin**. The three early v2.0 origins still lack pre-1993 retrospective
+support for a 1987-start fit. Their treatment, observation-release conventions,
+the final validation/assessment protocol, covariates and transformations,
+lambda, discounts and prior specifications remain separate decisions. No model
+was fitted, no reference result was replaced and the article was not edited.
+
+The final assembly can be replayed against the same immutable inputs:
+
+```sh
+python3 -B scripts/prepare_origin_input_bundles.py assemble \
+  --config config/origin_input_bundles_20261206_approved.json \
+  --history-manifest "$task_root/history_final/manifest.json" \
+  --nwm-root "$task_root/nwm_final" \
+  --gefs-new-root "$task_root/gefs_v03" \
+  --gefs-reused-root "$task_root/gefs_reused" \
+  --output-root "$task_root/bundles"
+```
+
+The CLI `verify` command targets one origin directory. For example:
+
+```sh
+python3 -B scripts/prepare_origin_input_bundles.py verify \
+  --bundle-root "$task_root/bundles/origin=2022-12-25"
+```
+
+The whole-campaign verifier is retained at `evidence/verify_final_bundles.py`;
+its receipt is `evidence/final_bundle_verification.json`. Native-data check
+scripts and their receipts are retained beside their evidence. Later changes
+must receive a new configuration file and stage identity; retain both published
+configuration files and their source paths for strict identity verification.

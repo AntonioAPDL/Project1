@@ -14,7 +14,7 @@ that revision. Runtime data and receipts belong in the fresh external directory
 The original main worktree's local edits are retained. The initial preservation
 check verifies all 455 existing protected source/input/package/article identities.
 
-The [configuration](../../config/origin_input_bundles_20261206.json) declares
+The [approved configuration](../../config/origin_input_bundles_20261206_approved.json) declares
 24 regular origins separated by 30 days, starting on 2021-01-23 and ending on
 2022-12-14, plus four additional original case origins. Each of the resulting
 28 dates receives an input manifest. The original five reference bundles are
@@ -41,7 +41,15 @@ version was not yet operational. Such a fill is labelled; it does not establish
 cross-version numerical equivalence. Missing issues are not replaced silently. The user separately approved the single
 2019-03-11 target to use the available 2019-03-09 issue (two-day lead), because
 the 2019-03-10 medium-range forecast is absent. All other dates retain the
-previous-day rule; actual same-date alternative cycles are recorded.
+previous-day rule unless a separately approved dated exception is recorded;
+actual same-date alternative cycles are recorded. The user subsequently approved
+the three historical targets 2020-03-15 through 2020-03-17 to use the verified
+2020-03-13 06 UTC forecast, with two-, three- and four-calendar-day issue
+differences. Exact native lead ranges are retained. The four exceptions are
+listed in an immutable approval ledger shared by NWM extraction and history
+construction. The [initial configuration](../../config/origin_input_bundles_20261206.json)
+and partial stages remain unchanged; the approved revision and final stages
+receive separate identities.
 Early v2.0 historical support begins in 1993. No 1987–1992 values are invented;
 the planned 2010-based validation view is separately checked. Full-history fit
 support remains a later explicit decision.
