@@ -341,7 +341,7 @@ amoc_main <- function(args = commandArgs(TRUE)) {
   evidence <- file.path(output, "evidence.json")
   jsonlite::write_json(document, evidence, auto_unbox = TRUE, pretty = TRUE, null = "null", na = "null", digits = 17)
   required <- if (is.null(release)) vapply(rows, `[[`, "", "id") else unlist(release$required_case_ids, use.names = FALSE)
-  contract <- file.path(output, "required_case_ids.json"); jsonlite::write_json(as.list(required), contract, auto_unbox = FALSE, pretty = TRUE)
+  contract <- file.path(output, "required_case_ids.json"); jsonlite::write_json(unname(required), contract, auto_unbox = FALSE, pretty = TRUE)
   # The complete computed case register is retained. A caller's release contract
   # must additionally require the intended kind/phases/repeats, never only exit0.
   passed <- comparison_complete && preserved && all(vapply(rows, function(row) identical(row$status, "pass"), FALSE))

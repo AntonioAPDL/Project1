@@ -118,7 +118,7 @@ def required_cases(command,required_ids=None):
             raise ValueError('Caller case IDs disagree with the fixed entrypoint contract')
     return result
 
-def validate_artifact(path,command,required_ids=None,required_metrics=None):
+def validate_artifact(path,command,required_ids=None,required_metrics=None,auxiliary_ids=()):
     """Project only declared legacy schemas into the closed evidence contract."""
     argv=validate_command(command);_,script=_entrypoint(argv)
     expected=required_cases(argv,required_ids)
@@ -177,7 +177,7 @@ def validate_artifact(path,command,required_ids=None,required_metrics=None):
                 if row.get('reference_error') is not None:projected['reference_error']=row['reference_error']
                 rows.append(projected)
             document={'schema_version':1,'kind':f'qualified_{script}','rows':rows,'metadata':{'projection':'declared legacy schema'}}
-    return _evidence.validate_evidence(document,expected,required_metrics)
+    return _evidence.validate_evidence(document,expected,required_metrics,auxiliary_ids)
 
 def supervisor(output):
     output=Path(output).resolve()
@@ -192,7 +192,7 @@ def supervisor(output):
     return runner
 
 def run_case(output,name,command,seconds=90,tier='A',evidence=None,env=None,
-             required_ids=None,required_metrics=None):
+             required_ids=None,required_metrics=None,auxiliary_ids=()):
     """Run one bounded child and require its complete, closed evidence contract."""
     command=validate_command(command)
     _,script=_entrypoint(command)
@@ -213,7 +213,7 @@ def run_case(output,name,command,seconds=90,tier='A',evidence=None,env=None,
             before=hashlib.sha256(Path(evidence).read_bytes()).hexdigest()
             if before!=receipt.get('artifact_sha256'):
                 raise ValueError('Evidence bytes differ from the supervised artifact')
-            gate=validate_artifact(evidence,command,required_ids,required_metrics)
+            gate=validate_artifact(evidence,command,required_ids,required_metrics,auxiliary_ids)
             if hashlib.sha256(Path(evidence).read_bytes()).hexdigest()!=before:
                 raise ValueError('Evidence bytes changed during closed validation')
             gate['artifact_sha256']=before

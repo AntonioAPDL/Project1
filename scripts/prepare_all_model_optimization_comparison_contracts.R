@@ -78,7 +78,7 @@ amocc_main <- function(args = commandArgs(TRUE)) {
   evidence_path <- file.path(out, "evidence.json")
   jsonlite::write_json(evidence, evidence_path, pretty = TRUE, auto_unbox = TRUE, null = "null", digits = 17)
   required_path <- file.path(out, "required_case_ids.json")
-  jsonlite::write_json(as.list(case_ids), required_path, auto_unbox = FALSE)
+  jsonlite::write_json(unname(case_ids), required_path, auto_unbox = FALSE)
   if (!preserved || any(!vapply(rows, function(row) identical(row$status, "pass"), FALSE))) quit(save = "no", status = 1L)
   code <- paste("import sys;sys.path.insert(0,sys.argv[1]);",
     "from all_model_optimization_evidence import load_evidence,validate_evidence;",
