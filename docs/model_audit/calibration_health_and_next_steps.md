@@ -8,6 +8,12 @@ The next work is to establish the observation/forecast timing rules and qualify
 actual model fitting through compact forecast saving before measuring pilots.
 Current fits and the article remain unchanged.
 
+New structural request: add direct regression alongside transfer effects in
+all nine variants. The [extension plan](direct_regression_transfer_extension_plan.md)
+sets out the equations, state ordering, priors, implementation changes and
+bounded checks. None of this extension is yet implemented or fitted. Earlier
+passing tests and measured savings concern the existing specification.
+
 Decision update, 7 December 2026: the user selected T as the forecast issue
 day, with the first daily target on T+1, and then selected 23:59 UTC on T as
 the retrospective study's information cutoff. The user subsequently selected
@@ -107,15 +113,17 @@ different specifications.
 
 | Stage | Work | Completion criterion |
 |---|---|---|
-| 1. Establish the information available at each decision | Specify decision time, issue/publication time, daily observation intervals and last usable historical date for every consumed source. Determine whether an unobserved interval must bridge history to the forecast origin. Agree transforms, lags and the interaction parameterization. | A small complete origin-by-source decision table and a frozen input/feature rule; no unexplained timing readiness flags |
-| 2. Qualify actual fitting and compact saving | Choose the approximation/support route. On small isolated fixtures, connect fitting to projected forecasts, synthesis, physical conversion and compact export for all nine variants. Preserve the original sampling traversal first. Verify all seven probabilities and the day-8/day-9 transition. | Correct effective settings; finite admissible forecasts; identical retained forecasts/scores on readback; truthful capabilities; bounded logs/storage; no reference writes or inherited broad cleanup |
-| 3. Fix the selection rules and run list | Define candidates, family-specific priors, discounts, lambda, c/epsilon, initialization, numerical eligibility and retries. Agree WIS/lead weights, baselines, tolerances, chronological roles and candidate reuse. | A finite indexed run list with input/source/settings identities, no assessment-driven choices, and a resource ceiling |
-| 4. Measure approved full-history pilots | One Gaussian M-T1 fit and one exAL M-T1 constituent using agreed 1993-start inputs; add a tail constituent when needed to characterize cost or numerical behavior. | Measured wall time, iterations, peak memory, scratch/retained bytes and outcome for each named pilot; approved concurrency and campaign size |
-| 5. Select and confirm | Use the six calibration screening origins for the bounded Gaussian screen, then bounded quantile confirmation and all seven fitted probabilities. Confirm the selected specification on all 21 calibration origins. | Eligible settings fixed for each variant; identical origin sets for any challenger comparison; all failures retained |
-| 6. Assess and review replacement | Evaluate frozen variants on the agreed later assessment grid. Add illustrations only for a declared purpose. Review the results before any reference replacement. | Common paired assessment, numerical outcomes and uncertainty summaries; separate approval for replacing article results |
+| 1. Specify direct regression plus transfer | Agree common direct effects, coefficient timing, named blocks, T0 meaning and prior/dynamics alternatives. | One extended mathematical specification; no automatic source-specific direct coefficients or duplicate intercept |
+| 2. Qualify sources, in parallel | Apply the agreed issue-day clock; establish historical source availability, daily intervals, recent missing data and compatible weather representations. | A source-by-origin evidence table and qualified physical features; no unqualified source splice or skipped interval |
+| 3. Extend common construction and Gaussian routes | Add named direct states, daily observation loadings, priors, controls and explicit projections. Preserve the disabled legacy route. | Independent small Gaussian calculations and boundary checks pass |
+| 4. Extend all six quantile routes | Update actual R/native entry points, daily forecast loadings, latent residual moments and sampling. | Component checks and bounded central/tail synthetic cases pass without bypassing method guards |
+| 5. Qualify compact outputs and fix candidate definitions | Connect fitting, prediction, synthesis and compact export for all nine variants. Agree the finite candidate grids, selection criterion, numerical eligibility, retries and budget. | Correct complete forecasts and readback, full covariance propagation, all seven probabilities and day-8/day-9 checks; selected settings remain for Stage 7 |
+| 6. Measure approved full-history pilots | Enlarged Gaussian M-T1 and exAL M-T1 constituent fits using agreed 1993-start inputs; add a tail constituent if needed. | Measured time, iterations, peak memory, output size and numerical outcomes; approved concurrency and campaign size |
+| 7. Select and confirm | Use bounded Gaussian screening and quantile confirmation, then confirm finalists on all 21 calibration origins. | Selected settings frozen for each variant; common origin sets for challenger comparisons and all failures retained |
+| 8. Assess and review replacement | Evaluate the frozen variants on the agreed later assessment grid; add declared illustrations and review results before replacement. | Common paired assessment, numerical outcomes and dependence-aware uncertainty; separate approval for new article references |
 
-Stage 2 begins with storage changes that preserve inference and the existing
-draw sequence. Removing historical sampling is a separate optimization: either
+Storage changes at Stage 5 should preserve inference and the draw sequence
+for their specified model. Removing historical sampling is a separate optimization: either
 retain exact random-number traversal or version the sampling phases and
 qualify the resulting forecast distribution. Enforce one inverse transform
 from the declared fitted scale and an explicit physical support rule. Do not
@@ -127,7 +135,7 @@ Full restart, unrestricted resynthesis and full-history parameter plots can
 remain optional. A scientifically interpretable forecast, its numerical
 diagnostics and reliable compact saving are the required first release.
 
-For Stage 3, the proposed primary score remains raw-scale seven-level WIS,
+For the Stage 5 selection rules, the proposed primary score remains raw-scale seven-level WIS,
 using final predictive quantiles and equal total weight on days 1–8 and 9–28.
 Keep finite-forecast CRPS as a distinctly named companion and record its draw
 count. Resolve this choice before using scores. Fifteen-day origins have
@@ -189,6 +197,7 @@ approved start plus scheduled duration to `America/Los_Angeles`, with ranges
 updated from early campaign measurements. A single median-quantile pilot is
 not sufficient evidence for every tail's cost.
 
-The immediate next action is to agree Stage 1's timing/input rule and method
-choice, then implement only the bounded producer qualification. No retrieval
-redo, broad refit or deletion of current fits is required to start that stage.
+The immediate next action is to finalize the extended model's equations,
+prior/dynamics alternatives and T0 interpretation while qualifying weather
+sources in parallel. Bounded structural implementation and synthetic checks
+precede calibration and full-history pilots. Existing fits remain preserved.

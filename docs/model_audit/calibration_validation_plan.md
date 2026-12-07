@@ -2,6 +2,12 @@
 
 Date: 7 December 2026, America/Los_Angeles.
 
+**New scope:** the user requests direct covariate regression in addition to
+transfer effects in all nine variants. The [extension plan](direct_regression_transfer_extension_plan.md)
+now governs structural specification and qualification before the selection
+stages below. It is plan-only: the extended models have not been implemented
+or fitted. Existing implementation evidence applies to its original models.
+
 Refined after the [readiness audit](calibration_validation_readiness_audit.md)
 of the initial plan at revision a41217c. The audit retains the chronological
 design and compact retention policy, while making method availability,
@@ -37,6 +43,7 @@ fit states retained only for explicitly selected diagnostic or restart needs.
 | Information cutoff | User agreed on 7 December 2026 to 23:59 UTC on T for the retrospective study | This sets the information deadline, not a guarantee of historical product availability or finished-forecast publication |
 | Historical publication policy | User selected reconstruction of information actually published by each cutoff on 7 December 2026 | Establish source-specific available versions and historical endpoints; finalized archives are not automatically valid substitutes for their historical releases |
 | Alternative weather resources | User is open to valid, compatible alternatives and requests investigation before selection | Preserve the agreed issued GEFS paths; compare historical-source compatibility and any justified adjustment before adopting a new recipe |
+| Direct regression plus transfer | User requests a direct coefficient state per declared regressor across all nine variants | Specify common direct effects, time-varying loadings and enlarged priors/projections; proposed M-T0 retains direct effects while dropping future transfer |
 | Historical start | 1993-01-01, selected for every Gaussian and quantile variant | Use the same start in calibration and assessment; do not revert to older 2010 or 1987 plans |
 | Input registration | 51 origins, with the original 28 releases preserved | Use the strict catalogue and its saved-file qualification receipt |
 | Expanded calendar | 47 regular 15-day origins plus four original off-grid cases, 51 unique dates | Preparation includes 23 additional dates; decide fitting density before assessment |
@@ -238,6 +245,16 @@ uncertainty. Keep the small source member series for a later sensitivity
 analysis. Altering c or epsilon does not establish that uncertainty propagation.
 
 ## 4 Candidate specifications and prior interpretation
+
+The direct-regression extension adds a distinct coefficient prior and evolution
+control. The current prior/control implementations and candidate allowances
+below predate this addition. Their existing requested/effective checks must be
+extended before use; `df_covs` must not silently acquire a second meaning.
+The [extension plan](direct_regression_transfer_extension_plan.md) specifies
+the necessary identification, Gaussian U scaling, dimension and covariance
+checks. Freeze the candidate grids before selection and the selected values
+only after calibration. Do not multiply direct/transfer feature combinations
+into an unrestricted additional search.
 
 Separate scientific choices from numerical controls. Fix numerical tolerances,
 regularization rules, synthesis interpolation and tail treatment before
@@ -799,6 +816,13 @@ they do not guarantee the same fitted solution.
 
 ## 9 Preparation and remaining production qualification
 
+The completed preparation does not qualify the newly requested direct-effect
+model. Mathematical specification and small structural checks can proceed
+alongside weather-source qualification; enlarged-model production qualification
+must precede model-parameter selection and full-history pilots. This is an
+explicit scope change requested after the preparation release, not a failure
+of that earlier release.
+
 The compact consumer/finalizer implementation is documented in the
 [execution report](calibration_preparation_execution.md). It is not an automatic
 compact-output mode for the existing fit queues. The original-driver inventory
@@ -844,6 +868,12 @@ exporters with a common reader/scorer, rather than a generic framework,
 full-history plotting overhaul or full-resume engine.
 
 ## 10 Decisions to agree and completion evidence
+
+The direct-effect plan adds decisions on shared feature allocation,
+direct-coefficient prior/evolution and the revised T0 interpretation. Current
+recommendations are common direct effects, no duplicate intercept and direct
+effects retained during all forecast windows. These details must be part of
+the frozen new specification rather than inferred from an old variant name.
 
 Use this register to close the study specification before execution. Selected
 facts and proposed choices are distinguished; a proposal is not an active

@@ -1,5 +1,10 @@
 # Mathematical sources and implementations
 
+The later [direct regression extension plan](direct_regression_transfer_extension_plan.md)
+proposes an enlarged common state and time-varying observation loadings. The
+implementations and qualification mapped below describe their existing
+specification; they do not yet include or qualify this extension.
+
 The subsequent [quantile audit](quantile_execution_report.md) supplies the
 [route-complete AL/exAL specification](quantile_theory.tex), actual native
 kernel/caller checks and scoped integrated evidence. The entries below preserve

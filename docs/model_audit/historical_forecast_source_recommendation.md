@@ -2,6 +2,12 @@
 
 Date: 7 December 2026, America/Los_Angeles.
 
+Subsequent scope update: the user now requests direct regression alongside
+transfer effects. The [extension plan](direct_regression_transfer_extension_plan.md)
+supersedes this report's recommendation to leave the statistical specification
+unchanged. Its source-compatibility findings still apply to both mechanisms;
+no weather provider or replacement input recipe has been selected.
+
 ## Recommendation and scope
 
 Keep the existing statistical model families, the common 1993 start, and the
