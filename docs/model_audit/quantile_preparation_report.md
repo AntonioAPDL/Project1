@@ -236,3 +236,12 @@ The completed preparation bundle remains an unchanged historical quantile-only
 inventory. It does not yet list future Gaussian jobs and does not grant approval
 for any new fit. This report amendment changes the future scope, not the completed
 checks or current reference results.
+
+## Subsequent user instruction: optimization before selection
+
+The [all-model optimization plan](all_model_optimization_plan.md) adds a pre-stage
+before the selection procedure and eventual approved reruns. It requires measured
+costs, unchanged statistical/numerical contracts, independent equivalence checks
+and preservation of the current artifacts. Its static investigation identifies
+candidates; it does not establish measured speedups or implement changes. No new
+model fit, benchmark or parameter-selection study was run for this amendment.

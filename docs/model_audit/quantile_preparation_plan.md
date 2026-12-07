@@ -10,6 +10,11 @@ Completion evidence and the next approval boundary are recorded in the
 [preparation report](quantile_preparation_report.md). This plan remains the
 specification for the bounded work, not permission for a replacement campaign.
 
+The next stage is now the [all-model optimization pre-stage](all_model_optimization_plan.md):
+profile and qualify equivalent implementations before parameter/input selection.
+It covers all nine variants and leaves the user's selection procedure pending.
+The optimization document is a plan; no optimization or benchmark has run yet.
+
 ## Refined scope and decisions
 
 The fifteen corrected Gaussian reference fits are complete. The prospective quantile
@@ -99,6 +104,9 @@ confirmation under the intended full-history specification.
 
 ## Agreed order for the next campaign
 
+0. Complete the planned all-model optimization and equivalence qualification
+   before selection. Freeze the qualified sources and measured costs; do not
+   change statistical settings or relax numerical accuracy to obtain speed.
 1. Wait for the user's instructions on how to select inputs, transfer persistence
    lambda, discounts, c and epsilon. Do not choose a selection method, candidate
    values or run a selection study in advance of those instructions.
