@@ -122,7 +122,7 @@ agb_scientific_payload <- function(fit, constants, inputs, constructor, rng) {
 
 agb_build_identity <- function(native) {
   package_version <- function(name) if (requireNamespace(name, quietly = TRUE)) as.character(utils::packageVersion(name)) else NA_character_
-  config_keys <- c("CXX14", "CXX14FLAGS", "CXX14STD", "SHLIB_CXX14LD", "SHLIB_CXX14LDFLAGS")
+  config_keys <- c("CXX", "CXXFLAGS", "CXX11", "CXX11FLAGS", "CXX14", "CXX14FLAGS", "CXX14STD", "CXX17", "CXX17FLAGS", "SHLIB_CXX14LD", "SHLIB_CXX14LDFLAGS")
   configs <- stats::setNames(lapply(config_keys, function(key) {
     value <- suppressWarnings(system2(file.path(R.home("bin"), "R"), c("CMD", "config", key), stdout = TRUE, stderr = TRUE))
     list(value = value, exit_status = if (is.null(attr(value, "status"))) 0L else attr(value, "status"))
@@ -135,6 +135,15 @@ agb_build_identity <- function(native) {
   makevars <- makevars[nzchar(makevars) & file.exists(makevars)]
   list(source = agb_file_hash(native), R = R.version.string, platform = R.version$platform,
     Rcpp = package_version("Rcpp"), RcppArmadillo = package_version("RcppArmadillo"),
+    RcppEigen = package_version("RcppEigen"), BH = package_version("BH"),
+    header_dependencies = lapply(c("Rcpp", "RcppArmadillo", "RcppEigen", "BH"), function(pkg) {
+      include <- system.file("include", package = pkg)
+      if (!nzchar(include)) return(list(package = pkg, available = FALSE))
+      paths <- sort(list.files(include, recursive = TRUE, full.names = TRUE, all.files = TRUE))
+      paths <- paths[!dir.exists(paths)]
+      content <- stats::setNames(vapply(paths, agb_file_hash, character(1L)), substring(paths, nchar(include) + 2L))
+      list(package = pkg, available = TRUE, files = length(paths), content_sha256 = agb_hash(content))
+    }),
     compiler_configuration = configs, compiler_path = compiler_path, compiler_version = compiler_version,
     makevars_sha256 = as.list(stats::setNames(vapply(makevars, agb_file_hash, character(1L)), makevars)),
     external_libraries = as.list(extSoftVersion()),
