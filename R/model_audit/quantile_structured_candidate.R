@@ -429,22 +429,26 @@ qsc_update <- function(stats, p0, a_sigma, b_sigma, log_prior_gamma,
     use_columns <- plain_grid && is.finite(node_capacity) && node_capacity <= .Machine$integer.max
     if (use_columns) {
       node_capacity <- as.integer(node_capacity); row_index <- 0L
+      # The final indexed write must extend each column as rbind did. R's
+      # growth flag is serialized into immutable factor IDs even though
+      # identical() ignores it; allocating at full length loses that flag.
+      buffer_capacity <- max(0L, node_capacity - 1L)
       columns <- list(
-        gamma = numeric(node_capacity), branch = character(node_capacity), panel = integer(node_capacity),
-        quadrature_weight = numeric(node_capacity), log_quadrature_weight = numeric(node_capacity),
-        log_target = numeric(node_capacity), log_mass = numeric(node_capacity),
-        nu = numeric(node_capacity), chi = numeric(node_capacity), psi = numeric(node_capacity),
-        A = numeric(node_capacity), B = numeric(node_capacity), D = numeric(node_capacity),
-        cross = numeric(node_capacity), log_c = numeric(node_capacity), log_prior_gamma = numeric(node_capacity),
-        E_sigma = numeric(node_capacity), E_inv_sigma = numeric(node_capacity),
-        E_sigma2 = numeric(node_capacity), E_log_sigma = numeric(node_capacity),
-        H_sigma_given_gamma = numeric(node_capacity), gig_backend = character(node_capacity),
-        H_sigma_given_gamma_algebra = numeric(node_capacity),
-        conditional_entropy_identity_error = numeric(node_capacity),
-        conditional_entropy_identity_relative_error = numeric(node_capacity),
-        gig_fallback = logical(node_capacity), gig_error = numeric(node_capacity),
-        bessel_logmass = numeric(node_capacity), logmass_crosscheck_error = numeric(node_capacity),
-        active_logmass_crosscheck_error = numeric(node_capacity), gig_fallback_reason = character(node_capacity))
+        gamma = numeric(buffer_capacity), branch = character(buffer_capacity), panel = integer(buffer_capacity),
+        quadrature_weight = numeric(buffer_capacity), log_quadrature_weight = numeric(buffer_capacity),
+        log_target = numeric(buffer_capacity), log_mass = numeric(buffer_capacity),
+        nu = numeric(buffer_capacity), chi = numeric(buffer_capacity), psi = numeric(buffer_capacity),
+        A = numeric(buffer_capacity), B = numeric(buffer_capacity), D = numeric(buffer_capacity),
+        cross = numeric(buffer_capacity), log_c = numeric(buffer_capacity), log_prior_gamma = numeric(buffer_capacity),
+        E_sigma = numeric(buffer_capacity), E_inv_sigma = numeric(buffer_capacity),
+        E_sigma2 = numeric(buffer_capacity), E_log_sigma = numeric(buffer_capacity),
+        H_sigma_given_gamma = numeric(buffer_capacity), gig_backend = character(buffer_capacity),
+        H_sigma_given_gamma_algebra = numeric(buffer_capacity),
+        conditional_entropy_identity_error = numeric(buffer_capacity),
+        conditional_entropy_identity_relative_error = numeric(buffer_capacity),
+        gig_fallback = logical(buffer_capacity), gig_error = numeric(buffer_capacity),
+        bessel_logmass = numeric(buffer_capacity), logmass_crosscheck_error = numeric(buffer_capacity),
+        active_logmass_crosscheck_error = numeric(buffer_capacity), gig_fallback_reason = character(buffer_capacity))
     }
     for (branch in geometry) for (j in seq_len(length(branch$breaks) - 1L)) {
       a <- branch$breaks[j]; b <- branch$breaks[j + 1L]
