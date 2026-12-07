@@ -16,7 +16,21 @@ if (file.exists(output) || !dir.exists(dirname(output))) stop("Use a new output 
 catalogue_path <- normalizePath(value("--catalogue"), mustWork = TRUE)
 catalogue_sha <- calibration_input_sha256(catalogue_path)
 catalogue <- jsonlite::read_json(catalogue_path, simplifyVector = FALSE)
-if (length(catalogue$origins) != 51L) stop("Expected the qualified 51-origin catalogue")
+if (!identical(catalogue$kind, "calibration_common1993_inputs") ||
+    !identical(catalogue$status, "complete_data_preparation") ||
+    !identical(catalogue$common_start, "1993-01-01") ||
+    !identical(catalogue$model_fitting_executed, FALSE) ||
+    !identical(catalogue$reference_results_changed, FALSE) ||
+    !identical(catalogue$article_changes, FALSE) || length(catalogue$origins) != 51L)
+  stop("Expected the published, non-fitting common-1993 51-origin catalogue")
+regular <- as.character(as.Date("2021-01-23") + 15L * 0:46)
+expected <- sort(unique(c(regular, "2021-11-12", "2021-12-21", "2022-05-11", "2022-12-25")))
+expected_roles <- ifelse(!expected %in% regular, "illustration",
+  ifelse(expected <= "2021-11-19", "calibration",
+    ifelse(expected >= "2022-01-18", "assessment", "separation")))
+if (!identical(vapply(catalogue$origins, function(x) x$origin, ""), expected) ||
+    !identical(vapply(catalogue$origins, function(x) x$role, ""), expected_roles))
+  stop("Catalogue differs from the frozen date-role mapping")
 recipes <- c("ppt_soil", "ppt_soil_antecedent", "ppt_soil_antecedent_interaction")
 started <- proc.time()[[3L]]
 results <- lapply(catalogue$origins, function(item) {
