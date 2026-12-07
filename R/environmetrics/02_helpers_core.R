@@ -701,7 +701,13 @@ post_build_ndlm_state_draw_array <- function(
       Mu <- sm_j[, tt]
       Sigma <- sC_j[, , tt, drop = FALSE]
       dim(Sigma) <- dim(sC_j)[1:2]
-      if (is.list(ndlm_obj$forecast_gauge_loading)) {
+      complete_loading <- post_covariate_state_loading(ndlm_obj, "forecast", t_idx,
+        segment = j, local_index = tt)
+      if (!is.null(complete_loading)) {
+        Ft <- complete_loading
+        if (length(Ft) != length(Mu))
+          stop("Saved complete loading differs from the fitted forecast state dimension", call. = FALSE)
+      } else if (is.list(ndlm_obj$forecast_gauge_loading)) {
         Ft <- as.numeric(ndlm_obj$forecast_gauge_loading[[t_idx]])
         if (length(Ft) != length(Mu)) {
           stop(sprintf("[%s_LOADING] gauge loading must match the complete state at lead %d.", context, t_idx), call. = FALSE)
@@ -908,6 +914,66 @@ post_ndlm_fitted_predictive_draws <- function(
   out
 }
 
+# Resolve saved complete loadings for the opt-in specification. A new-model
+# object must never fall back to a positional projection built for old states.
+post_covariate_state_loading <- function(theta_obj, phase = c("history", "forecast"),
+    index, segment = NULL, local_index = index) {
+  phase <- match.arg(phase)
+  meta <- theta_obj$covariate_state
+  if (is.null(meta)) meta <- theta_obj$direct_regression_metadata
+  direct <- !is.null(meta) || identical(theta_obj$specification_id, "direct_transfer_v1") ||
+    identical(theta_obj$direct_regression$specification_id, "direct_transfer_v1")
+  if (!direct) return(NULL)
+  if (length(index) != 1L || !is.finite(index) || index < 1 || index != as.integer(index))
+    stop("Invalid complete-state loading index", call. = FALSE)
+  h <- NULL
+  if (phase == "history") {
+    if (length(dim(meta$FF_history)) == 3L && index <= dim(meta$FF_history)[3L])
+      h <- meta$FF_history[, 1L, index]
+    else if (is.matrix(meta$gauge_loadings_history) && index <= nrow(meta$gauge_loadings_history))
+      h <- meta$gauge_loadings_history[index, ]
+    else if (is.matrix(theta_obj$history_gauge_loading) && index <= nrow(theta_obj$history_gauge_loading))
+      h <- theta_obj$history_gauge_loading[index, ]
+  } else {
+    if (length(dim(meta$FF_future)) == 3L && index <= dim(meta$FF_future)[3L])
+      h <- meta$FF_future[, 1L, index]
+    else if (is.list(theta_obj$forecast_gauge_loading) && index <= length(theta_obj$forecast_gauge_loading))
+      h <- theta_obj$forecast_gauge_loading[[index]]
+    else if (!is.null(segment) && is.list(meta$gauge_loadings_forecast) &&
+        segment <= length(meta$gauge_loadings_forecast) &&
+        is.matrix(meta$gauge_loadings_forecast[[segment]]) &&
+        local_index <= nrow(meta$gauge_loadings_forecast[[segment]]))
+      h <- meta$gauge_loadings_forecast[[segment]][local_index, ]
+  }
+  if (!is.numeric(h) || !length(h) || any(!is.finite(h)))
+    stop("New direct-regression state lacks its saved complete observation loading", call. = FALSE)
+  as.numeric(h)
+}
+
+post_complete_location_moments <- function(mean, covariance, loading) {
+  mean <- as.numeric(mean); covariance <- as.matrix(covariance)
+  if (!is.numeric(loading) || length(loading) != length(mean) ||
+      !identical(dim(covariance), c(length(mean), length(mean))) ||
+      any(!is.finite(c(mean, covariance, loading))))
+    stop("Complete observation loading and joint state moments must align", call. = FALSE)
+  variance <- as.numeric(crossprod(loading, covariance %*% loading))
+  tolerance <- 1e-10 * max(1, max(abs(covariance)) * sum(abs(loading))^2)
+  if (variance < -tolerance) stop("Negative complete-state projected variance", call. = FALSE)
+  c(mean = sum(mean * loading), variance = max(variance, 0))
+}
+
+post_covariate_legacy_indices <- function(theta_obj, indices, segment = NULL) {
+  meta <- theta_obj$direct_regression_metadata
+  if (is.null(meta)) return(indices)
+  names <- if (is.null(segment)) meta$native_state_names else meta$forecast_state_names[[segment]]
+  if (!is.character(names) || anyDuplicated(names))
+    stop("Direct-regression state requires explicit native coordinate names", call. = FALSE)
+  retained <- which(!startsWith(names, "beta:"))
+  if (anyNA(indices) || any(indices < 1L) || any(indices > length(retained)))
+    stop("Old projection cannot be mapped to named direct-regression states", call. = FALSE)
+  retained[indices]
+}
+
 post_quantile_crossing_summary <- function(sample_cube, q_probs, context = "quantile.crossing") {
   if (!is.numeric(sample_cube) || is.null(dim(sample_cube)) || length(dim(sample_cube)) != 3L) {
     stop(sprintf("[%s_SHAPE] sample_cube must be numeric 3D [quantile x sample x horizon].", context), call. = FALSE)
@@ -1047,6 +1113,42 @@ post_quantile_curve_long_values <- function(q_curve, q_probs, horizon = ncol(q_c
   as.numeric(q_curve)
 }
 
+# Keep exact interior knots in the same piecewise quantile function as nearby
+# grid values. Repair a private closure; never mutate the installed namespace.
+post_exdqlm_resolve_synthesis_function <- function() {
+  exports <- getNamespaceExports("exdqlm")
+  name <- if ("exdqlm_synthesize_from_draws" %in% exports) {
+    "exdqlm_synthesize_from_draws"
+  } else if ("quantileSynthesis" %in% exports) {
+    "quantileSynthesis"
+  } else {
+    stop("exdqlm does not export a supported predictive synthesis function.", call. = FALSE)
+  }
+  original <- getExportedValue("exdqlm", name)
+  replacements <- 0L
+  repair <- function(x) {
+    if (identical(x, quote(grid_u > taus[i]))) {
+      replacements <<- replacements + 1L
+      x[[1L]] <- as.name(">=")
+      return(x)
+    }
+    if (is.call(x) || is.expression(x)) {
+      for (ii in seq_along(x)) {
+        if (is.call(x[[ii]]) || is.expression(x[[ii]])) x[[ii]] <- repair(x[[ii]])
+      }
+    }
+    x
+  }
+  corrected_body <- repair(body(original))
+  if (replacements > 1L) {
+    stop("Ambiguous synthesis knot predicate; review the installed implementation.", call. = FALSE)
+  }
+  resolved <- original
+  if (replacements == 1L) body(resolved) <- corrected_body
+  attr(resolved, "quantile_knot_policy") <- "left_closed_interior_v2"
+  resolved
+}
+
 post_exdqlm_synthesize_from_sample_cube <- function(
   sample_cube,
   q_probs,
@@ -1083,18 +1185,7 @@ post_exdqlm_synthesize_from_sample_cube <- function(
     t(mat)
   })
 
-  synth_fun <- NULL
-  exdqlm_exports <- getNamespaceExports("exdqlm")
-  if ("exdqlm_synthesize_from_draws" %in% exdqlm_exports) {
-    synth_fun <- getExportedValue("exdqlm", "exdqlm_synthesize_from_draws")
-  } else if ("quantileSynthesis" %in% exdqlm_exports) {
-    synth_fun <- getExportedValue("exdqlm", "quantileSynthesis")
-  } else {
-    stop(
-      sprintf("[%s_PACKAGE_API] package 'exdqlm' does not export a quantile synthesis entrypoint.", context),
-      call. = FALSE
-    )
-  }
+  synth_fun <- post_exdqlm_resolve_synthesis_function()
 
   out <- synth_fun(
     draws_list = draws_list,
@@ -1131,7 +1222,7 @@ post_quantile_synthesis_method_tag <- function(
   method <- gsub("^_+|_+$", "", method)
   if (!nzchar(method)) method <- "exdqlm"
   sprintf(
-    "%s_iso%s_rearr%s_grid%d_v1",
+    "%s_iso%s_rearr%s_grid%d_v2",
     method,
     if (isTRUE(enforce_isotonic)) "1" else "0",
     if (isTRUE(rearrange)) "1" else "0",

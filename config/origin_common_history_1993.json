@@ -1,0 +1,257 @@
+{
+  "schema_version": 1,
+  "kind": "selected_common_model_history",
+  "selected_utc": "2026-12-07T07:36:59.071812+00:00",
+  "user_decision": "we can start all at 1993 then to keep it coherent",
+  "common_start": "1993-01-01",
+  "scope": "all Gaussian and quantile models at all 28 study cutoffs; calibration and final planned fits use this common history rule",
+  "origins": [
+    {
+      "date": "2021-01-23",
+      "regular_grid": true,
+      "original_case": true,
+      "provisional_role": "validation_candidate",
+      "prior_case_window_overlaps": [
+        "2021-01-23"
+      ]
+    },
+    {
+      "date": "2021-02-22",
+      "regular_grid": true,
+      "original_case": false,
+      "provisional_role": "validation_candidate",
+      "prior_case_window_overlaps": []
+    },
+    {
+      "date": "2021-03-24",
+      "regular_grid": true,
+      "original_case": false,
+      "provisional_role": "validation_candidate",
+      "prior_case_window_overlaps": []
+    },
+    {
+      "date": "2021-04-23",
+      "regular_grid": true,
+      "original_case": false,
+      "provisional_role": "validation_candidate",
+      "prior_case_window_overlaps": []
+    },
+    {
+      "date": "2021-05-23",
+      "regular_grid": true,
+      "original_case": false,
+      "provisional_role": "validation_candidate",
+      "prior_case_window_overlaps": []
+    },
+    {
+      "date": "2021-06-22",
+      "regular_grid": true,
+      "original_case": false,
+      "provisional_role": "validation_candidate",
+      "prior_case_window_overlaps": []
+    },
+    {
+      "date": "2021-07-22",
+      "regular_grid": true,
+      "original_case": false,
+      "provisional_role": "validation_candidate",
+      "prior_case_window_overlaps": []
+    },
+    {
+      "date": "2021-08-21",
+      "regular_grid": true,
+      "original_case": false,
+      "provisional_role": "validation_candidate",
+      "prior_case_window_overlaps": []
+    },
+    {
+      "date": "2021-09-20",
+      "regular_grid": true,
+      "original_case": false,
+      "provisional_role": "validation_candidate",
+      "prior_case_window_overlaps": []
+    },
+    {
+      "date": "2021-10-20",
+      "regular_grid": true,
+      "original_case": false,
+      "provisional_role": "validation_candidate",
+      "prior_case_window_overlaps": [
+        "2021-11-12"
+      ]
+    },
+    {
+      "date": "2021-11-12",
+      "regular_grid": false,
+      "original_case": true,
+      "provisional_role": "existing_case_only",
+      "prior_case_window_overlaps": [
+        "2021-11-12"
+      ]
+    },
+    {
+      "date": "2021-11-19",
+      "regular_grid": true,
+      "original_case": false,
+      "provisional_role": "validation_candidate",
+      "prior_case_window_overlaps": [
+        "2021-11-12"
+      ]
+    },
+    {
+      "date": "2021-12-19",
+      "regular_grid": true,
+      "original_case": false,
+      "provisional_role": "boundary_reserve",
+      "prior_case_window_overlaps": [
+        "2021-12-21"
+      ]
+    },
+    {
+      "date": "2021-12-21",
+      "regular_grid": false,
+      "original_case": true,
+      "provisional_role": "existing_case_only",
+      "prior_case_window_overlaps": [
+        "2021-12-21"
+      ]
+    },
+    {
+      "date": "2022-01-18",
+      "regular_grid": true,
+      "original_case": false,
+      "provisional_role": "assessment_candidate",
+      "prior_case_window_overlaps": []
+    },
+    {
+      "date": "2022-02-17",
+      "regular_grid": true,
+      "original_case": false,
+      "provisional_role": "assessment_candidate",
+      "prior_case_window_overlaps": []
+    },
+    {
+      "date": "2022-03-19",
+      "regular_grid": true,
+      "original_case": false,
+      "provisional_role": "assessment_candidate",
+      "prior_case_window_overlaps": []
+    },
+    {
+      "date": "2022-04-18",
+      "regular_grid": true,
+      "original_case": false,
+      "provisional_role": "assessment_candidate",
+      "prior_case_window_overlaps": [
+        "2022-05-11"
+      ]
+    },
+    {
+      "date": "2022-05-11",
+      "regular_grid": false,
+      "original_case": true,
+      "provisional_role": "existing_case_only",
+      "prior_case_window_overlaps": [
+        "2022-05-11"
+      ]
+    },
+    {
+      "date": "2022-05-18",
+      "regular_grid": true,
+      "original_case": false,
+      "provisional_role": "assessment_candidate",
+      "prior_case_window_overlaps": [
+        "2022-05-11"
+      ]
+    },
+    {
+      "date": "2022-06-17",
+      "regular_grid": true,
+      "original_case": false,
+      "provisional_role": "assessment_candidate",
+      "prior_case_window_overlaps": []
+    },
+    {
+      "date": "2022-07-17",
+      "regular_grid": true,
+      "original_case": false,
+      "provisional_role": "assessment_candidate",
+      "prior_case_window_overlaps": []
+    },
+    {
+      "date": "2022-08-16",
+      "regular_grid": true,
+      "original_case": false,
+      "provisional_role": "assessment_candidate",
+      "prior_case_window_overlaps": []
+    },
+    {
+      "date": "2022-09-15",
+      "regular_grid": true,
+      "original_case": false,
+      "provisional_role": "assessment_candidate",
+      "prior_case_window_overlaps": []
+    },
+    {
+      "date": "2022-10-15",
+      "regular_grid": true,
+      "original_case": false,
+      "provisional_role": "assessment_candidate",
+      "prior_case_window_overlaps": []
+    },
+    {
+      "date": "2022-11-14",
+      "regular_grid": true,
+      "original_case": false,
+      "provisional_role": "assessment_candidate",
+      "prior_case_window_overlaps": []
+    },
+    {
+      "date": "2022-12-14",
+      "regular_grid": true,
+      "original_case": false,
+      "provisional_role": "assessment_candidate",
+      "prior_case_window_overlaps": [
+        "2022-12-25"
+      ]
+    },
+    {
+      "date": "2022-12-25",
+      "regular_grid": false,
+      "original_case": true,
+      "provisional_role": "existing_case_only",
+      "prior_case_window_overlaps": [
+        "2022-12-25"
+      ]
+    }
+  ],
+  "history_source": {
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/origin_input_bundles_20261206_r01/history_final/manifest.json",
+    "sha256": "4336b83b836b637a862bb76dab5eee43cf25bafe4da895bedc61901258faa9e7"
+  },
+  "history_reader": {
+    "module": "scripts/origin_bundle_history.py",
+    "function": "read_origin_history",
+    "policy": "version_matched_synthetic",
+    "data_start": "1993-01-01",
+    "source": {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/origin_inputs_20261206/scripts/origin_bundle_history.py",
+      "sha256": "15fa69f9011dad6ce6b0a5377899b16858d2e177efd2fc8f8a25245feccb965c"
+    }
+  },
+  "forecast_parent_release": {
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/origin_inputs_20261206/docs/model_audit/origin_input_bundles_release.json",
+    "sha256": "9fb3d5f89bbe3c693f819abfddc6aeea1061f22c97faa1413a228b4480bad410"
+  },
+  "forecast_parent_bundles": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/origin_input_bundles_20261206_r01/bundles",
+  "output_root": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/origin_input_bundles_common1993_20261206_r01",
+  "catalogue_path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/origin_input_bundles_common1993_20261206_r01/catalogue.json",
+  "permissions": {
+    "data_preparation": true,
+    "model_fitting": false,
+    "reference_replacement": false,
+    "article_changes": false
+  },
+  "parameter_selection_protocol": "pending separate agreement",
+  "other_model_specifications": "unchanged and unselected by this history-start decision"
+}

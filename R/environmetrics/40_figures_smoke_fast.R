@@ -284,7 +284,59 @@ ensure_univar_bundles_loaded <- function() {
   loaded_any
 }
 
+# The extended U route saves its complete state law; this branch has no
+# positional dependence on the old seven-state base or transfer tail.
+smoke_direct_univar_location_summary <- function() {
+  probs <- fetch_univar_active_q_probs_smoke()
+  if (!length(probs)) probs <- legacy_univar_q_probs
+  bundles <- lapply(probs, function(prob) {
+    tags <- unique(c(quantile_prob_label(prob),as.character(round(100*prob))))
+    for (tag in tags) {
+      obj <- safe_obj_list(sprintf("new.theta.out_%s_exAL_synth_DISC_uni",tag))
+      if (!is.null(obj$covariate_state)) return(list(obj=obj,tag=tag,prob=prob))
+    }
+    NULL
+  })
+  bundles <- Filter(Negate(is.null),bundles)
+  if (!length(bundles)) return(NULL)
+  path <- file.path(Sys.getenv("CALIBRATION_CODE_ROOT",getwd()),"R","unified","univar_quantile_direct.R")
+  if (!file.exists(path)) stop("Missing saved-state U direct forecast helper",call.=FALSE)
+  sys.source(path,envir=environment())
+  reference <- bundles[[1L]]$obj$covariate_state
+  for (bundle in bundles) {
+    meta <- bundle$obj$covariate_state
+    if (!identical(meta$FF_future,reference$FF_future) ||
+        !identical(meta$GG_future,reference$GG_future) ||
+        !identical(meta$forecast_rule,reference$forecast_rule))
+      stop("Direct U smoke summaries require aligned saved future inputs and rules",call.=FALSE)
+  }
+  available <- vapply(bundles,function(x)x$prob,0)
+  select <- function(target) bundles[[which.min(abs(available-target))]]
+  low <- select(.05); mid <- select(.5); high <- select(.95)
+  moments <- function(bundle) {
+    obj<-bundle$obj; tt<-ncol(obj$sm)
+    univar_quantile_direct_forecast_moments(obj$covariate_state,obj$sm[,tt],obj$sC[,,tt])
+  }
+  band <- function(x) rbind(x$location+stats::qnorm(.025)*sqrt(x$location_variance),
+    x$location,x$location+stats::qnorm(.975)*sqrt(x$location_variance))
+  low_m<-moments(low); mid_m<-moments(mid); high_m<-moments(high)
+  draws <- get0(sprintf("samp.theta_%s_exAL_synth_DISC_uni",mid$tag),ifnotfound=NULL,inherits=TRUE)
+  samples<-NULL
+  if (is.array(draws) && length(dim(draws))==3L) {
+    obj<-mid$obj; tt<-ncol(obj$sm); n<-min(400L,dim(draws)[3L])
+    endpoint<-matrix(draws[,tt,seq_len(n),drop=FALSE],nrow=nrow(obj$sm),ncol=n)
+    samples<-univar_quantile_direct_forecast_draws(obj$covariate_state,endpoint,obj$sm[,tt],obj$sC[,,tt])
+  }
+  list(horizon=length(mid_m$location),loc_q05=band(low_m),loc_q50=band(mid_m),
+    loc_q95=band(high_m),q50_samples=samples,low_prob=low$prob,mid_prob=mid$prob,
+    high_prob=high$prob,specification_id=reference$specification_id,
+    forecast_rule=reference$forecast_rule)
+}
+
 build_univar_location_forecast_summary <- function() {
+  direct <- smoke_direct_univar_location_summary()
+  if (!is.null(direct)) return(direct)
+
   if (!exists("FF", inherits = TRUE) ||
       !exists("GG", inherits = TRUE) ||
       !exists("X_f", inherits = TRUE) ||
@@ -489,7 +541,8 @@ smoke_build_usgs_projection_weights <- function(ff_seg, state_len, seg_id, conte
   weights
 }
 
-smoke_project_state_gaussian <- function(Mu, Sigma, ff_seg, seg_id, eps_reg = 0, context = "smoke.forecast_projection") {
+smoke_project_state_gaussian <- function(Mu, Sigma, ff_seg, seg_id, eps_reg = 0, context = "smoke.forecast_projection",
+    theta_obj = NULL, lead = 1L, global_index = lead) {
   if (!is.numeric(Mu)) {
     stop(sprintf("[%s_MU] expected numeric Mu vector.", context), call. = FALSE)
   }
@@ -506,6 +559,15 @@ smoke_project_state_gaussian <- function(Mu, Sigma, ff_seg, seg_id, eps_reg = 0,
     )
   }
 
+  direct_meta <- theta_obj$covariate_state
+  if (is.null(direct_meta)) direct_meta <- theta_obj$direct_regression_metadata
+  complete <- if (!is.null(direct_meta) || identical(theta_obj$specification_id,"direct_transfer_v1"))
+    post_covariate_state_loading(theta_obj,"forecast",global_index,
+      segment=seg_id,local_index=lead) else NULL
+  if (!is.null(complete)) {
+    projected<-post_complete_location_moments(Mu,Sigma,complete)
+    return(c(mean=projected[["mean"]],sd=sqrt(projected[["variance"]])))
+  }
   w <- smoke_build_usgs_projection_weights(ff_seg, state_len = length(Mu), seg_id = seg_id, context = context)
   idx_use <- which(abs(w) > 0)
   if (length(idx_use) == 0L) {
@@ -807,7 +869,7 @@ smoke_build_multivar_synth_f <- function() {
           Mu = Mu,
           Sigma = Sigma,
           ff_seg = get("FF_list", inherits = TRUE)[[j]],
-          seg_id = j,
+          seg_id = j, theta_obj = theta_objs[[row_idx]], lead = tt, global_index = t_idx,
           eps_reg = 0,
           context = sprintf("smoke_xbs_qrow%d_seg%d_t%d", as.integer(row_idx), as.integer(j), as.integer(tt))
         )
@@ -950,7 +1012,7 @@ smoke_build_multivar_forecast_location_summary <- function() {
           Mu = Mu,
           Sigma = Sigma,
           ff_seg = get("FF_list", inherits = TRUE)[[j]],
-          seg_id = j,
+          seg_id = j, theta_obj = theta_objs[[row_idx]], lead = tt, global_index = t_idx,
           eps_reg = 0,
           context = sprintf("smoke_loc_qrow%d_seg%d_t%d", as.integer(row_idx), as.integer(j), as.integer(tt))
         )
@@ -1368,8 +1430,19 @@ smoke_build_multivar_hist_synth <- function() {
     for (k in seq_along(hist_idx)) {
       t_idx <- hist_idx[[k]]
       th_t <- matrix(th[, t_idx, ], nrow = dim(th)[1], ncol = n_samp)
-      p_use <- min(nrow(FF_use), nrow(th_t))
-      xb[k, ] <- as.vector(t(FF_use[seq_len(p_use), 1L, t_idx, drop = FALSE][, 1L, 1L]) %*% th_t[seq_len(p_use), , drop = FALSE])
+      posterior_state <- get0(sprintf("new.theta.out_%s_exAL_synth_DISC",q_tag),ifnotfound=NULL,inherits=TRUE)
+      direct_meta <- posterior_state$covariate_state
+      if (is.null(direct_meta)) direct_meta <- posterior_state$direct_regression_metadata
+      loading <- if (!is.null(direct_meta) || identical(posterior_state$specification_id,"direct_transfer_v1"))
+        post_covariate_state_loading(posterior_state,"history",t_idx) else NULL
+      if (is.null(loading)) {
+        p_use <- min(nrow(FF_use),nrow(th_t))
+        loading <- FF_use[seq_len(p_use),1L,t_idx]
+      } else {
+        p_use <- length(loading)
+        if (p_use != nrow(th_t)) stop("Saved complete historical loading and direct state samples differ in dimension",call.=FALSE)
+      }
+      xb[k, ] <- drop(crossprod(loading,th_t[seq_len(p_use),,drop=FALSE]))
     }
 
     set.seed(770L + i)
@@ -1477,8 +1550,19 @@ smoke_build_multivar_hist_location_summary <- function() {
     for (k in seq_along(hist_idx)) {
       t_idx <- hist_idx[[k]]
       th_t <- matrix(th[, t_idx, ], nrow = dim(th)[1], ncol = n_samp)
-      p_use <- min(nrow(FF_use), nrow(th_t))
-      xb[k, ] <- as.vector(t(FF_use[seq_len(p_use), 1L, t_idx, drop = FALSE][, 1L, 1L]) %*% th_t[seq_len(p_use), , drop = FALSE])
+      posterior_state <- get0(sprintf("new.theta.out_%s_exAL_synth_DISC",q_tag),ifnotfound=NULL,inherits=TRUE)
+      direct_meta <- posterior_state$covariate_state
+      if (is.null(direct_meta)) direct_meta <- posterior_state$direct_regression_metadata
+      loading <- if (!is.null(direct_meta) || identical(posterior_state$specification_id,"direct_transfer_v1"))
+        post_covariate_state_loading(posterior_state,"history",t_idx) else NULL
+      if (is.null(loading)) {
+        p_use <- min(nrow(FF_use),nrow(th_t))
+        loading <- FF_use[seq_len(p_use),1L,t_idx]
+      } else {
+        p_use <- length(loading)
+        if (p_use != nrow(th_t)) stop("Saved complete historical loading and direct state samples differ in dimension",call.=FALSE)
+      }
+      xb[k, ] <- drop(crossprod(loading,th_t[seq_len(p_use),,drop=FALSE]))
     }
 
     mu <- xb + sweep(stj, 2L, sigj * abs(gamj) * C_fn(p0, gamj), `*`)
@@ -1558,6 +1642,13 @@ smoke_build_multivar_gamma_sigma_quantiles <- function() {
 }
 
 smoke_build_multivar_covariate_effects_summary <- function() {
+  for (tag in c("5","05","50","95")) {
+    obj <- get0(sprintf("new.theta.out_%s_exAL_synth_DISC",tag),ifnotfound=NULL,inherits=TRUE)
+    if (!is.null(obj$covariate_state) || !is.null(obj$direct_regression_metadata)) {
+      warning("[DIRECT_COMPONENT_PLOT_UNQUALIFIED] Positional legacy covariate-effect plots are not qualified for direct regression; named direct and transfer components require a separate display specification",call.=FALSE)
+      return(NULL)
+    }
+  }
   tt <- suppressWarnings(as.integer(get0("TT", ifnotfound = NA_integer_, inherits = TRUE)))
   if (!is.finite(tt) || tt <= 0L) {
     return(NULL)

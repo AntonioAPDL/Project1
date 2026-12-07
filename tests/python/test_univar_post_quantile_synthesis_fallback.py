@@ -13,7 +13,7 @@ class UnivarPostQuantileSynthesisFallbackTests(unittest.TestCase):
         self.assertIn('getNamespaceExports("exdqlm")', text)
         self.assertIn('"exdqlm_synthesize_from_draws"', text)
         self.assertIn('"quantileSynthesis"', text)
-        self.assertIn('package \'exdqlm\' does not export a quantile synthesis entrypoint', text)
+        self.assertIn('exdqlm does not export a supported predictive synthesis function', text)
 
 
 if __name__ == '__main__':

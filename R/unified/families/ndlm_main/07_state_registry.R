@@ -23,7 +23,7 @@ ndlm_exact_hist_discount_matrix <- function(constants, q, transfer_dim) {
   ndlm_theory_block_diag(theta_df, transfer_df, discrep_df, discrep_df)
 }
 
-ndlm_exact_build_registry <- function(inputs, constants) {
+ndlm_exact_build_legacy_registry <- function(inputs, constants) {
   base <- ndlm_theory_build_base_state_model(
     period = constants$period,
     harmonics = constants$harmonics
@@ -240,4 +240,83 @@ ndlm_exact_build_registry <- function(inputs, constants) {
     extension_source = if (K_nws >= K_glofas) "nws" else "glofas",
     bridge_source = if (K_nws >= K_glofas) "glofas" else "nws"
   )
+}
+
+
+# Use complete loading rows throughout history; the legacy vectors remain valid.
+ndlm_exact_hist_loading <- function(registry, source, t) {
+  if (is.list(registry$hist_obs_by_time)) return(as.numeric(registry$hist_obs_by_time[[source]][t, ]))
+  as.numeric(registry$hist_obs[[source]])
+}
+
+ndlm_exact_build_registry <- function(inputs, constants) {
+  legacy <- ndlm_exact_build_legacy_registry(inputs, constants)
+  declared_enabled <- constants$direct_regression$enabled
+  if (identical(declared_enabled,FALSE)) return(legacy)
+  if (is.null(declared_enabled)) {
+    ambient_enabled <- tolower(trimws(Sys.getenv("DIRECT_REGRESSION_ENABLED","false")))
+    if (!ambient_enabled %in% c("false","true","0","1")) stop("DIRECT_REGRESSION_ENABLED must be true or false",call.=FALSE)
+    if (ambient_enabled %in% c("false","0")) return(legacy)
+  }
+  contract <- ndlm_exact_covariate_contract()
+  settings <- contract$covariate_direct_settings(constants)
+  if (!settings$enabled) return(legacy)
+  features <- contract$covariate_direct_inputs(inputs, settings, inputs$T, legacy$K_max)
+  transfer_names <- colnames(as.matrix(inputs$X))
+  if (is.null(transfer_names)) transfer_names <- paste0("x", seq_len(legacy$p_cov))
+  old_hist <- contract$covariate_state_spec(legacy$q, transfer_names = transfer_names, source_names = c("glofas", "nws"))
+  hist <- contract$covariate_state_spec(legacy$q, settings$feature_names, transfer_names, c("glofas", "nws"))
+  # Injection matrices preserve every covariance block from the native ordering.
+  P_hist <- t(contract$covariate_state_projection(hist, old_hist))
+  embed <- function(M, left, right = left) left %*% M %*% t(right)
+  beta_identity <- function(M, left, right = left) {
+    M[left$idx_beta, right$idx_beta] <- diag(length(left$idx_beta))
+    M
+  }
+  out <- legacy
+  out$hist_dim <- hist$state_dim
+  out$idx_hist <- list(theta = hist$idx_theta, beta = hist$idx_beta, transfer = hist$idx_transfer, zeta = hist$idx_zeta, psi = hist$idx_psi, delta_glofas = hist$idx_delta$glofas, delta_nws = hist$idx_delta$nws)
+  out$m0 <- as.numeric(P_hist %*% legacy$m0)
+  out$C0 <- embed(legacy$C0, P_hist)
+  out$C0[hist$idx_beta, hist$idx_beta] <- diag(settings$prior_variance, length(hist$idx_beta))
+  out$hist_discount <- embed(legacy$hist_discount, P_hist)
+  out$hist_discount[hist$idx_beta, hist$idx_beta] <- matrix((1 - settings$discount) / settings$discount, length(hist$idx_beta), length(hist$idx_beta))
+  out$hist_G_list <- lapply(legacy$hist_G_list, function(G) beta_identity(embed(G, P_hist), hist))
+  out$hist_obs_by_time <- stats::setNames(lapply(c("usgs", "glofas", "nws"), function(src) {
+    H <- matrix(0, inputs$T, hist$state_dim)
+    for (t in seq_len(inputs$T)) H[t, ] <- contract$covariate_state_loading(hist, legacy$F_base, features$history[t, ], if (src == "usgs") NULL else src)
+    H
+  }), c("usgs", "glofas", "nws"))
+  out$hist_obs <- lapply(out$hist_obs_by_time, function(H) as.numeric(H[1L, ]))
+  new_specs <- vector("list", legacy$K_max)
+  injections <- vector("list", legacy$K_max)
+  for (k in seq_len(legacy$K_max)) {
+    old <- legacy$lead_specs[[k]]
+    old_spec <- contract$covariate_state_spec(legacy$q, transfer_names = transfer_names, source_names = old$active_sources, transfer_active = legacy$keep_mode)
+    spec <- contract$covariate_state_spec(legacy$q, settings$feature_names, transfer_names, old$active_sources, transfer_active = legacy$keep_mode)
+    injections[[k]] <- t(contract$covariate_state_projection(spec, old_spec))
+    spec$lead <- old$lead
+    spec$active_sources <- old$active_sources
+    spec$hist_to_fore_idx <- as.integer(match(spec$state_names, hist$state_names))
+    spec$h_usgs <- contract$covariate_state_loading(spec, legacy$F_base, features$future[k, ])
+    for (src in c("glofas", "nws")) {
+      spec[[paste0("h_", src)]] <- if (src %in% spec$active_sources) contract$covariate_state_loading(spec, legacy$F_base, features$future[k, ], src) else rep(NA_real_, spec$state_dim)
+      d <- rep(NA_real_, spec$state_dim)
+      if (src %in% spec$active_sources) { d[] <- 0; d[spec$idx_delta[[src]]] <- legacy$F_base }
+      spec[[paste0("h_delta_", src)]] <- d
+    }
+    spec$keep_mode <- legacy$keep_mode
+    new_specs[[k]] <- spec
+  }
+  out$lead_specs <- new_specs
+  out$forecast_G <- lapply(seq_len(legacy$K_max), function(k) {
+    prev <- if (k == 1L) hist else new_specs[[k - 1L]]
+    Pprev <- if (k == 1L) P_hist else injections[[k - 1L]]
+    beta_identity(embed(legacy$forecast_G[[k]], injections[[k]], Pprev), new_specs[[k]], prev)
+  })
+  out$state_dim_by_lead$state_dim <- vapply(new_specs, function(s) s$state_dim, integer(1))
+  out$state_specification <- list(specification_id = settings$specification_id, direct = settings, history = hist, direct_shared_across_sources = TRUE, transfer_timing = "x_t_psi_previous", forecast_direct_retained = TRUE, gaussian_prior_scaling = "independent_of_observation_variance")
+  out$state_specification$forecast_state_names <- lapply(new_specs,function(spec)spec$state_names)
+  if (is.list(inputs$direct_regression)) out$state_specification$input_configuration <- inputs$direct_regression
+  out
 }

@@ -1,0 +1,882 @@
+{
+  "status": "passed_bounded_pre_fit_qualification",
+  "scope": "opt_in_direct_plus_transfer_across_nine_active_variants",
+  "implementation_commit": "7508c9c12024260acb3b4ec890d8b89122dd150d",
+  "real_data_fits": 0,
+  "reference_replacement": false,
+  "article_changed": false,
+  "article_head": "3ca87006fd8b31b4f98fa03fbd5794e46537c99d",
+  "unit_checks": {
+    "assertions": 1653,
+    "failed": 0,
+    "errors": 0,
+    "warnings": 0,
+    "skipped": 0,
+    "files": 20,
+    "cases": 114,
+    "source_files": 135,
+    "source_unchanged": true,
+    "results": [
+      {
+        "file": "tests/testthat/test_direct_covariate_state_spec.R",
+        "cases": 5,
+        "assertions": 28,
+        "failed": 0,
+        "errors": 0,
+        "warnings": 0,
+        "skipped": 0,
+        "elapsed_seconds": 1.5116965770721436
+      },
+      {
+        "file": "tests/testthat/test_direct_figure_projections.R",
+        "cases": 5,
+        "assertions": 33,
+        "failed": 0,
+        "errors": 0,
+        "warnings": 0,
+        "skipped": 0,
+        "elapsed_seconds": 0.3776273727416992
+      },
+      {
+        "file": "tests/testthat/test_direct_gaussian_extension.R",
+        "cases": 8,
+        "assertions": 257,
+        "failed": 0,
+        "errors": 0,
+        "warnings": 0,
+        "skipped": 0,
+        "elapsed_seconds": 4.92033576965332
+      },
+      {
+        "file": "tests/testthat/test_direct_regression_calibration.R",
+        "cases": 3,
+        "assertions": 98,
+        "failed": 0,
+        "errors": 0,
+        "warnings": 0,
+        "skipped": 0,
+        "elapsed_seconds": 0.5624985694885254
+      },
+      {
+        "file": "tests/testthat/test_direct_regression_outputs.R",
+        "cases": 2,
+        "assertions": 20,
+        "failed": 0,
+        "errors": 0,
+        "warnings": 0,
+        "skipped": 0,
+        "elapsed_seconds": 0.7742171287536621
+      },
+      {
+        "file": "tests/testthat/test_direct_state_post_readouts.R",
+        "cases": 5,
+        "assertions": 63,
+        "failed": 0,
+        "errors": 0,
+        "warnings": 0,
+        "skipped": 0,
+        "elapsed_seconds": 2.412231206893921
+      },
+      {
+        "file": "tests/testthat/test_direct_unified_orchestration.R",
+        "cases": 4,
+        "assertions": 29,
+        "failed": 0,
+        "errors": 0,
+        "warnings": 0,
+        "skipped": 0,
+        "elapsed_seconds": 0.6066179275512695
+      },
+      {
+        "file": "tests/testthat/test_univar_quantile_direct.R",
+        "cases": 10,
+        "assertions": 163,
+        "failed": 0,
+        "errors": 0,
+        "warnings": 0,
+        "skipped": 0,
+        "elapsed_seconds": 40.154911518096924
+      },
+      {
+        "file": "tests/R/test_calibration_input_contract.R",
+        "cases": 15,
+        "assertions": 173,
+        "failed": 0,
+        "errors": 0,
+        "warnings": 0,
+        "skipped": 0,
+        "elapsed_seconds": 2.589148759841919
+      },
+      {
+        "file": "tests/R/test_calibration_gaussian_inputs.R",
+        "cases": 6,
+        "assertions": 43,
+        "failed": 0,
+        "errors": 0,
+        "warnings": 0,
+        "skipped": 0,
+        "elapsed_seconds": 2.3328306674957275
+      },
+      {
+        "file": "tests/R/test_calibration_quantile_inputs.R",
+        "cases": 5,
+        "assertions": 188,
+        "failed": 0,
+        "errors": 0,
+        "warnings": 0,
+        "skipped": 0,
+        "elapsed_seconds": 4.065951824188232
+      },
+      {
+        "file": "tests/R/test_calibration_prior_controls.R",
+        "cases": 7,
+        "assertions": 99,
+        "failed": 0,
+        "errors": 0,
+        "warnings": 0,
+        "skipped": 0,
+        "elapsed_seconds": 1.3779082298278809
+      },
+      {
+        "file": "tests/testthat/test_calibration_driver_adapters.R",
+        "cases": 5,
+        "assertions": 77,
+        "failed": 0,
+        "errors": 0,
+        "warnings": 0,
+        "skipped": 0,
+        "elapsed_seconds": 1.8016293048858643
+      },
+      {
+        "file": "tests/testthat/test_calibration_compact_outputs.R",
+        "cases": 8,
+        "assertions": 68,
+        "failed": 0,
+        "errors": 0,
+        "warnings": 0,
+        "skipped": 0,
+        "elapsed_seconds": 3.291041612625122
+      },
+      {
+        "file": "tests/testthat/test_calibration_compact_plots.R",
+        "cases": 4,
+        "assertions": 51,
+        "failed": 0,
+        "errors": 0,
+        "warnings": 0,
+        "skipped": 0,
+        "elapsed_seconds": 2.0351603031158447
+      },
+      {
+        "file": "tests/testthat/test_ndlm_hist_forward_retention.R",
+        "cases": 4,
+        "assertions": 37,
+        "failed": 0,
+        "errors": 0,
+        "warnings": 0,
+        "skipped": 0,
+        "elapsed_seconds": 0.750075101852417
+      },
+      {
+        "file": "tests/testthat/test_model_audit_gaussian_core.R",
+        "cases": 8,
+        "assertions": 149,
+        "failed": 0,
+        "errors": 0,
+        "warnings": 0,
+        "skipped": 0,
+        "elapsed_seconds": 16.812021493911743
+      },
+      {
+        "file": "tests/testthat/test_ndlm_univar_wh_recursions.R",
+        "cases": 6,
+        "assertions": 40,
+        "failed": 0,
+        "errors": 0,
+        "warnings": 0,
+        "skipped": 0,
+        "elapsed_seconds": 16.510769367218018
+      },
+      {
+        "file": "tests/testthat/test_unified_stage_report_quantiles.R",
+        "cases": 1,
+        "assertions": 5,
+        "failed": 0,
+        "errors": 0,
+        "warnings": 0,
+        "skipped": 0,
+        "elapsed_seconds": 0.5954556465148926
+      },
+      {
+        "file": "tests/testthat/test_authoritative_selected_support_projection.R",
+        "cases": 3,
+        "assertions": 32,
+        "failed": 0,
+        "errors": 0,
+        "warnings": 0,
+        "skipped": 0,
+        "elapsed_seconds": 0.2371540069580078
+      }
+    ]
+  },
+  "python_checks": {
+    "passed": 6,
+    "failed": 0
+  },
+  "legacy_input_ast_checks": 5,
+  "native_checks": {
+    "frozen_independent_numerical_comparisons": 100,
+    "archived_bitwise_parity_comparisons_in_combined_suite": 128,
+    "baseline_commit": "d691d64",
+    "scope": "fixed_latent_state_updates_and_old_path_parity"
+  },
+  "actual_univariate_cases": {
+    "count": 6,
+    "rows": 48,
+    "horizons": [
+      12,
+      8
+    ],
+    "sweeps": 4,
+    "draws": 64,
+    "convergence_claim": false,
+    "maximum_residual_moment_error": 3.219646771412954e-15,
+    "later_explicit_design_amendment": "one actual replay; all fourteen saved objects equal; original six receipts preserved"
+  },
+  "actual_multivariate_cases": {
+    "count": 6,
+    "rows": 24,
+    "horizons": [
+      12,
+      8
+    ],
+    "sweeps": 4,
+    "draws": 64,
+    "convergence_claim": false,
+    "later_sampling_amendment": "same random variates replayed through corrected final-segment layout, with source reverse-patch proof; no refits"
+  },
+  "prior_source_expression_diagnostics": {
+    "baseline_commit": "d691d64",
+    "unchanged_statuses": true,
+    "statuses": {
+      "MT0_FORECAST_GIG_INDEX": "pass",
+      "U_OBJECTIVE_FACTOR_TUPLE": "pass",
+      "U_CONVERGENCE_SCALAR": "pass",
+      "U_CONVERGENCE_VECTOR_EXTENSION": "not_applicable",
+      "MT0_OBJECTIVE_COUNTS": "pass",
+      "MT0_OBJECTIVE_ASSEMBLY": "pass",
+      "MT0_OBJECTIVE_LAST_SOURCE": "pass",
+      "MT1_OBJECTIVE_COUNTS": "pass",
+      "MT1_OBJECTIVE_ASSEMBLY": "pass",
+      "MT1_OBJECTIVE_LAST_SOURCE": "pass",
+      "U_SIGMA_VARIANCE_ARGUMENT": "fail",
+      "U_NATIVE_SEED_SETTERS": "pass",
+      "MT0_SIGMA_VARIANCE_ARGUMENT": "fail",
+      "MT0_NATIVE_SEED_SETTERS": "pass",
+      "MT1_SIGMA_VARIANCE_ARGUMENT": "fail",
+      "MT1_NATIVE_SEED_SETTERS": "pass",
+      "U_EFFECTIVE_GAMSIG_KEYS": "unsupported_controls"
+    },
+    "new_source_contract_failures": 0,
+    "interpretation": "Three historical variance-dispatch witnesses and one unsupported-control register remain identical to baseline; these are not extension regression-test passes."
+  },
+  "limits": [
+    "bounded_checks_do_not_establish_convergence_or_posterior_accuracy",
+    "structured_factor_real_data_guard_preserved",
+    "weather_source_qualification_and_numerical_calibration_pending",
+    "full_history_pilots_and_reference_replacement_require_approval",
+    "older_optional_positional_component_debugplots_decline_new_state_order_named_summaries_available"
+  ],
+  "source_records": {
+    "abcp.cpp": {
+      "path": "abcp.cpp",
+      "sha256": "0cc1f70686b9fc46f9d11d14bb803c7ff8eedd4b644e2dfa0fd1129900d40247"
+    },
+    "DISC_kalman_synth_NDLM.cpp": {
+      "path": "DISC_kalman_synth_NDLM.cpp",
+      "sha256": "b946dbc7acfc17bcb6a0f73a82baf60c1ec77659dd539f38ce41f9c2b937e1cc"
+    },
+    "DISC_kalman_synth_transfer_forecast.cpp": {
+      "path": "DISC_kalman_synth_transfer_forecast.cpp",
+      "sha256": "83107ecd2fc2ecd2ce1ffc4f55a1a6323dca4c53a67d76ad206e6ae3508a86af"
+    },
+    "DISC_kalman_synth.cpp": {
+      "path": "DISC_kalman_synth.cpp",
+      "sha256": "70f78b7dacc7e326ff0e97a605568e918ba98a8e21b9547694dbd6b4afef237e"
+    },
+    "DISC_Optimal_Synth_Ranges_W_transfer_forecast.r": {
+      "path": "DISC_Optimal_Synth_Ranges_W_transfer_forecast.r",
+      "sha256": "63af4c959140fdbe9cfd4acd0d17688f2853e9fa2e2fc6a623fef625f027a983"
+    },
+    "DISC_Optimal_Synth_Ranges_W.r": {
+      "path": "DISC_Optimal_Synth_Ranges_W.r",
+      "sha256": "3942c53e355689245f21c04aa575c55ffe1390efcd500a7bb711246ca52cc13c"
+    },
+    "gig_test.cpp": {
+      "path": "gig_test.cpp",
+      "sha256": "daa32a21fc47c727b81bf619fb47d2c8f79fd891e0c4702a1a5c916a768b7ab8"
+    },
+    "kalman_fullsynth.cpp": {
+      "path": "kalman_fullsynth.cpp",
+      "sha256": "a8095b9ffba3e43e9c9e34b07bebc201a060b71578976b4efecd4f6956be9d2f"
+    },
+    "kalman_NDLM.cpp": {
+      "path": "kalman_NDLM.cpp",
+      "sha256": "cf9a0e4090db800e6c6ef8537a40c6ddda4e060950d334271b6b9c94a9e607c7"
+    },
+    "kalman_sub.cpp": {
+      "path": "kalman_sub.cpp",
+      "sha256": "ec4a45d5d592446051c07a9a45bd11b8908f011bcef21a9a2f10bcb4e9b7b3b4"
+    },
+    "kalman_synth_NDLM.cpp": {
+      "path": "kalman_synth_NDLM.cpp",
+      "sha256": "7b28a69e2504da279906085abf19ead01bdc039191dae9060750f65862beb4e9"
+    },
+    "kalman_synth.cpp": {
+      "path": "kalman_synth.cpp",
+      "sha256": "80af0168c6b1e8db42f498e736aa2029074e452c72b4818eddb289c33cf2f0ca"
+    },
+    "kalman.cpp": {
+      "path": "kalman.cpp",
+      "sha256": "21f4e9f063b37a22904a0bde0f464fe482c0a378a2d4206ee7f63973571a56a0"
+    },
+    "OptimalModelSLexAL.r": {
+      "path": "OptimalModelSLexAL.r",
+      "sha256": "4c61e46fbbf6bac35f80d2bd97734b02f7cad9276cee88636a82c4e80b577738"
+    },
+    "R/calibration/compact_outputs.R": {
+      "path": "R/calibration/compact_outputs.R",
+      "sha256": "6151a5559b308367e8e274c490d97b1536bd0320a1a494f3a5faec105a4298aa"
+    },
+    "R/calibration/compact_plots.R": {
+      "path": "R/calibration/compact_plots.R",
+      "sha256": "b8180cb4bf5abf12c63b79cad9c67dc88eeac779c8ddd5c18902b62f30641522"
+    },
+    "R/calibration/direct_regression.R": {
+      "path": "R/calibration/direct_regression.R",
+      "sha256": "d178e74b22605329ee7d085af0b61f32c318deff125efec5bc037c16c5854190"
+    },
+    "R/calibration/driver_adapters.R": {
+      "path": "R/calibration/driver_adapters.R",
+      "sha256": "f66dabcd85c02fa036cea5bc4220b464a828591f10d79173e948f4626eb362d4"
+    },
+    "R/calibration/finalize_forecast.R": {
+      "path": "R/calibration/finalize_forecast.R",
+      "sha256": "3f8e4d35415c3b062eca1b1cd1d05dd1795078d4ae4f1df6e0e40fa3f1e5b061"
+    },
+    "R/calibration/gaussian_inputs.R": {
+      "path": "R/calibration/gaussian_inputs.R",
+      "sha256": "93d2a4cf2b992cb6660adf5a56ab796fd6936f84c981a2c8ec3361d7ba726a74"
+    },
+    "R/calibration/input_contract.R": {
+      "path": "R/calibration/input_contract.R",
+      "sha256": "755f8d5bc00da1e798b1988be4250cfc2c92b852c381587eb0205269e777fa71"
+    },
+    "R/calibration/prior_controls.R": {
+      "path": "R/calibration/prior_controls.R",
+      "sha256": "fc4308a026f90b3ebea18b872f29de8a3f130c1ac45899a8012ffedd1b1fc9c0"
+    },
+    "R/calibration/quantile_inputs.R": {
+      "path": "R/calibration/quantile_inputs.R",
+      "sha256": "f979268ac629a4a959e5aa64a1d3bb68e71fb5b92b2a9e35a0c24644597199dc"
+    },
+    "R/calibration/selection.R": {
+      "path": "R/calibration/selection.R",
+      "sha256": "648b20da7f1142d2bcd51d3c6aefe7166522ed6a0749594e20b17ed8402b51d5"
+    },
+    "R/disc_w/_init.R": {
+      "path": "R/disc_w/_init.R",
+      "sha256": "7daf22e68d222b783dbe5fe6d98df13b2a57a4749e50843f0d43f539c3e88a13"
+    },
+    "R/disc_w/00_debug.R": {
+      "path": "R/disc_w/00_debug.R",
+      "sha256": "13f40e9f53e0762cc4c57c84c7f74a3d7dc4690fb444c000a58ff378f235e9b1"
+    },
+    "R/disc_w/01_paths_inputs.R": {
+      "path": "R/disc_w/01_paths_inputs.R",
+      "sha256": "e32ff666e5324551b4fb40c480b340df7b45fe8c177b9206ac8e5f559df57c3d"
+    },
+    "R/disc_w/02_io_loaders.R": {
+      "path": "R/disc_w/02_io_loaders.R",
+      "sha256": "46b9addec85769e274eced753a76cd99b5f097d42d0a8be22ce3da79429e6032"
+    },
+    "R/disc_w/03_covariates_standardize.R": {
+      "path": "R/disc_w/03_covariates_standardize.R",
+      "sha256": "3921887a783a99614401518e27f512914d8dff472557185800d7d679b2276fe2"
+    },
+    "R/disc_w/04_ensemble_bookkeeping.R": {
+      "path": "R/disc_w/04_ensemble_bookkeeping.R",
+      "sha256": "61e9758d3ea4d93890752ff218a713314c3a692c343658f1ccebcd6fba1aa58a"
+    },
+    "R/disc_w/05_save_state.R": {
+      "path": "R/disc_w/05_save_state.R",
+      "sha256": "497b06ddaee0a22f107fa873b36340bf40c87abb7608036a65303ee49e0a135a"
+    },
+    "R/disc_w/06_ensemble_spec.R": {
+      "path": "R/disc_w/06_ensemble_spec.R",
+      "sha256": "df3972009a666e56c93efc38e1c440782eaa4aad831aaacb4bf6053127dfc14b"
+    },
+    "R/disc_w/07_sampling_contracts.R": {
+      "path": "R/disc_w/07_sampling_contracts.R",
+      "sha256": "c12d5c50b2a9a00f054275585fb0babceaeaed8cf1dbe7d1e28c92162744b544"
+    },
+    "R/disc_w/08_gamsig_schedule.R": {
+      "path": "R/disc_w/08_gamsig_schedule.R",
+      "sha256": "3d3c8e78dae54f513903dcd926cddcb9e75ab4231ef4ee9d280e12c8cb74d563"
+    },
+    "R/disc_w/09_fit_guards.R": {
+      "path": "R/disc_w/09_fit_guards.R",
+      "sha256": "1b5d9ccab2c546f6e46e330f5f41106486bee5f86f3ad130bab497f0258df118"
+    },
+    "R/disc_w/09_state_blend.R": {
+      "path": "R/disc_w/09_state_blend.R",
+      "sha256": "b56e8323e27c57fd2b4978b82593d8bc7120773b295aa7c105a425207e08ecb2"
+    },
+    "R/disc_w/10_gamsig_laplace.R": {
+      "path": "R/disc_w/10_gamsig_laplace.R",
+      "sha256": "0427c00a9469c52f979f57f7036d2b07b1e406a4c31559766b4d05e14b0f5500"
+    },
+    "R/disc_w/11_latent_pseudodata_audit_helpers.R": {
+      "path": "R/disc_w/11_latent_pseudodata_audit_helpers.R",
+      "sha256": "36a852ea0ebafe3518399c212baa5565a7fd0ec168eb0482f24955a37002aec9"
+    },
+    "R/environmetrics_utils.R": {
+      "path": "R/environmetrics_utils.R",
+      "sha256": "db69412fc7fbd939aa867e5f939786531ec2b4bfc5303fc50169fb1a44b8e546"
+    },
+    "R/environmetrics/00_constants.R": {
+      "path": "R/environmetrics/00_constants.R",
+      "sha256": "2fcdb1a9f363ac78fea761457b07c2b104aa74ab3a0e981175f552eac479f8ac"
+    },
+    "R/environmetrics/00_paths.R": {
+      "path": "R/environmetrics/00_paths.R",
+      "sha256": "2d0f6b17b03c08d26231ed4a36c5974031302bc5939d4a40ab9a630d0a8c6087"
+    },
+    "R/environmetrics/00_setup.R": {
+      "path": "R/environmetrics/00_setup.R",
+      "sha256": "05d9da9b1d7e460f6dc60a82d99e4a3fcb97db034612df8a61604d34b753b0a4"
+    },
+    "R/environmetrics/01_config.R": {
+      "path": "R/environmetrics/01_config.R",
+      "sha256": "9aad6aa731df3fea041653786fbfe477ed740e517d3b68a6032bc7fb6240e3dc"
+    },
+    "R/environmetrics/02_helpers_core.R": {
+      "path": "R/environmetrics/02_helpers_core.R",
+      "sha256": "0a157d687ac4855c514d4800ed8f3b4521506f2f4d179b58c16d3141609f9215"
+    },
+    "R/environmetrics/10_data_inputs.R": {
+      "path": "R/environmetrics/10_data_inputs.R",
+      "sha256": "31f79e7a7a42f7632f34d878b29396b33e44b23f4b32eae1ec54ddd9cb2c03d6"
+    },
+    "R/environmetrics/20_model_setup.R": {
+      "path": "R/environmetrics/20_model_setup.R",
+      "sha256": "b4cc7af735e3111906f17b43903611d6bec6cc252b63e6469944b9aeb8e86d70"
+    },
+    "R/environmetrics/30_ndlm_only_init.R": {
+      "path": "R/environmetrics/30_ndlm_only_init.R",
+      "sha256": "cca78c75d843ba2d6f13fe0f008852252a27e1c3ab5db176c90d26fe0f2b443d"
+    },
+    "R/environmetrics/30_univariate_and_misc.R": {
+      "path": "R/environmetrics/30_univariate_and_misc.R",
+      "sha256": "51f1c5695d9236e7ca25511334ba438616b46bbba325ce3998a2e14527dbdc11"
+    },
+    "R/environmetrics/40_figures_multivar_only.R": {
+      "path": "R/environmetrics/40_figures_multivar_only.R",
+      "sha256": "5cac931760d20c1261403530fc971a257c7c37462565b01aeea954e095839515"
+    },
+    "R/environmetrics/40_figures_ndlm_only.R": {
+      "path": "R/environmetrics/40_figures_ndlm_only.R",
+      "sha256": "ee18d51f674c330d00162a12b234a5b1ad53a5be93e6b80b2b2fc4a4b654566a"
+    },
+    "R/environmetrics/40_figures_setup_support.R": {
+      "path": "R/environmetrics/40_figures_setup_support.R",
+      "sha256": "cb26053734f18effe335cb3e87643412f987de8f01a964b795b9142c00131b81"
+    },
+    "R/environmetrics/40_figures_smoke_fast.R": {
+      "path": "R/environmetrics/40_figures_smoke_fast.R",
+      "sha256": "b1cd7e2c84cd285019371bec76a70d5045d95aa2dcb517395d19a998633a1b03"
+    },
+    "R/environmetrics/40_figures_univar_only.R": {
+      "path": "R/environmetrics/40_figures_univar_only.R",
+      "sha256": "a7a130123b0a6870bf66e46425d57083e9ba8a087f1798ad0c130bb6cbe2df81"
+    },
+    "R/environmetrics/40_figures.R": {
+      "path": "R/environmetrics/40_figures.R",
+      "sha256": "31e24ddcbcbbfaae44dc12cc00b7ff5cfa2d92e6a692e3428f1fc0838881cfdb"
+    },
+    "R/environmetrics/no_refit_review_helpers.R": {
+      "path": "R/environmetrics/no_refit_review_helpers.R",
+      "sha256": "cea8250b537127692a05f9d79cb992e486396bc44e5aafc40581f4952441a900"
+    },
+    "R/environmetrics/qdesn_validation_math.R": {
+      "path": "R/environmetrics/qdesn_validation_math.R",
+      "sha256": "3fad602af1a6a390796ac4b8a3b6f3f0a1b98ed722481ea20484882566732491"
+    },
+    "R/environmetrics/utils_data.R": {
+      "path": "R/environmetrics/utils_data.R",
+      "sha256": "37a6ca8895ba01046d3bce14dfe3bbaba237ba74e145a01375622de47c7140e5"
+    },
+    "R/environmetrics/utils_plot.R": {
+      "path": "R/environmetrics/utils_plot.R",
+      "sha256": "a440e66fa21060ed13e8f3ba209d166998b0246b0954fcf61665f5d255fbd257"
+    },
+    "R/model_audit/all_model_gaussian_benchmark.R": {
+      "path": "R/model_audit/all_model_gaussian_benchmark.R",
+      "sha256": "3c4b70ffb8e056c07836fb25d975b7f0df9b9bcf4b8cd7aed73c0db9bc013c50"
+    },
+    "R/model_audit/all_model_optimization_guards.R": {
+      "path": "R/model_audit/all_model_optimization_guards.R",
+      "sha256": "97014ad9a5339a5664ddd9ac73a12cefe4d244dd7c8f460735e8ed0dc5e66067"
+    },
+    "R/model_audit/approximation.R": {
+      "path": "R/model_audit/approximation.R",
+      "sha256": "58bde32616d7755b98914a01d65877a03176583e291546df2875966121664f60"
+    },
+    "R/model_audit/gaussian_reference.R": {
+      "path": "R/model_audit/gaussian_reference.R",
+      "sha256": "3e9829054c033f623b902a58d2cbbf7356ca56f38979bcc9cec9de53977b4737"
+    },
+    "R/model_audit/quantile_driver_hooks.R": {
+      "path": "R/model_audit/quantile_driver_hooks.R",
+      "sha256": "c7f9be181ee294ba91ec201b50fafe95967ace738ef2a18ec6447e6013b6d1d4"
+    },
+    "R/model_audit/quantile_factor_engine.R": {
+      "path": "R/model_audit/quantile_factor_engine.R",
+      "sha256": "14479d559e3f039d3528e1b9378624a61772de926de712dd1156ceae51005fbd"
+    },
+    "R/model_audit/quantile_factor_initialization.R": {
+      "path": "R/model_audit/quantile_factor_initialization.R",
+      "sha256": "e6358ab66ed8cfdac85a845dbc31f48eeba2114268a194b3f064febe6f249c3c"
+    },
+    "R/model_audit/quantile_math_v3.R": {
+      "path": "R/model_audit/quantile_math_v3.R",
+      "sha256": "6364ce522eb0c3d081c786313dbf919e541a9714f34a07fb56b0fcd0263385b6"
+    },
+    "R/model_audit/quantile_native_v3.R": {
+      "path": "R/model_audit/quantile_native_v3.R",
+      "sha256": "e956b4333139e9c4d8297ed82d547f79924fa9c532a9afeaecdc08bd115bf9b8"
+    },
+    "R/model_audit/quantile_optimization_components.R": {
+      "path": "R/model_audit/quantile_optimization_components.R",
+      "sha256": "8e9f9bd87c9d9b2e231e9da829de097d8a012e66b6157785a7a423732cb524df"
+    },
+    "R/model_audit/quantile_reference.R": {
+      "path": "R/model_audit/quantile_reference.R",
+      "sha256": "06d1e4d94897d59d21b11a3324434cce41c092dcec919c542e25e42ade48231c"
+    },
+    "R/model_audit/quantile_source_contracts.R": {
+      "path": "R/model_audit/quantile_source_contracts.R",
+      "sha256": "e283a21dc3cd198c5c779bc06f437ff4c9d39da83ceb294bbac728232dc89516"
+    },
+    "R/model_audit/quantile_stable_moments.R": {
+      "path": "R/model_audit/quantile_stable_moments.R",
+      "sha256": "d45f7eadb6cc87478234cda9d2872a3a959c9ea541aa295f69e9f7081c698838"
+    },
+    "R/model_audit/quantile_structured_candidate.R": {
+      "path": "R/model_audit/quantile_structured_candidate.R",
+      "sha256": "d88651be7521ca1a490c0a38699c0ecb3bfad1df7cae3474607549441aae98d5"
+    },
+    "R/model_audit/study.R": {
+      "path": "R/model_audit/study.R",
+      "sha256": "ea56e6b817b0bfc2c173813a9344597e838d05e792cb8127698e6357754aba0b"
+    },
+    "R/unified/config.R": {
+      "path": "R/unified/config.R",
+      "sha256": "f7ca4b79c883481e64987ef909b41d5759f6e6e9c1c89d5cd183f3c99bec5941"
+    },
+    "R/unified/contract_checks.R": {
+      "path": "R/unified/contract_checks.R",
+      "sha256": "7508a9ac5f309af7bc9fc3bf6d6ae31928fb2571331e9b9bf5ff459b6213d79b"
+    },
+    "R/unified/covariate_feature_engineering.R": {
+      "path": "R/unified/covariate_feature_engineering.R",
+      "sha256": "6e33b9a73af5d76d2fe22579ba5a42782322c87ed8068fdba8d1a60a72bb1a65"
+    },
+    "R/unified/covariate_state_spec.R": {
+      "path": "R/unified/covariate_state_spec.R",
+      "sha256": "55db7cb0a211f0a33e2af255356cbf3bbe9ffb48aaafd8cf9d46ab8209450820"
+    },
+    "R/unified/determinism.R": {
+      "path": "R/unified/determinism.R",
+      "sha256": "d233be894e7ac698fb316c2dc89b3fa882cedc1a906b5118cc15533487be1c61"
+    },
+    "R/unified/deterministic_climate_blend.R": {
+      "path": "R/unified/deterministic_climate_blend.R",
+      "sha256": "bdb34f61544cb45a66b0997dba8e8dee70166309b94eafa1089af282375e2699"
+    },
+    "R/unified/deterministic_climate_covariates.R": {
+      "path": "R/unified/deterministic_climate_covariates.R",
+      "sha256": "5e8c612217134f5f10c4f31a895922f262c041fc0640e032d1facea1190700bc"
+    },
+    "R/unified/diagnostics.R": {
+      "path": "R/unified/diagnostics.R",
+      "sha256": "8e3d62a60e9a9108a1fa98e6cbfca7114246bc5b4d39de8be074a29a412350eb"
+    },
+    "R/unified/direct_regression_config.R": {
+      "path": "R/unified/direct_regression_config.R",
+      "sha256": "568052fc38d37d2ea012e07e4b482daefbbd0e652fdd33bfe240241fe82aac05"
+    },
+    "R/unified/families/exdqlm_multivar_direct.R": {
+      "path": "R/unified/families/exdqlm_multivar_direct.R",
+      "sha256": "caffad78acff93a73e91728b25e2dcaaf63cd2ec53844b53541d568986d471d9"
+    },
+    "R/unified/families/exdqlm_multivar_structure.R": {
+      "path": "R/unified/families/exdqlm_multivar_structure.R",
+      "sha256": "0af8749309129b0a52ab4b49cfd83889d87d70cc68d3105ca09cab54ec45e2f4"
+    },
+    "R/unified/families/exdqlm_univar/00_constants.R": {
+      "path": "R/unified/families/exdqlm_univar/00_constants.R",
+      "sha256": "fe0b9f2473296903fdd1b2695d0fc1628de9fd998c29f97cd5160a984b96a4fa"
+    },
+    "R/unified/families/exdqlm_univar/01_inputs.R": {
+      "path": "R/unified/families/exdqlm_univar/01_inputs.R",
+      "sha256": "a48530f3871725b242c9d0b231a03c210cf94e9f45b464eee8cd00b02c2881ed"
+    },
+    "R/unified/families/exdqlm_univar/02_model_spec.R": {
+      "path": "R/unified/families/exdqlm_univar/02_model_spec.R",
+      "sha256": "c9f5d73ca722e11b23487892ca51a15f88c6e3d46b86f14f4c8d26e05c09a6a9"
+    },
+    "R/unified/families/exdqlm_univar/03_updates_vb_or_fitloop.R": {
+      "path": "R/unified/families/exdqlm_univar/03_updates_vb_or_fitloop.R",
+      "sha256": "4dc0e7bace81eae5f78fb301822a7afaa69d7fb9ac35894687c6a234504639e8"
+    },
+    "R/unified/families/exdqlm_univar/04_elbo_optional.R": {
+      "path": "R/unified/families/exdqlm_univar/04_elbo_optional.R",
+      "sha256": "21ab654197524d78bc0c065e1ba23433619ee9546b065fb3ee2d1ec317fab940"
+    },
+    "R/unified/families/exdqlm_univar/05_save_state.R": {
+      "path": "R/unified/families/exdqlm_univar/05_save_state.R",
+      "sha256": "5b391ac2c33e240257e200d97449a9a26648f1d3b0c00b138dc7e3f7209715c8"
+    },
+    "R/unified/families/exdqlm_univar/zz_run.R": {
+      "path": "R/unified/families/exdqlm_univar/zz_run.R",
+      "sha256": "805aac5c6e93fff9de0ad7db394d095b82e20e945490e4d9b56d965c2ff58638"
+    },
+    "R/unified/families/ndlm_main/00_constants.R": {
+      "path": "R/unified/families/ndlm_main/00_constants.R",
+      "sha256": "050aa86f0e885bb644eea0714ae4fcfad916686904145fddbd47ef5a3b53a4b1"
+    },
+    "R/unified/families/ndlm_main/01_inputs.R": {
+      "path": "R/unified/families/ndlm_main/01_inputs.R",
+      "sha256": "ff95711ba59c54da922363d459dae60b2053c635841b9b6de6725cb86f622b69"
+    },
+    "R/unified/families/ndlm_main/02_model_spec.R": {
+      "path": "R/unified/families/ndlm_main/02_model_spec.R",
+      "sha256": "a3d5b1bd9ca3ed34e62b1021eb8f6225662e17841abe33df0ec4106b832ef71e"
+    },
+    "R/unified/families/ndlm_main/03_vb_updates.R": {
+      "path": "R/unified/families/ndlm_main/03_vb_updates.R",
+      "sha256": "b8f0a3892ede33b37ae928f0b917e92701cb25476603c685e575ddfadce346b4"
+    },
+    "R/unified/families/ndlm_main/04_elbo.R": {
+      "path": "R/unified/families/ndlm_main/04_elbo.R",
+      "sha256": "f6f468ef7e1fb5cf90abd32d3c70aa3f4bda360b6ddd0554098a9920dec87284"
+    },
+    "R/unified/families/ndlm_main/05_fitloop.R": {
+      "path": "R/unified/families/ndlm_main/05_fitloop.R",
+      "sha256": "2c18f195a129dae87dc983bf378415941f16858911e0e906600c8951144ce0bc"
+    },
+    "R/unified/families/ndlm_main/06_save_state.R": {
+      "path": "R/unified/families/ndlm_main/06_save_state.R",
+      "sha256": "707e8a3d1080ad440378af7b4bb6f7c9ee5bcdbd1fb6cd00ba2398f0b4bd510f"
+    },
+    "R/unified/families/ndlm_main/07_state_registry.R": {
+      "path": "R/unified/families/ndlm_main/07_state_registry.R",
+      "sha256": "eeaa1d82f476d370dc99a7c87812ca062242a28fa1447a2982493a9a43aebe01"
+    },
+    "R/unified/families/ndlm_main/08_vb_cavi_exact.R": {
+      "path": "R/unified/families/ndlm_main/08_vb_cavi_exact.R",
+      "sha256": "2833b1f86c3ed14207c731c12c85e71cae1f3c04b4944319a23222de67a3079c"
+    },
+    "R/unified/families/ndlm_main/ndlm_kalman_backend.cpp": {
+      "path": "R/unified/families/ndlm_main/ndlm_kalman_backend.cpp",
+      "sha256": "a6b44306181a825bf177f8ee510038d6a8eaa9dc6ac829d0a378b7d69dc14b01"
+    },
+    "R/unified/families/ndlm_main/zz_run.R": {
+      "path": "R/unified/families/ndlm_main/zz_run.R",
+      "sha256": "47f04056cccdf3e937d201d95754cfb43c58917841d019bb18d9d5a4ca478cb3"
+    },
+    "R/unified/families/ndlm_univar/00_constants.R": {
+      "path": "R/unified/families/ndlm_univar/00_constants.R",
+      "sha256": "73cebfac7109f2f0f1f73124a83f4b88234832bae04b4795c4328d4063161150"
+    },
+    "R/unified/families/ndlm_univar/01_inputs.R": {
+      "path": "R/unified/families/ndlm_univar/01_inputs.R",
+      "sha256": "4dfc777f61c4df14bd5b779224725dae8de566dc16522d9f0e4522a5da7c8113"
+    },
+    "R/unified/families/ndlm_univar/02_model_spec.R": {
+      "path": "R/unified/families/ndlm_univar/02_model_spec.R",
+      "sha256": "8f6ec7f8028d0e000c0987040b4e43754febd0a6a16a6fb7e15b58f44b5f6fc9"
+    },
+    "R/unified/families/ndlm_univar/03_filter_forecast_fit.R": {
+      "path": "R/unified/families/ndlm_univar/03_filter_forecast_fit.R",
+      "sha256": "bba632340c6945bbf2bb0853954f87079e3ab3b026a249dbb37c49b0e7473f5d"
+    },
+    "R/unified/families/ndlm_univar/04_save_state.R": {
+      "path": "R/unified/families/ndlm_univar/04_save_state.R",
+      "sha256": "9de38ad9e32c34e383b5fbf3a6bc8bc03456ddb48c44528c06d568266ff226db"
+    },
+    "R/unified/families/ndlm_univar/05_fitloop.R": {
+      "path": "R/unified/families/ndlm_univar/05_fitloop.R",
+      "sha256": "80a488fc0ff39421a912c7af091bf5cf4897b76075039f88b935b954c9f0a1be"
+    },
+    "R/unified/families/ndlm_univar/ndlm_univar_kalman_backend.cpp": {
+      "path": "R/unified/families/ndlm_univar/ndlm_univar_kalman_backend.cpp",
+      "sha256": "184ad6d552a70353ad0fb69079bd6f2fff5f9c50b79c064033e2c62c537b0cee"
+    },
+    "R/unified/families/ndlm_univar/zz_run.R": {
+      "path": "R/unified/families/ndlm_univar/zz_run.R",
+      "sha256": "5a2c3c019e5d467bf6297093e808ac52f06949aa45de518e296db1d9a03d3ec2"
+    },
+    "R/unified/families/shared_input_helpers.R": {
+      "path": "R/unified/families/shared_input_helpers.R",
+      "sha256": "3488008d28f689dd9e07fc69c53d757b59ccad6ef2109fc07d73dad36332a086"
+    },
+    "R/unified/inputs_shared_validate.R": {
+      "path": "R/unified/inputs_shared_validate.R",
+      "sha256": "8a1481968718d3a0044d0fb874a8b62a2f8ca1d81f6685cf715e0a5ecb838408"
+    },
+    "R/unified/manifest.R": {
+      "path": "R/unified/manifest.R",
+      "sha256": "7813af852d92e0da513334773ecc082f17be379511663df77feab286ab05e6a1"
+    },
+    "R/unified/ndlm_post_diagnostics.R": {
+      "path": "R/unified/ndlm_post_diagnostics.R",
+      "sha256": "b4d128809fbbe4427a607707a8d494993867d58cc9c1fdc8044a2965d42b260a"
+    },
+    "R/unified/post_artifact_contract.R": {
+      "path": "R/unified/post_artifact_contract.R",
+      "sha256": "068e66db9f820bf00eed0839c90b4255012fd00a5a379013cd90724df4ff4df4"
+    },
+    "R/unified/post_module_plan.R": {
+      "path": "R/unified/post_module_plan.R",
+      "sha256": "d328b07667f1c05740fe0d91260e5693d1bf62292e1b5388eaa8fbfe8c5a3623"
+    },
+    "R/unified/post_publication_figures.R": {
+      "path": "R/unified/post_publication_figures.R",
+      "sha256": "e6c45ef094aabe8cb4cdd996a2ce849b968da5a25b588d5a97c9c5820ae1e155"
+    },
+    "R/unified/preflight.R": {
+      "path": "R/unified/preflight.R",
+      "sha256": "7f939fbf1d601ebcf1a2132d713cf38c35ba3970099977acd59281aaa9c0e367"
+    },
+    "R/unified/stages/stage_data_prep_shared.R": {
+      "path": "R/unified/stages/stage_data_prep_shared.R",
+      "sha256": "0d8067e8a543d062349547f97ac8e38f151afd59ef20e7761f7d37778d56363a"
+    },
+    "R/unified/stages/stage_fit.R": {
+      "path": "R/unified/stages/stage_fit.R",
+      "sha256": "f6f04d8453d8e3f684315d53f71bc61c1c68081da8056857f59eccc24f8d6bed"
+    },
+    "R/unified/stages/stage_forecats.R": {
+      "path": "R/unified/stages/stage_forecats.R",
+      "sha256": "c8be131f8494d8dd1da86e4ae6816f52d7846d77df5a04c47f740de16be02b72"
+    },
+    "R/unified/stages/stage_post.R": {
+      "path": "R/unified/stages/stage_post.R",
+      "sha256": "f776b18f18b2c3767209c01d13bf95917c4e5daf31d57f6954694efb25759194"
+    },
+    "R/unified/stages/stage_report.R": {
+      "path": "R/unified/stages/stage_report.R",
+      "sha256": "b366e1833a7f50d74080b6dc89b17bf5428f8b85534b1eb82aa46e039b8315d4"
+    },
+    "R/unified/stages/stage_validate.R": {
+      "path": "R/unified/stages/stage_validate.R",
+      "sha256": "32e1145ed337772e298cff5b4680f2a3eacdb987789474c464aaeae293f0e290"
+    },
+    "R/unified/univar_legacy_scale_contract.R": {
+      "path": "R/unified/univar_legacy_scale_contract.R",
+      "sha256": "05aafacd8fe06cb167c1199855bda208310eb3b8fdd8daf2aa2c7e530e59e390"
+    },
+    "R/unified/univar_quantile_direct.R": {
+      "path": "R/unified/univar_quantile_direct.R",
+      "sha256": "d66979a4c1c0441d241d4237a9474cd23c068f8d254c77d45e7bab878e2cf995"
+    },
+    "R/unified/utils_artifact_locator.R": {
+      "path": "R/unified/utils_artifact_locator.R",
+      "sha256": "ab8deaa603ecd8d040b1f82b0a359ec413a4d95f3e940963e57964f9b68114b4"
+    },
+    "R/unified/utils_env_capture.R": {
+      "path": "R/unified/utils_env_capture.R",
+      "sha256": "8a3af77531ab7e31b1254730138836d103be55ff3f8e96d2f86ab9e6be95aa4a"
+    },
+    "R/unified/utils_hash.R": {
+      "path": "R/unified/utils_hash.R",
+      "sha256": "cf638252ab64708e556d7e43af262b8dc0144f9b3628c334ba8f8c39f53b1d85"
+    },
+    "R/unified/utils_scale.R": {
+      "path": "R/unified/utils_scale.R",
+      "sha256": "2f1590eee3b4686a4da6cadb0356f9a313ae02186e69ed371b17b38375d59574"
+    },
+    "R/unified/utils_write_audit.R": {
+      "path": "R/unified/utils_write_audit.R",
+      "sha256": "a29c3d970a6d33243b75d731fd9519ac7d97c87bf1c64b7528e6c4ca2a1a0ad6"
+    },
+    "sampling_exal_legacy.cpp": {
+      "path": "sampling_exal_legacy.cpp",
+      "sha256": "ca7cc7e0775b18e710e00b9300bbd7c05c0babd9919acff8703668e296d717f5"
+    },
+    "sampling_exal.cpp": {
+      "path": "sampling_exal.cpp",
+      "sha256": "f1074d6993df956f03af4b8623a4b404ec2bef70f8196ff296d020f0c2e2405a"
+    },
+    "sampling_truncnorm.cpp": {
+      "path": "sampling_truncnorm.cpp",
+      "sha256": "f02c6066d49c5a6d4db67af6d48a7f19a9d3bdc5e4a700ec3f8cb84fca9813ca"
+    },
+    "test_eigen.cpp": {
+      "path": "test_eigen.cpp",
+      "sha256": "8eaf7f7ef32de8dd2d4ba766d89babf8479b30ab2d1bbca75ac3983dc43a85b6"
+    }
+  },
+  "receipt_references": [
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/direct_regression_extension_20261207_r01/frozen_checks/checks.json",
+      "sha256": "1915ba57a8fd540b09f3a1826459e0a74f49ba69877a932dc5379f379edf47c3"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/direct_regression_extension_20261207_r01/frozen_sampling_checks.log",
+      "sha256": "51c8e98400aa4dd5b465334883cf51eda9ac15ed630a6720fa59a13f35e7c36c"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/direct_regression_extension_20261207_r01/frozen_native_checks.log",
+      "sha256": "f5769cc8a890a10b68ce017a213ab20e92a4ab1b2198ef7cc82b755871ce44b5"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/direct_regression_extension_20261207_r01/frozen_python_checks.log",
+      "sha256": "50542f437aa406e039f9cd7ab45acf6c877633144427e8d256deb6f46d231d2f"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/direct_regression_extension_20261207_r01/source_contract_comparison.json",
+      "sha256": "735b396865971b1fcd24e0e1f73a1a3f49e25bed187350d00aa1f8935c56c9fe"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/direct_regression_extension_20261207_r01/multivar_extension_receipt.json",
+      "sha256": "661d309edf4982864fd2613bc302bf0e59b72663381058e76b3ce8df7feaf2fd"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/direct_regression_extension_20261207_r01/multivar_sampling_corrected_final/sampling_layout_replay_receipt.json",
+      "sha256": "81276e68bfc9b05020781b7e3bbf5cd15ee4cb66a76f52a5e561f62ae74f6bcf"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/direct_univ_extension_20261207_r02/manifest.json",
+      "sha256": "89cfeb415eb21da99debbe371bd0027adff91f8ab3ac66d920cdfa47a589b121"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/direct_univ_extension_20261207_r02/saved_output_checks.json",
+      "sha256": "07d87c1d54db06ee9e5fb88a9e4e938241ed150cc14c1bcf40413df28fb33acb"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/direct_univ_extension_20261207_r02/explicit_direct_design_amendment.json",
+      "sha256": "be0f9a7ab0a8801c4cbda04a05b3cfc43f8a164e583f506f27fa55d23a9230e2"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/direct_regression_extension_20261207_r01/gaussian_theory/typesetting_manifest.json",
+      "sha256": "2ebcb774f6275706663a102374a77ae6f960965cafcb82c3d5baaffea240159d"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/direct_regression_extension_20261207_r01/quantile_theory/typesetting_manifest.json",
+      "sha256": "afc2d176e3a8697cef5735299ea4ed5a2442528bbfbeab0ee42aa2fee921a16b"
+    }
+  ]
+}

@@ -578,6 +578,14 @@ univar_legacy_post_bundle_info <- function(q_tag, state_idx, n_keep) {
   if (!is.matrix(sigma) || nrow(sigma) < 1L) return(NULL)
   if (!is.matrix(gamma) || nrow(gamma) < 1L) return(NULL)
   if (!is.list(state_obj) || !is.array(state_obj$sC) || length(dim(state_obj$sC)) != 3L) return(NULL)
+  covariate_state <- state_obj$covariate_state
+  if (!is.null(covariate_state)) {
+    if (!identical(covariate_state$specification_id, "direct_transfer_v1") ||
+        dim(theta)[1L] != covariate_state$state_spec$state_dim ||
+        nrow(state_obj$sm) != dim(theta)[1L])
+      stop("Direct-regression univariate bundle has inconsistent state metadata", call. = FALSE)
+    state_idx <- seq_len(dim(theta)[1L])
+  } else if (is.null(state_idx)) state_idx <- seq_len(7L + ppx)
 
   keep <- min(n_keep, dim(theta)[3], ncol(sigma), ncol(gamma))
   if (!is.finite(keep) || keep < 1L) return(NULL)
@@ -591,6 +599,8 @@ univar_legacy_post_bundle_info <- function(q_tag, state_idx, n_keep) {
       sC_slice <- as.matrix(sC_slice)
       0.5 * (sC_slice + t(sC_slice))
     },
+    covariate_state = covariate_state,
+    endpoint_mean = if (is.null(covariate_state)) NULL else as.numeric(state_obj$sm[state_idx, TT]),
     p0 = univar_theory_post_prob(q_tag),
     keep = as.integer(keep)
   )
@@ -608,20 +618,10 @@ univar_legacy_post_rebuild_outputs <- function(active_q_tags, days_hist_uni = 19
   active_q_tags <- active_q_tags[ord]
   q_probs <- q_probs[ord]
 
-  p <- 7L
-  lambda2 <- initial_delta[6]
-  Gx <- as.matrix(bdiag(GG[1:p, 1:p, TT], lambda2, diag(px)))
-  Gx <- array(rep(Gx, ranges[1]), dim = c(p + ppx, p + ppx, ranges[1]))
-  Gx[(p + 1L), (p + 2L:ppx), ] <- as.matrix(t(X_f)) * 1
-
-  state_idx <- seq_len(p + ppx)
-  FF_f <- matrix(FF[1:(p + ppx), 1, 1], ncol = 1)
-  FF_f[p + 1L] <- 1
-
   keep_counts <- integer(0)
   bundle_cache <- list()
   for (q in active_q_tags) {
-    info <- univar_legacy_post_bundle_info(q, state_idx = state_idx, n_keep = Inf)
+    info <- univar_legacy_post_bundle_info(q, state_idx = NULL, n_keep = Inf)
     if (is.null(info)) next
     bundle_cache[[q]] <- info
     keep_counts <- c(keep_counts, info$keep)
@@ -644,13 +644,46 @@ univar_legacy_post_rebuild_outputs <- function(active_q_tags, days_hist_uni = 19
   xb_hist_uni <- array(NA_real_, dim = c(L, n_keep, days_hist_uni))
   y_hist_uni <- array(NA_real_, dim = c(L, n_keep, days_hist_uni))
 
+  is_direct <- vapply(bundle_cache, function(info) !is.null(info$covariate_state), logical(1))
+  if (any(is_direct) && !all(is_direct))
+    stop("Cannot synthesize mixed old and direct-regression univariate specifications", call. = FALSE)
+  if (!any(is_direct)) {
+    p <- 7L
+    lambda2 <- initial_delta[6]
+    Gx <- as.matrix(bdiag(GG[1:p, 1:p, TT], lambda2, diag(px)))
+    Gx <- array(rep(Gx, ranges[1]), dim = c(p + ppx, p + ppx, ranges[1]))
+    Gx[(p + 1L), (p + 2L:ppx), ] <- as.matrix(t(X_f)) * 1
+    FF_f <- matrix(FF[1:(p + ppx), 1, 1], ncol = 1)
+    FF_f[p + 1L] <- 1
+  } else {
+    reference <- bundle_cache[[1L]]$covariate_state
+    for (info in bundle_cache) {
+      meta <- info$covariate_state
+      if (dim(meta$FF_history)[3L] != TT || dim(meta$FF_future)[3L] != horizon ||
+          dim(info$theta)[2L] != TT ||
+          !identical(meta$state_spec$state_names, reference$state_spec$state_names) ||
+          !identical(meta$FF_history, reference$FF_history) ||
+          !identical(meta$FF_future, reference$FF_future) ||
+          !identical(meta$GG_future, reference$GG_future) ||
+          !identical(meta$forecast_rule, reference$forecast_rule))
+        stop("Univariate synthesis requires aligned saved direct-regression states, inputs and forecast rules", call. = FALSE)
+    }
+  }
+
   compute_W_list <- function(sC_T) {
     lapply(seq_len(horizon), function(k) {
       G <- Gx[, , k]
       G %*% sC_T %*% t(G)
     })
   }
-  W_lists <- lapply(bundle_cache, function(info) compute_W_list(info$sC_T * 1))
+  W_lists <- lapply(bundle_cache, function(info)
+    if (is.null(info$covariate_state)) compute_W_list(info$sC_T * 1) else NULL)
+  if (any(is_direct)) {
+    helper_path <- file.path(Sys.getenv("CALIBRATION_CODE_ROOT", getwd()),
+      "R", "unified", "univar_quantile_direct.R")
+    if (!file.exists(helper_path)) stop("Missing direct-regression univariate forecast helper", call. = FALSE)
+    sys.source(helper_path, envir = environment())
+  }
 
   for (row_idx in seq_along(bundle_cache)) {
     info <- bundle_cache[[row_idx]]
@@ -659,20 +692,30 @@ univar_legacy_post_rebuild_outputs <- function(active_q_tags, days_hist_uni = 19
     sigma_vec <- as.numeric(info$sigma[seq_len(n_keep)])
     p00 <- as.numeric(info$p0)
     W_list <- W_lists[[row_idx]]
+    direct_locations <- if (!is.null(info$covariate_state)) {
+      endpoint <- matrix(theta_arr[, TT, seq_len(n_keep), drop = FALSE],
+        nrow = dim(theta_arr)[1L], ncol = n_keep)
+      univar_quantile_direct_forecast_draws(info$covariate_state, endpoint,
+        info$endpoint_mean, info$sC_T)
+    } else NULL
 
     for (i in seq_len(n_keep)) {
       state_k <- as.numeric(theta_arr[, TT, i])
       for (k in seq_len(horizon)) {
-        innov <- mvtnorm::rmvnorm(n = 1L, sigma = W_list[[k]])
-        state_k <- Gx[, , k] %*% state_k + t(innov)
-        mu <- sum(FF_f * state_k)
+        if (is.null(direct_locations)) {
+          innov <- mvtnorm::rmvnorm(n = 1L, sigma = W_list[[k]])
+          state_k <- Gx[, , k] %*% state_k + t(innov)
+          mu <- sum(FF_f * state_k)
+        } else mu <- direct_locations[i, k]
         xb_forecast[row_idx, i, k] <- mu
         y_forecast[row_idx, i, k] <- exdqlm::rexal(1L, p00, mu, sigma_vec[[i]], gamma_vec[[i]])
       }
 
       for (t in seq_len(days_hist_uni)) {
         src_t <- TT - days_hist_uni + t
-        mu_t <- sum(FF_f * theta_arr[, src_t, i])
+        history_loading <- if (is.null(info$covariate_state)) FF_f else
+          info$covariate_state$FF_history[, 1L, src_t]
+        mu_t <- sum(history_loading * theta_arr[, src_t, i])
         xb_hist_uni[row_idx, i, t] <- mu_t
         y_hist_uni[row_idx, i, t] <- exdqlm::rexal(1L, p00, mu_t, sigma_vec[[i]], gamma_vec[[i]])
       }
@@ -705,6 +748,15 @@ univar_legacy_post_rebuild_outputs <- function(active_q_tags, days_hist_uni = 19
     )
   )
 
+  if (all(is_direct)) {
+    small_specification <- list(specification_id = "direct_transfer_v1", probabilities = q_probs,
+      constituents = lapply(bundle_cache, function(info) list(
+        specification_id = info$covariate_state$specification_id,
+        direct_settings = info$covariate_state$direct_settings,
+        forecast_rule = info$covariate_state$forecast_rule)))
+    attr(forecast_cube_log1p, "model_specification") <- small_specification
+    attr(y_forecast, "model_specification") <- small_specification
+  }
   raw_hist_q <- post_quantile_curve_from_sample_cube(hist_cube_log1p, q_probs, context = "univar.legacy.hist_curve")
   raw_forecast_q <- post_quantile_curve_from_sample_cube(forecast_cube_log1p, q_probs, context = "univar.legacy.forecast_curve")
   crossing <- post_quantile_curve_crossing_summary(raw_forecast_q, q_probs, context = "univar.legacy.forecast_curve")

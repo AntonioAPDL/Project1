@@ -1,0 +1,1584 @@
+{
+  "all_attempt_evidence_status_counts": {
+    "fail": 129,
+    "inconclusive": 48,
+    "measured": 78,
+    "not_applicable": 3,
+    "pass": 1845,
+    "unsupported_controls": 4
+  },
+  "artifact_identity_counts": {
+    "missing": 5,
+    "verified": 99
+  },
+  "attempt_count": 104,
+  "base_commit": "881510de5dd2d4ec56c87555116d23fd746af494",
+  "charged_seconds": 2409.355469252914,
+  "charged_seconds_by_tier": {
+    "A": 1109.4071380868554,
+    "B": 1299.9483311660588
+  },
+  "conditional_work_reason": "Proven implementation defects already justify affected refits. Remaining method decisions precede longer diagnostics; real data and blanket tail expansion add no necessary diagnosis at this stage.",
+  "counts_note": "All-attempt counts include baseline failures, retries and repeated checks; they are not unique current-code certification counts.",
+  "evidence_artifacts": {
+    "artifact_capabilities": {
+      "attempt": 24,
+      "case": "artifact_capabilities",
+      "configuration": {},
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/artifact_capabilities/evidence.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "dd9c8bda5f453613afc11cf327bfd59ec0f1d9b58a7a5b1e93beeded76bb7b4a",
+      "sha256": "dd9c8bda5f453613afc11cf327bfd59ec0f1d9b58a7a5b1e93beeded76bb7b4a"
+    },
+    "baseline_prediction": {
+      "attempt": 5,
+      "case": "baseline_prediction",
+      "configuration": {},
+      "identity": "missing",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/baseline_prediction/evidence.json",
+      "receipt_status": "process_failed",
+      "recorded_sha256": null,
+      "sha256": null
+    },
+    "baseline_prediction_r02": {
+      "attempt": 7,
+      "case": "baseline_prediction_r02",
+      "configuration": {},
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/baseline_prediction_r02/evidence.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "f8c847544a9e4462ee958b1b48feca222d581e496f40535b43a20ab288b13e46",
+      "sha256": "f8c847544a9e4462ee958b1b48feca222d581e496f40535b43a20ab288b13e46"
+    },
+    "baseline_source_contracts": {
+      "attempt": 2,
+      "case": "baseline_source_contracts",
+      "configuration": {},
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/baseline_source/source_contracts.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "88949ecc9775458fd37959271878aff15157053feb6ea3760fd92f7ab932f5f1",
+      "sha256": "88949ecc9775458fd37959271878aff15157053feb6ea3760fd92f7ab932f5f1"
+    },
+    "corrected_native_drop": {
+      "attempt": 16,
+      "case": "corrected_native_drop",
+      "configuration": {},
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/native/corrected_drop/evidence.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "1313cba7c6ebb1b8f10d31ac72656bc5fee96d88349f576ef986f338e6473bcd",
+      "sha256": "1313cba7c6ebb1b8f10d31ac72656bc5fee96d88349f576ef986f338e6473bcd"
+    },
+    "corrected_native_keep": {
+      "attempt": 18,
+      "case": "corrected_native_keep",
+      "configuration": {},
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/native/corrected_keep/evidence.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "558147cedb0fb4cd2e454bae94bd34d603c1603f76aaf4c5f4404cde62d058bd",
+      "sha256": "558147cedb0fb4cd2e454bae94bd34d603c1603f76aaf4c5f4404cde62d058bd"
+    },
+    "corrected_prediction": {
+      "attempt": 9,
+      "case": "corrected_prediction",
+      "configuration": {},
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/corrected_prediction/evidence.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "25520af432d129739c9a1e0e69afa7d0c8a860815639e883de1c4c2ee4e9acf1",
+      "sha256": "25520af432d129739c9a1e0e69afa7d0c8a860815639e883de1c4c2ee4e9acf1"
+    },
+    "corrected_source_contracts": {
+      "attempt": 3,
+      "case": "corrected_source_contracts",
+      "configuration": {},
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/corrected_source/source_contracts.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "901b1d5a4ed681615837004da7ad8f04fbf5a0a0ffcd9ab4205a33c92d6e332d",
+      "sha256": "901b1d5a4ed681615837004da7ad8f04fbf5a0a0ffcd9ab4205a33c92d6e332d"
+    },
+    "corrected_source_contracts_final": {
+      "attempt": 94,
+      "case": "corrected_source_contracts_final",
+      "configuration": {},
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/corrected_source_final/source_contracts.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "afcf03cdd6edd4b8116e0bda10adb3fda37fc1bf403015461d643d7f9e04bda7",
+      "sha256": "afcf03cdd6edd4b8116e0bda10adb3fda37fc1bf403015461d643d7f9e04bda7"
+    },
+    "drop_al_fit_r02": {
+      "attempt": 29,
+      "case": "drop_al_fit_r02",
+      "configuration": {},
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/integration/drop_al_fit_r02/evidence.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "196ab3af7d776b0b541a6ca63e8379df0f18e391b2ab08467056f8e785c4b69a",
+      "sha256": "196ab3af7d776b0b541a6ca63e8379df0f18e391b2ab08467056f8e785c4b69a"
+    },
+    "expint_scaled_api": {
+      "attempt": 68,
+      "case": "expint_scaled_api",
+      "configuration": {},
+      "identity": "missing",
+      "path": "",
+      "receipt_status": "process_completed",
+      "recorded_sha256": null,
+      "sha256": null
+    },
+    "fit_checks_U_al": {
+      "attempt": 52,
+      "case": "fit_checks_U_al",
+      "configuration": {
+        "family": "al",
+        "fit_dir": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/integration/integration_U_al_policy_sample",
+        "output_dir": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/fit_checks/U_al",
+        "p0": ".5",
+        "repo_root": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/quantile_audit_20261206",
+        "route": "U",
+        "state_replay": "TRUE",
+        "suite": "fit",
+        "tolerance": "1e-6"
+      },
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/fit_checks/U_al/fit_checks_summary.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "9c0ef05f322be730e8dfe9d8b8cf82b0411999f98bcd0d2a32e63de97400be69",
+      "sha256": "9c0ef05f322be730e8dfe9d8b8cf82b0411999f98bcd0d2a32e63de97400be69"
+    },
+    "fit_checks_U_al_r03": {
+      "attempt": 86,
+      "case": "fit_checks_U_al_r03",
+      "configuration": {
+        "family": "al",
+        "fit_dir": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/integration/integration_U_al_policy_sample_final",
+        "output_dir": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/fit_checks/U_al_r03",
+        "p0": ".5",
+        "repo_root": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/quantile_audit_20261206",
+        "route": "U",
+        "state_replay": "TRUE",
+        "suite": "fit",
+        "tolerance": "1e-6"
+      },
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/fit_checks/U_al_r03/fit_checks_summary.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "a9bdc13db8ae62700cd11adb85258f2f794def313ba1ec4f7d535e1e7b2ab464",
+      "sha256": "a9bdc13db8ae62700cd11adb85258f2f794def313ba1ec4f7d535e1e7b2ab464"
+    },
+    "fit_checks_U_exal": {
+      "attempt": 53,
+      "case": "fit_checks_U_exal",
+      "configuration": {
+        "family": "exal",
+        "fit_dir": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/integration/integration_U_exal_policy_sample",
+        "output_dir": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/fit_checks/U_exal",
+        "p0": ".5",
+        "repo_root": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/quantile_audit_20261206",
+        "route": "U",
+        "state_replay": "TRUE",
+        "suite": "fit",
+        "tolerance": "1e-6"
+      },
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/fit_checks/U_exal/fit_checks_summary.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "89eb35414494d76318979eff8a4340e95b033b6848df1da061fd6ba80aa2443b",
+      "sha256": "89eb35414494d76318979eff8a4340e95b033b6848df1da061fd6ba80aa2443b"
+    },
+    "fit_checks_U_exal_r03": {
+      "attempt": 87,
+      "case": "fit_checks_U_exal_r03",
+      "configuration": {
+        "family": "exal",
+        "fit_dir": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/integration/integration_U_exal_policy_sample_final",
+        "output_dir": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/fit_checks/U_exal_r03",
+        "p0": ".5",
+        "repo_root": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/quantile_audit_20261206",
+        "route": "U",
+        "state_replay": "TRUE",
+        "suite": "fit",
+        "tolerance": "1e-6"
+      },
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/fit_checks/U_exal_r03/fit_checks_summary.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "af017ab66d6f7d197613eac898de069ed107df2e4ba051839b38ed658af07ddd",
+      "sha256": "af017ab66d6f7d197613eac898de069ed107df2e4ba051839b38ed658af07ddd"
+    },
+    "fit_checks_drop_al": {
+      "attempt": 54,
+      "case": "fit_checks_drop_al",
+      "configuration": {
+        "family": "al",
+        "fit_dir": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/integration/integration_drop_al_policy_sample",
+        "output_dir": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/fit_checks/drop_al",
+        "p0": ".5",
+        "repo_root": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/quantile_audit_20261206",
+        "route": "drop",
+        "state_replay": "TRUE",
+        "suite": "fit",
+        "tolerance": "1e-6"
+      },
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/fit_checks/drop_al/fit_checks_summary.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "6a2bf3bfce8f90f70339c04dd531e37591690a960dccb5c6510dad44b269f965",
+      "sha256": "6a2bf3bfce8f90f70339c04dd531e37591690a960dccb5c6510dad44b269f965"
+    },
+    "fit_checks_drop_al_final": {
+      "attempt": 59,
+      "case": "fit_checks_drop_al_final",
+      "configuration": {
+        "family": "al",
+        "fit_dir": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/integration/integration_drop_al_policy_sample",
+        "output_dir": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/fit_checks/drop_al_final",
+        "p0": ".5",
+        "repo_root": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/quantile_audit_20261206",
+        "route": "drop",
+        "state_replay": "TRUE",
+        "suite": "fit",
+        "tolerance": "1e-6"
+      },
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/fit_checks/drop_al_final/fit_checks_summary.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "ad399e86d5b4b2a6c652d7fa3243637f03b65e3578c5dcce751d2adc62a730f8",
+      "sha256": "ad399e86d5b4b2a6c652d7fa3243637f03b65e3578c5dcce751d2adc62a730f8"
+    },
+    "fit_checks_drop_al_r03": {
+      "attempt": 88,
+      "case": "fit_checks_drop_al_r03",
+      "configuration": {
+        "family": "al",
+        "fit_dir": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/integration/integration_drop_al_policy_sample_final",
+        "output_dir": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/fit_checks/drop_al_r03",
+        "p0": ".5",
+        "repo_root": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/quantile_audit_20261206",
+        "route": "drop",
+        "state_replay": "TRUE",
+        "suite": "fit",
+        "tolerance": "1e-6"
+      },
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/fit_checks/drop_al_r03/fit_checks_summary.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "3422490a655faf0bdf33502edc1008c7225f2a6c3fbe82227c401eac8fcf4523",
+      "sha256": "3422490a655faf0bdf33502edc1008c7225f2a6c3fbe82227c401eac8fcf4523"
+    },
+    "fit_checks_drop_exal": {
+      "attempt": 55,
+      "case": "fit_checks_drop_exal",
+      "configuration": {
+        "family": "exal",
+        "fit_dir": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/integration/integration_drop_exal_policy_sample",
+        "output_dir": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/fit_checks/drop_exal",
+        "p0": ".5",
+        "repo_root": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/quantile_audit_20261206",
+        "route": "drop",
+        "state_replay": "TRUE",
+        "suite": "fit",
+        "tolerance": "1e-6"
+      },
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/fit_checks/drop_exal/fit_checks_summary.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "7aae557a84732aef2216f659ae92abc2be6eba2538e9d9c221ebe6d81ba8eaf0",
+      "sha256": "7aae557a84732aef2216f659ae92abc2be6eba2538e9d9c221ebe6d81ba8eaf0"
+    },
+    "fit_checks_drop_exal_final": {
+      "attempt": 60,
+      "case": "fit_checks_drop_exal_final",
+      "configuration": {
+        "family": "exal",
+        "fit_dir": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/integration/integration_drop_exal_policy_sample",
+        "output_dir": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/fit_checks/drop_exal_final",
+        "p0": ".5",
+        "repo_root": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/quantile_audit_20261206",
+        "route": "drop",
+        "state_replay": "TRUE",
+        "suite": "fit",
+        "tolerance": "1e-6"
+      },
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/fit_checks/drop_exal_final/fit_checks_summary.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "b09907b40da6df4b7db8ee140400964b0bdac9bd79ce765be0c554fa99ebd103",
+      "sha256": "b09907b40da6df4b7db8ee140400964b0bdac9bd79ce765be0c554fa99ebd103"
+    },
+    "fit_checks_drop_exal_r03": {
+      "attempt": 89,
+      "case": "fit_checks_drop_exal_r03",
+      "configuration": {
+        "family": "exal",
+        "fit_dir": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/integration/integration_drop_exal_policy_sample_final",
+        "output_dir": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/fit_checks/drop_exal_r03",
+        "p0": ".5",
+        "repo_root": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/quantile_audit_20261206",
+        "route": "drop",
+        "state_replay": "TRUE",
+        "suite": "fit",
+        "tolerance": "1e-6"
+      },
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/fit_checks/drop_exal_r03/fit_checks_summary.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "a900501b4cd885059655633a7eb006c2373f6b1d1e0019faa556d335f83a2335",
+      "sha256": "a900501b4cd885059655633a7eb006c2373f6b1d1e0019faa556d335f83a2335"
+    },
+    "fit_checks_keep_al": {
+      "attempt": 56,
+      "case": "fit_checks_keep_al",
+      "configuration": {
+        "family": "al",
+        "fit_dir": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/integration/integration_keep_al_policy_sample",
+        "output_dir": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/fit_checks/keep_al",
+        "p0": ".5",
+        "repo_root": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/quantile_audit_20261206",
+        "route": "keep",
+        "state_replay": "TRUE",
+        "suite": "fit",
+        "tolerance": "1e-6"
+      },
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/fit_checks/keep_al/fit_checks_summary.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "e4a991141cbeebdc5c0c766852c8fc4f75708baf5e815d3ecbf0ded8974464fd",
+      "sha256": "e4a991141cbeebdc5c0c766852c8fc4f75708baf5e815d3ecbf0ded8974464fd"
+    },
+    "fit_checks_keep_al_final": {
+      "attempt": 61,
+      "case": "fit_checks_keep_al_final",
+      "configuration": {
+        "family": "al",
+        "fit_dir": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/integration/integration_keep_al_policy_sample",
+        "output_dir": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/fit_checks/keep_al_final",
+        "p0": ".5",
+        "repo_root": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/quantile_audit_20261206",
+        "route": "keep",
+        "state_replay": "TRUE",
+        "suite": "fit",
+        "tolerance": "1e-6"
+      },
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/fit_checks/keep_al_final/fit_checks_summary.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "da578564405c878923cb28f9b4895553b69db36bf7a7e020d33bcd9fb66d8828",
+      "sha256": "da578564405c878923cb28f9b4895553b69db36bf7a7e020d33bcd9fb66d8828"
+    },
+    "fit_checks_keep_al_r03": {
+      "attempt": 90,
+      "case": "fit_checks_keep_al_r03",
+      "configuration": {
+        "family": "al",
+        "fit_dir": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/integration/integration_keep_al_policy_sample_final",
+        "output_dir": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/fit_checks/keep_al_r03",
+        "p0": ".5",
+        "repo_root": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/quantile_audit_20261206",
+        "route": "keep",
+        "state_replay": "TRUE",
+        "suite": "fit",
+        "tolerance": "1e-6"
+      },
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/fit_checks/keep_al_r03/fit_checks_summary.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "ba4a89cb12a520f551bd558961cf3eeac72aaf37953bd33bc9eb5890db4aa5e4",
+      "sha256": "ba4a89cb12a520f551bd558961cf3eeac72aaf37953bd33bc9eb5890db4aa5e4"
+    },
+    "fit_checks_keep_exal": {
+      "attempt": 57,
+      "case": "fit_checks_keep_exal",
+      "configuration": {
+        "family": "exal",
+        "fit_dir": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/integration/integration_keep_exal_policy_sample",
+        "output_dir": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/fit_checks/keep_exal",
+        "p0": ".5",
+        "repo_root": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/quantile_audit_20261206",
+        "route": "keep",
+        "state_replay": "TRUE",
+        "suite": "fit",
+        "tolerance": "1e-6"
+      },
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/fit_checks/keep_exal/fit_checks_summary.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "cdc511280ddcb02ba8ccb4d37eb958dd76e43b5402c44653ee265dc9d181b201",
+      "sha256": "cdc511280ddcb02ba8ccb4d37eb958dd76e43b5402c44653ee265dc9d181b201"
+    },
+    "fit_checks_keep_exal_final": {
+      "attempt": 62,
+      "case": "fit_checks_keep_exal_final",
+      "configuration": {
+        "family": "exal",
+        "fit_dir": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/integration/integration_keep_exal_policy_sample",
+        "output_dir": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/fit_checks/keep_exal_final",
+        "p0": ".5",
+        "repo_root": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/quantile_audit_20261206",
+        "route": "keep",
+        "state_replay": "TRUE",
+        "suite": "fit",
+        "tolerance": "1e-6"
+      },
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/fit_checks/keep_exal_final/fit_checks_summary.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "45e5b11e31c65a8869793fa5e7e438fd977197be0c745ab8c31cd0d60ef8e287",
+      "sha256": "45e5b11e31c65a8869793fa5e7e438fd977197be0c745ab8c31cd0d60ef8e287"
+    },
+    "fit_checks_keep_exal_r03": {
+      "attempt": 91,
+      "case": "fit_checks_keep_exal_r03",
+      "configuration": {
+        "family": "exal",
+        "fit_dir": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/integration/integration_keep_exal_policy_sample_final",
+        "output_dir": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/fit_checks/keep_exal_r03",
+        "p0": ".5",
+        "repo_root": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/quantile_audit_20261206",
+        "route": "keep",
+        "state_replay": "TRUE",
+        "suite": "fit",
+        "tolerance": "1e-6"
+      },
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/fit_checks/keep_exal_r03/fit_checks_summary.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "8a818a16dd0efd34f5b469e59119f0591d25b2004afe74d5fa162603f8a6e84b",
+      "sha256": "8a818a16dd0efd34f5b469e59119f0591d25b2004afe74d5fa162603f8a6e84b"
+    },
+    "forecast_source_rows_baseline": {
+      "attempt": 30,
+      "case": "forecast_source_rows_baseline",
+      "configuration": {
+        "family": "exal",
+        "output_dir": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/forecast_source_rows_baseline",
+        "p0": "0.5",
+        "repo_root": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/quantile_audit_20261206",
+        "route": "all",
+        "suite": "pseudoindex",
+        "tolerance": "1e-6"
+      },
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/forecast_source_rows_baseline/fit_checks_summary.json",
+      "receipt_status": "process_failed",
+      "recorded_sha256": "35b9452932b4a7c3e0a6196913914f624be142ef9d1bb3ce26fbcd8e3439d584",
+      "sha256": "35b9452932b4a7c3e0a6196913914f624be142ef9d1bb3ce26fbcd8e3439d584"
+    },
+    "forecast_source_rows_corrected": {
+      "attempt": 31,
+      "case": "forecast_source_rows_corrected",
+      "configuration": {
+        "family": "exal",
+        "output_dir": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/forecast_source_rows_corrected",
+        "p0": "0.5",
+        "repo_root": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/quantile_audit_20261206",
+        "route": "all",
+        "suite": "pseudoindex",
+        "tolerance": "1e-6"
+      },
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/forecast_source_rows_corrected/fit_checks_summary.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "a5bba101ef56a07cf5ecff80439519fdf063eb512a12afd055ac30a1aab5f9e2",
+      "sha256": "a5bba101ef56a07cf5ecff80439519fdf063eb512a12afd055ac30a1aab5f9e2"
+    },
+    "gig_extremes_baseline": {
+      "attempt": 69,
+      "case": "gig_extremes_baseline",
+      "configuration": {
+        "output_dir": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/gig_extremes_baseline",
+        "repo_root": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/quantile_audit_20261206"
+      },
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/gig_extremes_baseline/gig_extremes_summary.json",
+      "receipt_status": "process_failed",
+      "recorded_sha256": "aa190c51c8da1353d35885ca62f9cf04191a3567eab9e6e51c7bc2f49f699f9f",
+      "sha256": "aa190c51c8da1353d35885ca62f9cf04191a3567eab9e6e51c7bc2f49f699f9f"
+    },
+    "gig_extremes_corrected": {
+      "attempt": 70,
+      "case": "gig_extremes_corrected",
+      "configuration": {
+        "output_dir": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/gig_extremes_corrected",
+        "repo_root": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/quantile_audit_20261206"
+      },
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/gig_extremes_corrected/gig_extremes_summary.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "b622de119baa96f8e91ee8b710e8ffd21227e5462583b3ca741ee47ca6e471e4",
+      "sha256": "b622de119baa96f8e91ee8b710e8ffd21227e5462583b3ca741ee47ca6e471e4"
+    },
+    "gig_retained_baseline": {
+      "attempt": 74,
+      "case": "gig_retained_baseline",
+      "configuration": {
+        "output_dir": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/gig_retained_baseline"
+      },
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/gig_retained_baseline/gig_retained_summary.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "3366f81386f19f389378fd5786405b30102f631661c6324771c10b3625416747",
+      "sha256": "3366f81386f19f389378fd5786405b30102f631661c6324771c10b3625416747"
+    },
+    "guard_paths": {
+      "attempt": 58,
+      "case": "guard_paths",
+      "configuration": {
+        "output_dir": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/guard_paths",
+        "repo_root": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/quantile_audit_20261206"
+      },
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/guard_paths/guard_paths_summary.json",
+      "receipt_status": "process_failed",
+      "recorded_sha256": "4f9bd1e05d2cfdf41397e80e8d338ae6fbb1fd351be4572d59fb512260922acf",
+      "sha256": "4f9bd1e05d2cfdf41397e80e8d338ae6fbb1fd351be4572d59fb512260922acf"
+    },
+    "guard_paths_final": {
+      "attempt": 63,
+      "case": "guard_paths_final",
+      "configuration": {
+        "output_dir": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/guard_paths_final",
+        "repo_root": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/quantile_audit_20261206"
+      },
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/guard_paths_final/guard_paths_summary.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "9da5b24aa80ecde971b89b0fd8bf1a9d436a35717b1da955a290dd1e9ab121db",
+      "sha256": "9da5b24aa80ecde971b89b0fd8bf1a9d436a35717b1da955a290dd1e9ab121db"
+    },
+    "integration_U_al_fit": {
+      "attempt": 25,
+      "case": "integration_U_al_fit",
+      "configuration": {},
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/integration/U_al_fit/evidence.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "f0ed5eade0cd0b2f1e24eab1b76c628d6328a5ce7739e686d6bf69bd6fadcabc",
+      "sha256": "f0ed5eade0cd0b2f1e24eab1b76c628d6328a5ce7739e686d6bf69bd6fadcabc"
+    },
+    "integration_U_al_policy_sample": {
+      "attempt": 33,
+      "case": "integration_U_al_policy_sample",
+      "configuration": {},
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/integration/integration_U_al_policy_sample/evidence.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "44b2dfe8ef0bfd6fd4837a76615fad291e00c46a588bc8334f90a6dd79ddb0f1",
+      "sha256": "44b2dfe8ef0bfd6fd4837a76615fad291e00c46a588bc8334f90a6dd79ddb0f1"
+    },
+    "integration_U_al_policy_sample_final": {
+      "attempt": 75,
+      "case": "integration_U_al_policy_sample_final",
+      "configuration": {},
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/integration/integration_U_al_policy_sample_final/evidence.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "44b2dfe8ef0bfd6fd4837a76615fad291e00c46a588bc8334f90a6dd79ddb0f1",
+      "sha256": "44b2dfe8ef0bfd6fd4837a76615fad291e00c46a588bc8334f90a6dd79ddb0f1"
+    },
+    "integration_U_al_q05_sample": {
+      "attempt": 39,
+      "case": "integration_U_al_q05_sample",
+      "configuration": {},
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/integration/integration_U_al_q05_sample/evidence.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "d1213f90502f0b910a5d0be677873a7a84acce6ec63f59eeb530de7a6d1c8fa1",
+      "sha256": "d1213f90502f0b910a5d0be677873a7a84acce6ec63f59eeb530de7a6d1c8fa1"
+    },
+    "integration_U_al_q05_sample_final": {
+      "attempt": 81,
+      "case": "integration_U_al_q05_sample_final",
+      "configuration": {},
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/integration/integration_U_al_q05_sample_final/evidence.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "d1213f90502f0b910a5d0be677873a7a84acce6ec63f59eeb530de7a6d1c8fa1",
+      "sha256": "d1213f90502f0b910a5d0be677873a7a84acce6ec63f59eeb530de7a6d1c8fa1"
+    },
+    "integration_U_dispatch": {
+      "attempt": 11,
+      "case": "integration_U_dispatch",
+      "configuration": {},
+      "identity": "missing",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/integration/U_dispatch/evidence.json",
+      "receipt_status": "process_failed",
+      "recorded_sha256": null,
+      "sha256": null
+    },
+    "integration_U_dispatch_r02": {
+      "attempt": 15,
+      "case": "integration_U_dispatch_r02",
+      "configuration": {},
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/integration/U_dispatch_r02/evidence.json",
+      "receipt_status": "source_changed_incomplete",
+      "recorded_sha256": "644fd488cb463a9841f669378368cae42dc3a17c61649416173d77f02e9640ce",
+      "sha256": "644fd488cb463a9841f669378368cae42dc3a17c61649416173d77f02e9640ce"
+    },
+    "integration_U_dispatch_r03": {
+      "attempt": 23,
+      "case": "integration_U_dispatch_r03",
+      "configuration": {},
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/integration/U_dispatch_r03/evidence.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "60eafcac362b9de369b2ac7fc900ec6f7a816935a570f39870c673c94e3bb24a",
+      "sha256": "60eafcac362b9de369b2ac7fc900ec6f7a816935a570f39870c673c94e3bb24a"
+    },
+    "integration_U_exal_fit": {
+      "attempt": 26,
+      "case": "integration_U_exal_fit",
+      "configuration": {},
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/integration/U_exal_fit/evidence.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "b6482f88486679bc8af58e0b3589a083a2c4479d0e4d19b94714a4732e67e34e",
+      "sha256": "b6482f88486679bc8af58e0b3589a083a2c4479d0e4d19b94714a4732e67e34e"
+    },
+    "integration_U_exal_policy_sample": {
+      "attempt": 34,
+      "case": "integration_U_exal_policy_sample",
+      "configuration": {},
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/integration/integration_U_exal_policy_sample/evidence.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "6056a19dd9c223c1f281374eafa2841b0fc3a4e0d2ee4bb56bb1a369973b34b5",
+      "sha256": "6056a19dd9c223c1f281374eafa2841b0fc3a4e0d2ee4bb56bb1a369973b34b5"
+    },
+    "integration_U_exal_policy_sample_final": {
+      "attempt": 76,
+      "case": "integration_U_exal_policy_sample_final",
+      "configuration": {},
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/integration/integration_U_exal_policy_sample_final/evidence.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "6056a19dd9c223c1f281374eafa2841b0fc3a4e0d2ee4bb56bb1a369973b34b5",
+      "sha256": "6056a19dd9c223c1f281374eafa2841b0fc3a4e0d2ee4bb56bb1a369973b34b5"
+    },
+    "integration_U_exal_q05_sample": {
+      "attempt": 40,
+      "case": "integration_U_exal_q05_sample",
+      "configuration": {},
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/integration/integration_U_exal_q05_sample/evidence.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "d109698a361f561758c584ce558bd531169b5754594b0e6f45ce792dc0b7469f",
+      "sha256": "d109698a361f561758c584ce558bd531169b5754594b0e6f45ce792dc0b7469f"
+    },
+    "integration_U_exal_q05_sample_final": {
+      "attempt": 82,
+      "case": "integration_U_exal_q05_sample_final",
+      "configuration": {},
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/integration/integration_U_exal_q05_sample_final/evidence.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "d109698a361f561758c584ce558bd531169b5754594b0e6f45ce792dc0b7469f",
+      "sha256": "d109698a361f561758c584ce558bd531169b5754594b0e6f45ce792dc0b7469f"
+    },
+    "integration_drop_al_fit": {
+      "attempt": 27,
+      "case": "integration_drop_al_fit",
+      "configuration": {},
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/integration/drop_al_fit/evidence.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "fd50c8eb7e7864d972c71bbdd810f1d09c53bfe091573076dda0b18092f5fee5",
+      "sha256": "fd50c8eb7e7864d972c71bbdd810f1d09c53bfe091573076dda0b18092f5fee5"
+    },
+    "integration_drop_al_policy_sample": {
+      "attempt": 35,
+      "case": "integration_drop_al_policy_sample",
+      "configuration": {},
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/integration/integration_drop_al_policy_sample/evidence.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "8ff43ec9ef032dc673c4e5286b815713c88b8a3dea72357a792786cb54ca2c90",
+      "sha256": "8ff43ec9ef032dc673c4e5286b815713c88b8a3dea72357a792786cb54ca2c90"
+    },
+    "integration_drop_al_policy_sample_final": {
+      "attempt": 77,
+      "case": "integration_drop_al_policy_sample_final",
+      "configuration": {},
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/integration/integration_drop_al_policy_sample_final/evidence.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "8ff43ec9ef032dc673c4e5286b815713c88b8a3dea72357a792786cb54ca2c90",
+      "sha256": "8ff43ec9ef032dc673c4e5286b815713c88b8a3dea72357a792786cb54ca2c90"
+    },
+    "integration_drop_exal_policy_sample": {
+      "attempt": 36,
+      "case": "integration_drop_exal_policy_sample",
+      "configuration": {},
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/integration/integration_drop_exal_policy_sample/evidence.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "12d14247104c1aeb18d5cb46d2e1168c2253313484599bd2b8a690802e02f7bd",
+      "sha256": "12d14247104c1aeb18d5cb46d2e1168c2253313484599bd2b8a690802e02f7bd"
+    },
+    "integration_drop_exal_policy_sample_final": {
+      "attempt": 78,
+      "case": "integration_drop_exal_policy_sample_final",
+      "configuration": {},
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/integration/integration_drop_exal_policy_sample_final/evidence.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "12d14247104c1aeb18d5cb46d2e1168c2253313484599bd2b8a690802e02f7bd",
+      "sha256": "12d14247104c1aeb18d5cb46d2e1168c2253313484599bd2b8a690802e02f7bd"
+    },
+    "integration_keep_al_policy_sample": {
+      "attempt": 37,
+      "case": "integration_keep_al_policy_sample",
+      "configuration": {},
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/integration/integration_keep_al_policy_sample/evidence.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "26b60e1b389e6a008d7f0b269b4e9049552a409523826d22111bdb105622e1c7",
+      "sha256": "26b60e1b389e6a008d7f0b269b4e9049552a409523826d22111bdb105622e1c7"
+    },
+    "integration_keep_al_policy_sample_final": {
+      "attempt": 79,
+      "case": "integration_keep_al_policy_sample_final",
+      "configuration": {},
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/integration/integration_keep_al_policy_sample_final/evidence.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "26b60e1b389e6a008d7f0b269b4e9049552a409523826d22111bdb105622e1c7",
+      "sha256": "26b60e1b389e6a008d7f0b269b4e9049552a409523826d22111bdb105622e1c7"
+    },
+    "integration_keep_exal_policy_sample": {
+      "attempt": 38,
+      "case": "integration_keep_exal_policy_sample",
+      "configuration": {},
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/integration/integration_keep_exal_policy_sample/evidence.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "594fb7bc8b4f42747406fcc58e398f9a3d2745df20668cf964dff604a28a53a0",
+      "sha256": "594fb7bc8b4f42747406fcc58e398f9a3d2745df20668cf964dff604a28a53a0"
+    },
+    "integration_keep_exal_policy_sample_final": {
+      "attempt": 80,
+      "case": "integration_keep_exal_policy_sample_final",
+      "configuration": {},
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/integration/integration_keep_exal_policy_sample_final/evidence.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "594fb7bc8b4f42747406fcc58e398f9a3d2745df20668cf964dff604a28a53a0",
+      "sha256": "594fb7bc8b4f42747406fcc58e398f9a3d2745df20668cf964dff604a28a53a0"
+    },
+    "math_basic": {
+      "attempt": 10,
+      "case": "math_basic",
+      "configuration": {},
+      "identity": "missing",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/math_basic/evidence.json",
+      "receipt_status": "missing_artifact_incomplete",
+      "recorded_sha256": null,
+      "sha256": null
+    },
+    "math_basic_final": {
+      "attempt": 71,
+      "case": "math_basic_final",
+      "configuration": {},
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/math_basic_final/math_basic_summary.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "04128c7fc67dc3230b4ef4b1c2793b598d243e0a4804abf477a76193032de3d5",
+      "sha256": "04128c7fc67dc3230b4ef4b1c2793b598d243e0a4804abf477a76193032de3d5"
+    },
+    "math_basic_r02": {
+      "attempt": 14,
+      "case": "math_basic_r02",
+      "configuration": {},
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/math_basic_r02/math_basic_summary.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "302069bc107f84b79575b23c6a654d76b44891a728c7f37b79a46c90191967ee",
+      "sha256": "302069bc107f84b79575b23c6a654d76b44891a728c7f37b79a46c90191967ee"
+    },
+    "math_basic_r03": {
+      "attempt": 17,
+      "case": "math_basic_r03",
+      "configuration": {},
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/math_basic_r03/math_basic_summary.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "8491bf4726952a46f5c99046ccb12e2aa99661058192f8eb9805d7326995621a",
+      "sha256": "8491bf4726952a46f5c99046ccb12e2aa99661058192f8eb9805d7326995621a"
+    },
+    "math_coordinate": {
+      "attempt": 20,
+      "case": "math_coordinate",
+      "configuration": {},
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/math_coordinate/math_coordinate_summary.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "885d6882d81f8e8d3e75b4c941e80abb50f5d5103bd0fd0a03a4b1b8f1a2ffd2",
+      "sha256": "885d6882d81f8e8d3e75b4c941e80abb50f5d5103bd0fd0a03a4b1b8f1a2ffd2"
+    },
+    "math_coordinate_final": {
+      "attempt": 72,
+      "case": "math_coordinate_final",
+      "configuration": {},
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/math_coordinate_final/math_coordinate_summary.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "ae020cbb01735ec4de9964b27a3edf81a544f79f306d2248958213cbf402a212",
+      "sha256": "ae020cbb01735ec4de9964b27a3edf81a544f79f306d2248958213cbf402a212"
+    },
+    "math_joint": {
+      "attempt": 19,
+      "case": "math_joint",
+      "configuration": {},
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/math_joint/math_joint_summary.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "7fda1bab7226345aa6a7c8416926130d58b2347af30dad1cfe0212607788c706",
+      "sha256": "7fda1bab7226345aa6a7c8416926130d58b2347af30dad1cfe0212607788c706"
+    },
+    "native_U": {
+      "attempt": 4,
+      "case": "native_U",
+      "configuration": {},
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/native/U/evidence.json",
+      "receipt_status": "process_failed",
+      "recorded_sha256": "8784f62e82eb5847df01370cd6e8fa6306bc538250b1b92d4d5d063e12233e8f",
+      "sha256": "8784f62e82eb5847df01370cd6e8fa6306bc538250b1b92d4d5d063e12233e8f"
+    },
+    "native_U_r02": {
+      "attempt": 6,
+      "case": "native_U_r02",
+      "configuration": {},
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/native/U_r02/evidence.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "87f20113eae9413ee32ae0d178dde8d0a778a8df433703577af1280bfc933915",
+      "sha256": "87f20113eae9413ee32ae0d178dde8d0a778a8df433703577af1280bfc933915"
+    },
+    "native_drop": {
+      "attempt": 8,
+      "case": "native_drop",
+      "configuration": {},
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/native/drop/evidence.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "f88c1869fd80bdf79d4aa27850650acf3f5ee067c13518c31e85ec6537647fb2",
+      "sha256": "f88c1869fd80bdf79d4aa27850650acf3f5ee067c13518c31e85ec6537647fb2"
+    },
+    "native_drop_r02": {
+      "attempt": 12,
+      "case": "native_drop_r02",
+      "configuration": {},
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/native/drop_r02/evidence.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "b6650c9c17fe7473a052f38be9687074b1bddef94c7b9b3a52836288db418dd8",
+      "sha256": "b6650c9c17fe7473a052f38be9687074b1bddef94c7b9b3a52836288db418dd8"
+    },
+    "native_keep": {
+      "attempt": 13,
+      "case": "native_keep",
+      "configuration": {},
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/native/keep/evidence.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "ab0e4561332cca675ed8b7e5f1a267cd2ebc71891902d2f26e3d29bf4d2d8da4",
+      "sha256": "ab0e4561332cca675ed8b7e5f1a267cd2ebc71891902d2f26e3d29bf4d2d8da4"
+    },
+    "policy_contracts": {
+      "attempt": 22,
+      "case": "policy_contracts",
+      "configuration": {},
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/policy_contracts/policy_contracts.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "57e9bd8b9f6c4fe5220520257ca7edfb92ef27164c118af294f3126485fdb796",
+      "sha256": "57e9bd8b9f6c4fe5220520257ca7edfb92ef27164c118af294f3126485fdb796"
+    },
+    "policy_extra_R1": {
+      "attempt": 64,
+      "case": "policy_extra_R1",
+      "configuration": {},
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/integration/policy_extra_R1/evidence.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "4d3cfbb67271b31bd46f9f58aff84141b0c11fd6be3d1a310ee1cfc0f37cc499",
+      "sha256": "4d3cfbb67271b31bd46f9f58aff84141b0c11fd6be3d1a310ee1cfc0f37cc499"
+    },
+    "policy_extra_R1_final": {
+      "attempt": 83,
+      "case": "policy_extra_R1_final",
+      "configuration": {},
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/integration/policy_extra_R1_final/evidence.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "a8ffd76628bd6a8102f529191ab7b55f8955dfcf06044d0ede08b30f306abdc3",
+      "sha256": "a8ffd76628bd6a8102f529191ab7b55f8955dfcf06044d0ede08b30f306abdc3"
+    },
+    "policy_extra_R2": {
+      "attempt": 65,
+      "case": "policy_extra_R2",
+      "configuration": {},
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/integration/policy_extra_R2/evidence.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "f656e13a274a248c4f74105c4137a7ad66e8b4a9a2d7b312162658bdc5836d02",
+      "sha256": "f656e13a274a248c4f74105c4137a7ad66e8b4a9a2d7b312162658bdc5836d02"
+    },
+    "policy_extra_R2_final": {
+      "attempt": 84,
+      "case": "policy_extra_R2_final",
+      "configuration": {},
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/integration/policy_extra_R2_final/evidence.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "c27b4df25ad2698d6c691eda5b02c596906f446a5bc026d817878ad7823f414f",
+      "sha256": "c27b4df25ad2698d6c691eda5b02c596906f446a5bc026d817878ad7823f414f"
+    },
+    "policy_extra_R3": {
+      "attempt": 66,
+      "case": "policy_extra_R3",
+      "configuration": {},
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/integration/policy_extra_R3/evidence.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "ce86188870688ede7e96797f970cac48927bffd257ff8a97a60b1a99bb0963b6",
+      "sha256": "ce86188870688ede7e96797f970cac48927bffd257ff8a97a60b1a99bb0963b6"
+    },
+    "policy_extra_R3_final": {
+      "attempt": 85,
+      "case": "policy_extra_R3_final",
+      "configuration": {},
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/integration/policy_extra_R3_final/evidence.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "c53c2007915f3391a37bbecf00d1cd2b403e24abfaf9b731d31e3341ae387405",
+      "sha256": "c53c2007915f3391a37bbecf00d1cd2b403e24abfaf9b731d31e3341ae387405"
+    },
+    "post28_keep_exal": {
+      "attempt": 67,
+      "case": "post28_keep_exal",
+      "configuration": {
+        "draws": "64",
+        "family": "exal",
+        "fixture_dir": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/synthetic_inputs_28day",
+        "mode": "independent_fixture",
+        "output_dir": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/post_checks/post28_keep_exal",
+        "repo_root": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/quantile_audit_20261206",
+        "route": "keep",
+        "timeout": "180"
+      },
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/post_checks/post28_keep_exal/post_summary.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "249e80ff019636f75cf2e39c61fd65053acea92b4adb1cf1e497fb613d602cbc",
+      "sha256": "249e80ff019636f75cf2e39c61fd65053acea92b4adb1cf1e497fb613d602cbc"
+    },
+    "post_U_al": {
+      "attempt": 41,
+      "case": "post_U_al",
+      "configuration": {
+        "draws": "64",
+        "family": "al",
+        "fixture_dir": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/synthetic_inputs_r02",
+        "mode": "native",
+        "output_dir": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/post_checks/post_U_al",
+        "repo_root": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/quantile_audit_20261206",
+        "route": "U",
+        "timeout": "180"
+      },
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/post_checks/post_U_al/post_summary.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "dd30cfc9e7f9ffa24796627820cd1a9977176727dc431355c378e22225b530f6",
+      "sha256": "dd30cfc9e7f9ffa24796627820cd1a9977176727dc431355c378e22225b530f6"
+    },
+    "post_U_al_final": {
+      "attempt": 92,
+      "case": "post_U_al_final",
+      "configuration": {
+        "draws": "64",
+        "family": "al",
+        "fixture_dir": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/synthetic_inputs_r02",
+        "mode": "native",
+        "output_dir": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/post_checks/post_U_al_final",
+        "repo_root": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/quantile_audit_20261206",
+        "route": "U",
+        "timeout": "180"
+      },
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/post_checks/post_U_al_final/post_summary.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "e50d7fe6a4b9bd92d7a88a10672b91d937736c53e0c353c7f656d2fed95b9a84",
+      "sha256": "e50d7fe6a4b9bd92d7a88a10672b91d937736c53e0c353c7f656d2fed95b9a84"
+    },
+    "post_U_exal": {
+      "attempt": 42,
+      "case": "post_U_exal",
+      "configuration": {
+        "draws": "64",
+        "family": "exal",
+        "fixture_dir": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/synthetic_inputs_r02",
+        "mode": "native",
+        "output_dir": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/post_checks/post_U_exal",
+        "repo_root": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/quantile_audit_20261206",
+        "route": "U",
+        "timeout": "180"
+      },
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/post_checks/post_U_exal/post_summary.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "2b1dc3bc118d2e63429eace8cacf841f71bad4e55886b107827964acd04a41fe",
+      "sha256": "2b1dc3bc118d2e63429eace8cacf841f71bad4e55886b107827964acd04a41fe"
+    },
+    "post_U_exal_final": {
+      "attempt": 93,
+      "case": "post_U_exal_final",
+      "configuration": {
+        "draws": "64",
+        "family": "exal",
+        "fixture_dir": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/synthetic_inputs_r02",
+        "mode": "native",
+        "output_dir": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/post_checks/post_U_exal_final",
+        "repo_root": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/quantile_audit_20261206",
+        "route": "U",
+        "timeout": "180"
+      },
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/post_checks/post_U_exal_final/post_summary.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "8b4275b12f52cfacdf450da12e98ad128b58b0d44474e92fe8bdb623f3aae33f",
+      "sha256": "8b4275b12f52cfacdf450da12e98ad128b58b0d44474e92fe8bdb623f3aae33f"
+    },
+    "post_drop_al": {
+      "attempt": 43,
+      "case": "post_drop_al",
+      "configuration": {
+        "draws": "64",
+        "family": "al",
+        "fixture_dir": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/synthetic_inputs_r02",
+        "mode": "independent_fixture",
+        "output_dir": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/post_checks/post_drop_al",
+        "repo_root": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/quantile_audit_20261206",
+        "route": "drop",
+        "timeout": "180"
+      },
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/post_checks/post_drop_al/post_summary.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "d2be89d1d7d8588b05444ee715a7085aa8e9baa3c8759773c92fe85509f9d237",
+      "sha256": "d2be89d1d7d8588b05444ee715a7085aa8e9baa3c8759773c92fe85509f9d237"
+    },
+    "post_drop_exal": {
+      "attempt": 44,
+      "case": "post_drop_exal",
+      "configuration": {
+        "draws": "64",
+        "family": "exal",
+        "fixture_dir": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/synthetic_inputs_r02",
+        "mode": "independent_fixture",
+        "output_dir": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/post_checks/post_drop_exal",
+        "repo_root": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/quantile_audit_20261206",
+        "route": "drop",
+        "timeout": "180"
+      },
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/post_checks/post_drop_exal/post_summary.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "7acd30de6cd6140c64f9dacba322e9ab615417d5fffda57366ad3398311091a3",
+      "sha256": "7acd30de6cd6140c64f9dacba322e9ab615417d5fffda57366ad3398311091a3"
+    },
+    "post_keep_al": {
+      "attempt": 45,
+      "case": "post_keep_al",
+      "configuration": {
+        "draws": "64",
+        "family": "al",
+        "fixture_dir": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/synthetic_inputs_r02",
+        "mode": "independent_fixture",
+        "output_dir": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/post_checks/post_keep_al",
+        "repo_root": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/quantile_audit_20261206",
+        "route": "keep",
+        "timeout": "180"
+      },
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/post_checks/post_keep_al/post_summary.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "beb633b15d62fc3987afe4e03d6f98591cb767607258bf9b4670a21871c02346",
+      "sha256": "beb633b15d62fc3987afe4e03d6f98591cb767607258bf9b4670a21871c02346"
+    },
+    "post_keep_exal": {
+      "attempt": 46,
+      "case": "post_keep_exal",
+      "configuration": {
+        "draws": "64",
+        "family": "exal",
+        "fixture_dir": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/synthetic_inputs_r02",
+        "mode": "independent_fixture",
+        "output_dir": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/post_checks/post_keep_exal",
+        "repo_root": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/quantile_audit_20261206",
+        "route": "keep",
+        "timeout": "180"
+      },
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/post_checks/post_keep_exal/post_summary.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "5834e7d7353625739534e3935a0283ec5cf7094074085a152a17c86d184586b3",
+      "sha256": "5834e7d7353625739534e3935a0283ec5cf7094074085a152a17c86d184586b3"
+    },
+    "preflight": {
+      "attempt": 1,
+      "case": "preflight",
+      "configuration": {},
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/preflight/evidence.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "6662f45079015ca025445b3d00edc6d07ba10e370c7603d34324553b99cd1aec",
+      "sha256": "6662f45079015ca025445b3d00edc6d07ba10e370c7603d34324553b99cd1aec"
+    },
+    "quantile_regressions": {
+      "attempt": 51,
+      "case": "quantile_regressions",
+      "configuration": {},
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/regressions/regression_summary.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "b604cd47275179f51401b7b98a4918fa182031619ef9009af2ad2aef87fee27e",
+      "sha256": "b604cd47275179f51401b7b98a4918fa182031619ef9009af2ad2aef87fee27e"
+    },
+    "quantile_regressions_final": {
+      "attempt": 73,
+      "case": "quantile_regressions_final",
+      "configuration": {},
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/regressions_final/regression_summary.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "b604cd47275179f51401b7b98a4918fa182031619ef9009af2ad2aef87fee27e",
+      "sha256": "b604cd47275179f51401b7b98a4918fa182031619ef9009af2ad2aef87fee27e"
+    },
+    "reporting_contracts_final": {
+      "attempt": 96,
+      "case": "reporting_contracts_final",
+      "configuration": {},
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/reporting_contracts_final/reporting_contracts.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "a127c44eb1cefca8ff0970a15fe4e3bfdde67c82c1a7ced8f03a5878f0f4b04e",
+      "sha256": "a127c44eb1cefca8ff0970a15fe4e3bfdde67c82c1a7ced8f03a5878f0f4b04e"
+    },
+    "reporting_contracts_r02": {
+      "attempt": 97,
+      "case": "reporting_contracts_r02",
+      "configuration": {},
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/reporting_contracts_r02/reporting_contracts.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "a127c44eb1cefca8ff0970a15fe4e3bfdde67c82c1a7ced8f03a5878f0f4b04e",
+      "sha256": "a127c44eb1cefca8ff0970a15fe4e3bfdde67c82c1a7ced8f03a5878f0f4b04e"
+    },
+    "reporting_contracts_r03": {
+      "attempt": 104,
+      "case": "reporting_contracts_r03",
+      "configuration": {},
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/reporting_contracts_r03/reporting_contracts.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "a127c44eb1cefca8ff0970a15fe4e3bfdde67c82c1a7ced8f03a5878f0f4b04e",
+      "sha256": "a127c44eb1cefca8ff0970a15fe4e3bfdde67c82c1a7ced8f03a5878f0f4b04e"
+    },
+    "runner_contracts": {
+      "attempt": 21,
+      "case": "runner_contracts",
+      "configuration": {},
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/runner_contracts/runner_contracts.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "7810aed9f2808699b81563191eae78221bd845b5580c7a6c3e0bb4b9c151fa15",
+      "sha256": "7810aed9f2808699b81563191eae78221bd845b5580c7a6c3e0bb4b9c151fa15"
+    },
+    "runner_contracts_final": {
+      "attempt": 49,
+      "case": "runner_contracts_final",
+      "configuration": {},
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/runner_contracts_final/runner_contracts.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "b79ec61bb58270af3715678ca8b521e3af55a104e88d5eb12815197987c638da",
+      "sha256": "b79ec61bb58270af3715678ca8b521e3af55a104e88d5eb12815197987c638da"
+    },
+    "runner_contracts_r02": {
+      "attempt": 47,
+      "case": "runner_contracts_r02",
+      "configuration": {},
+      "identity": "missing",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/runner_contracts_r02/runner_contracts.json",
+      "receipt_status": "process_failed",
+      "recorded_sha256": null,
+      "sha256": null
+    },
+    "runner_contracts_r03": {
+      "attempt": 48,
+      "case": "runner_contracts_r03",
+      "configuration": {},
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/runner_contracts_r03/runner_contracts.json",
+      "receipt_status": "process_failed",
+      "recorded_sha256": "879a68d6fdb87ebabd963d8015ce3a26c20b5e3efb6116474cf26c25412eee2f",
+      "sha256": "879a68d6fdb87ebabd963d8015ce3a26c20b5e3efb6116474cf26c25412eee2f"
+    },
+    "sampling_baseline": {
+      "attempt": 28,
+      "case": "sampling_baseline",
+      "configuration": {},
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/sampling_baseline/sampling_contracts.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "51fdc5d4a2c36622549cd28ecd1ff642a089c47dedc40f723a4c970f7e6bc335",
+      "sha256": "51fdc5d4a2c36622549cd28ecd1ff642a089c47dedc40f723a4c970f7e6bc335"
+    },
+    "sampling_corrected": {
+      "attempt": 32,
+      "case": "sampling_corrected",
+      "configuration": {},
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/sampling_corrected/sampling_contracts.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "112d98c4556127807b119a1a2a7724178040407aa68fe33e7f0dd0f32f591d86",
+      "sha256": "112d98c4556127807b119a1a2a7724178040407aa68fe33e7f0dd0f32f591d86"
+    },
+    "structured_attained": {
+      "attempt": 102,
+      "case": "structured_attained",
+      "configuration": {
+        "output_dir": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/structured_attained",
+        "repo_root": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/quantile_audit_20261206",
+        "runtime": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01",
+        "suite": "attained"
+      },
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/structured_attained/structured_attained_summary.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "224c28427a9d6352b7980cb3d1df0fec90580ecf946045c385fda74250365125",
+      "sha256": "224c28427a9d6352b7980cb3d1df0fec90580ecf946045c385fda74250365125"
+    },
+    "structured_basic": {
+      "attempt": 99,
+      "case": "structured_basic",
+      "configuration": {
+        "output_dir": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/structured_basic",
+        "repo_root": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/quantile_audit_20261206",
+        "runtime": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01",
+        "suite": "basic"
+      },
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/structured_basic/structured_basic_summary.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "cbfc5549c6792773c5f855353586911c00053c2bccda9ded877438da2f6b3127",
+      "sha256": "cbfc5549c6792773c5f855353586911c00053c2bccda9ded877438da2f6b3127"
+    },
+    "structured_basic_r02": {
+      "attempt": 100,
+      "case": "structured_basic_r02",
+      "configuration": {
+        "output_dir": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/structured_basic_r02",
+        "repo_root": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/quantile_audit_20261206",
+        "runtime": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01",
+        "suite": "basic"
+      },
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/structured_basic_r02/structured_basic_summary.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "b117916c65eb868077972a257b4774701ac62cfc022b9108ed0d29c5c0c7685c",
+      "sha256": "b117916c65eb868077972a257b4774701ac62cfc022b9108ed0d29c5c0c7685c"
+    },
+    "structured_quadrature": {
+      "attempt": 101,
+      "case": "structured_quadrature",
+      "configuration": {
+        "output_dir": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/structured_quadrature",
+        "repo_root": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/quantile_audit_20261206",
+        "runtime": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01",
+        "suite": "quadrature"
+      },
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/structured_quadrature/structured_quadrature_summary.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "3b42391ed7c75a203dbe7a83684aff9cc9ec595a25b6105934893802f83e3479",
+      "sha256": "3b42391ed7c75a203dbe7a83684aff9cc9ec595a25b6105934893802f83e3479"
+    },
+    "structured_stress": {
+      "attempt": 103,
+      "case": "structured_stress",
+      "configuration": {
+        "output_dir": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/structured_stress",
+        "repo_root": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/quantile_audit_20261206",
+        "runtime": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01",
+        "suite": "stress"
+      },
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/structured_stress/structured_stress_summary.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "2ccbb40249d2c214615a2e99e4d6e94236296911054cb9b3e8623ebe3c6a1ba8",
+      "sha256": "2ccbb40249d2c214615a2e99e4d6e94236296911054cb9b3e8623ebe3c6a1ba8"
+    },
+    "structured_theory_build": {
+      "attempt": 98,
+      "case": "structured_theory_build",
+      "configuration": {},
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/theory/structured_compile/typesetting_manifest.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "b6842a51b97687b5e383aeb90e899ef90ff8e9e897140b67989b33f0ba164fa9",
+      "sha256": "b6842a51b97687b5e383aeb90e899ef90ff8e9e897140b67989b33f0ba164fa9"
+    },
+    "theory_build": {
+      "attempt": 50,
+      "case": "theory_build",
+      "configuration": {},
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/theory/compile/typesetting_manifest.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "91d814015671b950f1efa25f589f053aef17bb51b5731be595b00c058c0db7c9",
+      "sha256": "91d814015671b950f1efa25f589f053aef17bb51b5731be595b00c058c0db7c9"
+    },
+    "theory_build_final": {
+      "attempt": 95,
+      "case": "theory_build_final",
+      "configuration": {},
+      "identity": "verified",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/theory/compile_final/typesetting_manifest.json",
+      "receipt_status": "process_completed",
+      "recorded_sha256": "b18d73bd0d18636245906cb4ff50f316c7e8b35e4838898dd54e564d0027bb25",
+      "sha256": "b18d73bd0d18636245906cb4ff50f316c7e8b35e4838898dd54e564d0027bb25"
+    }
+  },
+  "models": 30,
+  "not_run": [
+    "full-history quantile refits",
+    "article result promotion",
+    "real-data subset fits",
+    "all 42 native probability/route fits"
+  ],
+  "protected_unchanged_all_attempts": true,
+  "receipt_status_counts": {
+    "missing_artifact_incomplete": 1,
+    "process_completed": 94,
+    "process_failed": 8,
+    "source_changed_incomplete": 1
+  },
+  "routes": [
+    {
+      "actual_fit": "pass",
+      "actual_selected_post": "pass",
+      "family": "al",
+      "fit_checks_evidence": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/fit_checks/U_al_r03/fit_checks_summary.json",
+      "fit_evidence": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/integration/integration_U_al_policy_sample_final/evidence.json",
+      "full_history_refits": "not_run",
+      "independent_saved_object_count": 0,
+      "joint_dynamic_posterior_accuracy": "not_established",
+      "native_fit_to_selected_post": "pass",
+      "native_saved_fit_count": 2,
+      "necessary_stationarity_diagnostics": "pass",
+      "policy_identity_and_updates": "pass",
+      "post_evidence": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/post_checks/post_U_al_final/post_summary.json",
+      "post_mode": "native",
+      "post_probabilities": "[0.05, 0.5]",
+      "returned_state_covariance_validity": "pass",
+      "route": "U",
+      "save_reload": "pass"
+    },
+    {
+      "actual_fit": "pass",
+      "actual_selected_post": "pass",
+      "family": "al",
+      "fit_checks_evidence": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/fit_checks/drop_al_r03/fit_checks_summary.json",
+      "fit_evidence": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/integration/integration_drop_al_policy_sample_final/evidence.json",
+      "full_history_refits": "not_run",
+      "independent_saved_object_count": 7,
+      "joint_dynamic_posterior_accuracy": "not_established",
+      "native_fit_to_selected_post": "not_assessed",
+      "native_saved_fit_count": 0,
+      "necessary_stationarity_diagnostics": "pass",
+      "policy_identity_and_updates": "pass",
+      "post_evidence": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/post_checks/post_drop_al/post_summary.json",
+      "post_mode": "independent_fixture",
+      "post_probabilities": "[0.05, 0.2, 0.35, 0.5, 0.65, 0.8, 0.95]",
+      "returned_state_covariance_validity": "pass",
+      "route": "drop",
+      "save_reload": "pass"
+    },
+    {
+      "actual_fit": "pass",
+      "actual_selected_post": "pass",
+      "family": "al",
+      "fit_checks_evidence": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/fit_checks/keep_al_r03/fit_checks_summary.json",
+      "fit_evidence": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/integration/integration_keep_al_policy_sample_final/evidence.json",
+      "full_history_refits": "not_run",
+      "independent_saved_object_count": 7,
+      "joint_dynamic_posterior_accuracy": "not_established",
+      "native_fit_to_selected_post": "not_assessed",
+      "native_saved_fit_count": 0,
+      "necessary_stationarity_diagnostics": "pass",
+      "policy_identity_and_updates": "pass",
+      "post_evidence": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/post_checks/post_keep_al/post_summary.json",
+      "post_mode": "independent_fixture",
+      "post_probabilities": "[0.05, 0.2, 0.35, 0.5, 0.65, 0.8, 0.95]",
+      "returned_state_covariance_validity": "pass",
+      "route": "keep",
+      "save_reload": "pass"
+    },
+    {
+      "actual_fit": "pass",
+      "actual_selected_post": "pass",
+      "family": "exal",
+      "fit_checks_evidence": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/fit_checks/U_exal_r03/fit_checks_summary.json",
+      "fit_evidence": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/integration/integration_U_exal_policy_sample_final/evidence.json",
+      "full_history_refits": "not_run",
+      "independent_saved_object_count": 0,
+      "joint_dynamic_posterior_accuracy": "not_established",
+      "native_fit_to_selected_post": "pass",
+      "native_saved_fit_count": 2,
+      "necessary_stationarity_diagnostics": "inconclusive",
+      "policy_identity_and_updates": "pass",
+      "post_evidence": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/post_checks/post_U_exal_final/post_summary.json",
+      "post_mode": "native",
+      "post_probabilities": "[0.05, 0.5]",
+      "returned_state_covariance_validity": "pass",
+      "route": "U",
+      "save_reload": "pass"
+    },
+    {
+      "actual_fit": "pass",
+      "actual_selected_post": "pass",
+      "family": "exal",
+      "fit_checks_evidence": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/fit_checks/drop_exal_r03/fit_checks_summary.json",
+      "fit_evidence": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/integration/integration_drop_exal_policy_sample_final/evidence.json",
+      "full_history_refits": "not_run",
+      "independent_saved_object_count": 7,
+      "joint_dynamic_posterior_accuracy": "not_established",
+      "native_fit_to_selected_post": "not_assessed",
+      "native_saved_fit_count": 0,
+      "necessary_stationarity_diagnostics": "inconclusive",
+      "policy_identity_and_updates": "pass",
+      "post_evidence": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/post_checks/post_drop_exal/post_summary.json",
+      "post_mode": "independent_fixture",
+      "post_probabilities": "[0.05, 0.2, 0.35, 0.5, 0.65, 0.8, 0.95]",
+      "returned_state_covariance_validity": "pass",
+      "route": "drop",
+      "save_reload": "pass"
+    },
+    {
+      "actual_fit": "pass",
+      "actual_selected_post": "pass",
+      "family": "exal",
+      "fit_checks_evidence": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/fit_checks/keep_exal_r03/fit_checks_summary.json",
+      "fit_evidence": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/integration/integration_keep_exal_policy_sample_final/evidence.json",
+      "full_history_refits": "not_run",
+      "independent_saved_object_count": 7,
+      "joint_dynamic_posterior_accuracy": "not_established",
+      "native_fit_to_selected_post": "not_assessed",
+      "native_saved_fit_count": 0,
+      "necessary_stationarity_diagnostics": "inconclusive",
+      "policy_identity_and_updates": "pass",
+      "post_evidence": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/post_checks/post_keep_exal/post_summary.json",
+      "post_mode": "independent_fixture",
+      "post_probabilities": "[0.05, 0.2, 0.35, 0.5, 0.65, 0.8, 0.95]",
+      "returned_state_covariance_validity": "pass",
+      "route": "keep",
+      "save_reload": "pass"
+    }
+  ],
+  "runtime": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01",
+  "slots": 210,
+  "structured_candidate": {
+    "evidence": {
+      "structured_attained": {
+        "attempt": 102,
+        "case": "structured_attained",
+        "configuration": {
+          "output_dir": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/structured_attained",
+          "repo_root": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/quantile_audit_20261206",
+          "runtime": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01",
+          "suite": "attained"
+        },
+        "identity": "verified",
+        "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/structured_attained/structured_attained_summary.json",
+        "receipt_status": "process_completed",
+        "recorded_sha256": "224c28427a9d6352b7980cb3d1df0fec90580ecf946045c385fda74250365125",
+        "sha256": "224c28427a9d6352b7980cb3d1df0fec90580ecf946045c385fda74250365125"
+      },
+      "structured_basic": {
+        "attempt": 100,
+        "case": "structured_basic_r02",
+        "configuration": {
+          "output_dir": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/structured_basic_r02",
+          "repo_root": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/quantile_audit_20261206",
+          "runtime": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01",
+          "suite": "basic"
+        },
+        "identity": "verified",
+        "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/structured_basic_r02/structured_basic_summary.json",
+        "receipt_status": "process_completed",
+        "recorded_sha256": "b117916c65eb868077972a257b4774701ac62cfc022b9108ed0d29c5c0c7685c",
+        "sha256": "b117916c65eb868077972a257b4774701ac62cfc022b9108ed0d29c5c0c7685c"
+      },
+      "structured_quadrature": {
+        "attempt": 101,
+        "case": "structured_quadrature",
+        "configuration": {
+          "output_dir": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/structured_quadrature",
+          "repo_root": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/quantile_audit_20261206",
+          "runtime": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01",
+          "suite": "quadrature"
+        },
+        "identity": "verified",
+        "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/structured_quadrature/structured_quadrature_summary.json",
+        "receipt_status": "process_completed",
+        "recorded_sha256": "3b42391ed7c75a203dbe7a83684aff9cc9ec595a25b6105934893802f83e3479",
+        "sha256": "3b42391ed7c75a203dbe7a83684aff9cc9ec595a25b6105934893802f83e3479"
+      },
+      "structured_stress": {
+        "attempt": 103,
+        "case": "structured_stress",
+        "configuration": {
+          "output_dir": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/structured_stress",
+          "repo_root": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/quantile_audit_20261206",
+          "runtime": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01",
+          "suite": "stress"
+        },
+        "identity": "verified",
+        "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/structured_stress/structured_stress_summary.json",
+        "receipt_status": "process_completed",
+        "recorded_sha256": "2ccbb40249d2c214615a2e99e4d6e94236296911054cb9b3e8623ebe3c6a1ba8",
+        "sha256": "2ccbb40249d2c214615a2e99e4d6e94236296911054cb9b3e8623ebe3c6a1ba8"
+      },
+      "structured_theory_build": {
+        "attempt": 98,
+        "case": "structured_theory_build",
+        "configuration": {},
+        "identity": "verified",
+        "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_model_audit_20261206_r01/theory/structured_compile/typesetting_manifest.json",
+        "receipt_status": "process_completed",
+        "recorded_sha256": "b6842a51b97687b5e383aeb90e899ef90ff8e9e897140b67989b33f0ba164fa9",
+        "sha256": "b6842a51b97687b5e383aeb90e899ef90ff8e9e897140b67989b33f0ba164fa9"
+      }
+    },
+    "interpretation": "Frozen-coordinate accuracy and coherence are separate from full-driver convergence, variational draws and predictive performance.",
+    "preserved_reference_commit": "f3cd08b",
+    "status": "isolated_component_comparison; not_enabled_in_production_drivers"
+  },
+  "unresolved": [
+    "AL V.sig/V.sigma dispatch and plug-in versus conjugate scale-factor definition",
+    "exAL Delta coefficient moment coherence and extreme truncated-normal approximation",
+    "transfer coefficient timing versus canonical notes",
+    "full dynamic joint posterior approximation accuracy",
+    "historical dirty source/package attribution",
+    "coverage beyond the explicitly exercised policy/guard signatures"
+  ]
+}

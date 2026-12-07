@@ -294,4 +294,81 @@ N-U-T1 specification. Active code is under
 active fitting routine is \texttt{08\_vb\_cavi\_exact.R}.
 Independent targeted tests and their results are recorded by the audit harness;
 this document's compilation is a typesetting check, not numerical validation.
+
+\section{Direct regression together with the transfer contribution}
+The optional specification \texttt{direct\_transfer\_v1} adds a common direct
+regression without replacing the transfer contribution. With $r$ direct features
+$z_t$, $m$ transfer features $x_t$, and $J$ hydrologic products, write
+\begin{align}
+ \eta_{t0}&=f_t^\top\theta_t+z_t^\top\beta_t+\zeta_t,\\
+ \eta_{tj}&=\eta_{t0}+f_t^\top\delta_t^j,\quad j=1,\ldots,J,\\
+ \zeta_t&=\lambda\zeta_{t-1}+x_t^\top\psi_{t-1}+w_{\zeta,t},\\
+ \beta_t&=\beta_{t-1}+w_{\beta,t},\qquad
+ \psi_t=\psi_{t-1}+w_{\psi,t}.
+\end{align}
+The direct coefficients occur once in the common component. Source discrepancies
+remain $p$ dimensional, where $p$ is the original level/seasonal dimension.
+There is no second covariate intercept beside the level. The canonical state is
+\[
+ \alpha_t=(\theta_t^\top,\beta_t^\top,\zeta_t,\psi_t^\top,
+            \delta_t^{1\top},\ldots,\delta_t^{J\top})^\top.
+\]
+Its gauge loading is $(f_t^\top,z_t^\top,1,0_m^\top,0_{Jp}^\top)$.
+The transition has identity blocks for beta and psi, the existing base/source
+transitions, and transfer row $(\lambda,x_t^\top)$. In particular, the transfer
+uses the current input and the previous transfer coefficient. Known covariates
+make observation loadings time dependent without destroying conditional linearity.
+The multivariate native implementation uses an explicitly recorded permutation;
+means, covariances and lag covariances must use that same permutation.
+
+The historical dimension is $(J+1)p+r+1+m$. At lead $h$, with $J_h$ active
+products, M-T1 has $(J_h+1)p+r+1+m$ states and M-T0 has $(J_h+1)p+r$.
+M-T0 retains direct regression while omitting the forecast transfer coordinates;
+its historical fit still includes transfer. Rectangular selection matrices
+carry every retained cross-covariance at the history/forecast boundary and
+when a product ceases to supply forecasts: $m^+=Pm$, $C^+=PCP^\top$.
+
+A proper zero-centered initial beta prior and a separate declared beta discount
+are required. For historical propagated covariance $P_t=G_tC_{t-1}G_t^\top$,
+the beta innovation block is
+\[
+ (W_t)_{\beta\beta}=(d_\beta^{-1}-1)(P_t)_{\beta\beta},
+ \qquad 0<d_\beta<1.
+\]
+This applies to the full beta block, including within-block covariances.
+It does not impose independence of beta and the remaining posterior states.
+Near-static historical discounting does not mean zero forecast innovation:
+existing multivariate forecast covariance constructions, including their
+regularization and dimension-dependent terms, remain explicit. Exactly static
+coefficients need a separate construction and are not accepted by this version.
+Numerical priors/discounts in small verification fixtures are not selected study
+settings.
+
+For the Gaussian state factor $(m_t,C_t)$, every observation/residual update uses
+\[
+ \E(\eta_t)=h_t^\top m_t,\quad
+ \Var(\eta_t)=h_t^\top C_t h_t,\quad
+ \E\{(y_t-\eta_t)^2\}=(y_t-h_t^\top m_t)^2+h_t^\top C_t h_t.
+\]
+These expressions include beta--transfer, beta--level and other cross terms.
+Predictive intervals add the observation law and are distinct from latent
+location or coefficient intervals. Separately computed component interval
+endpoints must not be added.
+
+With static coefficients and identical direct/transfer features, a unit input
+has impact $\beta+\psi$ and subsequent transfer tail $\lambda^h\psi$.
+At $\lambda=0$, only their sum is identified in this limiting case. Persistent
+inputs and a flexible level can also weaken separation. Proper priors regularize
+but do not create information. Total response and joint coefficient uncertainty
+must accompany any interpretation of separate contributions.
+
+\paragraph{Gaussian-specific scaling.}
+For N-U-T1 the beta prior/evolution covariances are conditional on the same
+observation variance as the existing conjugate normal--inverse-gamma model.
+The complete time-specific loading enters the existing integrated Student-$t$
+forecast calculation. N-M-T0/T1 retain their distinct Gaussian variational
+state and observation-variance factors; one must not copy the univariate
+conditional-scale interpretation to those priors. Innovation inverse-Wishart
+moments are recomputed at the enlarged active dimension.
+
 \end{document}

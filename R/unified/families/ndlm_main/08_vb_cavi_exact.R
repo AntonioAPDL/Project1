@@ -97,7 +97,10 @@ ndlm_exact_sequential_update <- function(m_in, C_in, y_vec, H_mat, R_vec, consta
   list(m = m_cur, C = C_cur, loglik = loglik)
 }
 
-ndlm_exact_hist_forward_pass <- function(inputs, registry, tau_by_source, constants) {
+ndlm_exact_hist_forward_pass <- function(inputs, registry, tau_by_source, constants, retain_intermediates = TRUE) {
+  if (!is.logical(retain_intermediates) || length(retain_intermediates) != 1L || is.na(retain_intermediates)) {
+    stop("retain_intermediates must be one non-missing logical value.", call. = FALSE)
+  }
   Tn <- as.integer(inputs$T)
   d <- as.integer(registry$hist_dim)
   m_prev <- as.numeric(registry$m0)
@@ -111,7 +114,7 @@ ndlm_exact_hist_forward_pass <- function(inputs, registry, tau_by_source, consta
       glofas = as.numeric(inputs$retros$glofas[[t]]),
       nws = as.numeric(inputs$retros$nws[[t]])
     )
-    rows <- rbind(registry$hist_obs$usgs, registry$hist_obs$glofas, registry$hist_obs$nws)
+    rows <- do.call(rbind, lapply(c("usgs", "glofas", "nws"), function(src) ndlm_exact_hist_loading(registry, src, t)))
     srcs <- c("usgs", "glofas", "nws")
     ok <- is.finite(vals)
     list(
@@ -121,8 +124,8 @@ ndlm_exact_hist_forward_pass <- function(inputs, registry, tau_by_source, consta
     )
   }
 
-  hist_filter_mean <- matrix(NA_real_, nrow = d, ncol = Tn)
-  hist_filter_cov <- array(NA_real_, dim = c(d, d, Tn))
+  hist_filter_mean <- if (retain_intermediates) matrix(NA_real_, nrow = d, ncol = Tn) else NULL
+  hist_filter_cov <- if (retain_intermediates) array(NA_real_, dim = c(d, d, Tn)) else NULL
 
   for (t in seq_len(Tn)) {
     if (t == 1L) {
@@ -140,8 +143,10 @@ ndlm_exact_hist_forward_pass <- function(inputs, registry, tau_by_source, consta
     obs_t <- build_hist_obs(t)
     R_vec <- vapply(obs_t$sources, function(nm) 1 / max(as.numeric(tau_by_source[[nm]]), 1e-10), numeric(1))
     upd <- ndlm_exact_sequential_update(a_t, R_t, obs_t$y, obs_t$H, R_vec, constants = constants)
-    hist_filter_mean[, t] <- upd$m
-    hist_filter_cov[, , t] <- upd$C
+    if (retain_intermediates) {
+      hist_filter_mean[, t] <- upd$m
+      hist_filter_cov[, , t] <- upd$C
+    }
     loglik <- loglik + as.numeric(upd$loglik)
     m_prev <- upd$m
     C_prev <- upd$C
@@ -242,7 +247,7 @@ ndlm_exact_build_unified_sequence <- function(inputs, registry, tau_by_source, h
       glofas = as.numeric(inputs$retros$glofas[[t]]),
       nws = as.numeric(inputs$retros$nws[[t]])
     )
-    rows <- rbind(registry$hist_obs$usgs, registry$hist_obs$glofas, registry$hist_obs$nws)
+    rows <- do.call(rbind, lapply(c("usgs", "glofas", "nws"), function(src) ndlm_exact_hist_loading(registry, src, t)))
     srcs <- c("usgs", "glofas", "nws")
     ok <- is.finite(vals)
     list(
@@ -491,23 +496,23 @@ ndlm_exact_collect_state_summaries <- function(sequence, smoother, registry, sig
   hist_cov <- array(0, dim = c(registry$hist_dim, registry$hist_dim, Tn))
   for (t in seq_len(Tn)) hist_cov[, , t] <- as.matrix(smoother$smooth_cov[[hist_idx[[t]]]])
 
-  hist_mu_usgs <- vapply(hist_idx, function(i) as.numeric(crossprod(registry$hist_obs$usgs, smoother$smooth_mean[[i]])), numeric(1))
-  hist_mu_glofas <- vapply(hist_idx, function(i) as.numeric(crossprod(registry$hist_obs$glofas, smoother$smooth_mean[[i]])), numeric(1))
-  hist_mu_nws <- vapply(hist_idx, function(i) as.numeric(crossprod(registry$hist_obs$nws, smoother$smooth_mean[[i]])), numeric(1))
+  hist_mu_usgs <- vapply(hist_idx, function(i) as.numeric(crossprod(ndlm_exact_hist_loading(registry, "usgs", i), smoother$smooth_mean[[i]])), numeric(1))
+  hist_mu_glofas <- vapply(hist_idx, function(i) as.numeric(crossprod(ndlm_exact_hist_loading(registry, "glofas", i), smoother$smooth_mean[[i]])), numeric(1))
+  hist_mu_nws <- vapply(hist_idx, function(i) as.numeric(crossprod(ndlm_exact_hist_loading(registry, "nws", i), smoother$smooth_mean[[i]])), numeric(1))
   hist_delta_g <- hist_mu_glofas - hist_mu_usgs
   hist_delta_n <- hist_mu_nws - hist_mu_usgs
   hist_y_var <- vapply(hist_idx, function(i) {
     C_t <- as.matrix(smoother$smooth_cov[[i]])
-    h <- matrix(registry$hist_obs$usgs, ncol = 1L)
+    h <- matrix(ndlm_exact_hist_loading(registry, "usgs", i), ncol = 1L)
     max(as.numeric(crossprod(h, C_t %*% h)) + sigma_mean[["usgs"]], 1e-10)
   }, numeric(1))
   # Keep genuinely one-step and filtered diagnostics distinct from smoothed
   # projections; their conditioning sets differ even under fixed factors.
   hist_projection <- function(means, covs) {
-    h <- matrix(registry$hist_obs$usgs, ncol = 1L)
     list(
-      mean = vapply(hist_idx, function(i) as.numeric(crossprod(h, means[[i]])), numeric(1)),
+      mean = vapply(hist_idx, function(i) as.numeric(crossprod(ndlm_exact_hist_loading(registry, "usgs", i), means[[i]])), numeric(1)),
       variance = vapply(hist_idx, function(i) {
+        h <- matrix(ndlm_exact_hist_loading(registry, "usgs", i), ncol = 1L)
         max(as.numeric(crossprod(h, covs[[i]] %*% h)) + sigma_mean[["usgs"]], 1e-10)
       }, numeric(1))
     )
@@ -613,7 +618,8 @@ ndlm_exact_fit <- function(inputs, constants) {
     inputs = inputs,
     registry = registry,
     tau_by_source = ndlm_exact_sigma_precision(sigma_shape, sigma_rate),
-    constants = constants
+    constants = constants,
+    retain_intermediates = FALSE
   )
   prior_anchor <- ndlm_exact_forecast_prior_anchor(
     registry = registry,
@@ -725,7 +731,7 @@ ndlm_exact_fit <- function(inputs, constants) {
 
   for (iter in seq_len(max_iter)) {
     tau_by_source <- ndlm_exact_sigma_precision(sigma_shape, sigma_rate)
-    hist_forward <- ndlm_exact_hist_forward_pass(inputs = inputs, registry = registry, tau_by_source = tau_by_source, constants = constants)
+    hist_forward <- ndlm_exact_hist_forward_pass(inputs = inputs, registry = registry, tau_by_source = tau_by_source, constants = constants, retain_intermediates = FALSE)
     Q_fore <- lapply(w_factors, function(fac) ndlm_exact_iw_pseudo_cov(fac$nu, fac$S, constants = constants))
     sequence <- ndlm_exact_build_unified_sequence(
       inputs = inputs,
@@ -876,7 +882,7 @@ ndlm_exact_fit <- function(inputs, constants) {
   # historical discount recursion. This is not another variance update and
   # does not change the stopping decision or imply a variational fixed point.
   hist_forward <- ndlm_exact_hist_forward_pass(
-    inputs, registry, ndlm_exact_sigma_precision(sigma_shape, sigma_rate), constants
+    inputs, registry, ndlm_exact_sigma_precision(sigma_shape, sigma_rate), constants, retain_intermediates = FALSE
   )
   cur_Q <- lapply(w_factors, function(fac) ndlm_exact_iw_pseudo_cov(fac$nu, fac$S, constants))
   sequence <- ndlm_exact_build_unified_sequence(
@@ -1059,6 +1065,12 @@ ndlm_exact_fit <- function(inputs, constants) {
     )
   )
 
+  if (is.list(registry$state_specification)) {
+    new_theta$covariate_state <- registry$state_specification
+    new_theta$direct_regression <- registry$state_specification$direct
+    new_theta$history_gauge_loading <- registry$hist_obs_by_time$usgs
+  }
+
   if (nzchar(log_paths$progress_log)) {
     ndlm_exact_log_write(
       log_paths$progress_log,
@@ -1080,7 +1092,7 @@ ndlm_exact_fit <- function(inputs, constants) {
     )
   }
 
-  list(
+  fit <- list(
     new_theta = new_theta,
     samp_theta = list(samp_theta = samp_theta_retro),
     samp_theta_ens = list(list(samp_theta = samp_theta_ens_1), list(samp_theta = samp_theta_ens_2)),
@@ -1205,4 +1217,6 @@ ndlm_exact_fit <- function(inputs, constants) {
     forecast_cov_diagnostics = forecast_cov_diagnostics,
     state_registry = registry
   )
+  if (is.list(registry$state_specification)) fit$model_specification <- registry$state_specification
+  fit
 }

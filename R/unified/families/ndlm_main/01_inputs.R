@@ -62,6 +62,15 @@ ndlm_theory_find_input <- function(env_key, shared_root, rel_path) {
 }
 
 ndlm_theory_load_inputs <- function(horizon_cap = 14L) {
+  calibration_spec <- Sys.getenv("CALIBRATION_INPUT_SPEC", "")
+  if (nzchar(calibration_spec)) {
+    mode <- Sys.getenv("NDLM_FORECAST_TRANSFER_MODE", "keep")
+    if (!mode %in% c("keep", "drop")) stop("Invalid explicit Gaussian transfer mode", call. = FALSE)
+    bridge <- new.env(parent = baseenv())
+    sys.source(file.path(Sys.getenv("CALIBRATION_CODE_ROOT", getwd()), "R", "calibration", "gaussian_inputs.R"), envir = bridge)
+    return(bridge$calibration_gaussian_load_opt_in(calibration_spec,
+      if (mode == "keep") "N-M-T1" else "N-M-T0", horizon_cap))
+  }
   shared_root <- Sys.getenv("NDLM_SHARED_INPUT_ROOT", "")
   if (nzchar(shared_root)) shared_root <- normalizePath(shared_root, mustWork = FALSE)
 

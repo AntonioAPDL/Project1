@@ -224,6 +224,121 @@ project_location_from_theta_segment <- function(theta_arr, f_vec, seg_len, n_kee
   out
 }
 
+# Complete saved loadings are authoritative for the extended specification.
+multivar_direct_state_metadata <- function(theta_obj) {
+  if (!is.list(theta_obj)) return(NULL)
+  meta <- theta_obj$covariate_state
+  if (is.null(meta)) meta <- theta_obj$direct_regression_metadata
+  if (is.null(meta) && identical(theta_obj$specification_id, "direct_transfer_v1"))
+    stop("Direct-regression plotting requires saved state metadata", call. = FALSE)
+  meta
+}
+
+# Named contribution intervals for the new specification. These summarize the
+# Gaussian state factor's linear locations, excluding observation uncertainty.
+# Combined contributions are projected jointly; their interval limits are not added.
+multivar_direct_named_component_summary <- function(theta_obj, phase = c("history","forecast"),
+    index, segment = NULL, local_index = index, probs = c(.025,.5,.975)) {
+  phase <- match.arg(phase)
+  meta <- multivar_direct_state_metadata(theta_obj)
+  if (is.null(meta)) stop("Named direct component summaries require the new saved specification",call.=FALSE)
+  if (length(probs)!=3L || any(!is.finite(probs)) || any(diff(probs)<=0) || min(probs)<=0 || max(probs)>=1)
+    stop("Specify three ordered interior interval probabilities",call.=FALSE)
+  if (phase=="history") {
+    state_names<-meta$native_state_names
+    if (is.null(state_names)) state_names<-meta$state_spec$state_names
+    mean<-theta_obj$sm[,index]; covariance<-theta_obj$sC[,,index]
+  } else if (!is.null(segment)) {
+    state_names<-meta$forecast_state_names[[segment]]
+    mean<-theta_obj$sm_ens[[segment]][,local_index]
+    covariance<-theta_obj$sC_ens[[segment]][,,local_index]
+  } else {
+    state_names<-meta$state_spec$state_names
+    mean<-theta_obj$forecast_state_moments$mean[,index]
+    covariance<-theta_obj$forecast_state_moments$covariance[,,index]
+  }
+  h<-post_covariate_state_loading(theta_obj,phase,index,segment,local_index)
+  if (!is.character(state_names) || length(state_names)!=length(h) || anyDuplicated(state_names))
+    stop("Named components and complete saved loading differ in dimension",call.=FALSE)
+  mask<-function(selected) {w<-h;w[!selected]<-0;w}
+  weights<-list(base=mask(startsWith(state_names,"theta:")),
+    direct=mask(startsWith(state_names,"beta:")),transfer=mask(state_names=="zeta"))
+  weights$total_covariate<-weights$direct+weights$transfer
+  weights$gauge<-h
+  semantic<-meta$semantic_spec
+  if (is.null(semantic)) semantic<-meta$state_spec
+  for (source in semantic$source_names) {
+    prefix<-paste0("delta:",source,":");idx<-which(startsWith(state_names,prefix))
+    if (!length(idx)) next
+    theta_names<-paste0("theta:",substring(state_names[idx],nchar(prefix)+1L))
+    corresponding<-match(theta_names,state_names)
+    if (anyNA(corresponding)) stop("Source discrepancy lacks matching named base coordinates",call.=FALSE)
+    w<-numeric(length(h));w[idx]<-h[corresponding]
+    weights[[paste0("discrepancy:",source)]]<-w
+    weights[[paste0("source:",source)]]<-h+w
+  }
+  rows<-lapply(names(weights),function(component) {
+    w<-weights[[component]];mom<-post_complete_location_moments(mean,covariance,w)
+    qs<-stats::qnorm(probs,mean=mom[["mean"]],sd=sqrt(mom[["variance"]]))
+    data.frame(phase=phase,index=as.integer(index),segment=if(is.null(segment))NA_integer_ else as.integer(segment),
+      component=component,active=any(w!=0),mean=mom[["mean"]],variance=mom[["variance"]],
+      lower=qs[1L],median=qs[2L],upper=qs[3L],interval_kind="approximate_state_location_interval",stringsAsFactors=FALSE)
+  })
+  do.call(rbind,rows)
+}
+
+multivar_direct_forecast_samples <- function(theta_obj, theta_ens, horizon) {
+  if (!is.list(theta_ens) || length(theta_ens) != length(theta_obj$sm_ens))
+    stop("Direct-regression forecast sample segments do not match fitted states", call. = FALSE)
+  sample_cap <- suppressWarnings(as.integer(Sys.getenv("UNIFIED_POST_FORECAST_NSAMP", "600")))
+  if (!is.finite(sample_cap) || sample_cap <= 0L) sample_cap <- 600L
+  sizes <- vapply(seq_along(theta_ens), function(s) {
+    arr <- theta_ens[[s]]$samp_theta
+    layout <- infer_theta_segment_layout(arr, ncol(theta_obj$sm_ens[[s]]))
+    if (is.null(layout)) stop("Invalid direct-regression forecast sample array", call. = FALSE)
+    as.integer(dim(arr)[layout$sample_dim])
+  }, integer(1))
+  n_keep <- min(sample_cap, sizes); out <- matrix(NA_real_, horizon, n_keep)
+  cursor <- 0L
+  for (s in seq_along(theta_ens)) {
+    arr <- theta_ens[[s]]$samp_theta; seg_h <- ncol(theta_obj$sm_ens[[s]])
+    layout <- infer_theta_segment_layout(arr, seg_h)
+    if (layout$time_dim != 2L) arr <- aperm(arr, c(1L,3L,2L))
+    for (lead in seq_len(seg_h)) {
+      g <- cursor + lead
+      if (g > horizon) break
+      loading <- post_covariate_state_loading(theta_obj, "forecast", g,
+        segment = s, local_index = lead)
+      if (length(loading) != dim(arr)[1L]) stop("Complete loading and direct forecast samples differ in dimension", call. = FALSE)
+      states <- matrix(arr[,lead,seq_len(n_keep),drop=FALSE], nrow=length(loading), ncol=n_keep)
+      out[g,] <- drop(crossprod(loading, states))
+    }
+    cursor <- cursor + seg_h
+  }
+  if (cursor < horizon || any(!is.finite(out))) stop("Incomplete direct-regression forecast location samples", call. = FALSE)
+  out
+}
+
+multivar_direct_forecast_interval <- function(theta_obj, horizon) {
+  out <- list(mean=rep(NA_real_,horizon),lower=rep(NA_real_,horizon),upper=rep(NA_real_,horizon))
+  cursor <- 0L
+  for (s in seq_along(theta_obj$sm_ens)) {
+    sm <- as.matrix(theta_obj$sm_ens[[s]]); C <- theta_obj$sC_ens[[s]]
+    for (lead in seq_len(ncol(sm))) {
+      g <- cursor + lead
+      if (g > horizon) break
+      loading <- post_covariate_state_loading(theta_obj, "forecast", g, segment=s, local_index=lead)
+      projected <- post_complete_location_moments(sm[,lead],C[,,lead],loading)
+      out$mean[g] <- projected[["mean"]]
+      out$lower[g] <- projected[["mean"]] - 1.96*sqrt(projected[["variance"]])
+      out$upper[g] <- projected[["mean"]] + 1.96*sqrt(projected[["variance"]])
+    }
+    cursor <- cursor + ncol(sm)
+  }
+  if (cursor < horizon || any(!is.finite(unlist(out)))) stop("Incomplete direct-regression forecast state moments", call.=FALSE)
+  out
+}
+
 extract_multivar_q50_forecast_samples <- function(horizon) {
   h <- as.integer(horizon[[1L]])
   if (!is.finite(h) || h <= 0L) {
@@ -231,6 +346,9 @@ extract_multivar_q50_forecast_samples <- function(horizon) {
   }
 
   theta_ens <- safe_get("samp.theta_ens_50_exAL_synth_DISC", NULL)
+  theta_obj <- safe_get("new.theta.out_50_exAL_synth_DISC", NULL)
+  if (!is.null(multivar_direct_state_metadata(theta_obj)))
+    return(multivar_direct_forecast_samples(theta_obj, theta_ens, h))
   ff_list <- safe_get("FF_list", NULL)
   ranges <- as.numeric(safe_get("ranges", NA_real_))
   p_core <- suppressWarnings(as.integer(safe_get("p", 7L)))
@@ -309,6 +427,8 @@ compute_multivar_q50_state_interval <- function(horizon) {
   if (!is.finite(h) || h <= 0L) return(out)
 
   theta_obj <- safe_get("new.theta.out_50_exAL_synth_DISC", NULL)
+  if (!is.null(multivar_direct_state_metadata(theta_obj)))
+    return(multivar_direct_forecast_interval(theta_obj, h))
   ff_list <- safe_get("FF_list", NULL)
   ranges <- as.numeric(safe_get("ranges", NA_real_))
   p_core <- suppressWarnings(as.integer(safe_get("p", 7L)))
@@ -459,6 +579,10 @@ build_multivar_q50_forecast_summary <- function() {
 }
 
 infer_transfer_layout_q50 <- function(theta_obj, p_hint = NA_integer_) {
+  if (!is.null(multivar_direct_state_metadata(theta_obj))) {
+    warning("[DIRECT_COMPONENT_PLOT_UNQUALIFIED] Legacy positional transfer-decomposition plots are not qualified for direct regression; complete-state location forecasts remain available", call. = FALSE)
+    return(list(valid=FALSE, reason="direct_regression_component_decomposition_unqualified"))
+  }
   out <- list(
     valid = FALSE,
     reason = "unavailable",
@@ -1720,7 +1844,13 @@ authoritative_support_project_theta <- function(theta_obj, probs = c(0.025, 0.5,
   rows <- vector("list", n_time)
   for (t in seq_len(n_time)) {
     p_use <- min(nrow(theta_obj$sm), dim(theta_obj$sC)[1], dim(theta_obj$sC)[2])
-    Ft <- authoritative_support_Ft(t, p_use)
+    direct_meta <- theta_obj$covariate_state
+    if (is.null(direct_meta)) direct_meta <- theta_obj$direct_regression_metadata
+    is_direct <- !is.null(direct_meta) || identical(theta_obj$specification_id,"direct_transfer_v1")
+    Ft <- if (is_direct) post_covariate_state_loading(theta_obj, "history", t) else NULL
+    if (is.null(Ft)) Ft <- authoritative_support_Ft(t, p_use)
+    if (is_direct && length(Ft) != p_use)
+      stop("Direct-regression historical loading and fitted covariance differ in dimension", call.=FALSE)
     p_use <- min(length(Ft), p_use)
     if (p_use < 1L) {
       rows[[t]] <- c(mu_usgs = NA_real_, sd_usgs = NA_real_, lower_025 = NA_real_, median_500 = NA_real_, upper_975 = NA_real_)
@@ -1826,6 +1956,10 @@ authoritative_support_component_summary_row <- function(
 }
 
 authoritative_support_component_summary_for_quantile <- function(suffix, label, probability, probs = c(0.025, 0.5, 0.975)) {
+  theta_obj <- safe_get(sprintf("new.theta.out_%s_exAL_synth_DISC",suffix),NULL)
+  if (!is.null(theta_obj$covariate_state) || !is.null(theta_obj$direct_regression_metadata) ||
+      identical(theta_obj$specification_id,"direct_transfer_v1"))
+    stop("[DIRECT_COMPONENT_PLOT_UNQUALIFIED] Raw positional component summaries must be mapped by saved state names before use with direct regression", call.=FALSE)
   arr <- authoritative_support_samp_theta(suffix)
   if (!is.array(arr) || length(dim(arr)) != 3L) return(data.frame())
   n_time_hint <- suppressWarnings(as.integer(safe_get("TT", NA_integer_)))

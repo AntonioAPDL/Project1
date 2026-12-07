@@ -1,6 +1,22 @@
 source(testthat::test_path("..", "..", "R", "environmetrics", "02_helpers_core.R"))
 source(testthat::test_path("..", "..", "R", "environmetrics", "utils_data.R"))
 
+testthat::test_that("exact interior grid knots preserve positive point masses", {
+  testthat::skip_if_not_installed("exdqlm")
+  p <- c(.05,.20,.35,.50,.65,.80,.95)
+  cube <- array(2, c(7L,41L,2L)); cube[,,2] <- 4
+  entry <- if ("exdqlm_synthesize_from_draws" %in% getNamespaceExports("exdqlm")) {
+    "exdqlm_synthesize_from_draws"
+  } else "quantileSynthesis"
+  original <- body(getExportedValue("exdqlm",entry))
+  for (M in c(199L,1001L,1000L)) {
+    out <- post_exdqlm_synthesize_from_sample_cube(cube,p,n_samp=8192L,seed=1101L,grid_M=M)
+    testthat::expect_equal(out$draws[,1],rep(2,8192L),tolerance=1e-12)
+    testthat::expect_equal(out$draws[,2],rep(4,8192L),tolerance=1e-12)
+  }
+  testthat::expect_identical(body(getExportedValue("exdqlm",entry)),original)
+})
+
 testthat::test_that("post synthesis helper repairs crossing quantile sample cubes", {
   testthat::skip_if_not_installed("exdqlm")
 
@@ -85,7 +101,7 @@ testthat::test_that("quantile synthesis cache names include the synthesis method
     grid_M = 1001L,
     method = "exdqlm"
   )
-  testthat::expect_match(method_tag, "exdqlm_iso1_rearr1_grid1001_v1", fixed = TRUE)
+  testthat::expect_match(method_tag, "exdqlm_iso1_rearr1_grid1001_v2", fixed = TRUE)
 
   cache_name <- post_quantile_synthesis_cache_file_name(
     base_name = "synth_multivar_forecast_log1p.rds",

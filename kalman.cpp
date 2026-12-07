@@ -163,11 +163,25 @@ List update_theta_cpp(const arma::cube& GG,
     arma::vec s;
     // Rcpp::Rcout << "Debug: 2" << std::endl;
 
+    // Dimensions follow the supplied state law, including optional direct
+    // regression states. p/J/ppx remain in the interface for old callers.
+    const arma::uword state_dim = C0.n_rows;
+    if (TT < 1 || state_dim == 0 || C0.n_cols != state_dim ||
+        m0.n_elem != state_dim || GG.n_rows != state_dim ||
+        GG.n_cols != state_dim || GG.n_slices != static_cast<arma::uword>(TT) ||
+        FF.n_rows != state_dim || FF.n_cols != static_cast<arma::uword>(J+1) ||
+        FF.n_slices != static_cast<arma::uword>(TT) ||
+        y.n_rows != static_cast<arma::uword>(J+1) || y.n_cols != static_cast<arma::uword>(TT) ||
+        ex_df_mat.n_rows != state_dim || ex_df_mat.n_cols != state_dim ||
+        ex_df_mat_k.n_rows != state_dim || ex_df_mat_k.n_cols != state_dim ||
+        Ones.n_rows != state_dim || Ones.n_cols != state_dim) {
+        Rcpp::stop("update_theta_cpp: inconsistent state, observation or discount dimensions");
+    }
     // Variable declarations
-    arma::mat m(p+J+ppx, TT, arma::fill::zeros);
-    arma::cube C(p+J+ppx, p+J+ppx, TT, arma::fill::zeros);
-    arma::mat sm(p+J+ppx, TT, arma::fill::zeros);
-    arma::cube sC(p+J+ppx, p+J+ppx, TT, arma::fill::zeros);
+    arma::mat m(state_dim, TT, arma::fill::zeros);
+    arma::cube C(state_dim, state_dim, TT, arma::fill::zeros);
+    arma::mat sm(state_dim, TT, arma::fill::zeros);
+    arma::cube sC(state_dim, state_dim, TT, arma::fill::zeros);
     arma::mat standard_forecast_errors(J+1, TT, arma::fill::zeros);
     arma::mat standard_forecast_errors_k(J+1, TT, arma::fill::zeros);
     double elbo = 0.0;

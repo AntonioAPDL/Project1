@@ -1,0 +1,368 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,bm,booktabs,geometry,hyperref}
+\geometry{margin=1in}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\N}{\mathcal N}
+\newcommand{\IG}{\operatorname{IG}}
+\newcommand{\GIG}{\operatorname{GIG}}
+\newcommand{\tr}{\operatorname{tr}}
+\title{AL/exAL: mathematical specification and scoped audit references}
+\date{2026-12-06}
+\begin{document}
+\maketitle
+
+This document specifies independent component and reduced-model references. It
+does not certify a full legacy fit, a historical article execution, or a joint
+dynamic posterior. Numerical findings belong to the separately fingerprinted
+execution evidence; their existence is not implied by the equations below.
+
+\section{Six routes and the statistical object}
+The two univariate variants use \texttt{OptimalModelSLexAL.r} and
+\texttt{kalman.cpp::update\_theta\_cpp}. Multivariate T0 uses
+\texttt{DISC\_Optimal\_Synth\_Ranges\_W.r} and
+\texttt{DISC\_kalman\_synth.cpp}; T1 uses their
+\texttt{transfer\_forecast} counterparts. Both M kernels export
+\texttt{DISC\_update\_theta\_synth\_cpp\_W}. AL fixes every source's skewness at
+zero; exAL learns source-specific scale/skewness blocks. The canonical univariate
+Model A derivation fixes evolution covariances and does not cover every numerical
+extension of the actual univariate legacy procedure.
+
+For observation index $n$ from source $j(n)$ at time $t(n)$, let
+$\eta_n=h_n^\top x_{t(n)}$. Each available ensemble member is one observation with
+its own augmentation variables. Conditional independence of members is part of
+this likelihood specification, not a statement that their marginal predictive
+distributions are independent after the shared state is integrated out.
+Retrospective observations and available forecast members must be counted once.
+Univariate gauge-only dispatch, source availability, loading construction and
+every exported artifact must be established by the separate route witnesses.
+
+Keep five objects distinct: the statistical model, the variational family, the
+numerical update map, the reported objective calculation, and the exported
+sampling law. Agreement between two does not establish agreement of all five.
+
+\section{Transfer state timing and covariance}
+The active stacked transfer matrix has the form
+\[
+ \begin{pmatrix}\zeta_t\\\psi_t\end{pmatrix}
+ =\begin{pmatrix}\lambda&x_t^\top\\0&I\end{pmatrix}
+ \begin{pmatrix}\zeta_{t-1}\\\psi_{t-1}\end{pmatrix}+\epsilon_t.
+\]
+With diagonal transfer/coefficient innovation blocks this expresses
+$\zeta_t=\lambda\zeta_{t-1}+x_t^\top\psi_{t-1}+\epsilon_t^\zeta$.
+This is the previous-time coefficient convention. If instead one intends
+$\zeta_t=\lambda\zeta_{t-1}+x_t^\top\psi_t+e_t$ and
+$\psi_t=\psi_{t-1}+u_t$, with independent innovations having covariances
+$w_\zeta,W_\psi$, the stacked innovation covariance is
+\[
+ \begin{pmatrix}w_\zeta+x_t^\top W_\psi x_t&x_t^\top W_\psi\\
+ W_\psi x_t&W_\psi\end{pmatrix}.
+\]
+The canonical sibling notes display current-time coefficients and a diagonal
+stacked covariance; these descriptions require reconciliation. No speculative
+change of production equations follows from that textual inconsistency.
+
+T0 removes transfer only from future states; historical transfer remains. T1
+preserves transfer at forecast and segment boundaries. A boundary projection $P$
+must map both mean and covariance, $m\mapsto Pm$, $C\mapsto PCP^\top$; a
+dimension-changing transition may be rectangular. Zero transfer mean alone does
+not make the two predictive laws equal.
+
+\section{Distribution and augmentation}
+For target probability $p_0$, define
+\[
+ g(\gamma)=2\Phi(-|\gamma|)e^{\gamma^2/2},\quad
+ p=\mathbf1_{\gamma<0}+\frac{p_0-\mathbf1_{\gamma<0}}{g(\gamma)},
+\]
+\[
+ A=\frac{1-2p}{p(1-p)},\quad B=\frac{2}{p(1-p)},\quad
+ C=(\mathbf1_{\gamma>0}-p)^{-1},\quad k=C|\gamma|.
+\]
+The admissible support $(L,U)$ solves $g(L)=1-p_0$, $g(U)=p_0$ with $L<0<U$.
+The signed quantity $k$ is negative for negative skewness and positive for
+positive skewness. At zero, $p=p_0$, $k=0$ and the AL model is recovered.
+
+The independent distribution reference is Yan, Zheng and Kottas,
+\emph{A New Family of Error Distributions for Bayesian Quantile Regression},
+DOI \href{https://doi.org/10.1214/25-BA1507}{10.1214/25-BA1507}, together with
+direct integration. Its $z\sim\operatorname{Exp}(1)$ representation is
+\[
+ y\mid\eta,\sigma,\gamma,z,s\sim
+ \N(\eta+\sigma k s+\sigma A z,\sigma^2 Bz),\qquad
+ s\sim\N^+(0,1).
+\]
+Setting $v=\sigma z$ gives the production convention
+\[
+ v\mid\sigma\sim\operatorname{Exp}(1/\sigma),\qquad
+ y\mid\eta,\sigma,\gamma,v,s\sim\N(\eta+\sigma k s+Av,\sigma Bv).
+\]
+Thus $\sigma$ is a scale, not a Gaussian variance. Integrating $v$ gives an
+AL error with a signed half-normal location shift. The reference code evaluates
+this marginal density using truncated-normal exponential integrals and checks
+normalization and $P(Y\le\eta)=p_0$ independently. A posterior mixture with
+random $\eta$ need not have its $p_0$ quantile at $\E[\eta]$.
+
+\section{Variational factors and natural parameters}
+For fixed evolution covariances the reference family is
+\[
+ q(x_{0:T})\prod_j q(\sigma_j,\gamma_j)\prod_n q(v_n)q(s_n).
+\]
+Write the joint scale/skewness expectations
+\[
+ a=\E\frac1{\sigma B},\ b=\E\frac A{\sigma B},\ c=\E\frac{A^2}{\sigma B},\quad
+ d=\E\frac kB,\ e=\E\frac{Ak}B,\ f=\E\frac{\sigma k^2}B.
+\]
+With $r=y-\eta$, the exact conjugate coordinate equations are
+\[
+ q(v_n)=\GIG(1/2,\chi_n,\psi_j),\quad
+ \chi_n=a\E[r_n^2]-2d\E[r_n]\E[s_n]+f\E[s_n^2],\quad
+ \psi_j=c+2\E[1/\sigma_j],
+\]
+\[
+ q(s_n)=\N^+(m_n,V_n),\quad V_n=(1+f\E[1/v_n])^{-1},\quad
+ m_n=V_n\{d\E[r_n]\E[1/v_n]-e\}.
+\]
+The second residual moment is $(y-h^\top m)^2+h^\top Ch$.
+For the state coordinate,
+\[
+ w_n=a\E[1/v_n],\quad b_n=y_nw_n-d\E[s_n]\E[1/v_n]-b,
+ \qquad \bar R_n=1/w_n,\quad\bar y_n=b_n/w_n.
+\]
+The ratio of expected natural parameters is needed; neither expected variance
+nor a product of separately averaged offset and precision is equivalent.
+For members with common loading $h$, the state information contributions are
+$hh^\top\sum_iw_i$ and $h\sum_ib_i$. One weighted pseudo-observation is equivalent
+for this state calculation, but does not replace individual latent updates,
+likelihood counts, or objective normalization.
+
+Necessary exact-moment coherence conditions include
+\[
+ \begin{pmatrix}a&b&d\\b&c&e\\d&e&f\end{pmatrix}
+ =\E\left[\frac{(1,A,\sigma k)^\top(1,A,\sigma k)}{\sigma B}\right]\succeq0,
+ \qquad \E[\sigma]\E[1/\sigma]\ge1.
+\]
+Delta approximations can violate these inequalities even when separate moments
+are positive. Such violations and subsequent floors must be measured explicitly.
+
+\section{Latent identities and entropy}
+For $V\sim\GIG(1/2,\chi,\psi)$ in the convention
+$q(v)\propto v^{-1/2}\exp[-(\chi/v+\psi v)/2]$,
+\[
+ \E[V]=\sqrt{\chi/\psi}+1/\psi,\qquad \E[1/V]=\sqrt{\psi/\chi}.
+\]
+Log moments and entropy are independently integrated in $t=\log v$, retaining
+the Jacobian. Tail Bessel/asymptotic expressions are approximation measurements,
+not identities certified by the moderate fixtures.
+For $S\sim\N(m,V)$ truncated to positive values, put $z=m/\sqrt V$ and
+$r=\phi(z)/\Phi(z)$. Then
+\[
+ \E[S]=m+\sqrt V r,\quad \E[S^2]=m^2+V+m\sqrt V r,
+\]
+\[
+ H(S)=\tfrac12\log(2\pi eV)+\log\Phi(z)-\tfrac12zr.
+\]
+All objective entropies use natural logarithms. At exactly fixed gamma zero,
+the unused $s$ factor may be integrated out rather than assigned a fictitious
+point-mass differential entropy.
+
+\section{Frozen scale/skewness coordinate and independent reductions}
+Use an independent $\sigma\sim\IG(a_0,b_0)$ prior with density proportional to
+$\sigma^{-a_0-1}e^{-b_0/\sigma}$ and a properly normalized source gamma prior.
+For $N$ observations from that source and coherent frozen other factors, set
+\[
+ \alpha=a_0+3N/2,
+\]
+\[
+ \beta=b_0+\sum\E[v]+\frac{\sum\E[r^2]\E[1/v]-2A\sum\E[r]+A^2\sum\E[v]}{2B},
+\]
+\[
+ \delta=\frac{k^2}{2B}\sum\E[s^2]\E[1/v],\qquad
+ h=\frac{k}{B}\left(\sum\E[r]\E[s]\E[1/v]-A\sum\E[s]\right).
+\]
+The optimal frozen kernel is
+\[
+ \pi(\gamma)B^{-N/2}e^h\sigma^{-\alpha-1}
+ \exp(-\beta/\sigma-\delta\sigma).
+\]
+Conditional sigma is GIG with index $-\alpha$, $\chi=2\beta$, $\psi=2\delta$;
+at $\delta=0$ it is $\IG(\alpha,\beta)$. Integrating sigma with the GIG normalizer
+reduces the reference to gamma quadrature over the entire declared support,
+split at zero. Positivity, stable log normalizers and resolution refinement are
+required before interpreting an approximation difference.
+
+U uses $\sigma=e^u$ and
+$\gamma=LL+(UU-LL)\exp(-e^\xi)$, with contracted support. M uses
+$\gamma=L+(U-L)\operatorname{logit}^{-1}(\xi)$. Their log absolute Jacobians are
+respectively $u+\log(UU-LL)+\xi-e^\xi$ and
+$u+\log(U-L)+\log\pi_\xi+\log(1-\pi_\xi)$.
+U omits the fixed log-width constant from optimization, which does not change
+mode or Hessian. Its entropy needs that constant. Contracting support may be a
+variational restriction under the original prior or a different normalized model;
+these interpretations have different evidence constants and excluded mass.
+
+For a genuine bivariate Gaussian $q(u,\xi)=\N(\mu,\Sigma)$,
+\[
+ \E[e^{tu}F(\gamma(\xi))]
+ =e^{t\mu_u+t^2\Sigma_{uu}/2}
+ \E_{Z\sim\N(\mu_\xi+t\Sigma_{u\xi},\Sigma_{\xi\xi})}[F(\gamma(Z))].
+\]
+This gives one-dimensional exact Gaussian-expectation references retaining
+correlation. Compare them separately with Delta moments and with the optimal
+frozen factor. At gamma zero the piecewise target may not be twice continuously
+differentiable; symmetric numerical curvature does not establish smooth Laplace
+theory there. Clamping transforms can create atoms; continuous Jacobian entropy
+identities then describe the ideal bijection, not exactly the implemented law.
+
+In AL, the unconstrained interior log-scale mode is $\sigma_* =\beta/\alpha$.
+Its reciprocal equals the exact IG $\E[1/\sigma]$, but its value differs from
+$\E[\sigma]=\beta/(\alpha-1)$ for $\alpha>1$. The actual point summaries, zero
+entropy, seed coordinate covariance and later lognormal scale draws require
+separate interpretations. A continuous gamma log-prior density evaluated at
+fixed zero is not the point-mass prior term of the AL submodel. It is constant
+for scale optimization but can affect absolute objectives or relative stopping.
+
+\section{States, evolution covariance and objective scope}
+For a frozen covariance sequence, an independent dense state posterior is formed
+from initial, transition and observation precision contributions. Prefix data
+give filtering references; all conditioning observations give smoothing
+references. Innovation scatter includes both lag covariance cross terms.
+Historical discount-implied covariance paths must be reconstructed or captured
+and checked separately from the conditional Gaussian solve.
+
+The multivariate forecast update is a shrinkage plug-in, not automatically an
+inverse-Wishart variational factor. The native state kernel uses $P+W$, while
+some objective terms use inverse-Wishart expected precision and expected
+log determinant inferred from a mean matrix. These conventions must not be
+identified without a derivation. Passing a fixed-$W$ state reference does not
+certify that covariance objective or the entire adaptive iteration.
+
+Exact expectations under a proper variational density define a fixed-model ELBO.
+Delta-evaluated terms need not retain its lower-bound property. Dirac summaries
+do not supply an ordinary finite differential entropy against a continuous
+posterior. Guards, damping, freeze policies, finalization updates and output
+sampling must be recorded at their actual phases. A small update residual is a
+fixed-point diagnostic; it is not posterior accuracy or predictive calibration.
+
+\section{Reduced joint-posterior benchmarks and limitations}
+For a scalar independent normal location prior and AL observations, integrate
+sigma to get
+\[
+ p(\theta\mid y)\propto p(\theta)
+ \left[b_0+\sum_n\rho_p(y_n-\theta)\right]^{-a_0-N},\qquad
+ \sigma\mid\theta,y\sim\IG\left(a_0+N,b_0+\sum_n\rho_p(y_n-\theta)\right).
+\]
+One-dimensional theta quadrature gives parameter and predictive references.
+The marginal shape $a_0+N$ is distinct from the augmented frozen-coordinate
+shape $a_0+3N/2$. A second reference uses scalar unknown theta with fixed
+exAL scale/skewness and the independent marginal density. Exact-coordinate
+CAVI is assessed at prescribed starts; residual differences include variational
+approximation and attained optimization error, not a proven irreducible family
+gap. These reduced targets do not establish full native dynamic equivalence.
+
+For a new observation, augmentation variables are generated conditionally on
+sampled parameters. Latent variables conditioned on training observations do
+not automatically have the law needed for prediction. Cross-quantile synthesis
+constructs a new predictive law from separately
+fitted response distributions. Isotonic anchors need not remain exact final
+quantiles after rearrangement; a common joint seven-fit posterior is not implied.
+Per-time sorting and marginal state sampling do not establish valid joint future
+trajectories. Numerical, Monte Carlo, synthesis-grid and statistical
+approximation errors must remain separate.
+
+\section{Direct regression together with the transfer contribution}
+The optional specification \texttt{direct\_transfer\_v1} adds a common direct
+regression without replacing the transfer contribution. With $r$ direct features
+$z_t$, $m$ transfer features $x_t$, and $J$ hydrologic products, write
+\begin{align}
+ \eta_{t0}&=f_t^\top\theta_t+z_t^\top\beta_t+\zeta_t,\\
+ \eta_{tj}&=\eta_{t0}+f_t^\top\delta_t^j,\quad j=1,\ldots,J,\\
+ \zeta_t&=\lambda\zeta_{t-1}+x_t^\top\psi_{t-1}+w_{\zeta,t},\\
+ \beta_t&=\beta_{t-1}+w_{\beta,t},\qquad
+ \psi_t=\psi_{t-1}+w_{\psi,t}.
+\end{align}
+The direct coefficients occur once in the common component. Source discrepancies
+remain $p$ dimensional, where $p$ is the original level/seasonal dimension.
+There is no second covariate intercept beside the level. The canonical state is
+\[
+ \alpha_t=(\theta_t^\top,\beta_t^\top,\zeta_t,\psi_t^\top,
+            \delta_t^{1\top},\ldots,\delta_t^{J\top})^\top.
+\]
+Its gauge loading is $(f_t^\top,z_t^\top,1,0_m^\top,0_{Jp}^\top)$.
+The transition has identity blocks for beta and psi, the existing base/source
+transitions, and transfer row $(\lambda,x_t^\top)$. In particular, the transfer
+uses the current input and the previous transfer coefficient. Known covariates
+make observation loadings time dependent without destroying conditional linearity.
+The multivariate native implementation uses an explicitly recorded permutation;
+means, covariances and lag covariances must use that same permutation.
+
+The historical dimension is $(J+1)p+r+1+m$. At lead $h$, with $J_h$ active
+products, M-T1 has $(J_h+1)p+r+1+m$ states and M-T0 has $(J_h+1)p+r$.
+M-T0 retains direct regression while omitting the forecast transfer coordinates;
+its historical fit still includes transfer. Rectangular selection matrices
+carry every retained cross-covariance at the history/forecast boundary and
+when a product ceases to supply forecasts: $m^+=Pm$, $C^+=PCP^\top$.
+
+A proper zero-centered initial beta prior and a separate declared beta discount
+are required. For historical propagated covariance $P_t=G_tC_{t-1}G_t^\top$,
+the beta innovation block is
+\[
+ (W_t)_{\beta\beta}=(d_\beta^{-1}-1)(P_t)_{\beta\beta},
+ \qquad 0<d_\beta<1.
+\]
+This applies to the full beta block, including within-block covariances.
+It does not impose independence of beta and the remaining posterior states.
+Near-static historical discounting does not mean zero forecast innovation:
+existing multivariate forecast covariance constructions, including their
+regularization and dimension-dependent terms, remain explicit. Exactly static
+coefficients need a separate construction and are not accepted by this version.
+Numerical priors/discounts in small verification fixtures are not selected study
+settings.
+
+For the Gaussian state factor $(m_t,C_t)$, every observation/residual update uses
+\[
+ \E(\eta_t)=h_t^\top m_t,\quad
+ \Var(\eta_t)=h_t^\top C_t h_t,\quad
+ \E\{(y_t-\eta_t)^2\}=(y_t-h_t^\top m_t)^2+h_t^\top C_t h_t.
+\]
+These expressions include beta--transfer, beta--level and other cross terms.
+Predictive intervals add the observation law and are distinct from latent
+location or coefficient intervals. Separately computed component interval
+endpoints must not be added.
+
+With static coefficients and identical direct/transfer features, a unit input
+has impact $\beta+\psi$ and subsequent transfer tail $\lambda^h\psi$.
+At $\lambda=0$, only their sum is identified in this limiting case. Persistent
+inputs and a flexible level can also weaken separation. Proper priors regularize
+but do not create information. Total response and joint coefficient uncertainty
+must accompany any interpretation of separate contributions.
+
+\paragraph{Quantile factors and future innovations.}
+Here $\eta$ is the probability-specific AL/exAL location. Each probability has
+its own beta and transfer coefficients, jointly included in its Gaussian state
+factor. No new latent augmentation or cross-probability pooling is introduced.
+The augmented conditional mean also contains the existing scale/skewness and
+latent-variable offsets; it is not itself $\eta$. All unchanged AL/exAL
+scale/skewness formulas receive residual moments from the full new loading.
+The active native multivariate entry points are
+\texttt{DISC\_update\_theta\_synth\_cpp\_W}; an optional direct dimension and
+per-lead observation loading cubes preserve the original matrix interface
+when the direct block is absent.
+
+For the new univariate quantile specification, the selected future rule is
+recursive historical discounting:
+\[
+ P_h=G_hC_{h-1}G_h^\top,\quad W_h=D\mathbin{\circ}P_h,\quad
+ C_h=P_h+W_h.
+\]
+Joint endpoint draws are propagated with these innovations, and each lead uses
+its own saved direct-covariate loading. The previous post-processing rule used
+$W_h=G_hC_TG_h^\top$ at every lead. It remains an explicitly labelled compatibility
+option, not the selected rule for the new study. Thus old/new predictive
+comparisons can reflect this forecast-variance correction as well as the direct
+term. This rule choice belongs in run identity. The secondary univariate
+\texttt{theory\_aligned} diagnostic has a different existing specification and
+rejects this extension explicitly; it is not counted as an additional qualified
+implementation of U-T1.
+
+\end{document}

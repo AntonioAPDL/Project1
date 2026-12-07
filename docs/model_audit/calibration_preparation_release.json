@@ -1,0 +1,120 @@
+{
+  "article": {
+    "changed": false,
+    "clean": true,
+    "head": "3ca87006fd8b31b4f98fa03fbd5794e46537c99d",
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd/Evironmetrics----Corrected-3"
+  },
+  "article_changes": false,
+  "capabilities": {
+    "automatic_compact_model_saving_qualified": false,
+    "complete_new_fit_to_forecast_qualified": false,
+    "data_catalogue": true,
+    "exact_restart": false,
+    "input_construction": true,
+    "prior_interfaces": true,
+    "production_structured_method_qualified": false,
+    "real_data_input_timing_certified": false,
+    "score_and_predictive_plot_replay": true,
+    "supplied_forecast_export": true,
+    "unrestricted_resynthesis": false
+  },
+  "catalogue": {
+    "bytes": 22866,
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/calibration_preparation_20261207_r01/inputs/catalogue.json",
+    "sha256": "8b23e528826ba712564c5c5b9519adf9a95c5c0701ffedb4a1e4d3bd99200b4c"
+  },
+  "common_history_start": "1993-01-01",
+  "data_qualification_limits": {
+    "decision_time": "pending study agreement; data qualification does not certify exact operational availability",
+    "forecast_weather": "all31 GEFS members retained; deterministic mean path is arithmetic mean on physical scale; no future realized weather",
+    "historical_daily_intervals": "source reported daily dates preserved; equivalence with UTC forecast day not certified",
+    "native_version_certification": "documented chronology is retained; cached discharge files are not independently version-certified",
+    "source_publication_vintages": "not independently certified; issue times alone do not establish prior publication"
+  },
+  "disk": {
+    "available_bytes": 94496587776,
+    "reserve_bytes": 21474836480,
+    "reserve_satisfied": true
+  },
+  "environment": {
+    "bytes": 383,
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/calibration_preparation_20261207_r01/evidence/environment.json",
+    "sha256": "b724eca11fa1474c066f1a54675cb247db6f94b59bf3424406e957791051ca8b"
+  },
+  "feature_designs": 153,
+  "feature_equivalence_and_timing": {
+    "bytes": 2840,
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/calibration_preparation_20261207_r01/evidence/input_adapters/antecedent_vectorization.json",
+    "sha256": "d53ec89a3431451b1005cecbf2d94fc85f776636b4f4afffacba3459457cb69d"
+  },
+  "final_monitor": {
+    "bytes": 2091,
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/calibration_preparation_20261207_r01/progress_after_consumers.json",
+    "sha256": "5f56000b80c76c558427ecde22551aeebb5b4a619e2c9d0b68d9626f17d5619d"
+  },
+  "full_calendar_feature_qualification": {
+    "bytes": 405636,
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/calibration_preparation_20261207_r01/evidence/full_calendar_feature_consumers.json",
+    "sha256": "5af12f45ee09069ad00166eb36e406a0286596ccf01d8614f2832156ef51dc08"
+  },
+  "input_release": {
+    "bytes": 7408,
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/origin_inputs_20261206/docs/model_audit/calibration_input_preparation_release.json",
+    "sha256": "79700409b3823b1f88a0105560c0c0c845f0285262e7226307a1099c66660837"
+  },
+  "kind": "calibration_preparation_release",
+  "model_fitting_executed": false,
+  "origins": 51,
+  "parameter_selection_executed": false,
+  "parsed_legacy_equivalence_checks": 5,
+  "protected_reference_files": 455,
+  "python_cases": 23,
+  "r_expectations": 754,
+  "r_session_info": {
+    "bytes": 768,
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/calibration_preparation_20261207_r01/saved_forecast_replay_release/session_info.txt",
+    "sha256": "3b9fc8ca9b76b81cb3e1ca81e41d3b4000473ec855a6847c79a1828746b41480"
+  },
+  "receipt_builder": {
+    "bytes": 5845,
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/calibration_preparation_20261207_r01/evidence/build_preparation_release.py",
+    "sha256": "d8236d89876a495c031f85b45ecabd37eae740a992556f84a9bbe2680eb7eeb4"
+  },
+  "recorded_utc": "2026-12-07T09:36:37.406390+00:00",
+  "reference_results_changed": false,
+  "remaining_in_order": [
+    "Agree decision times, historical intervals/publication evidence and any historical bridge",
+    "Freeze method/support and qualify actual producer, scale and random-number traversal with compact saving",
+    "Agree candidate settings, eligibility/retry rules, scores/baselines and separate tolerances",
+    "Approve explicit full-history pilot list and measure cost before campaign sizing",
+    "Calibrate, freeze selection, assess later origins and separately approve any reference replacement"
+  ],
+  "roles": {
+    "assessment": 23,
+    "calibration": 21,
+    "illustration": 4,
+    "separation": 3
+  },
+  "runtime": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/calibration_preparation_20261207_r01",
+  "saved_synthetic_forecast_replay": {
+    "bytes": 3886,
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/calibration_preparation_20261207_r01/saved_forecast_replay_release/qualification.json",
+    "sha256": "578463d72c8b7df647d61d4cc1373c2a0e6a7c7ec9e6fb8281d4ee5068951860"
+  },
+  "schema_version": 1,
+  "software_qualification": {
+    "bytes": 94135,
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/calibration_preparation_20261207_r01/evidence/final_checks_r02/qualification.json",
+    "sha256": "f12d2507256d967555af311e957c4f94f837a938fb4aefd3b7e78f62d3fcf8b4"
+  },
+  "source_files_rechecked": 724,
+  "source_revision": "abcc26839d5bcb7d5a3f0f523272f1734ad45665",
+  "status": "complete_preparation_with_production_gates",
+  "transferred_bytes": {
+    "cap": 40000000000,
+    "cumulative": 16251336550,
+    "metadata": 71322015,
+    "payload": 16180014535
+  }
+}

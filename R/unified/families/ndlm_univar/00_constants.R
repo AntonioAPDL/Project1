@@ -66,7 +66,7 @@ ndlm_univar_theory_constants <- function(seed = 777L) {
   cov_eig_cap <- ndlm_univar_env_num("NDLM_UNIV_COV_EIG_CAP", default = 1e8, min_val = cov_eig_floor * 10)
   cov_diag_jitter <- ndlm_univar_env_num("NDLM_UNIV_COV_DIAG_JITTER", default = 1e-10, min_val = 0)
 
-  list(
+  constants <- list(
     seed = as.integer(seed),
     kalman_backend = kalman_backend,
     forecast_transfer_mode = forecast_transfer_mode,
@@ -91,4 +91,24 @@ ndlm_univar_theory_constants <- function(seed = 777L) {
       cov_diag_jitter = cov_diag_jitter
     )
   )
+  if (nzchar(Sys.getenv("CALIBRATION_INPUT_SPEC", ""))) {
+    prior_owner <- new.env(parent = baseenv())
+    sys.source(file.path(Sys.getenv("CALIBRATION_CODE_ROOT", getwd()), "R/calibration/prior_controls.R"), prior_owner)
+    constants <- prior_owner$calibration_gaussian_prior_apply(constants, "N-U-T1")
+  }
+  constants
 }
+
+ndlm_univar_covariate_contract <- local({
+  owner <- NULL
+  function() {
+    if (is.environment(owner)) return(owner)
+    roots <- unique(c(Sys.getenv("CALIBRATION_CODE_ROOT", ""), getwd(), dirname(getwd()), dirname(dirname(getwd())), dirname(dirname(dirname(getwd())))))
+    paths <- file.path(roots[nzchar(roots)], "R/unified/covariate_state_spec.R")
+    found <- paths[file.exists(paths)]
+    if (!length(found)) stop("Cannot locate direct state contract; set CALIBRATION_CODE_ROOT", call. = FALSE)
+    owner <<- new.env(parent = baseenv())
+    sys.source(found[[1L]], owner)
+    owner
+  }
+})

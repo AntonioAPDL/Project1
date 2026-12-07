@@ -319,3 +319,7 @@ flowMC_old/
 # Bounded scientific editorial revision and verification evidence.
 !/docs/article_editorial_revision_20261109/
 !/docs/article_editorial_revision_20261109/**
+
+# Keep the private quantile proposal local; version the compact audit registers.
+/docs/local_quantile_theory_implementation_audit_plan_20261206.md
+!/docs/model_audit/quantile_execution/*.csv

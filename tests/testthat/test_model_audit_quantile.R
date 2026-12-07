@@ -51,7 +51,7 @@ testthat::test_that("active truncated-normal updates match quadrature including 
 testthat::test_that("active three GIG updates match independent integrated moments", {
   testthat::skip_if_not_installed("expint")
   for (script in q_scripts) {
-    e <- q_env(script, c("update_uts", "gig_entrop", if(grepl("transfer_forecast",script)) "Kprime_over_K_half" else "Kprime"))
+    e <- q_env(script, c("update_uts", "gig_entrop", "Kprime_over_K_half", if(!grepl("transfer_forecast",script)) "Kprime"))
     out <- e$update_uts(y=c(1.4,-.2),exps=c(.4,-.5),exps2=c(.5,.4),sts=c(.8,.2),sts2=c(.9,.3),
                       inv.sigma=c(.7,1.3),a2.invb.inv.sigma=c(.4,.9),invb.inv.sigma=c(.8,1.1),
                       c.invb.absgam=c(.25,-.15),c2.invb.absgam2.sigma=c(.55,.35))

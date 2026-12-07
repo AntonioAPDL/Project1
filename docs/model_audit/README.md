@@ -1,5 +1,55 @@
 # Model theory and implementation audit
 
+The [direct regression and transfer extension plan](direct_regression_transfer_extension_plan.md)
+is the current requested structural work: direct coefficient states in all nine
+variants, time-varying observation loadings, explicit state/projection maps and
+bounded qualification before calibration. The opt-in capability is now implemented;
+the [execution report](direct_regression_transfer_execution.md) records qualification,
+explicit limitations and the remaining real-data decisions. Existing reference
+fits remain authoritative.
+
+The [current health check and next stages](calibration_health_and_next_steps.md)
+confirm completed preparation, distinguish future model fits from input tasks,
+and give the remaining decisions, run-count scenarios and California timing.
+
+The [historical publication recovery audit](historical_publication_recovery.md)
+records the agreed issue-day information rule, public metadata evidence,
+unrecoverable routine PRISM vintages and the next source-availability choice.
+It does not qualify reconstructed inputs or authorize model fitting.
+
+The [historical/forecast source recommendation](historical_forecast_source_recommendation.md)
+distinguishes discharge version matching from weather-predictor compatibility,
+examines GEFS and long-history alternatives, and proposes a bounded comparison
+before selecting sources or model parameters.
+
+The [calibration preparation execution report](calibration_preparation_execution.md)
+is the current implementation status. It documents the 51-origin input
+registration, strict issued-input branches, prior interfaces, compact forecast
+consumers and bounded qualification. Production producer qualification and
+scientific decision closure precede any new calibration campaign. Existing
+reference fits and the article are preserved.
+
+The proposed [calibration and validation plan](calibration_validation_plan.md)
+sets out the 1993 history rule, chronological origin split, issued-forecast
+inputs, staged parameter selection and compact output retention for the next
+study. It does not authorize fits or replacement of current article results.
+The accompanying [readiness audit](calibration_validation_readiness_audit.md)
+records the source evidence, remaining decisions and reasons for refining it.
+
+The subsequent AL/exAL investigation is documented in the
+[quantile audit and refit decision](quantile_execution_report.md), with a
+[shared six-route derivation](quantile_theory.tex),
+[integrated factor checks](quantile_integrated_findings.md) and
+[policy coverage](quantile_policy_coverage.md). It preserves the article and
+Gaussian replacement results. The dated study below describes the earlier
+Gaussian investigation; its limited quantile coverage is superseded by that
+separate quantile report.
+
+The proposed structured exAL scale/skewness update has its own
+[derivation and integration plan](quantile_structured_update.md) and
+[component findings](quantile_structured_findings.md). It is evaluated as an
+isolated candidate; the current native drivers retain their LD factor.
+
 The subsequent full-history Gaussian campaign is documented in the
 [final refit report](full_history_refit_closeout/closeout.md) and
 [integration record](full_history_refit_closeout/README.md). It replaces all

@@ -10,6 +10,9 @@
 #include <chrono>
 #include <limits>
 #include <cstdint>
+#include <array>
+#include <string>
+#include <stdexcept>
 
 // [[Rcpp::depends(RcppArmadillo)]]
 // [[Rcpp::depends(BH)]]
@@ -19,6 +22,42 @@ using namespace arma;
 
 namespace {
 std::uint64_t g_sampling_exal_base_seed = 777ULL;
+// One counter is consumed per exported sampling invocation, before OpenMP.
+// Setters reset this state; the first call retains the historical seed mapping.
+const std::array<int, 6> k_stream_ids = {{1001, 2001, 3001, 4001, 5001, 6001}};
+std::array<std::uint64_t, 6> g_call_counts = {{}};
+
+std::uint64_t parse_u64_state(SEXP value, const char* label) {
+    if (TYPEOF(value) != STRSXP || Rf_xlength(value) != 1 || STRING_ELT(value, 0) == NA_STRING) {
+        Rcpp::stop("%s must be one unsigned-decimal character value", label);
+    }
+    const std::string raw = Rcpp::as<std::string>(value);
+    if (raw.empty() || raw.find_first_not_of("0123456789") != std::string::npos) {
+        Rcpp::stop("%s must be unsigned decimal", label);
+    }
+    try {
+        std::size_t used = 0;
+        const unsigned long long parsed = std::stoull(raw, &used, 10);
+        if (used != raw.size()) Rcpp::stop("Invalid unsigned state field: %s", label);
+        return static_cast<std::uint64_t>(parsed);
+    } catch (const std::exception&) {
+        Rcpp::stop("Unsigned state field out of range: %s", label);
+    }
+    return 0;  // Rcpp::stop does not return.
+}
+
+std::uint64_t next_call_id(std::uint64_t stream_id) {
+    for (std::size_t i = 0; i < k_stream_ids.size(); ++i) {
+        if (stream_id == static_cast<std::uint64_t>(k_stream_ids[i])) {
+            if (g_call_counts[i] == std::numeric_limits<std::uint64_t>::max()) {
+                Rcpp::stop("sampling_exal: call counter exhausted");
+            }
+            return g_call_counts[i]++;
+        }
+    }
+    Rcpp::stop("sampling_exal: unknown RNG stream");
+    return 0;
+}
 
 inline std::uint64_t splitmix64(std::uint64_t x) {
     x += 0x9e3779b97f4a7c15ULL;
@@ -27,8 +66,10 @@ inline std::uint64_t splitmix64(std::uint64_t x) {
     return x ^ (x >> 31);
 }
 
-inline unsigned int derive_seed(std::uint64_t stream_id, std::uint64_t index_id) {
-    std::uint64_t mixed = splitmix64(g_sampling_exal_base_seed ^ (stream_id * 0x9e3779b97f4a7c15ULL) ^ index_id);
+inline unsigned int derive_seed(std::uint64_t stream_id, std::uint64_t index_id, std::uint64_t call_id) {
+    std::uint64_t key = g_sampling_exal_base_seed ^ (stream_id * 0x9e3779b97f4a7c15ULL) ^ index_id;
+    if (call_id != 0ULL) key ^= splitmix64(call_id ^ 0xd1b54a32d192ed03ULL);
+    std::uint64_t mixed = splitmix64(key);
     return static_cast<unsigned int>(mixed & 0xffffffffULL);
 }
 
@@ -80,7 +121,55 @@ void set_sampling_exal_seed(double seed) {
         seed = -seed;
     }
     g_sampling_exal_base_seed = static_cast<std::uint64_t>(std::llround(seed));
+    g_call_counts.fill(0ULL);
 }
+// Explicit checkpoint/restore covers this module only, never R's GIG RNG.
+// Decimal strings preserve uint64 values beyond R's exact-double range.
+// [[Rcpp::export]]
+Rcpp::List get_sampling_exal_state() {
+    Rcpp::IntegerVector ids(k_stream_ids.size());
+    Rcpp::CharacterVector counts(k_stream_ids.size());
+    for (std::size_t i = 0; i < k_stream_ids.size(); ++i) {
+        ids[i] = k_stream_ids[i];
+        counts[i] = std::to_string(g_call_counts[i]);
+    }
+    return Rcpp::List::create(
+        Rcpp::Named("schema_version") = 1,
+        Rcpp::Named("module") = "sampling_exal",
+        Rcpp::Named("algorithm") = "splitmix64_call_stream_v1",
+        Rcpp::Named("base_seed") = std::to_string(g_sampling_exal_base_seed),
+        Rcpp::Named("stream_ids") = ids,
+        Rcpp::Named("call_counts") = counts);
+}
+
+// [[Rcpp::export]]
+void set_sampling_exal_state(Rcpp::List state) {
+    const char* fields[] = {"schema_version", "module", "algorithm", "base_seed", "stream_ids", "call_counts"};
+    for (const char* field : fields) if (!state.containsElementNamed(field)) Rcpp::stop("Missing RNG state field: %s", field);
+    if (Rcpp::as<double>(state["schema_version"]) != 1.0 ||
+        Rcpp::as<std::string>(state["module"]) != "sampling_exal" ||
+        Rcpp::as<std::string>(state["algorithm"]) != "splitmix64_call_stream_v1") {
+        Rcpp::stop("sampling_exal: incompatible RNG state");
+    }
+    const std::uint64_t seed = parse_u64_state(state["base_seed"], "base_seed");
+    Rcpp::IntegerVector ids = state["stream_ids"];
+    SEXP counts_sexp = state["call_counts"];
+    if (TYPEOF(counts_sexp) != STRSXP || ids.size() != static_cast<R_xlen_t>(k_stream_ids.size()) ||
+        Rf_xlength(counts_sexp) != static_cast<R_xlen_t>(k_stream_ids.size())) {
+        Rcpp::stop("sampling_exal: invalid stream state dimensions");
+    }
+    Rcpp::CharacterVector counts(counts_sexp);
+    std::array<std::uint64_t, 6> restored;
+    for (std::size_t i = 0; i < k_stream_ids.size(); ++i) {
+        if (ids[i] != k_stream_ids[i]) Rcpp::stop("sampling_exal: incompatible stream IDs");
+        Rcpp::CharacterVector value = Rcpp::CharacterVector::create(counts[i]);
+        restored[i] = parse_u64_state(value, "call_counts");
+    }
+    // Commit only after every field validates, so rejected states are atomic.
+    g_sampling_exal_base_seed = seed;
+    g_call_counts = restored;
+}
+
 
 double psi(double x, double alpha, double lambda) {
     return -alpha * (cosh(x) - 1) - lambda * (exp(x) - x - 1);
@@ -198,10 +287,11 @@ Rcpp::NumericMatrix sample_truncnorm_reject(int n_samp, int TT, Rcpp::NumericVec
     }
     Rcpp::NumericMatrix samples(n_samp, TT);
 
+    const std::uint64_t call_id = next_call_id(1001ULL);
     #pragma omp parallel
     {
         int thread = omp_get_thread_num();
-        boost::random::mt19937 gen(derive_seed(1001ULL, static_cast<std::uint64_t>(thread)));
+        boost::random::mt19937 gen(derive_seed(1001ULL, static_cast<std::uint64_t>(thread), call_id));
 
         #pragma omp for collapse(2) schedule(static)
         for (int t = 0; t < TT; ++t) {
@@ -256,10 +346,11 @@ double C_fn(double p0, double gam) {
 arma::cube sample_multivariate_normal(int n_samp, int TT, arma::cube sC, arma::mat sm, int p, int J) {
     arma::cube samp_theta(p + J, TT, n_samp, arma::fill::zeros);
     
+    const std::uint64_t call_id = next_call_id(2001ULL);
     #pragma omp parallel
     {
         int thread = omp_get_thread_num();
-        boost::random::mt19937 gen(derive_seed(2001ULL, static_cast<std::uint64_t>(thread)));
+        boost::random::mt19937 gen(derive_seed(2001ULL, static_cast<std::uint64_t>(thread), call_id));
         boost::random::normal_distribution<> normal_dist(0.0, 1.0);
         
         #pragma omp for
@@ -285,10 +376,11 @@ arma::cube samp_post_pred(int n_samp, int TT, int p, int J, arma::cube samp_thet
 
     arma::cube samp_post_pred(J + 1, TT, n_samp, arma::fill::zeros);
     
+    const std::uint64_t call_id = next_call_id(3001ULL);
     #pragma omp parallel
     {
         int thread = omp_get_thread_num();
-        boost::random::mt19937 gen(derive_seed(3001ULL, static_cast<std::uint64_t>(thread)));
+        boost::random::mt19937 gen(derive_seed(3001ULL, static_cast<std::uint64_t>(thread), call_id));
         
         #pragma omp for collapse(2)
         for (int j = 0; j <= J; ++j) {
@@ -331,10 +423,11 @@ Rcpp::List samp_post_pred_synth(int n_samp, int k_forecast, int p_ens, int J, ar
 
     Rcpp::List samp_post_pred_result_ens(J);
 
+    const std::uint64_t call_id = next_call_id(4001ULL);
     #pragma omp parallel
     {
         int thread = omp_get_thread_num();
-        boost::random::mt19937 gen(derive_seed(4001ULL, static_cast<std::uint64_t>(thread)));
+        boost::random::mt19937 gen(derive_seed(4001ULL, static_cast<std::uint64_t>(thread), call_id));
         
         #pragma omp for
         for (int j = 0; j < J; ++j) {
@@ -408,10 +501,11 @@ arma::cube samp_post_pred_extended(int n_samp, int TT, int p, int J,
     
     arma::cube samp_post_pred(J + 1, TT, n_samp, arma::fill::zeros);
     
+    const std::uint64_t call_id = next_call_id(5001ULL);
     #pragma omp parallel
     {
         int thread = omp_get_thread_num();
-        boost::random::mt19937 gen(derive_seed(5001ULL, static_cast<std::uint64_t>(thread)));
+        boost::random::mt19937 gen(derive_seed(5001ULL, static_cast<std::uint64_t>(thread), call_id));
         boost::random::normal_distribution<> normal_dist(0.0, 1.0);
         
         #pragma omp for collapse(2)
@@ -456,10 +550,11 @@ Rcpp::List generate_samples_ext(int n_samp, int TT, int p, int J, arma::cube FF,
 arma::cube DISC_sample_multivariate_normal(int n_samp, int TT, arma::cube sC, arma::mat sm, int n) {
     arma::cube samp_theta(n, TT, n_samp, arma::fill::zeros);
     
+    const std::uint64_t call_id = next_call_id(6001ULL);
     #pragma omp parallel
     {
         int thread = omp_get_thread_num();
-        boost::random::mt19937 gen(derive_seed(6001ULL, static_cast<std::uint64_t>(thread)));
+        boost::random::mt19937 gen(derive_seed(6001ULL, static_cast<std::uint64_t>(thread), call_id));
         boost::random::normal_distribution<> normal_dist(0.0, 1.0);
         
         #pragma omp for

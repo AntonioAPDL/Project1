@@ -3,6 +3,8 @@
 unified_stage_post <- function(cfg, run_root, repo_root, manifest) {
   run_root_abs <- normalizePath(run_root, mustWork = FALSE)
   repo_root_abs <- normalizePath(repo_root, mustWork = FALSE)
+  source(file.path(repo_root_abs, "R/unified/direct_regression_config.R"), local = environment())
+  direct_regression <- unified_direct_regression_config(cfg, repo_root_abs)
   ndlm_diag_helpers <- file.path(repo_root_abs, "R", "unified", "ndlm_post_diagnostics.R")
   if (!file.exists(ndlm_diag_helpers)) {
     stop(sprintf("Missing NDLM post diagnostics helpers: %s", ndlm_diag_helpers), call. = FALSE)
@@ -44,6 +46,9 @@ unified_stage_post <- function(cfg, run_root, repo_root, manifest) {
       ), call. = FALSE)
     }
   }
+  fit_identity <- unified_direct_fit_receipt(file.path(fit_outputs_root_abs,"fit"),direct_regression,
+    if (direct_regression$enabled) unified_direct_identity(direct_regression,repo_root_abs) else NULL)
+  if (!is.null(fit_identity)) manifest$model_source_identity <- fit_identity
   post_root <- file.path(run_root, "post")
   post_inputs <- file.path(post_root, "inputs")
   post_logs <- file.path(post_root, "logs")
@@ -300,6 +305,8 @@ unified_stage_post <- function(cfg, run_root, repo_root, manifest) {
   multivar_dual_mode <- isTRUE(cfg$models$run_exdqlm_multivar) && length(multivar_transfer_modes) > 1L
 
   resolve_manifest_paths <- function(patterns, family_name, fallback_rel_paths = NULL) {
+    patterns <- unified_direct_result_path(patterns, direct_regression)
+    if (!is.null(fallback_rel_paths)) fallback_rel_paths <- unified_direct_result_path(fallback_rel_paths, direct_regression)
     allowed_roots <- unique(c(run_root_abs, fit_outputs_root_abs))
     is_under_allowed_roots <- function(path) {
       abs_path <- path.expand(path)
@@ -435,10 +442,10 @@ unified_stage_post <- function(cfg, run_root, repo_root, manifest) {
   if (isTRUE(cfg$models$run_ndlm_main)) {
     ndlm_rel <- unified_first_artifact_path(
       manifest,
-      pattern = "fit/ndlm_main/outputs/DISC_variables_50_NDLM_synth_DISC\\.RData$",
+      pattern = unified_direct_result_path("fit/ndlm_main/outputs/DISC_variables_50_NDLM_synth_DISC\\.RData$", direct_regression),
       must_exist = FALSE
     )
-    ndlm_fallback <- file.path(fit_outputs_root_abs, "fit", "ndlm_main", "outputs", "DISC_variables_50_NDLM_synth_DISC.RData")
+    ndlm_fallback <- file.path(fit_outputs_root_abs, "fit", "ndlm_main", "outputs", unified_direct_result_path("DISC_variables_50_NDLM_synth_DISC.RData", direct_regression))
     if (file.exists(ndlm_fallback)) {
       if (!nzchar(ndlm_rel) || (strict_repro && !ndlm_is_run_scoped(ndlm_rel))) {
         ndlm_rel <- ndlm_fallback
@@ -465,11 +472,11 @@ unified_stage_post <- function(cfg, run_root, repo_root, manifest) {
   if (isTRUE(cfg$models$run_ndlm_univar)) {
     ndlm_univar_rel <- unified_first_artifact_path(
       manifest,
-      pattern = "fit/ndlm_univar/outputs/DISC_variables_50_NDLM_univar_synth_DISC\\.RData$",
+      pattern = unified_direct_result_path("fit/ndlm_univar/outputs/DISC_variables_50_NDLM_univar_synth_DISC\\.RData$", direct_regression),
       must_exist = FALSE
     )
     ndlm_univar_fallback <- file.path(
-      fit_outputs_root_abs, "fit", "ndlm_univar", "outputs", "DISC_variables_50_NDLM_univar_synth_DISC.RData"
+      fit_outputs_root_abs, "fit", "ndlm_univar", "outputs", unified_direct_result_path("DISC_variables_50_NDLM_univar_synth_DISC.RData", direct_regression)
     )
     if (file.exists(ndlm_univar_fallback)) {
       if (!nzchar(ndlm_univar_rel) || (strict_repro && !ndlm_is_run_scoped(ndlm_univar_rel))) {
@@ -743,6 +750,7 @@ unified_stage_post <- function(cfg, run_root, repo_root, manifest) {
     if (nzchar(shared_cov_paths$pca)) c(ENV_PCA_PATH = normalizePath(shared_cov_paths$pca, mustWork = FALSE)) else character(0)
   )
   run_post_runner <- function(env_overrides, log_path) {
+    env_overrides <- unified_direct_environment(env_overrides, direct_regression)
     env_kv <- sprintf("%s=%s", names(env_overrides), unname(env_overrides))
     rscript_bin <- file.path(R.home("bin"), "Rscript")
     cmd_out <- system2(

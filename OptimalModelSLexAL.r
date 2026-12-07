@@ -1,3 +1,7 @@
+# Opt-in preparation only; published results are unchanged.
+.qph_mode <- Sys.getenv("QUANTILE_SCALE_FACTOR_MODE", "legacy")
+if (!.qph_mode %in% c("legacy", "structured_ig")) stop("Unknown quantile scale-factor method")
+if (.qph_mode == "structured_ig") source(file.path("R", "model_audit", "quantile_driver_hooks.R"))
 #!/usr/bin/env Rscript
 libs_only <- identical(Sys.getenv("ENVIRONMETRICS_LIBS_ONLY", "0"), "1")
 if (!libs_only) {
@@ -45,6 +49,10 @@ shared_helpers_path <- file.path(getwd(), "R", "unified", "families", "shared_in
 if (file.exists(shared_helpers_path)) {
   source(shared_helpers_path)
 }
+
+# Optional direct covariate states share the semantic block contract.
+source(file.path(getwd(), "R", "unified", "covariate_state_spec.R"))
+source(file.path(getwd(), "R", "unified", "univar_quantile_direct.R"))
 
 univar_scale_contract_path <- file.path(getwd(), "R", "unified", "univar_legacy_scale_contract.R")
 if (file.exists(univar_scale_contract_path)) {
@@ -182,10 +190,17 @@ Sys.setenv("PKG_CXXFLAGS"="-I/data/muscat_data/jaguir26/libs/eigen -I/data/musca
 Sys.setenv("PKG_LIBS"="-L/data/muscat_data/jaguir26/libs/lib64 -L/data/muscat_data/jaguir26/libs/boost/lib -llapack -lblas -lboost_random -lboost_system -fopenmp")
 Sys.setenv(LD_LIBRARY_PATH="/data/muscat_data/jaguir26/libs/lib64:/data/muscat_data/jaguir26/libs/boost/lib:/lib64")
 
-Rcpp::sourceCpp('/data/muscat_data/jaguir26/project1_ucsc_phd/kalman.cpp')
+Rcpp::sourceCpp('kalman.cpp')
 # Rcpp::sourceCpp('/data/muscat_data/jaguir26/project1_ucsc_phd/kalman_sub.cpp')
-Rcpp::sourceCpp("/data/muscat_data/jaguir26/project1_ucsc_phd/sampling_exal.cpp")
-Rcpp::sourceCpp("/data/muscat_data/jaguir26/project1_ucsc_phd/sampling_truncnorm.cpp")
+Rcpp::sourceCpp("sampling_exal.cpp")
+Rcpp::sourceCpp("sampling_truncnorm.cpp")
+
+# The two native samplers own streams independent of R's RNG.
+univ_base_seed <- suppressWarnings(as.numeric(Sys.getenv("UNIV_BASE_SEED", Sys.getenv("DISC_BASE_SEED", "777"))))
+if (!is.finite(univ_base_seed)) univ_base_seed <- 777
+set_sampling_exal_seed(univ_base_seed)
+set_sampling_truncnorm_seed(univ_base_seed)
+cat(sprintf("[univar_native_seed] requested_base_seed=%s\n", format(univ_base_seed, digits = 17)))
 
 print(c(n.samp, 444))
 flush.console()
@@ -802,6 +817,15 @@ compute_kl_divergence <- function(sample) {
 #####################################################
 #####################################################
 
+# Strict issued-data preparation is opt-in; all existing input behavior is retained below.
+if (nzchar(Sys.getenv("CALIBRATION_INPUT_SPEC", ""))) {
+  .calibration_input_env <- new.env(parent = baseenv())
+  sys.source(file.path(Sys.getenv("CALIBRATION_CODE_ROOT", getwd()), "R", "calibration", "quantile_inputs.R"), envir = .calibration_input_env)
+  .calibration_quantile_inputs <- .calibration_input_env$calibration_quantile_load_opt_in(
+    Sys.getenv("CALIBRATION_INPUT_SPEC"),
+    paste0(if (isTRUE(UNIV_AL_MODE)) "AL" else "exAL", "-U-T1"), scale_contract = UNIV_LEGACY_SCALE_CONTRACT)
+  list2env(.calibration_quantile_inputs$legacy_frame, envir = environment())
+} else {
 # Read and process ELI_lon data
 ELI_lon <- read.csv(resolve_covariate_path(
   env_key = "UNIV_COV1_ELI_CSV",
@@ -1169,6 +1193,8 @@ X_f <- design$X_f
 cat(sprintf("[univar_legacy] covariate_mode=%s covariate_cols=%d\n", design$mode, ncol(X)))
 flush.console()
 
+}
+
 if(use_covariates){
   ending <- "_exAL_synth_DISC_uni"
 }else{
@@ -1194,6 +1220,7 @@ p <- length(model$m0)
 idx <- 1:TT
 y <- Y[,idx]
 TT_sub <- length(idx)
+if (identical(Sys.getenv("QUANTILE_SCALE_FACTOR_MODE", "legacy"), "structured_ig")) qph_guard(TT_sub, "U")
 
 if (is.null(nrow(y))) {
   JJJ <- 1
@@ -1330,6 +1357,31 @@ if (use_covariates) {
   GG <- model$GG
 }
 
+# Keep the historical native representation unchanged when disabled. When
+# enabled, one common beta block is inserted and all matrices are permuted to
+# theta,beta,zeta,psi,source discrepancies before entering any VB calculation.
+univ_direct_settings <- covariate_direct_settings()
+univ_covariate_state <- NULL
+if (isTRUE(univ_direct_settings$enabled)) {
+  if (!use_covariates) stop("Direct-plus-transfer U requires UNIV_USE_COVARIATES=true", call. = FALSE)
+  direct_input_frame <- list(X = X, X_f = X_f)
+  if (exists("X_direct_hist", inherits = FALSE)) direct_input_frame$X_direct_hist <- X_direct_hist
+  if (exists("X_direct_future", inherits = FALSE)) direct_input_frame$X_direct_future <- X_direct_future
+  direct_design <- covariate_direct_inputs(direct_input_frame,
+    univ_direct_settings, TT, nrow(X_f), history_candidates = "X", future_candidates = "X_f")
+  direct_extension <- univar_quantile_direct_extend(model, X, X_f,
+    direct_design$history, direct_design$future, univ_direct_settings,
+    base_dim = p, source_names = if (J) paste0("source", seq_len(J)) else character(),
+    discount_matrix = ex.df.mat, discount_matrix_k = ex.df.mat.k,
+    lambda = lambda, k = k,
+    forecast_rule = Sys.getenv("DIRECT_REGRESSION_U_FORECAST_RULE", ""))
+  model <- direct_extension$model
+  FF <- model$FF; GG <- model$GG
+  ex.df.mat <- direct_extension$discount_matrix
+  ex.df.mat.k <- direct_extension$discount_matrix_k
+  univ_covariate_state <- direct_extension$metadata
+}
+
 L = L.fn(p0)
 U = U.fn(p0)
 
@@ -1369,6 +1421,16 @@ for (j in 1:(J+1)) {
 }
 ###########################################################################################
 ########### For every j
+if (nzchar(Sys.getenv("CALIBRATION_INPUT_SPEC", ""))) {
+  .calibration_prior_owner <- new.env(parent = baseenv())
+  sys.source(file.path(Sys.getenv("CALIBRATION_CODE_ROOT", getwd()), "R/calibration/prior_controls.R"), .calibration_prior_owner)
+  .calibration_prior_result <- .calibration_prior_owner$calibration_quantile_prior_apply(
+    PriorSigma, PriorGamma, paste0(if (isTRUE(UNIV_AL_MODE)) "AL" else "exAL", "-U-T1"))
+  PriorSigma <- .calibration_prior_result$PriorSigma
+  PriorGamma <- .calibration_prior_result$PriorGamma
+  .calibration_prior_controls <- .calibration_prior_result$record
+  rm(.calibration_prior_owner, .calibration_prior_result)
+}
 gam0 = gam.init 
 sig0 = sig.init 
 if (isTRUE(UNIV_AL_MODE)) {
@@ -1447,6 +1509,8 @@ seq.gamma = new.gamsig.out$E.gam
 seq.sigma = new.gamsig.out$E.sigma
 ###########################################################################################
 update_sts<-function(y, exps,inv.uts,c2.invb.absgam2.sigma,c.invb.absgam,c.a.invb.absgam){
+  if (identical(Sys.getenv("QUANTILE_SCALE_FACTOR_MODE", "legacy"), "structured_ig") && !isTRUE(UNIV_AL_MODE)) return(qph_tn_update(y, exps, inv.uts, c2.invb.absgam2.sigma, c.invb.absgam, c.a.invb.absgam))
+
   nn_local <- length(y)
   if (isTRUE(UNIV_AL_MODE)) {
     z <- rep(0, nn_local)
@@ -1470,18 +1534,21 @@ update_sts<-function(y, exps,inv.uts,c2.invb.absgam2.sigma,c.invb.absgam,c.a.inv
                   stats::pnorm(s.mu/s.sig, log.p = TRUE)))))
 }
 
+Kprime_over_K_half <- function(x) {
+  # d log K_nu(x) / d nu at nu=1/2. The scaled API avoids underflow
+  # in E1(2*x) and overflow in exp(2*x) before their product is formed.
+  expint::expint_E1(2 * x, scale = TRUE)
+}
+
 Kprime <- function(x){
-sqrt(pi/2/x) * expint_E1(2*x) * exp(x)
+  sqrt(pi/(2*x)) * exp(-x) * Kprime_over_K_half(x)
 }
 
 gig_entrop <- function(a,b){
-nu <- 0.5
-s.ab <- sqrt(a*b)
-K1 <- besselK(s.ab, nu)
-K2 <- besselK(s.ab, nu+1)
-K3 <- besselK(s.ab, nu-1)
-y <- 0.5*log(b/a) + log(2*K1) - (nu-1)*Kprime(s.ab)/K1 + s.ab/2/K1*(K2 + K3)
-return(y)
+  s.ab <- sqrt(a) * sqrt(b)
+  # Exact half-order entropy with the cancelling +x/-x terms removed.
+  0.5 * (1 + log(2*pi) + log(b) - log(a) - log(s.ab) +
+    Kprime_over_K_half(s.ab))
 }
 ###########################################################################################
 update_uts<-function(y, exps,exps2,sts,sts2,inv.sigma,a2.invb.inv.sigma,invb.inv.sigma,c.invb.absgam,c2.invb.absgam2.sigma){
@@ -1491,7 +1558,7 @@ update_uts<-function(y, exps,exps2,sts,sts2,inv.sigma,a2.invb.inv.sigma,invb.inv
   u.psi[!is.finite(u.psi) | u.psi <= 0] <- 1e-6
   u.chi[!is.finite(u.chi) | u.chi <= 0] <- 1e-6
 
-  s.ab <- sqrt(pmax(u.psi * u.chi, 1e-12))
+  s.ab <- pmax(sqrt(u.psi) * sqrt(u.chi), 1e-6)
   # Exact GIG(lambda=1/2, chi, psi) moments. These avoid an optional
   # Bessel-ratio dependency and cancellation in the inverse moment.
   E.uts = sqrt(u.chi/u.psi) + 1/u.psi
@@ -1501,14 +1568,10 @@ update_uts<-function(y, exps,exps2,sts,sts2,inv.sigma,a2.invb.inv.sigma,invb.inv
   E.uts <- pmax(E.uts, 1e-10)
   E.inv.uts <- pmax(E.inv.uts, 1e-10)
 
-nu <- 0.5
-K1 <- besselK(s.ab, nu)
-K1[!is.finite(K1) | K1 <= 0] <- 1e-12
-
   return(list(uts.lambda=u.lambda,
               uts.psi=u.psi,uts.chi=u.chi,
               E.uts=E.uts,E.inv.uts=E.inv.uts,
-              E.log.uts=sum(Kprime(s.ab)/K1-0.5*log(u.psi/u.chi)),
+              E.log.uts=sum(Kprime_over_K_half(s.ab) + 0.5*(log(u.chi)-log(u.psi))),
               tot.entrop=sum(gig_entrop(u.psi,u.chi))))
 }
 ###########################################################################################
@@ -1524,6 +1587,8 @@ PriorGammaDens <- function(gamma, prior) {
 LL <- min(L+0.01,0)
 UU <- max(U-0.01,0)
 update_gamma_sigma<-function(y, nn, prior_g, prior_s, gamma,var.gam,sigma,var.sig,exps,exps2,sts,sts2,uts,inv.uts, s_init, g_init){
+  if (identical(Sys.getenv("QUANTILE_SCALE_FACTOR_MODE", "legacy"), "structured_ig")) return(qph_update_from_driver(environment(), "U", p0, c(LL, UU), c(L, U)))
+
   #############################################################################################################################################
   gamma_from_theta <- function(theta_g) {
     LL + (UU - LL) * exp(-exp(theta_g))
@@ -2113,6 +2178,22 @@ if(USE_PREV){
   new.sts.out <- get(paste0("new.sts.out_", result_suffix_prev, ending_prev))
   new.gamsig.out <- get(paste0("new.gamsig.out_", result_suffix_prev, ending_prev))
   new.theta.out <- get(paste0("new.theta.out_", result_suffix_prev, ending_prev))
+  if (isTRUE(univ_direct_settings$enabled)) {
+    previous_spec <- new.theta.out$covariate_state
+    if (is.null(previous_spec) ||
+        !identical(previous_spec$specification_id, univ_covariate_state$specification_id) ||
+        !identical(previous_spec$state_spec, univ_covariate_state$state_spec) ||
+        !identical(previous_spec$direct_settings, univ_covariate_state$direct_settings) ||
+        !identical(previous_spec$FF_history, univ_covariate_state$FF_history) ||
+        !identical(previous_spec$GG_future, univ_covariate_state$GG_future) ||
+        !identical(previous_spec$FF_future, univ_covariate_state$FF_future) ||
+        !identical(previous_spec$forecast_rule, univ_covariate_state$forecast_rule) ||
+        !identical(previous_spec$discount_matrix, univ_covariate_state$discount_matrix)) {
+      stop("Previous U fit has a different direct/transfer specification; set UNIV_USE_PREV=false or provide a matching new-specification fit", call. = FALSE)
+    }
+  } else if (!is.null(new.theta.out$covariate_state)) {
+    stop("A direct-regression fit cannot initialize the legacy transfer-only specification", call. = FALSE)
+  }
   m0 <- new.theta.out$sm0[,1]
   # C0 <- new.theta.out$sC0[,,1]
 }
@@ -2122,6 +2203,11 @@ if(USE_PREV){
   tictoc::tic("run time")
   
   ########################
+  if (identical(Sys.getenv("QUANTILE_SCALE_FACTOR_MODE", "legacy"), "structured_ig")) {
+    new.gamsig.out <- qph_initialize_bundle(new.gamsig.out, environment(), "U")
+    seq.gamma <- new.gamsig.out$E.gam
+    seq.sigma <- new.gamsig.out$E.sigma
+  }
   while (FLAG & iter < max_iter) {
  
 
@@ -2185,6 +2271,7 @@ if(USE_PREV){
                               cur.gamsig.out$E.c.invb.absgam[j,], 
                               cur.gamsig.out$E.c.a.invb.absgam[j,])
       new.sts.out$E.sts[j,] <- sts.dummy$E.sts
+      if (identical(Sys.getenv("QUANTILE_SCALE_FACTOR_MODE", "legacy"), "structured_ig")) new.sts.out <- qph_record_latent(new.sts.out, sts.dummy, j)
       new.sts.out$E.sts2[j,] <- sts.dummy$E.sts2
       new.sts.out$tot.entrop[j,] <-  sts.dummy$tot.entrop
       ########################
@@ -2199,6 +2286,7 @@ if(USE_PREV){
                               cur.gamsig.out$E.c.invb.absgam[j,], 
                               cur.gamsig.out$E.c2.invb.absgam2.sigma[j,]) 
       new.uts.out$E.uts[j,] <- uts.dummy$E.uts
+      if (identical(Sys.getenv("QUANTILE_SCALE_FACTOR_MODE", "legacy"), "structured_ig")) new.uts.out <- qph_record_latent(new.uts.out, uts.dummy, j)
       new.uts.out$E.inv.uts[j,] <- uts.dummy$E.inv.uts
       new.uts.out$E.log.uts[j,] <- uts.dummy$E.log.uts
       new.uts.out$tot.entrop[j,] <- uts.dummy$tot.entrop
@@ -2231,6 +2319,7 @@ if(USE_PREV){
       new.gamsig.out$E.log.sig[j,] <- gamsig.dummy$E.log.sig
       new.gamsig.out$E.prior.sig.gam[j,] <- gamsig.dummy$E.prior.sig.gam
       new.gamsig.out$entrop[j,] <- gamsig.dummy$entrop
+      if (identical(Sys.getenv("QUANTILE_SCALE_FACTOR_MODE", "legacy"), "structured_ig")) new.gamsig.out <- qph_store_result(new.gamsig.out, gamsig.dummy, j, iter)
     }
     ##########
     old.gam = seq.gamma[,dim(seq.gamma)[2]]
@@ -2245,11 +2334,12 @@ if(USE_PREV){
     ##########
     # ELBO
     ##########
+    if (identical(Sys.getenv("QUANTILE_SCALE_FACTOR_MODE", "legacy"), "structured_ig")) qph_assert_bundle(new.gamsig.out, require_updated = FALSE)
     elbo <- 0
     elbo <- elbo -TT/2*sum(new.gamsig.out$E.log.sig.b[,])
     elbo <- elbo -0.5*sum(new.uts.out$E.log.uts[,])
     elbo <- elbo -TT*(J+1)/2*log(pi)
-    elbo <- elbo -0.5*sum((new.gamsig.out$E.invb.inv.sigma[,]*new.uts.out$E.inv.uts[,])*(y[,]^2-2*y[,]*cur.theta.out$exps[,]+new.theta.out$exps2[,]))
+    elbo <- elbo -0.5*sum((new.gamsig.out$E.invb.inv.sigma[,]*new.uts.out$E.inv.uts[,])*(y[,]^2-2*y[,]*new.theta.out$exps[,]+new.theta.out$exps2[,]))
     elbo <- elbo +sum((y[,]-new.theta.out$exps[,])*(new.gamsig.out$E.c.invb.absgam[,]*new.sts.out$E.sts*new.uts.out$E.inv.uts[,]+new.gamsig.out$E.a.invb.inv.sigma[,]))-0.5*sum(new.sts.out$E.sts2[,]*new.uts.out$E.inv.uts[,]*new.gamsig.out$E.c2.invb.absgam2.sigma[,])
     elbo <- elbo -sum(new.gamsig.out$E.c.a.invb.absgam[,]*new.sts.out$E.sts[,])-0.5*sum(new.gamsig.out$E.a2.invb.inv.sigma[,]*new.uts.out$E.uts[,])
     elbo <- elbo -TT*sum(new.gamsig.out$E.log.sig[,])-sum(new.gamsig.out$E.inv.sigma[,]*new.uts.out$E.uts[,])-0.5*sum(new.sts.out$E.sts2[,])+sum(new.gamsig.out$E.prior.sig.gam[,])
@@ -2275,6 +2365,10 @@ if(USE_PREV){
   }
 ########################
 run.time = tictoc::toc(quiet = TRUE)
+if (!is.null(univ_covariate_state)) {
+  new.theta.out$covariate_state <- univ_covariate_state
+  new.theta.out$specification_id <- univ_covariate_state$specification_id
+}
 ########################
 if (verbose) {
   cat(sprintf("VB converged: %s iterations, %s seconds", 
@@ -2286,6 +2380,10 @@ n.samp <- read_env_int("UNIV_N_SAMP", n.samp, min_val = 1L)
 if(SIMS){
 tictoc::tic("run time")
 ########################
+if (identical(Sys.getenv("QUANTILE_SCALE_FACTOR_MODE", "legacy"), "structured_ig")) {
+  list2env(qph_sample_scope(environment(), n.samp, "U"), envir = environment())
+  result <- generate_samples(n.samp, TT, nrow(FF) - J, J, FF, new.theta.out$sC, new.theta.out$sm, samp.sigma, p0, samp.gamma, samp.sts)
+} else {
 samp.gamma = array(NA_real_, c(J+1, n.samp))
 samp.sigma = array(NA_real_, c(J+1, n.samp))
 samp.uts = array(NA_real_, c(J+1, TT, n.samp))
@@ -2299,6 +2397,7 @@ for (j in 1:(J+1) ) {
                               cur.gamsig.out$E.c.invb.absgam[j,], 
                               cur.gamsig.out$E.c.a.invb.absgam[j,])
       new.sts.out$E.sts[j,] <- sts.dummy$E.sts
+      if (identical(Sys.getenv("QUANTILE_SCALE_FACTOR_MODE", "legacy"), "structured_ig")) new.sts.out <- qph_record_latent(new.sts.out, sts.dummy, j)
       new.sts.out$E.sts2[j,] <- sts.dummy$E.sts2
       ########################
       uts.dummy <- update_uts(y[j,],
@@ -2312,6 +2411,7 @@ for (j in 1:(J+1) ) {
                               cur.gamsig.out$E.c.invb.absgam[j,], 
                               cur.gamsig.out$E.c2.invb.absgam2.sigma[j,]) 
       new.uts.out$E.uts[j,] <- uts.dummy$E.uts
+      if (identical(Sys.getenv("QUANTILE_SCALE_FACTOR_MODE", "legacy"), "structured_ig")) new.uts.out <- qph_record_latent(new.uts.out, uts.dummy, j)
       new.uts.out$E.inv.uts[j,] <- uts.dummy$E.inv.uts
       ########################
      gamsig.dummy <- update_gamma_sigma(y[j,], TT, 
@@ -2395,7 +2495,9 @@ new.theta.out  <- update.theta
 new.theta.out$exps  <- exps
 new.theta.out$exps2  <- exps2
 new.theta.out$vars  <- vars
-result <- generate_samples(n.samp, TT, p+ppx, J, FF, new.theta.out$sC, new.theta.out$sm, samp.sigma, p0, samp.gamma, samp.sts)
+result <- generate_samples(n.samp, TT, nrow(FF) - J, J, FF, new.theta.out$sC, new.theta.out$sm, samp.sigma, p0, samp.gamma, samp.sts)
+
+} # Legacy terminal-refresh branch.
 run.time = tictoc::toc(quiet = TRUE)
 ########################
 if (verbose) {
@@ -2447,6 +2549,13 @@ assign(samp.post.pred_name, result$samp_post_pred)
 assign(new.uts.out_name, new.uts.out)
 assign(new.sts.out_name, new.sts.out)
 assign(new.gamsig.out_name, new.gamsig.out)
+if (!is.null(univ_covariate_state)) {
+  new.theta.out$covariate_state <- univ_covariate_state
+  new.theta.out$specification_id <- univ_covariate_state$specification_id
+  # Endpoint summaries retain the joint theta/beta/zeta/psi uncertainty.
+  new.theta.out$forecast_state_moments <- univar_quantile_direct_forecast_moments(
+    univ_covariate_state, new.theta.out$sm[, TT], new.theta.out$sC[, , TT])
+}
 assign(new.theta.out_name, new.theta.out)
 assign(seq.gamma_name, seq.gamma)
 assign(seq.sigma_name, seq.sigma)
@@ -2454,7 +2563,8 @@ assign(seq.elbo_name, seq.elbo)
 # List of variables to save
 vars_to_save <- c(samp.gamma_name, samp.sigma_name, samp.uts_name, samp.sts_name, samp.theta_name, samp.post.pred_name, new.uts.out_name, new.sts.out_name, new.gamsig.out_name, new.theta.out_name, seq.gamma_name, seq.sigma_name, seq.elbo_name, delta_name)
 # Save the variables
-save_variables(vars_to_save, paste0("variables_", result_suffix, ending,".RData"), "/data/muscat_data/jaguir26/project1_ucsc_phd")
+univ_output_version <- if (isTRUE(univ_direct_settings$enabled)) "_direct_v1" else ""
+save_variables(vars_to_save, paste0("variables_", result_suffix, ending, univ_output_version, ".RData"), "/data/muscat_data/jaguir26/project1_ucsc_phd")
 
 summary_log <- Sys.getenv("UNIV_THEORY_SUMMARY_LOG", "")
 final_sigma <- suppressWarnings(as.numeric(new.gamsig.out$E.sigma[1, 1]))
@@ -2464,6 +2574,8 @@ write_summary_log(
   summary_log,
   c(
     "implementation_mode=legacy_bridge",
+    sprintf("specification_id=%s", univ_direct_settings$specification_id),
+    sprintf("direct_regression_enabled=%s", tolower(as.character(univ_direct_settings$enabled))),
     sprintf("likelihood_mode=%s", UNIV_LIKELIHOOD_MODE),
     sprintf("quantile=%.2f", as.numeric(p0)),
     sprintf("q_num=%d", as.integer(round(p0 * 100))),

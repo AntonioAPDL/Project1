@@ -1,3 +1,7 @@
+# Opt-in preparation only; published results are unchanged.
+.qph_mode <- Sys.getenv("QUANTILE_SCALE_FACTOR_MODE", "legacy")
+if (!.qph_mode %in% c("legacy", "structured_ig")) stop("Unknown quantile scale-factor method")
+if (.qph_mode == "structured_ig") source(file.path("R", "model_audit", "quantile_driver_hooks.R"))
 #!/usr/bin/env Rscript
 disc_libs_only <- identical(Sys.getenv("ENVIRONMETRICS_LIBS_ONLY", "0"), "1")
 if (!disc_libs_only) {
@@ -22,6 +26,10 @@ DISC_DEBUG <- FALSE
 source("R/disc_w/_init.R")
 source("R/disc_w/09_state_blend.R")
 source("R/unified/families/exdqlm_multivar_structure.R")
+source("R/unified/covariate_state_spec.R")
+source("R/unified/families/exdqlm_multivar_direct.R")
+DISC_DIRECT_DIM <- 0L
+DISC_DIRECT_METADATA <- NULL
 
 n.samp <- 2000
 cut <- 1
@@ -42,9 +50,9 @@ Sys.setenv("PKG_CXXFLAGS"="-I/data/muscat_data/jaguir26/libs/eigen -I/data/musca
 Sys.setenv("PKG_LIBS"="-L/data/muscat_data/jaguir26/libs/lib64 -L/data/muscat_data/jaguir26/libs/boost/lib -llapack -lblas -lboost_random -lboost_system -fopenmp")
 Sys.setenv(LD_LIBRARY_PATH="/data/muscat_data/jaguir26/libs/lib64:/data/muscat_data/jaguir26/libs/boost/lib:/lib64")
 
-Rcpp::sourceCpp("/data/muscat_data/jaguir26/project1_ucsc_phd/sampling_exal.cpp")
-Rcpp::sourceCpp("/data/muscat_data/jaguir26/project1_ucsc_phd/sampling_truncnorm.cpp")
-Rcpp::sourceCpp("/data/muscat_data/jaguir26/project1_ucsc_phd/DISC_kalman_synth_transfer_forecast.cpp")
+Rcpp::sourceCpp("sampling_exal.cpp")
+Rcpp::sourceCpp("sampling_truncnorm.cpp")
+Rcpp::sourceCpp("DISC_kalman_synth_transfer_forecast.cpp")
 
 disc_base_seed <- suppressWarnings(as.numeric(Sys.getenv("DISC_BASE_SEED", "777")))
 if (!is.finite(disc_base_seed)) {
@@ -496,7 +504,8 @@ disc_materialize_theta_cpp_payload <- function(
   p,
   ppx,
   num_mem,
-  context_label = "theta_cpp"
+  context_label = "theta_cpp",
+  direct_dim = 0L
 ) {
   materialized <- list(
     sm = theta_cpp$sm,
@@ -515,7 +524,7 @@ disc_materialize_theta_cpp_payload <- function(
   )
 
   for (j in seq_len(J)) {
-    state_rows <- p * (J + 1) + ppx - p * (j - 1)
+    state_rows <- direct_dim + p * (J + 1) + ppx - p * (j - 1)
     r_j <- disc_theta_cpp_horizon_count(
       length(theta_cpp$sm_ens[[j]]),
       state_rows,
@@ -1504,6 +1513,15 @@ preallocate_matrix_list <- function(column_counts, num_rows) {
   return(matrix_list)
 }
 
+# Strict issued-data preparation is opt-in; all existing input behavior is retained below.
+if (nzchar(Sys.getenv("CALIBRATION_INPUT_SPEC", ""))) {
+  .calibration_input_env <- new.env(parent = baseenv())
+  sys.source(file.path(Sys.getenv("CALIBRATION_CODE_ROOT", getwd()), "R", "calibration", "quantile_inputs.R"), envir = .calibration_input_env)
+  .calibration_quantile_inputs <- .calibration_input_env$calibration_quantile_load_opt_in(
+    Sys.getenv("CALIBRATION_INPUT_SPEC"),
+    paste0(if (isTRUE(DISC_W_AL_MODE)) "AL" else "exAL", "-M-T1"))
+  list2env(.calibration_quantile_inputs$legacy_frame, envir = environment())
+} else {
 # Read and process ELI_lon data
 covariates <- disc_w_read_covariates(disc_w_paths$cov_1_eli_path, disc_w_paths$cov_2_oni_path)
 ELI_lon <- covariates$ELI_lon
@@ -1583,6 +1601,8 @@ J <- covariate_bundle$J
 disc_w_history_dates <- covariate_bundle$history_dates
 disc_w_forecast_dates <- covariate_bundle$forecast_dates
 
+}
+
 if(use_covariates){
   ending <- "_exAL_synth_DISC"
 }else{
@@ -1621,6 +1641,7 @@ p <- structure_model$p
 idx <- 1:TT
 y <- Y[,idx]
 TT_sub <- length(idx)
+if (identical(Sys.getenv("QUANTILE_SCALE_FACTOR_MODE", "legacy"), "structured_ig")) qph_guard(TT_sub, "keep")
 #
 if (is.null(nrow(y))) {
   JJJ <- 1
@@ -1873,6 +1894,29 @@ for (j in 1:J) {
   }
 }
 
+# Explicit opt-in extension: beta is shared once, outside the source p-blocks.
+DIRECT_SETTINGS <- covariate_direct_settings()
+if (isTRUE(DIRECT_SETTINGS$enabled)) {
+  if (isTRUE(USE_PREV)) stop("Direct-regression fits require DISC_USE_PREV=false; legacy warm starts are incompatible", call. = FALSE)
+  .direct_input_frame <- list(X_hist = X, X_future = X_f)
+  if (exists("X_direct_hist", inherits = FALSE)) .direct_input_frame$X_direct_hist <- X_direct_hist
+  if (exists("X_direct_future", inherits = FALSE)) .direct_input_frame$X_direct_future <- X_direct_future
+  .direct_design <- covariate_direct_inputs(.direct_input_frame, DIRECT_SETTINGS, TT, max(ranges))
+  .direct_design$transfer_history <- X
+  .direct_design$source_names <- c("glofas", "nws")[seq_len(J)]
+  .direct_extension <- disc_direct_extend_multivar(model, ex.df.mat, ex.df.mat.k,
+    DF.MAT, DF.MAT_k, GG_list, FF_list, .direct_design, DIRECT_SETTINGS,
+    p, J, ppx, ranges, k, keep_transfer = TRUE)
+  model <- .direct_extension$model
+  FF <- model$FF; GG <- model$GG
+  ex.df.mat <- .direct_extension$ex_df; ex.df.mat.k <- .direct_extension$ex_df_k
+  DF.MAT <- .direct_extension$forecast_df; DF.MAT_k <- .direct_extension$forecast_df_k
+  GG_list <- .direct_extension$forecast_G; FF_list <- .direct_extension$forecast_F
+  DISC_DIRECT_DIM <- .direct_extension$direct_dim
+  DISC_DIRECT_METADATA <- .direct_extension$metadata
+  rm(.direct_extension)
+}
+
 ########### For every j
 for (j in 1:(J+1)) {
   if (!is.na(gam.init[j,])) {
@@ -1903,6 +1947,14 @@ for (j in 1:(J+1)) {
 }
 ###########################################################################################
 ########### For every j
+if (nzchar(Sys.getenv("CALIBRATION_INPUT_SPEC", ""))) {
+  .calibration_prior_owner <- new.env(parent = baseenv())
+  sys.source(file.path(Sys.getenv("CALIBRATION_CODE_ROOT", getwd()), "R/calibration/prior_controls.R"), .calibration_prior_owner)
+  .calibration_prior_result <- .calibration_prior_owner$calibration_quantile_prior_apply(
+    PriorSigma, PriorGamma, paste0(if (isTRUE(DISC_W_AL_MODE)) "AL" else "exAL", "-M-T1"), validate_only = TRUE)
+  .calibration_prior_controls <- .calibration_prior_result$record
+  rm(.calibration_prior_owner, .calibration_prior_result)
+}
 gam0 = gam.init 
 sig0 = sig.init 
 
@@ -2039,6 +2091,7 @@ exps2 <- exps0^2
 
 new.theta.out = list(exps = exps0, 
                       exps2 = exps2)
+if (DISC_DIRECT_DIM > 0L) new.theta.out$direct_regression_metadata <- DISC_DIRECT_METADATA
 ###########################################################################################
 iter = 0
 conv.count = 0
@@ -2081,6 +2134,8 @@ disc_w_pos_truncnorm_moments <- function(mu, sig2) {
 }
 
 update_sts<-function(y, exps,inv.uts,c2.invb.absgam2.sigma,c.invb.absgam,c.a.invb.absgam, TTT){
+  if (identical(Sys.getenv("QUANTILE_SCALE_FACTOR_MODE", "legacy"), "structured_ig") && !isTRUE(DISC_W_AL_MODE)) return(qph_tn_update(y, exps, inv.uts, c2.invb.absgam2.sigma, c.invb.absgam, c.a.invb.absgam))
+
   if (isTRUE(DISC_W_AL_MODE)) {
     z <- rep(0, TTT)
     return(list(sts.sig2=rep(1, TTT),sts.mu=z,
@@ -2104,13 +2159,9 @@ update_sts<-function(y, exps,inv.uts,c2.invb.absgam2.sigma,c.invb.absgam,c.a.inv
 Kprime_over_K_half <- function(x) {
   x <- as.numeric(x)
   x[!is.finite(x) | x <= 0] <- 1e-12
-  out <- rep(NA_real_, length(x))
-  large <- x > 50
-  out[large] <- 1 / (2 * x[large])
-  if (any(!large)) {
-    z <- x[!large]
-    out[!large] <- expint_E1(2 * z) * exp(2 * z)
-  }
+  # Supported scaled E1 evaluates exp(2*x)*E1(2*x) directly, without
+  # a large-x approximation or separately under/overflowing factors.
+  out <- expint::expint_E1(2 * x, scale = TRUE)
   out[!is.finite(out)] <- 0
   out
 }
@@ -2118,10 +2169,10 @@ Kprime_over_K_half <- function(x) {
 gig_entrop <- function(a,b){
   a <- pmax(as.numeric(a), 1e-300)
   b <- pmax(as.numeric(b), 1e-300)
-  s.ab <- sqrt(a*b)
-  log_k_half <- 0.5 * (log(pi) - log(2 * s.ab)) - s.ab
-  y <- 0.5*log(b/a) + log(2) + log_k_half +
-    0.5*Kprime_over_K_half(s.ab) + s.ab + 0.5
+  s.ab <- sqrt(a) * sqrt(b)
+  # Exact half-order entropy with the cancelling +x/-x terms removed.
+  y <- 0.5 * (1 + log(2*pi) + log(b) - log(a) - log(s.ab) +
+    Kprime_over_K_half(s.ab))
   y[!is.finite(y)] <- 0
   return(y)
 }
@@ -2157,7 +2208,7 @@ update_uts<-function(y, exps,exps2,sts,sts2,inv.sigma,a2.invb.inv.sigma,invb.inv
   u.psi[bad_psi] <- 1e-6
   u.chi[bad_chi] <- 1e-6
 
-  s.ab <- sqrt(pmax(u.psi * u.chi, 1e-12))
+  s.ab <- pmax(sqrt(u.psi) * sqrt(u.chi), 1e-6)
 
   E.uts = sqrt(u.chi/u.psi) + 1/u.psi
   E.inv.uts = sqrt(u.psi/u.chi)
@@ -2166,7 +2217,7 @@ update_uts<-function(y, exps,exps2,sts,sts2,inv.sigma,a2.invb.inv.sigma,invb.inv
   E.uts <- pmax(E.uts, 1e-10)
   E.inv.uts <- pmax(E.inv.uts, 1e-10)
 
-  E.log.uts <- sum(Kprime_over_K_half(s.ab) - 0.5*log(u.psi/u.chi))
+  E.log.uts <- sum(Kprime_over_K_half(s.ab) + 0.5*(log(u.chi)-log(u.psi)))
   if (!is.finite(E.log.uts)) E.log.uts <- 0
   tot.ent <- sum(gig_entrop(u.psi,u.chi))
   if (!is.finite(tot.ent)) tot.ent <- 0
@@ -2329,6 +2380,8 @@ update_gamma_sigma<-function( y, nn, prior_g, prior_s,
                               sts_f = NULL,sts2_f = NULL,
                               uts_f= NULL,inv.uts_f= NULL,
                               context_label = ""){
+  if (identical(Sys.getenv("QUANTILE_SCALE_FACTOR_MODE", "legacy"), "structured_ig")) return(qph_update_from_driver(environment(), "keep", p0, c(L, U), c(L, U)))
+
 
 log_guard_failure <- function(msg) {
   if (isTRUE(DISC_GAMSIG_OBJECTIVE_GUARD_LOG_FAILURES)) {
@@ -3492,7 +3545,8 @@ if(!Climate_Center){
 }
 
 ########################
-T_size <- c(TT, (TT+ranges))
+# Each available forecast member contributes one likelihood term per lead.
+T_size <- c(TT, (TT + ranges * num_mem))
 ########################
 
 #############################################################################################################################################
@@ -3598,7 +3652,8 @@ disc_w_validate_cpp_contract <- function(
   J,
   ppx,
   TT_sub,
-  context_label = ""
+  context_label = "",
+  direct_dim = 0L
 ) {
   ranges_i <- suppressWarnings(as.integer(ranges))
   num_mem_i <- suppressWarnings(as.integer(num_mem))
@@ -3611,7 +3666,7 @@ disc_w_validate_cpp_contract <- function(
   if (any(diff(ranges_i) > 0L)) {
     stop(sprintf("contract %s: ranges must be non-increasing, got [%s]", context_label, paste(ranges_i, collapse = ",")), call. = FALSE)
   }
-  total_state <- as.integer(p * (J + 1) + ppx)
+  total_state <- as.integer(direct_dim + p * (J + 1) + ppx)
   disc_w_assert_shape(GG, c(total_state, total_state, as.integer(TT_sub)), sprintf("GG (%s)", context_label), allow_array = TRUE)
   disc_w_assert_shape(C0, c(total_state, total_state), sprintf("C0 (%s)", context_label))
   if (length(as.numeric(m0)) != total_state) {
@@ -3632,7 +3687,7 @@ disc_w_validate_cpp_contract <- function(
   }
   horizon_i <- rev(ranges_per_i)
   for (seg in seq_len(J)) {
-    expected_state <- as.integer(p * (J - seg + 2L) + ppx)
+    expected_state <- as.integer(direct_dim + p * (J - seg + 2L) + ppx)
     expected_series <- as.integer(J - seg + 1L)
     expected_h <- as.integer(horizon_i[seg])
     expected_obs <- as.integer(sum(num_mem_i[seq_len(expected_series)]))
@@ -3645,12 +3700,16 @@ disc_w_validate_cpp_contract <- function(
     } else {
       stop(sprintf("contract %s: GG_list[[%d]] must be matrix or 3D array", context_label, as.integer(seg)), call. = FALSE)
     }
-    FF_seg <- as.matrix(FF_list[[seg]])
+    FF_seg <- as.array(FF_list[[seg]])
     FFF_seg <- as.matrix(FFF_forecast[[seg]])
     ens_seg <- as.matrix(ensembles_forecast[[seg]])
     QQQ_seg <- as.array(QQQ_forecast[[seg]])
     cov_seg <- as.array(cur.covs_list[[seg]])
-    disc_w_assert_shape(FF_seg, c(expected_state, expected_series), sprintf("FF_list[[%d]] (%s)", as.integer(seg), context_label))
+    if (length(dim(FF_seg)) == 3L) {
+      disc_w_assert_shape(FF_seg, c(expected_state, expected_series, expected_h), sprintf("FF_list[[%d]] (%s)", as.integer(seg), context_label), allow_array = TRUE)
+    } else {
+      disc_w_assert_shape(FF_seg, c(expected_state, expected_series), sprintf("FF_list[[%d]] (%s)", as.integer(seg), context_label))
+    }
     disc_w_assert_shape(FFF_seg, c(expected_obs, expected_h), sprintf("FFF_forecast[[%d]] (%s)", as.integer(seg), context_label))
     disc_w_assert_shape(ens_seg, c(expected_obs, expected_h), sprintf("ensembles_forecast[[%d]] (%s)", as.integer(seg), context_label))
     disc_w_assert_shape(QQQ_seg, c(expected_obs, expected_obs, expected_h), sprintf("QQQ_forecast[[%d]] (%s)", as.integer(seg), context_label), allow_array = TRUE)
@@ -4764,6 +4823,7 @@ disc_w_gamsig_source_snapshot <- function(gamsig_out, source_index) {
 }
 
 disc_w_prepare_gamsig_for_commit <- function(gamsig_candidate, current_gamsig, source_index, iter, context_label) {
+  if (identical(Sys.getenv("QUANTILE_SCALE_FACTOR_MODE", "legacy"), "structured_ig")) { qfe_assert_result(gamsig_candidate, require_committed = FALSE); return(gamsig_candidate) }
   reject <- FALSE
   reason <- ""
   detail <- ""
@@ -4829,6 +4889,7 @@ disc_w_prepare_gamsig_for_commit <- function(gamsig_candidate, current_gamsig, s
 }
 
 disc_w_assign_gamsig_source <- function(target_gamsig, source_index, gamsig_source) {
+  if (identical(Sys.getenv("QUANTILE_SCALE_FACTOR_MODE", "legacy"), "structured_ig")) return(qph_store_result(target_gamsig, gamsig_source, source_index, get("iter", parent.frame())))
   for (field in disc_w_gamsig_commit_fields) {
     if (!is.null(target_gamsig[[field]]) && !is.null(gamsig_source[[field]])) {
       target_gamsig[[field]][source_index, ] <- gamsig_source[[field]]
@@ -4942,7 +5003,7 @@ if(USE_PREV){
 }
 
 # Precompute dimensions and replication counts
-dim_theta <- p * ((J+1):2) + ppx
+dim_theta <- DISC_DIRECT_DIM + p * ((J+1):2) + ppx
 ranges_per <- ranges - c(ranges[2:J], 0)
 r_vec <- rev(ranges_per)
 
@@ -5210,10 +5271,10 @@ disc_w_materialize_theta_payload <- function(theta_out, context_label = "theta_s
   FFF_list_seed <- vector("list", J)
   QQQ_list_seed <- vector("list", J)
   for (j in seq_len(J)) {
-    FFF_list_seed[[j]] <- (new.gamsig.out$E.c.invb.absgam[j,] * new.sts.out_f$E.sts[[j]] +
-      new.gamsig.out$E.a.invb.inv.sigma[j,] / new.uts.out_f$E.inv.uts[[j]]) /
-      new.gamsig.out$E.invb.inv.sigma[j,]
-    QQQ_list_seed[[j]] <- 1/(new.gamsig.out$E.invb.inv.sigma[j,] * new.uts.out_f$E.inv.uts[[j]])
+    FFF_list_seed[[j]] <- (new.gamsig.out$E.c.invb.absgam[j+1,] * new.sts.out_f$E.sts[[j]] +
+      new.gamsig.out$E.a.invb.inv.sigma[j+1,] / new.uts.out_f$E.inv.uts[[j]]) /
+      new.gamsig.out$E.invb.inv.sigma[j+1,]
+    QQQ_list_seed[[j]] <- 1/(new.gamsig.out$E.invb.inv.sigma[j+1,] * new.uts.out_f$E.inv.uts[[j]])
   }
 
   result_F_seed <- disc_w_concat_horizon_segments(FFF_list_seed, sprintf("FFF_seed %s", context_label))
@@ -5268,6 +5329,7 @@ disc_w_materialize_theta_payload <- function(theta_out, context_label = "theta_s
       J = J,
       ppx = ppx,
       TT_sub = TT_sub,
+      direct_dim = DISC_DIRECT_DIM,
       context_label = sprintf("theta_seed %s", context_label)
     )
   }
@@ -5282,7 +5344,7 @@ disc_w_materialize_theta_payload <- function(theta_out, context_label = "theta_s
     DF.MAT, DF.MAT_k,
     ensembles_forecast, ranges, Ones_ens,
     sum(num_mem), num_mem, new.covs_list,
-    epsilon
+    epsilon, direct_dim = DISC_DIRECT_DIM
   )
 
   FF_t_seed <- aperm(FF, c(2, 1, 3))
@@ -5307,6 +5369,7 @@ disc_w_materialize_theta_payload <- function(theta_out, context_label = "theta_s
     p = p,
     ppx = ppx,
     num_mem = num_mem,
+    direct_dim = DISC_DIRECT_DIM,
     context_label = sprintf("%s materialized", context_label)
   )
   rs_seed <- 0
@@ -5314,9 +5377,12 @@ disc_w_materialize_theta_payload <- function(theta_out, context_label = "theta_s
     r_j_seed <- ncol(materialized_seed$sm_ens[[j]])
     rs_seed <- r_j_seed + rs_seed
     FF_synth_seed <- FF_list[[j]]
-    exps_ens_seed <- t(FF_synth_seed) %*% materialized_seed$sm_ens[[j]]
+    exps_ens_seed <- if (DISC_DIRECT_DIM > 0L) {
+      disc_direct_location_moments(FF_synth_seed, materialized_seed$sm_ens[[j]], materialized_seed$sC_ens[[j]])$mean
+    } else t(FF_synth_seed) %*% materialized_seed$sm_ens[[j]]
     vars_ens_seed_arr <- simplify2array(lapply(seq_len(r_j_seed), function(t_idx) {
-      t(FF_synth_seed) %*% materialized_seed$sC_ens[[j]][, , t_idx] %*% FF_synth_seed
+      H_seed <- disc_direct_loading_at(FF_synth_seed, t_idx)
+      t(H_seed) %*% materialized_seed$sC_ens[[j]][, , t_idx] %*% H_seed
     }))
     if (j == J) {
       vars_ens_seed <- vars_ens_seed_arr
@@ -5394,6 +5460,11 @@ if (identical(DISC_GAMSIG_FREEZE_TARGET, "states")) {
 }
 
   
+if (identical(Sys.getenv("QUANTILE_SCALE_FACTOR_MODE", "legacy"), "structured_ig")) {
+  new.gamsig.out <- qph_initialize_bundle(new.gamsig.out, environment(), "keep")
+  seq.gamma <- new.gamsig.out$E.gam
+  seq.sigma <- new.gamsig.out$E.sigma
+}
 while (isTRUE(FLAG) && iter < max_iter) {
 
 
@@ -5427,10 +5498,10 @@ while (isTRUE(FLAG) && iter < max_iter) {
     FFF_list <- vector("list", J)
     QQQ_list <- vector("list", J)
     for (j in 1:J) {
-        FFF_j <- (new.gamsig.out$E.c.invb.absgam[j,] * new.sts.out_f$E.sts[[j]] + new.gamsig.out$E.a.invb.inv.sigma[j,] / new.uts.out_f$E.inv.uts[[j]]) / new.gamsig.out$E.invb.inv.sigma[j,]
+        FFF_j <- (new.gamsig.out$E.c.invb.absgam[j+1,] * new.sts.out_f$E.sts[[j]] + new.gamsig.out$E.a.invb.inv.sigma[j+1,] / new.uts.out_f$E.inv.uts[[j]]) / new.gamsig.out$E.invb.inv.sigma[j+1,]
         FFF_list[[j]] <- FFF_j
 
-        QQQ_j <- 1/(new.gamsig.out$E.invb.inv.sigma[j,] * new.uts.out_f$E.inv.uts[[j]])
+        QQQ_j <- 1/(new.gamsig.out$E.invb.inv.sigma[j+1,] * new.uts.out_f$E.inv.uts[[j]])
         QQQ_list[[j]] <- QQQ_j
     }
 
@@ -5553,6 +5624,7 @@ while (isTRUE(FLAG) && iter < max_iter) {
         p = p,
         J = J,
         ppx = ppx,
+        direct_dim = DISC_DIRECT_DIM,
         TT_sub = TT_sub,
         context_label = sprintf("p0=%s iter=%d", as.character(p0), as.integer(iter))
       )
@@ -5566,12 +5638,13 @@ while (isTRUE(FLAG) && iter < max_iter) {
                                             DF.MAT, DF.MAT_k,
                                             ensembles_forecast, ranges, Ones_ens,
                                             sum(num_mem), num_mem, cur.covs_list,
-                                            epsilon)
+                                            epsilon, direct_dim = DISC_DIRECT_DIM)
     update.theta <- disc_materialize_theta_cpp_payload(
       update.theta.raw,
       J = J,
       p = p,
       ppx = ppx,
+      direct_dim = DISC_DIRECT_DIM,
       num_mem = num_mem,
       context_label = sprintf("p0=%s iter=%d materialized", as.character(p0), as.integer(iter_candidate))
     )
@@ -5631,12 +5704,16 @@ while (isTRUE(FLAG) && iter < max_iter) {
 
     FF_synth <- FF_list[[j]]
 
-    FF_t <- t(FF_synth)
-    exps_ens <- FF_t %*% sm_j
+    if (DISC_DIRECT_DIM > 0L) {
+      exps_ens <- disc_direct_location_moments(FF_synth, sm_j, sC_j)$mean
+    } else {
+      FF_t <- t(FF_synth)
+      exps_ens <- FF_t %*% sm_j
+    }
 
     compute_product_1 <- function(t) {
         sC_slice <- sC_j[,,t]
-        FF_slice <- FF_synth
+        FF_slice <- disc_direct_loading_at(FF_synth, t)
         result_slice <- t(FF_slice)%*%sC_slice%*%(FF_slice )
         return(result_slice)
     }
@@ -5810,6 +5887,7 @@ while (isTRUE(FLAG) && iter < max_iter) {
                               cur.gamsig.out$E.c.invb.absgam[j,], 
                               cur.gamsig.out$E.c.a.invb.absgam[j,], TT_sub)
       new.sts.out$E.sts[j,] <- sts.dummy$E.sts
+      if (identical(Sys.getenv("QUANTILE_SCALE_FACTOR_MODE", "legacy"), "structured_ig")) new.sts.out <- qph_record_latent(new.sts.out, sts.dummy, j)
       new.sts.out$E.sts2[j,] <- sts.dummy$E.sts2
       new.sts.out$tot.entrop[j,] <-  sts.dummy$tot.entrop
       ########################
@@ -5824,6 +5902,7 @@ while (isTRUE(FLAG) && iter < max_iter) {
                               cur.gamsig.out$E.c.invb.absgam[j,], 
                               cur.gamsig.out$E.c2.invb.absgam2.sigma[j,]) 
       new.uts.out$E.uts[j,] <- uts.dummy$E.uts
+      if (identical(Sys.getenv("QUANTILE_SCALE_FACTOR_MODE", "legacy"), "structured_ig")) new.uts.out <- qph_record_latent(new.uts.out, uts.dummy, j)
       new.uts.out$E.inv.uts[j,] <- uts.dummy$E.inv.uts
       new.uts.out$E.log.uts[j,] <- uts.dummy$E.log.uts
       new.uts.out$tot.entrop[j,] <- uts.dummy$tot.entrop
@@ -5915,6 +5994,7 @@ while (isTRUE(FLAG) && iter < max_iter) {
                           k_forecast)
 
           new.sts.out_f$E.sts[[j-1]][,i] <- sts.dummy$E.sts
+          if (identical(Sys.getenv("QUANTILE_SCALE_FACTOR_MODE", "legacy"), "structured_ig")) new.sts.out_f <- qph_record_latent(new.sts.out_f, sts.dummy, j-1L, i)
           new.sts.out_f$E.sts2[[j-1]][,i] <- sts.dummy$E.sts2
           new.sts.out_f$tot.entrop[[j-1]][i] <-  sts.dummy$tot.entrop
 
@@ -5931,6 +6011,7 @@ while (isTRUE(FLAG) && iter < max_iter) {
                           cur.gamsig.out$E.c2.invb.absgam2.sigma[j,]) 
                           
           new.uts.out_f$E.uts[[j-1]][,i] <- uts.dummy$E.uts
+          if (identical(Sys.getenv("QUANTILE_SCALE_FACTOR_MODE", "legacy"), "structured_ig")) new.uts.out_f <- qph_record_latent(new.uts.out_f, uts.dummy, j-1L, i)
           new.uts.out_f$E.inv.uts[[j-1]][,i] <- uts.dummy$E.inv.uts
           new.uts.out_f$E.log.uts[[j-1]][i] <- uts.dummy$E.log.uts
           new.uts.out_f$tot.entrop[[j-1]][i] <- uts.dummy$tot.entrop
@@ -6076,7 +6157,8 @@ while (isTRUE(FLAG) && iter < max_iter) {
   ##########
   # ELBO
   ##########
-  elbo <- 0
+  if (identical(Sys.getenv("QUANTILE_SCALE_FACTOR_MODE", "legacy"), "structured_ig")) qph_assert_bundle(new.gamsig.out, require_updated = FALSE)
+    elbo <- 0
 
   elbo <- elbo -1/2*sum(T_size*new.gamsig.out$E.log.sig.b[,])
 
@@ -6085,36 +6167,48 @@ while (isTRUE(FLAG) && iter < max_iter) {
 
   elbo <- elbo -0.5*sum((new.gamsig.out$E.invb.inv.sigma[,]*new.uts.out$E.inv.uts[,])*(y[,]^2-2*y[,]*new.theta.out$exps[,1:TT_sub]+new.theta.out$exps2[,1:TT_sub]))
   ss <- 0
-  for(j in 2:J){ss <- ss - 0.5* sum((new.gamsig.out$E.invb.inv.sigma[j,]*new.uts.out_f$E.inv.uts[[j-1]])*(ensembles[[j-1]]^2-2*ensembles[[j-1]]*new.theta.out$exps[j,(TT_sub+1):(TT_sub+k_forecast)]+new.theta.out$exps2[j,(TT_sub+1):(TT_sub+k_forecast)]))
+  for(j in 2:(J+1)){
+    k_forecast <- ranges[j-1]
+    ss <- ss - 0.5* sum((new.gamsig.out$E.invb.inv.sigma[j,]*new.uts.out_f$E.inv.uts[[j-1]])*(ensembles[[j-1]]^2-2*ensembles[[j-1]]*new.theta.out$exps[j,(TT_sub+1):(TT_sub+k_forecast)]+new.theta.out$exps2[j,(TT_sub+1):(TT_sub+k_forecast)]))
   }
   elbo <- elbo + ss
 
   elbo <- elbo +sum((y[,]-new.theta.out$exps[,1:TT_sub])*(new.gamsig.out$E.c.invb.absgam[,]*new.sts.out$E.sts*new.uts.out$E.inv.uts[,]+new.gamsig.out$E.a.invb.inv.sigma[,]))
   ss <- 0
-  for(j in 2:J){ss <- ss - 0.5* sum((ensembles[[j-1]]-new.theta.out$exps[j,(TT_sub+1):(TT_sub+k_forecast)])*(new.gamsig.out$E.c.invb.absgam[j,]*new.sts.out_f$E.sts[[j-1]]*new.uts.out_f$E.inv.uts[[j-1]]+new.gamsig.out$E.a.invb.inv.sigma[j,]))
+  for(j in 2:(J+1)){
+    k_forecast <- ranges[j-1]
+    ss <- ss + sum((ensembles[[j-1]]-new.theta.out$exps[j,(TT_sub+1):(TT_sub+k_forecast)])*(new.gamsig.out$E.c.invb.absgam[j,]*new.sts.out_f$E.sts[[j-1]]*new.uts.out_f$E.inv.uts[[j-1]]+new.gamsig.out$E.a.invb.inv.sigma[j,]))
   }
   elbo <- elbo + ss
 
   elbo <- elbo -0.5*sum(new.sts.out$E.sts2[,]*new.uts.out$E.inv.uts[,]*new.gamsig.out$E.c2.invb.absgam2.sigma[,])
   ss <- 0
-  for(j in 2:J){ss <- ss - 0.5*sum(new.gamsig.out$E.c2.invb.absgam2.sigma[j,]*new.sts.out_f$E.sts2[[j-1]]*new.uts.out_f$E.inv.uts[[j-1]])}
+  for(j in 2:(J+1)){
+    k_forecast <- ranges[j-1]
+    ss <- ss - 0.5*sum(new.gamsig.out$E.c2.invb.absgam2.sigma[j,]*new.sts.out_f$E.sts2[[j-1]]*new.uts.out_f$E.inv.uts[[j-1]])}
   elbo <- elbo + ss
 
   elbo <- elbo -sum(new.gamsig.out$E.c.a.invb.absgam[,]*new.sts.out$E.sts[,])
   ss <- 0
-  for(j in 2:J){ss <- ss - sum(new.gamsig.out$E.c.a.invb.absgam[j,]*new.sts.out_f$E.sts[[j-1]])}
+  for(j in 2:(J+1)){
+    k_forecast <- ranges[j-1]
+    ss <- ss - sum(new.gamsig.out$E.c.a.invb.absgam[j,]*new.sts.out_f$E.sts[[j-1]])}
   elbo <- elbo + ss
 
   elbo <- elbo -0.5*sum(new.gamsig.out$E.a2.invb.inv.sigma[,]*new.uts.out$E.uts[,])
   ss <- 0
-  for(j in 2:J){ss <- ss - 0.5*sum(new.gamsig.out$E.a2.invb.inv.sigma[j,]*new.uts.out_f$E.uts[[j-1]])}
+  for(j in 2:(J+1)){
+    k_forecast <- ranges[j-1]
+    ss <- ss - 0.5*sum(new.gamsig.out$E.a2.invb.inv.sigma[j,]*new.uts.out_f$E.uts[[j-1]])}
   elbo <- elbo + ss
 
   elbo <- elbo -sum(T_size*new.gamsig.out$E.log.sig[,])
 
   elbo <- elbo -sum(new.gamsig.out$E.inv.sigma[,]*new.uts.out$E.uts[,])
   ss <- 0
-  for(j in 2:J){ss <- ss - sum(new.gamsig.out$E.inv.sigma[j,]*new.uts.out_f$E.uts[[j-1]])}
+  for(j in 2:(J+1)){
+    k_forecast <- ranges[j-1]
+    ss <- ss - sum(new.gamsig.out$E.inv.sigma[j,]*new.uts.out_f$E.uts[[j-1]])}
   elbo <- elbo + ss
 
   elbo <- elbo -0.5*sum(new.sts.out$E.sts2[,])-0.5*sum(unlist(new.sts.out_f$E.sts2)) 
@@ -6124,10 +6218,12 @@ while (isTRUE(FLAG) && iter < max_iter) {
   elbo <- elbo +sum(new.sts.out$tot.entrop[,])+sum(unlist(new.sts.out_f$tot.entrop))
   elbo <- elbo +sum(new.gamsig.out$entrop[,])
   elbo <- elbo + disc_w_scalar_finite_or_default(new.theta.out$elbo.part, default = 0)
+  # The native kernel returns historical and forecast state terms separately.
+  elbo <- elbo + disc_w_scalar_finite_or_default(new.theta.out$elbo.part_ens, default = 0)
 
   ######################
 
-  elbo <- elbo/sum(T_size)/( p*(J+1) + ppx)
+  elbo <- elbo/sum(T_size)/( DISC_DIRECT_DIM + p*(J+1) + ppx)
   prev_ELBO_iter <- disc_w_scalar_finite_or_default(ELBO, default = NA_real_)
   elbo <- disc_w_scalar_finite_or_default(elbo, default = NA_real_)
   crit_ELBO <- if (is.finite(prev_ELBO_iter) && is.finite(elbo)) {
@@ -6625,6 +6721,9 @@ if (verbose) {
     as.integer(n.samp)
   ), "\n")
 }
+if (identical(Sys.getenv("QUANTILE_SCALE_FACTOR_MODE", "legacy"), "structured_ig")) {
+  list2env(qph_sample_scope(environment(), n.samp, "keep"), envir = environment())
+} else {
 disc_sampling_diag_mark("sampling_allocate", sprintf("forecast_blocks=%d", length(num_mem)))
 samp.uts_ens <- vector("list", length(num_mem))
 for (i in seq_along(num_mem)) {
@@ -6659,6 +6758,7 @@ for (j in 1:(J+1)) {
                             cur.gamsig.out$E.c.invb.absgam[j,], 
                             cur.gamsig.out$E.c.a.invb.absgam[j,], TT_sub)
     new.sts.out$E.sts[j,] <- sts.dummy$E.sts
+    if (identical(Sys.getenv("QUANTILE_SCALE_FACTOR_MODE", "legacy"), "structured_ig")) new.sts.out <- qph_record_latent(new.sts.out, sts.dummy, j)
     new.sts.out$E.sts2[j,] <- sts.dummy$E.sts2
     new.sts.out$tot.entrop[j,] <-  sts.dummy$tot.entrop
     ########################
@@ -6673,6 +6773,7 @@ for (j in 1:(J+1)) {
                             cur.gamsig.out$E.c.invb.absgam[j,], 
                             cur.gamsig.out$E.c2.invb.absgam2.sigma[j,]) 
     new.uts.out$E.uts[j,] <- uts.dummy$E.uts
+    if (identical(Sys.getenv("QUANTILE_SCALE_FACTOR_MODE", "legacy"), "structured_ig")) new.uts.out <- qph_record_latent(new.uts.out, uts.dummy, j)
     new.uts.out$E.inv.uts[j,] <- uts.dummy$E.inv.uts
     new.uts.out$E.log.uts[j,] <- uts.dummy$E.log.uts
     new.uts.out$tot.entrop[j,] <- uts.dummy$tot.entrop
@@ -6824,6 +6925,7 @@ for (j in 1:(J+1)) {
         )
 
         new.sts.out_f$E.sts[[j-1]][,i] <- sts.dummy$E.sts
+        if (identical(Sys.getenv("QUANTILE_SCALE_FACTOR_MODE", "legacy"), "structured_ig")) new.sts.out_f <- qph_record_latent(new.sts.out_f, sts.dummy, j-1L, i)
         new.sts.out_f$E.sts2[[j-1]][,i] <- sts.dummy$E.sts2
         new.sts.out_f$tot.entrop[[j-1]][i] <-  sts.dummy$tot.entrop
         disc_sampling_diag_mark(
@@ -6855,6 +6957,7 @@ for (j in 1:(J+1)) {
         )
 
         new.uts.out_f$E.uts[[j-1]][,i] <- uts.dummy$E.uts
+        if (identical(Sys.getenv("QUANTILE_SCALE_FACTOR_MODE", "legacy"), "structured_ig")) new.uts.out_f <- qph_record_latent(new.uts.out_f, uts.dummy, j-1L, i)
         new.uts.out_f$E.inv.uts[[j-1]][,i] <- uts.dummy$E.inv.uts
         new.uts.out_f$E.log.uts[[j-1]][i] <- uts.dummy$E.log.uts
         new.uts.out_f$tot.entrop[[j-1]][i] <- uts.dummy$tot.entrop
@@ -7027,6 +7130,8 @@ disc_sampling_diag_mark("sampling_gamma_sigma", sprintf("forecast_blocks=%d", as
         ########################
         ########################
 }
+
+} # Legacy terminal-refresh branch.
 disc_sampling_diag_mark("sampling_gamma_sigma_done", sprintf("forecast_blocks=%d", as.integer(J)))
 
 ########################
@@ -7081,7 +7186,13 @@ mvnorm_sampler_vectorized <- function(mu, S, n.sample, progress_callback = NULL)
     if (!is.null(progress_callback)) {
       progress_callback(t, T)
     }
-    samples[,t,] <- mvrnorm(n = n.sample, mu = mu[,t], Sigma = S[,,t])
+    draw_matrix <- mvrnorm(n = n.sample, mu = mu[,t], Sigma = S[,,t])
+    if (DISC_DIRECT_DIM > 0L) {
+      # MASS returns draw x state; the saved cube is state x time x draw.
+      samples[,t,] <- t(matrix(draw_matrix, nrow = n.sample, ncol = p))
+    } else {
+      samples[,t,] <- draw_matrix
+    }
   }  
   return(samples)
 }

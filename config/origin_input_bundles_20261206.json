@@ -1,0 +1,323 @@
+{
+  "schema_version": 1,
+  "study": "origin_input_bundles_20261206",
+  "scope": "input_data_preparation_only",
+  "site": {
+    "usgs_site": "11160500",
+    "latitude": 37.0443931,
+    "longitude": -122.072464,
+    "nwm_operational_feature_id": 17684066,
+    "nwm_retrospective_feature_id": 17682474
+  },
+  "origins": [
+    {
+      "date": "2021-01-23",
+      "regular_grid": true,
+      "original_case": true,
+      "provisional_role": "validation_candidate",
+      "prior_case_window_overlaps": [
+        "2021-01-23"
+      ]
+    },
+    {
+      "date": "2021-02-22",
+      "regular_grid": true,
+      "original_case": false,
+      "provisional_role": "validation_candidate",
+      "prior_case_window_overlaps": []
+    },
+    {
+      "date": "2021-03-24",
+      "regular_grid": true,
+      "original_case": false,
+      "provisional_role": "validation_candidate",
+      "prior_case_window_overlaps": []
+    },
+    {
+      "date": "2021-04-23",
+      "regular_grid": true,
+      "original_case": false,
+      "provisional_role": "validation_candidate",
+      "prior_case_window_overlaps": []
+    },
+    {
+      "date": "2021-05-23",
+      "regular_grid": true,
+      "original_case": false,
+      "provisional_role": "validation_candidate",
+      "prior_case_window_overlaps": []
+    },
+    {
+      "date": "2021-06-22",
+      "regular_grid": true,
+      "original_case": false,
+      "provisional_role": "validation_candidate",
+      "prior_case_window_overlaps": []
+    },
+    {
+      "date": "2021-07-22",
+      "regular_grid": true,
+      "original_case": false,
+      "provisional_role": "validation_candidate",
+      "prior_case_window_overlaps": []
+    },
+    {
+      "date": "2021-08-21",
+      "regular_grid": true,
+      "original_case": false,
+      "provisional_role": "validation_candidate",
+      "prior_case_window_overlaps": []
+    },
+    {
+      "date": "2021-09-20",
+      "regular_grid": true,
+      "original_case": false,
+      "provisional_role": "validation_candidate",
+      "prior_case_window_overlaps": []
+    },
+    {
+      "date": "2021-10-20",
+      "regular_grid": true,
+      "original_case": false,
+      "provisional_role": "validation_candidate",
+      "prior_case_window_overlaps": [
+        "2021-11-12"
+      ]
+    },
+    {
+      "date": "2021-11-12",
+      "regular_grid": false,
+      "original_case": true,
+      "provisional_role": "existing_case_only",
+      "prior_case_window_overlaps": [
+        "2021-11-12"
+      ]
+    },
+    {
+      "date": "2021-11-19",
+      "regular_grid": true,
+      "original_case": false,
+      "provisional_role": "validation_candidate",
+      "prior_case_window_overlaps": [
+        "2021-11-12"
+      ]
+    },
+    {
+      "date": "2021-12-19",
+      "regular_grid": true,
+      "original_case": false,
+      "provisional_role": "boundary_reserve",
+      "prior_case_window_overlaps": [
+        "2021-12-21"
+      ]
+    },
+    {
+      "date": "2021-12-21",
+      "regular_grid": false,
+      "original_case": true,
+      "provisional_role": "existing_case_only",
+      "prior_case_window_overlaps": [
+        "2021-12-21"
+      ]
+    },
+    {
+      "date": "2022-01-18",
+      "regular_grid": true,
+      "original_case": false,
+      "provisional_role": "assessment_candidate",
+      "prior_case_window_overlaps": []
+    },
+    {
+      "date": "2022-02-17",
+      "regular_grid": true,
+      "original_case": false,
+      "provisional_role": "assessment_candidate",
+      "prior_case_window_overlaps": []
+    },
+    {
+      "date": "2022-03-19",
+      "regular_grid": true,
+      "original_case": false,
+      "provisional_role": "assessment_candidate",
+      "prior_case_window_overlaps": []
+    },
+    {
+      "date": "2022-04-18",
+      "regular_grid": true,
+      "original_case": false,
+      "provisional_role": "assessment_candidate",
+      "prior_case_window_overlaps": [
+        "2022-05-11"
+      ]
+    },
+    {
+      "date": "2022-05-11",
+      "regular_grid": false,
+      "original_case": true,
+      "provisional_role": "existing_case_only",
+      "prior_case_window_overlaps": [
+        "2022-05-11"
+      ]
+    },
+    {
+      "date": "2022-05-18",
+      "regular_grid": true,
+      "original_case": false,
+      "provisional_role": "assessment_candidate",
+      "prior_case_window_overlaps": [
+        "2022-05-11"
+      ]
+    },
+    {
+      "date": "2022-06-17",
+      "regular_grid": true,
+      "original_case": false,
+      "provisional_role": "assessment_candidate",
+      "prior_case_window_overlaps": []
+    },
+    {
+      "date": "2022-07-17",
+      "regular_grid": true,
+      "original_case": false,
+      "provisional_role": "assessment_candidate",
+      "prior_case_window_overlaps": []
+    },
+    {
+      "date": "2022-08-16",
+      "regular_grid": true,
+      "original_case": false,
+      "provisional_role": "assessment_candidate",
+      "prior_case_window_overlaps": []
+    },
+    {
+      "date": "2022-09-15",
+      "regular_grid": true,
+      "original_case": false,
+      "provisional_role": "assessment_candidate",
+      "prior_case_window_overlaps": []
+    },
+    {
+      "date": "2022-10-15",
+      "regular_grid": true,
+      "original_case": false,
+      "provisional_role": "assessment_candidate",
+      "prior_case_window_overlaps": []
+    },
+    {
+      "date": "2022-11-14",
+      "regular_grid": true,
+      "original_case": false,
+      "provisional_role": "assessment_candidate",
+      "prior_case_window_overlaps": []
+    },
+    {
+      "date": "2022-12-14",
+      "regular_grid": true,
+      "original_case": false,
+      "provisional_role": "assessment_candidate",
+      "prior_case_window_overlaps": [
+        "2022-12-25"
+      ]
+    },
+    {
+      "date": "2022-12-25",
+      "regular_grid": false,
+      "original_case": true,
+      "provisional_role": "existing_case_only",
+      "prior_case_window_overlaps": [
+        "2022-12-25"
+      ]
+    }
+  ],
+  "history": {
+    "observed_history_start": "1987-05-29",
+    "diagnostic_fit_start": "2010-01-01",
+    "primary_policy": "origin_version_matched_retrospective_then_available_NWM_one_step_forecast_gap_fill",
+    "nwm_gap_fill": "exact_previous_day_issue_unless_explicit_dated_user_approved_exception; record_actual_version_cycle_and_lead",
+    "earlier_than_retrospective_start": "retain_missing_and_disallow_full_history_fit_not_silent_fill",
+    "glofas_historical_family": "documented_2_x_to_2_1_and_3_x_to_3_1",
+    "original_reference_overlays": "preserve_only_in_original_snapshot_not_new_study_recipe",
+    "source_version_availability": "record_documented_release_unknowns_no_automatic_as_of_certificate",
+    "nwm_retrospective_daily_aggregation": "arithmetic_mean_raw_cms",
+    "v2_0_raw_daily_restore": "restore_from_original_point_source_in_new_runtime_preserve_old_transformed_series",
+    "approved_issue_exceptions": [
+      {
+        "target_date": "2019-03-11",
+        "issue_date": "2019-03-09",
+        "lead_days": 2,
+        "reason": "No medium-range forecast at previous-day issue2019-03-10",
+        "user_approved": true
+      }
+    ]
+  },
+  "forecast": {
+    "glofas_days": 28,
+    "glofas_members": 51,
+    "nwm_days": 8,
+    "nwm_members": 7,
+    "nwm_source_issue_hour_utc": 12,
+    "nwm_primary_time_policy": "actual_issue_hour_calendar_target_days",
+    "nwm_reference_replay_time_policy": "legacy_date_only_effective_hour_zero",
+    "daily_target_interval": "target_date_00_UTC_to_next_day_00_UTC",
+    "target_dates": "cutoff_plus_1_through_cutoff_plus_horizon",
+    "gefs_cycle_hour_utc": 0,
+    "gefs_members": 31,
+    "gefs_horizon_hours_for_complete_calendar_day_28": 696,
+    "gefs_variables": [
+      {
+        "name": "APCP",
+        "level": "surface",
+        "daily_aggregation": "sum_disjoint_interval_accumulations",
+        "daily_units": "mm"
+      },
+      {
+        "name": "SOILW",
+        "level": "0-0.1 m below ground",
+        "daily_aggregation": "mean_of_four_common_six_hour_right_endpoint_samples",
+        "daily_units": "m3/m3"
+      }
+    ],
+    "climate_index_component": "not_materialized_in_new_base_inputs",
+    "nwm_new_study_daily_aggregation": "arithmetic_mean_raw_cms",
+    "gefs_soil_sampling_hours": 6
+  },
+  "storage": {
+    "historical_flow": "raw_cms_master_with_explicit_log1p_derived_views",
+    "issued_flow": "raw_cms",
+    "covariates": "physical_units",
+    "full_grid_grib_retention": false,
+    "preserve_native_point_records": true,
+    "shared_historical_assets": true
+  },
+  "retrieval": {
+    "new_dates": 23,
+    "workers_initial": 16,
+    "workers_max": 32,
+    "transfer_cap_gb": 40,
+    "free_disk_reserve_gb": 20,
+    "resume_requires_source_and_configuration_identity": true,
+    "gefs_new_transfer_cap_gb": 39.4,
+    "gefs_reuse_metadata_cap_gb": 0.5,
+    "nwm_history_gap_point_recovery_cap_gb": 2,
+    "nwm_v2_0_point_restore_cap_gb": 3,
+    "maximum_combined_network_workers": 40,
+    "gefs_primary_workers": 28,
+    "gefs_reuse_workers": 4
+  },
+  "decisions_pending": {
+    "parameter_selection_protocol": true,
+    "lambda_values": "discussion_candidates_only",
+    "discounts": true,
+    "c_epsilon": true,
+    "feature_recipe": true,
+    "full_history_1987_fit_support_for_v2_0_origins": true,
+    "observation_release_lag": true,
+    "final_test_protocol": true
+  },
+  "permissions": {
+    "data_preparation": true,
+    "model_fitting": false,
+    "reference_replacement": false,
+    "article_changes": false
+  }
+}

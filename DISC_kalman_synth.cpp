@@ -958,6 +958,28 @@ Rcpp::List DISC_update_theta_synth_cpp(arma::cube GG,
 
 
 
+// A forecast loading may be constant or vary with each known direct regressor.
+// Keep the matrix form valid for unchanged legacy callers.
+arma::mat get_ff_observation_slice(const Rcpp::List& loadings, int index,
+    arma::uword state_dim, arma::uword series_dim, arma::uword lead) {
+    SEXP item = loadings[index];
+    Rcpp::IntegerVector dims = Rcpp::as<Rcpp::IntegerVector>(Rf_getAttrib(item, R_DimSymbol));
+    arma::mat out;
+    if (dims.size() == 2) {
+        out = Rcpp::as<arma::mat>(item);
+    } else if (dims.size() == 3) {
+        arma::cube sequence = Rcpp::as<arma::cube>(item);
+        if (lead >= sequence.n_slices) Rcpp::stop("Forecast observation loading lead is unavailable");
+        out = sequence.slice(lead);
+    } else {
+        Rcpp::stop("Forecast observation loadings must be a matrix or a three-dimensional array");
+    }
+    if (out.n_rows != state_dim || out.n_cols != series_dim || !out.is_finite()) {
+        Rcpp::stop("Forecast observation loading dimensions or finite values are invalid");
+    }
+    return out;
+}
+
 // [[Rcpp::export]]
 Rcpp::List DISC_update_theta_synth_cpp_W(arma::cube GG, 
     arma::vec m0, arma::mat C0, 
@@ -970,20 +992,22 @@ Rcpp::List DISC_update_theta_synth_cpp_W(arma::cube GG,
     Rcpp::List y_list_ens, arma::vec k_ens, arma::mat Ones_ens,
     int tot_ens, arma::vec num_mem,
     Rcpp::List W_list_ens,
-    double forecast_cov_epsilon) {
+    double forecast_cov_epsilon, int direct_dim = 0) {
       
 // Print initial debug information
 // // Rcpp::Rcout << "Debug: Entering update_theta_cpp function" << std::endl;
+
+if (direct_dim < 0) Rcpp::stop("direct_dim must be nonnegative");
 
 // Declare matrices for use in SVD calculations
 arma::mat U, V;
 arma::vec s;
 
 // Variable declarations
-arma::mat m(p*(J+1)+ppx, TT, arma::fill::zeros);
-arma::cube C(p*(J+1)+ppx, p*(J+1)+ppx, TT, arma::fill::zeros);
-arma::mat sm(p*(J+1)+ppx, TT, arma::fill::zeros);
-arma::cube sC(p*(J+1)+ppx, p*(J+1)+ppx, TT, arma::fill::zeros);
+arma::mat m((direct_dim + p * (J + 1))+ppx, TT, arma::fill::zeros);
+arma::cube C((direct_dim + p * (J + 1))+ppx, (direct_dim + p * (J + 1))+ppx, TT, arma::fill::zeros);
+arma::mat sm((direct_dim + p * (J + 1))+ppx, TT, arma::fill::zeros);
+arma::cube sC((direct_dim + p * (J + 1))+ppx, (direct_dim + p * (J + 1))+ppx, TT, arma::fill::zeros);
 arma::mat standard_forecast_errors(J+1, TT, arma::fill::zeros);
 
 std::vector<arma::cube> m_ens(J);
@@ -993,7 +1017,7 @@ std::vector<arma::cube> sC_ens(J);
 
 std::vector<arma::cube> standard_forecast_errors_ens(J);    
 
-arma::uword full_state_dim = static_cast<arma::uword>(p * (J + 1) + ppx);
+arma::uword full_state_dim = static_cast<arma::uword>((direct_dim + p * (J + 1)) + ppx);
 if (GG.n_rows != full_state_dim || GG.n_cols != full_state_dim || GG.n_slices < static_cast<arma::uword>(TT)) {
     stop_shape_mismatch("GG", full_state_dim, full_state_dim, GG.n_rows, GG.n_cols);
 }
@@ -1012,7 +1036,7 @@ if (y.n_rows != static_cast<arma::uword>(J + 1) || y.n_cols < static_cast<arma::
 if (num_mem.n_elem != static_cast<arma::uword>(J)) {
     Rcpp::stop("DISC_update_theta_synth_cpp_W num_mem length must equal J");
 }
-arma::uword forecast_state_dim = static_cast<arma::uword>(p * (J + 1));
+arma::uword forecast_state_dim = static_cast<arma::uword>((direct_dim + p * (J + 1)));
 if (ex_df_mat_list_ens.n_rows != forecast_state_dim ||
     ex_df_mat_list_ens.n_cols != forecast_state_dim ||
     ex_df_mat_list_ens.n_slices < 2) {
@@ -1055,10 +1079,10 @@ if (num_mem(j - 1) <= 0) {
         << " (value=" << num_mem(j - 1) << ")";
     Rcpp::stop(oss.str());
 }
-m_ens[j-1] = arma::cube(p*(J+1) + p*(1 - j), 1, kkk_j, arma::fill::zeros);
-sm_ens[j-1] = arma::cube(p*(J+1) + p*(1 - j), 1, kkk_j, arma::fill::zeros);
-C_ens[j-1] = arma::cube(p*(J+1) + p*(1 - j), p*(J+1) + p*(1 - j), kkk_j, arma::fill::zeros);
-sC_ens[j-1] = arma::cube(p*(J+1) + p*(1 - j), p*(J+1) + p*(1 - j), kkk_j, arma::fill::zeros);
+m_ens[j-1] = arma::cube((direct_dim + p * (J + 1)) + p*(1 - j), 1, kkk_j, arma::fill::zeros);
+sm_ens[j-1] = arma::cube((direct_dim + p * (J + 1)) + p*(1 - j), 1, kkk_j, arma::fill::zeros);
+C_ens[j-1] = arma::cube((direct_dim + p * (J + 1)) + p*(1 - j), (direct_dim + p * (J + 1)) + p*(1 - j), kkk_j, arma::fill::zeros);
+sC_ens[j-1] = arma::cube((direct_dim + p * (J + 1)) + p*(1 - j), (direct_dim + p * (J + 1)) + p*(1 - j), kkk_j, arma::fill::zeros);
 
 int nrow_error = Rcpp::as<arma::mat>(y_list_ens[j-1]).col(0).n_rows;
 standard_forecast_errors_ens[j-1] = arma::cube(nrow_error, 1, kkk_j, arma::fill::zeros);
@@ -1143,7 +1167,7 @@ for (int j = J; j >= 1; --j) {
 
 int kk = 0;
 int index = J-j;
-arma::uword state_dim = static_cast<arma::uword>(p * (j + 1));
+arma::uword state_dim = static_cast<arma::uword>((direct_dim + p * (j + 1)));
 arma::vec sub_num_mem = num_mem.subvec(0, j - 1);
 arma::uword sub_series = static_cast<arma::uword>(sub_num_mem.n_elem);
 arma::uword obs_dim = static_cast<arma::uword>(arma::sum(sub_num_mem));
@@ -1151,7 +1175,7 @@ arma::mat GG_list_ens_mat = Rcpp::as<arma::mat>(GG_list_ens[index]);
 assert_mat_shape(GG_list_ens_mat, state_dim, state_dim, "GG_list_ens", j, kk);
 arma::cube W_list_ens_cube = Rcpp::as<arma::cube>(W_list_ens[index]);
 assert_cube_slice_available(W_list_ens_cube, state_dim, state_dim, 1, "W_list_ens", j, kk);
-arma::mat FF_slice = Rcpp::as<arma::mat>(FF_list_ens[index]);
+arma::mat FF_slice = get_ff_observation_slice(FF_list_ens, index, state_dim, sub_series, 0);
 assert_mat_shape(FF_slice, state_dim, sub_series, "FF_list_ens", j, kk);
 arma::mat ex_f_ens = Rcpp::as<arma::mat>(ex_f_list_ens[index]);
 if (ex_f_ens.n_rows != obs_dim || ex_f_ens.n_cols < 1) {
@@ -1167,8 +1191,8 @@ if (y_ens.n_rows != obs_dim || y_ens.n_cols < 1) {
 if (j == J) {
     // // Rcpp::Rcout << " 1 " << std::endl;
 arma::mat W_list_ens_mat = W_list_ens_cube.slice(0);
-a = GG_list_ens_mat * m.col(TT-1).subvec(0, p*(j+1) - 1);
-P = GG_list_ens_mat * C.slice(TT-1).submat(0, 0, p*(j+1) - 1, p*(j+1) - 1) * GG_list_ens_mat.t();      
+a = GG_list_ens_mat * m.col(TT-1).subvec(0, (direct_dim + p * (j + 1)) - 1);
+P = GG_list_ens_mat * C.slice(TT-1).submat(0, 0, (direct_dim + p * (j + 1)) - 1, (direct_dim + p * (j + 1)) - 1) * GG_list_ens_mat.t();
 // R = P % ex_df_mat_list_ens.slice(0).submat(0, 0, p + j - 1, p + j - 1) +  P % Ones_ens.submat(0, 0, p + j - 1, p + j - 1);  
 R = W_list_ens_mat +  P ;  
 // Rcpp::Rcout << " 11 " << std::endl;
@@ -1176,9 +1200,9 @@ R = W_list_ens_mat +  P ;
     // Rcpp::Rcout << " 2 " << std::endl;
 int last_slice_index = m_ens[index - 1].n_slices - 1;
 arma::mat W_list_ens_mat = W_list_ens_cube.slice(0);
-arma::mat sub_matrix = m_ens[index - 1].subcube(0, 0, last_slice_index, p*(j+1) - 1, 0, last_slice_index);
+arma::mat sub_matrix = m_ens[index - 1].subcube(0, 0, last_slice_index, (direct_dim + p * (j + 1)) - 1, 0, last_slice_index);
 a = GG_list_ens_mat * sub_matrix.col(0);
-P = GG_list_ens_mat * C_ens[index - 1].slice(last_slice_index).submat(0, 0, p*(j+1) - 1, p*(j+1) - 1) * GG_list_ens_mat.t();
+P = GG_list_ens_mat * C_ens[index - 1].slice(last_slice_index).submat(0, 0, (direct_dim + p * (j + 1)) - 1, (direct_dim + p * (j + 1)) - 1) * GG_list_ens_mat.t();
 // R = P % ex_df_mat_list_ens.slice(0).submat(0, 0, p + j - 1, p + j - 1) +  P % Ones_ens.submat(0, 0, p + j - 1, p + j - 1);  
 R = W_list_ens_mat +  P ;  
 // Rcpp::Rcout << " 22 " << std::endl;
@@ -1188,6 +1212,7 @@ R = (R + R.t()) / 2;  // Symmetrize the matrix
 R = regularize(R);
 
 
+FF_slice = get_ff_observation_slice(FF_list_ens, index, state_dim, sub_series, static_cast<arma::uword>(kk));
 arma::vec f_a = FF_slice.t() * a;
 
 arma::vec exp_f_a = repeat_vector(f_a, sub_num_mem);
@@ -1228,7 +1253,7 @@ while (kk < k_j) {
     // Rcpp::Rcout << " 3 " << std::endl;
 assert_cube_slice_available(W_list_ens_cube, state_dim, state_dim, static_cast<arma::uword>(kk + 1), "W_list_ens", j, kk);
 arma::mat W_list_ens_mat = W_list_ens_cube.slice(kk); 
-arma::mat sub_matrix = m_ens[index].subcube(0, 0, kk-1, p*(j+1) - 1, 0, kk-1);
+arma::mat sub_matrix = m_ens[index].subcube(0, 0, kk-1, (direct_dim + p * (j + 1)) - 1, 0, kk-1);
 arma::vec a = GG_list_ens_mat * sub_matrix.col(0);
 arma::mat P = GG_list_ens_mat * C_ens[index].slice(kk-1) * GG_list_ens_mat.t();
 // arma::mat R = P % ex_df_mat_list_ens.slice(1).submat(0, 0, p + j - 1, p + j - 1) + P % Ones_ens.submat(0, 0, p + j - 1, p + j - 1);
@@ -1237,6 +1262,7 @@ arma::mat R = W_list_ens_mat + P ;
 R = (R + R.t()) / 2;  // Symmetrize the matrix
 R = regularize(R);
 
+FF_slice = get_ff_observation_slice(FF_list_ens, index, state_dim, sub_series, static_cast<arma::uword>(kk));
 arma::vec f_a = FF_slice.t() * a;
 arma::vec exp_f_a = repeat_vector(f_a, sub_num_mem);
 if (ex_f_ens.n_cols <= static_cast<arma::uword>(kk)) {
@@ -1290,7 +1316,7 @@ if (k_j <= 0) {
 }
 assert_cube_slice_available(
     m_ens[J - 1],
-    static_cast<arma::uword>(p * 2),
+    static_cast<arma::uword>((direct_dim + p * 2)),
     static_cast<arma::uword>(1),
     static_cast<arma::uword>(k_j),
     "m_ens (initial smooth seed)",
@@ -1299,8 +1325,8 @@ assert_cube_slice_available(
 );
 assert_cube_slice_available(
     C_ens[J - 1],
-    static_cast<arma::uword>(p * 2),
-    static_cast<arma::uword>(p * 2),
+    static_cast<arma::uword>((direct_dim + p * 2)),
+    static_cast<arma::uword>((direct_dim + p * 2)),
     static_cast<arma::uword>(k_j),
     "C_ens (initial smooth seed)",
     0,
@@ -1327,7 +1353,7 @@ k_j = k_ens[j]-k_ens[(j+1)];
 
 int kk = k_j-1;
 int index = J-1-j;
-arma::uword state_dim_cur = static_cast<arma::uword>(p * (j + 2));
+arma::uword state_dim_cur = static_cast<arma::uword>((direct_dim + p * (j + 2)));
 
 // ADD SMOOTH FOR T+K_2, T+K_3, ..., T+K_J
 
@@ -1338,14 +1364,14 @@ if (index < (J-1)) {
 // Th_dims = p+J-1 p+J-2 p+J-3     p+2  p+1
 // Rcpp::Rcout << " 4 " << std::endl;
 arma::mat GG_list_ens_mat = Rcpp::as<arma::mat>(GG_list_ens[index+1]);
-arma::uword state_dim_next = static_cast<arma::uword>(p * (j + 1));
+arma::uword state_dim_next = static_cast<arma::uword>((direct_dim + p * (j + 1)));
 assert_mat_shape(GG_list_ens_mat, state_dim_next, state_dim_next, "GG_list_ens (smooth carry)", j, kk);
 arma::cube W_list_ens_cube = Rcpp::as<arma::cube>(W_list_ens[index+1]);
 assert_cube_slice_available(
     W_list_ens_cube,
     state_dim_next,
     state_dim_next,
-    static_cast<arma::uword>(k_j + 1),
+    static_cast<arma::uword>(1),
     "W_list_ens (smooth carry)",
     j,
     kk
@@ -1386,10 +1412,10 @@ assert_cube_slice_available(
     j,
     0
 );
-arma::mat W_list_ens_mat = W_list_ens_cube.slice(k_j);  
-arma::mat sub_matrix = m_ens[index].subcube(0, 0, k_j-1, p*(j+1) - 1, 0, k_j-1);
+arma::mat W_list_ens_mat = W_list_ens_cube.slice(0);
+arma::mat sub_matrix = m_ens[index].subcube(0, 0, k_j-1, (direct_dim + p * (j + 1)) - 1, 0, k_j-1);
 a = GG_list_ens_mat * sub_matrix.col(0);
-P = GG_list_ens_mat * C_ens[index].slice(k_j-1).submat(0, 0, p*(j+1) - 1, p*(j+1) - 1) * GG_list_ens_mat.t();  
+P = GG_list_ens_mat * C_ens[index].slice(k_j-1).submat(0, 0, (direct_dim + p * (j + 1)) - 1, (direct_dim + p * (j + 1)) - 1) * GG_list_ens_mat.t();
 // R = P % ex_df_mat_list_ens.slice(1).submat(0, 0, (p+j) - 1, (p+j) - 1) +  P % Ones_ens.submat(0, 0, (p+j) - 1, (p+j) - 1);  
 R = W_list_ens_mat +  P ;  
 // Rcpp::Rcout << " 44 " << std::endl;
@@ -1399,7 +1425,7 @@ R = W_list_ens_mat +  P ;
 R = (R + R.t()) / 2;  
 arma::mat R_inv = robust_svd_inv(R);
 
-arma::mat sB = C_ens[index].slice(k_j-1).submat(0, 0, p*(j+2) - 1, p*(j+1) - 1) * GG_list_ens_mat.t() * R_inv;
+arma::mat sB = C_ens[index].slice(k_j-1).submat(0, 0, (direct_dim + p * (j + 2)) - 1, (direct_dim + p * (j + 1)) - 1) * GG_list_ens_mat.t() * R_inv;
 
 // sm_ens[index].col(k_j-1) = m_ens[index].col(k_j-1) + sB * (sm_ens[index+1].col(0) - a);
 
@@ -1427,16 +1453,21 @@ A = Eigen::Map<Eigen::MatrixXd>(CBRB.memptr(), CBRB.n_rows, CBRB.n_cols);
 log_det = logDetCholesky(A);
 elbo_ens += 0.5 * log_det; 
 
-arma::vec ee = sm_next_col - a;
-arma::mat XX = sC_next_slice + P;
-arma::mat intermediate1 = P * R_inv;
-arma::mat intermediate2 = intermediate1 * sC_next_slice;
-XX = XX - 2 * intermediate2 + ee * ee.t();
+// For A = G * projection and L = Cov(x_prev,x_next|data) = sB*S_next,
+// E[(x_next-A*x_prev)(...)'] uses the smoothed covariance and both cross terms.
+arma::vec sm_prev_full = sm_ens[index].slice(k_j-1).col(0);
+arma::vec sm_prev_selected = sm_prev_full.head(state_dim_next);
+arma::mat sC_prev_selected = sC_ens[index].slice(k_j-1).submat(
+    0, 0, state_dim_next - 1, state_dim_next - 1);
+arma::mat cross_innovation = GG_list_ens_mat * sB.rows(0, state_dim_next - 1) * sC_next_slice;
+arma::vec ee = sm_next_col - GG_list_ens_mat * sm_prev_selected;
+arma::mat XX = sC_next_slice + GG_list_ens_mat * sC_prev_selected * GG_list_ens_mat.t()
+    - cross_innovation - cross_innovation.t() + ee * ee.t();
 
 arma::mat xXX = W_inv * XX;
 elbo_ens -= 0.5 * arma::accu(xXX.diag());
 
-// a = GG_ens.slice(0) * m.col(k_j-1).subvec(0, p*(j+1) - 1);
+// a = GG_ens.slice(0) * m.col(k_j-1).subvec(0, (direct_dim + p * (j + 1)) - 1);
 CBRB = sC_ens[index].slice(k_j-1)  - sB*sC_next_slice*sB.t();
 CBRB = regularize((CBRB + CBRB.t()) / 2);
 arma::mat CBRB_inv = robust_svd_inv(CBRB);
@@ -1527,6 +1558,8 @@ arma::vec sm_col_ = sm_ens[index].slice(kk).col(0);
 arma::vec sm_next_col_ = sm_ens[index].slice(kk+1).col(0);
 arma::vec diff_sm_a_ = sm_next_col_ - a;
 sm_ens[index].slice(kk).col(0) = sub_matrix.col(0) + sB * diff_sm_a_;
+// Subsequent residual and conditional-entropy terms must use this committed mean.
+sm_col_ = sm_ens[index].slice(kk).col(0);
 
 
 // Update sC_ens with intermediate results
@@ -1550,7 +1583,10 @@ elbo_ens -= 0.5 * iw_expected_logdet_from_mean(W_t_mean, forecast_cov_epsilon);
 
 // Update XX and elbo
 arma::vec ee_ = sm_next_col_ - GG_list_ens_mat * sm_col_;
-arma::mat XX_ = sC_next_slice + P - 2 * sB * sC_next_slice * sB.t() + ee_ * ee_.t();
+arma::mat cross_innovation = GG_list_ens_mat * sB * sC_next_slice;
+arma::mat XX_ = sC_next_slice
+    + GG_list_ens_mat * sC_ens[index].slice(kk) * GG_list_ens_mat.t()
+    - cross_innovation - cross_innovation.t() + ee_ * ee_.t();
 arma::mat xXX_ = W_inv * XX_;
 elbo_ens -= 0.5 * arma::accu(xXX_.diag());
 
@@ -1583,8 +1619,8 @@ kk--;
 arma::mat GG_list_ens_mat = Rcpp::as<arma::mat>(GG_list_ens[0]);
 assert_mat_shape(
     GG_list_ens_mat,
-    static_cast<arma::uword>(p * (J + 1)),
-    static_cast<arma::uword>(p * (J + 1)),
+    static_cast<arma::uword>((direct_dim + p * (J + 1))),
+    static_cast<arma::uword>((direct_dim + p * (J + 1))),
     "GG_list_ens (before-forecast smooth)",
     J,
     0
@@ -1592,8 +1628,8 @@ assert_mat_shape(
 arma::cube W_list_ens_cube = Rcpp::as<arma::cube>(W_list_ens[0]);
 assert_cube_slice_available(
     W_list_ens_cube,
-    static_cast<arma::uword>(p * (J + 1)),
-    static_cast<arma::uword>(p * (J + 1)),
+    static_cast<arma::uword>((direct_dim + p * (J + 1))),
+    static_cast<arma::uword>((direct_dim + p * (J + 1))),
     static_cast<arma::uword>(1),
     "W_list_ens (before-forecast smooth)",
     J,
@@ -1601,7 +1637,7 @@ assert_cube_slice_available(
 );
 assert_cube_slice_available(
     m_ens[0],
-    static_cast<arma::uword>(p * (J + 1)),
+    static_cast<arma::uword>((direct_dim + p * (J + 1))),
     static_cast<arma::uword>(1),
     static_cast<arma::uword>(1),
     "m_ens (before-forecast smooth)",
@@ -1610,7 +1646,7 @@ assert_cube_slice_available(
 );
 assert_cube_slice_available(
     sm_ens[0],
-    static_cast<arma::uword>(p * (J + 1)),
+    static_cast<arma::uword>((direct_dim + p * (J + 1))),
     static_cast<arma::uword>(1),
     static_cast<arma::uword>(1),
     "sm_ens (before-forecast smooth)",
@@ -1619,8 +1655,8 @@ assert_cube_slice_available(
 );
 assert_cube_slice_available(
     C_ens[0],
-    static_cast<arma::uword>(p * (J + 1)),
-    static_cast<arma::uword>(p * (J + 1)),
+    static_cast<arma::uword>((direct_dim + p * (J + 1))),
+    static_cast<arma::uword>((direct_dim + p * (J + 1))),
     static_cast<arma::uword>(1),
     "C_ens (before-forecast smooth)",
     J,
@@ -1628,27 +1664,27 @@ assert_cube_slice_available(
 );
 assert_cube_slice_available(
     sC_ens[0],
-    static_cast<arma::uword>(p * (J + 1)),
-    static_cast<arma::uword>(p * (J + 1)),
+    static_cast<arma::uword>((direct_dim + p * (J + 1))),
+    static_cast<arma::uword>((direct_dim + p * (J + 1))),
     static_cast<arma::uword>(1),
     "sC_ens (before-forecast smooth)",
     J,
     0
 );
-arma::mat W_list_ens_mat = W_list_ens_cube.slice(0);  
-arma::mat sub_matrix = m.col(TT-1).subvec(0, p*(J+1) - 1);
+arma::mat W_list_ens_mat = W_list_ens_cube.slice(0);
+arma::mat sub_matrix = m.col(TT-1).subvec(0, (direct_dim + p * (J + 1)) - 1);
 a = GG_list_ens_mat * sub_matrix.col(0);
-P = GG_list_ens_mat * C.slice(TT-1).submat(0, 0, p*(J+1) - 1, p*(J+1) - 1) * GG_list_ens_mat.t();  
+P = GG_list_ens_mat * C.slice(TT-1).submat(0, 0, (direct_dim + p * (J + 1)) - 1, (direct_dim + p * (J + 1)) - 1) * GG_list_ens_mat.t();
 // R = P % ex_df_mat_list_ens.slice(0).submat(0, 0, (p+J) - 1, (p+J) - 1) +  P % Ones_ens.submat(0, 0, (p+J) - 1, (p+J) - 1);  
 R = W_list_ens_mat +  P ;  
 // Rcpp::Rcout << " 66 " << std::endl;
 R = (R + R.t()) / 2;  
 arma::mat R_inv = robust_svd_inv(R);
 
-arma::mat sB = C.slice(TT-1).submat(0, 0, p*(J+1) + ppx - 1, p*(J+1) - 1) * GG_list_ens_mat.t() * R_inv;
+arma::mat sB = C.slice(TT-1).submat(0, 0, (direct_dim + p * (J + 1)) + ppx - 1, (direct_dim + p * (J + 1)) - 1) * GG_list_ens_mat.t() * R_inv;
 
-arma::vec m_col =  m_ens[0].subcube(0, 0, 0, p*(J+1) - 1, 0, 0);
-arma::vec sm_col =  sm_ens[0].subcube(0, 0, 0, p*(J+1) - 1, 0, 0);
+arma::vec m_col =  m_ens[0].subcube(0, 0, 0, (direct_dim + p * (J + 1)) - 1, 0, 0);
+arma::vec sm_col =  sm_ens[0].subcube(0, 0, 0, (direct_dim + p * (J + 1)) - 1, 0, 0);
 arma::mat C_slice = C_ens[0].slice(0);
 arma::mat sC_slice = sC_ens[0].slice(0);
 
@@ -1666,14 +1702,14 @@ A = Eigen::Map<Eigen::MatrixXd>(CBRB.memptr(), CBRB.n_rows, CBRB.n_cols);
 log_det = logDetCholesky(A);
 elbo_ens += 0.5 * log_det; 
 
-arma::vec ee = sm_col - GG_list_ens_mat * sm.col(TT-1).subvec(0, p*(J+1) - 1);
-arma::mat XX = sC_slice + GG_list_ens_mat * sC.slice(TT-1).submat(0, 0, p*(J+1) - 1, p*(J+1) - 1) * GG_list_ens_mat.t();
+arma::vec ee = sm_col - GG_list_ens_mat * sm.col(TT-1).subvec(0, (direct_dim + p * (J + 1)) - 1);
+arma::mat XX = sC_slice + GG_list_ens_mat * sC.slice(TT-1).submat(0, 0, (direct_dim + p * (J + 1)) - 1, (direct_dim + p * (J + 1)) - 1) * GG_list_ens_mat.t();
 XX = XX - 2*(P*R_inv*sC_slice) + ee * ee.t();
 
 arma::mat xXX = W_inv * XX;
 elbo_ens -= 0.5 * arma::accu(xXX.diag());
 
-a = GG_list_ens_mat * m.col(TT-1).subvec(0, p*(J+1) - 1);
+a = GG_list_ens_mat * m.col(TT-1).subvec(0, (direct_dim + p * (J + 1)) - 1);
 CBRB = sC.slice(TT-1) - sB*sC_slice*sB.t();
 CBRB = regularize((CBRB + CBRB.t()) / 2);
 arma::mat CBRB_inv = robust_svd_inv(CBRB);

@@ -35,6 +35,14 @@ ndlm_univar_find_input <- function(env_key, shared_root, rel_path) {
 }
 
 ndlm_univar_load_inputs <- function(constants) {
+  calibration_spec <- Sys.getenv("CALIBRATION_INPUT_SPEC", "")
+  if (nzchar(calibration_spec)) {
+    if (!identical(constants$forecast_transfer_mode, "keep"))
+      stop("The calibration nine-model study requires N-U-T1", call. = FALSE)
+    bridge <- new.env(parent = baseenv())
+    sys.source(file.path(Sys.getenv("CALIBRATION_CODE_ROOT", getwd()), "R", "calibration", "gaussian_inputs.R"), envir = bridge)
+    return(bridge$calibration_gaussian_load_opt_in(calibration_spec, "N-U-T1", constants$horizon_cap))
+  }
   shared_root <- Sys.getenv("NDLM_SHARED_INPUT_ROOT", "")
   if (nzchar(shared_root)) shared_root <- normalizePath(shared_root, mustWork = FALSE)
 
