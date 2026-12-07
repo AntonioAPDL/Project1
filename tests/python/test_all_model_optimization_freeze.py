@@ -39,6 +39,9 @@ def fixture(tmp_path):
         path = repo / relative
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text)
+    historical = repo / "reports/historical/links/launch_no_cleanup.sh"
+    historical.parent.mkdir(parents=True)
+    historical.symlink_to(repo / "scripts/unified_run.R")
     package_file = tmp_path / "package" / "DESCRIPTION"
     package_file.parent.mkdir(); package_file.write_text("Version: fixture\n")
     identity = tmp_path / "dependency_identity.json"
@@ -96,6 +99,8 @@ def test_freeze_and_verify_preserve_pending_all_nine_and_failed_history(fixture)
     assert "other/dependency.py" in names
     assert "docs/model_audit/quantile_theory.tex" in names
     assert not any(x.startswith("data/") for x in names)
+    assert not any(x.startswith("reports/historical/links/") for x in names)
+    assert manifest["source_exclusions"][0]["pattern"] == "reports/**/links/**"
     assert before == (fixture["repo"] / "config/quantile_replacement_preparation.json").read_bytes()
     assert freeze.verify_bundle(fixture["output"])["status"] == "pass"
 
@@ -185,11 +190,12 @@ def test_unfinished_attempt_is_not_misreported_as_terminal(fixture):
     with pytest.raises(ValueError, match="unfinished"): make_bundle(fixture)
 
 
-def test_selected_source_symlink_and_git_commit_drift_rejected(fixture):
+@pytest.mark.parametrize("relative", ["R/a.R", "scripts/unified_run.R"])
+def test_selected_source_symlink_and_git_commit_drift_rejected(fixture, relative):
     make_bundle(fixture)
     git(fixture["repo"], "commit", "--allow-empty", "-qm", "metadata change")
     with pytest.raises(ValueError, match="Git commit"): freeze.verify_bundle(fixture["output"])
-    source = fixture["repo"] / "R/a.R"; source.unlink(); source.symlink_to(fixture["protected"])
+    source = fixture["repo"] / relative; source.unlink(); source.symlink_to(fixture["protected"])
     with pytest.raises(ValueError, match="symlink"): freeze.source_inventory(fixture["repo"])
 
 

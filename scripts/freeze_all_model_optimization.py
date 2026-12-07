@@ -81,6 +81,10 @@ def git(root, *args):
 def selected_source(relative):
     path = PurePosixPath(safe_relative(relative))
     suffix = path.suffix.lower()
+    # Generated report navigation links are not executable dependencies. Active
+    # R/scripts/tests paths still undergo the strict symlink refusal below.
+    if path.parts[0] == "reports" and "links" in path.parts[1:-1]:
+        return False
     # Include executable dependencies wherever tracked, including unified/repro.
     return (suffix in SOURCE_SUFFIXES or
             (path.parts[0] == "config" and suffix in {".json", ".yaml", ".yml", ".toml"}) or
@@ -320,6 +324,7 @@ def freeze(repo, runtime, output):
     (output / "README.md").write_text(
         "# All-model optimization integrity snapshot\n\n"
         "This archive contains tracked source, configuration, tests and theory only. "
+        "Generated historical reports/**/links/** navigation links are excluded; active source symlinks are refused. "
         "Data, fitted objects and binary libraries remain at the recorded local paths. "
         "Package identities are recorded from existing local evidence and checked without installing anything.\n\n"
         "The handoff lists 15 Gaussian and 210 quantile constituent fits as pending. "
@@ -334,6 +339,8 @@ def freeze(repo, runtime, output):
                         "status_porcelain": git(repo, "status", "--porcelain=v1", "--untracked-files=all"),
                         "selected_source_dirty": False},
                 "source_selection": "All tracked executable source extensions; config JSON/YAML/TOML; tests text; model-audit Markdown/theory; root theory Markdown",
+                "source_exclusions": [{"pattern": "reports/**/links/**",
+                    "reason": "Generated historical report navigation links; not active consumed source. All other selected executable source remains included and active symlinks are refused."}],
                 "sources": sources, "runtime_files": runtime_files, "stage_releases": stages,
                 "protected_files": protected, "dependency_files": dependencies,
                 "excluded_supervisor_attempts": excluded,
