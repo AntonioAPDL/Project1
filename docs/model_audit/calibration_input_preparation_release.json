@@ -1,0 +1,160 @@
+{
+  "GEFS_availability": {
+    "bytes": 5047,
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/calibration_preparation_20261207_r01/inputs/gefs_availability/summary.json",
+    "sha256": "23fd9f1cb1b0e7b3319ec41fc6b183b3b316d6a0016842620510360054bdb412"
+  },
+  "GEFS_configuration": {
+    "bytes": 1107,
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/calibration_preparation_20261207_r01/inputs/origin_input_bundles_gefs_15day/campaign_configuration.json",
+    "sha256": "7cc0c7b80596d87b5120a54adb56da3fe52b88145b3acb1c94c3953a189679e8"
+  },
+  "GEFS_native_ledger": {
+    "bytes": 341852160,
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/calibration_preparation_20261207_r01/inputs/origin_input_bundles_gefs_15day/native.sqlite",
+    "sha256": "da5f56a2ff20431dea5cddefac494196d685c0e9e62ba3c7d1bb17a161a64565"
+  },
+  "GEFS_summary": {
+    "bytes": 15511,
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/calibration_preparation_20261207_r01/inputs/origin_input_bundles_gefs_15day/summary.json",
+    "sha256": "c46153f4fe237b5b2cde4ac43894064c29dcd766f00dfbb81a385d351cdaaac4"
+  },
+  "additional_origins": 23,
+  "article_changes": false,
+  "catalogue": {
+    "bytes": 22866,
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/calibration_preparation_20261207_r01/inputs/catalogue.json",
+    "sha256": "8b23e528826ba712564c5c5b9519adf9a95c5c0701ffedb4a1e4d3bd99200b4c"
+  },
+  "commands": {
+    "bytes": 3118,
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/calibration_preparation_20261207_r01/inputs/control/commands.json",
+    "sha256": "dc8422d85bcc517774236d304cc58e2006cf31aed7f0778cbfe01acbf96d46e7"
+  },
+  "common_history_start": "1993-01-01",
+  "configuration": {
+    "bytes": 13121,
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/origin_inputs_20261206/config/calibration_input_preparation_20261207.json",
+    "sha256": "4fe4edfb331645bd23490424ffe4fd0ea6c9842ac88ab1d32b293e4ef500a8ca"
+  },
+  "existing_origins_preserved": 28,
+  "focused_tests": {
+    "count": 21,
+    "outcome": "passed",
+    "source": {
+      "bytes": 12995,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/origin_inputs_20261206/tests/python/test_prepare_calibration_inputs.py",
+      "sha256": "a0db50f3d3e6160e03662650254e3903fd00b23b4ca600c864da7d766d8041c7"
+    }
+  },
+  "history_registration": {
+    "bytes": 143481,
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/calibration_preparation_20261207_r01/inputs/history_registration.json",
+    "sha256": "62a1d65a5f401a8c0d36a683e29f2c58b84aa9d17af9a14ac98f30e3a8b52fba"
+  },
+  "model_fitting_executed": false,
+  "native_discharge_validation": {
+    "glofas_native_provenance": {
+      "bytes": 83975,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/calibration_preparation_20261207_r01/inputs/evidence/glofas_native_provenance/receipt.json",
+      "sha256": "bfdf13a64e68b8b1b709082327128f5b403bdd5dbaa47edeadad71a15281fb41"
+    },
+    "nwm_independent_forecast_daily": {
+      "bytes": 19933,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/calibration_preparation_20261207_r01/inputs/evidence/nwm_independent_forecast_daily/receipt.json",
+      "sha256": "0cd047433084e38f7477f5d4bf90c66303764e5ee6556833d6e2418d19a5c484"
+    }
+  },
+  "native_validator_reuse": {
+    "bytes": 1518,
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/calibration_preparation_20261207_r01/inputs/evidence/validator_reuse.json",
+    "sha256": "5f9c3c61ffc2a45a446f3e632e19935feb5968e44e4258aafed8f7ee30b8e6d3"
+  },
+  "origin_count": 51,
+  "origin_lists": {
+    "all_origins.txt": {
+      "bytes": 561,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/calibration_preparation_20261207_r01/inputs/plan/all_origins.txt",
+      "sha256": "fd02ed5e32d080f00998b1c9387dc03250ac1badb13313169d4effa84557194b"
+    },
+    "new_origins.txt": {
+      "bytes": 253,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/calibration_preparation_20261207_r01/inputs/plan/new_origins.txt",
+      "sha256": "3622d532d5f65301c4a9ffa9ccf95cb380ecd0150c192502cc4df2954d7f262d"
+    }
+  },
+  "parent_preservation": {
+    "bytes": 10557,
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/calibration_preparation_20261207_r01/inputs/evidence/parent_preservation.json",
+    "sha256": "952c608878b5553c8472c5957e45db56551849475750936643943019545d6c7a"
+  },
+  "payload_accounting": {
+    "cap_bytes": 40000000000,
+    "ledgers": [
+      {
+        "ledger": {
+          "bytes": 2418292,
+          "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/calibration_preparation_20261207_r01/inputs/origin_input_bundles_gefs_15day/transfer_bytes.ledger",
+          "sha256": "6495875072a60c5bd30fb5a66818d93598367e48fbf47d4727d557c26a3547de"
+        },
+        "payload_bytes": 16180014535
+      },
+      {
+        "ledger": {
+          "bytes": 48108,
+          "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/calibration_preparation_20261207_r01/inputs/gefs_availability/metadata_transfer_bytes.ledger",
+          "sha256": "efe63ccf061ba2e126d438ae7726e1643f62c9db3531275e3509398743f888aa"
+        },
+        "payload_bytes": 71322015
+      }
+    ],
+    "recorded_payload_bytes": 16251336550,
+    "scope": "new metadata and selected message response bodies; protocol overhead excluded"
+  },
+  "preparation_script": {
+    "bytes": 26235,
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/origin_inputs_20261206/scripts/prepare_calibration_inputs.py",
+    "sha256": "7908ece34a8a79d1bf3c71065873bbe13bcab674655adae14cd4b0e24ffd6dc1"
+  },
+  "qualification_limits": {
+    "decision_time": "pending study agreement; data qualification does not certify exact operational availability",
+    "forecast_weather": "all31 GEFS members retained; deterministic mean path is arithmetic mean on physical scale; no future realized weather",
+    "historical_daily_intervals": "source reported daily dates preserved; equivalence with UTC forecast day not certified",
+    "native_version_certification": "documented chronology is retained; cached discharge files are not independently version-certified",
+    "source_publication_vintages": "not independently certified; issue times alone do not establish prior publication"
+  },
+  "read_back_verification": {
+    "common_start": "1993-01-01",
+    "model_fitting_executed": false,
+    "origins": 51,
+    "roles": {
+      "assessment": 23,
+      "calibration": 21,
+      "illustration": 4,
+      "separation": 3
+    },
+    "status": "pass"
+  },
+  "receipt_builder": {
+    "bytes": 5200,
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/calibration_preparation_20261207_r01/inputs/evidence/build_release_receipt.py",
+    "sha256": "de58361d270b761eb9f2d21d2f8682d485606961996649b53eea59508952f881"
+  },
+  "recorded_utc": "2026-12-07T09:34:21.373518+00:00",
+  "reference_results_changed": false,
+  "roles": {
+    "assessment": 23,
+    "calibration": 21,
+    "illustration": 4,
+    "separation": 3
+  },
+  "runtime_storage_before_receipt": {
+    "allocated_bytes": 608174080,
+    "files": 339,
+    "free_bytes": 94504550400,
+    "logical_bytes": 607247369,
+    "shared_parent_sources_copied": false
+  },
+  "schema_version": 1,
+  "status": "complete_data_preparation"
+}
