@@ -1,7 +1,6 @@
 # Bounded prior-constructor tests: no model fitting, native compilation or data.
-source(file.path("R", "calibration", "prior_controls.R"))
-
-prior_repo <- normalizePath(getwd())
+prior_repo <- normalizePath(testthat::test_path("..", ".."))
+source(file.path(prior_repo, "R", "calibration", "prior_controls.R"))
 prior_keys <- c("NDLM_A_SIGMA", "NDLM_B_SIGMA", "NDLM_UNIV_N0", "NDLM_UNIV_S0",
   "DISC_GAMSIG_PRIOR_SIGMA_MEAN", "DISC_GAMSIG_PRIOR_SIGMA_VARIANCE",
   "DISC_GAMSIG_PRIOR_GAMMA_LOCATION", "DISC_GAMSIG_PRIOR_GAMMA_SCALE", "DISC_GAMSIG_PRIOR_GAMMA_DF")
@@ -14,6 +13,7 @@ prior_objective_expressions <- function(path) {
 }
 
 prior_constructor_case <- function(file, al = FALSE, opt_in = TRUE) {
+  file <- file.path(prior_repo, file)
   code <- prior_objective_expressions(file)
   loops <- Filter(function(x) is.call(x) && identical(x[[1L]], as.name("for")) &&
     xor("PriorSigma" %in% all.names(x), "PriorGamma" %in% all.names(x)), code)
@@ -120,7 +120,7 @@ testthat::test_that("Gaussian constructors preserve old defaults and expose only
     path <- file.path("R/unified/families", family, "00_constants.R")
     baseline <- new.env(parent = baseenv()); current <- new.env(parent = baseenv())
     original <- system2("git", c("show", paste0("b18b445:", path)), stdout = TRUE)
-    eval(parse(text = original), baseline); sys.source(path, current)
+    eval(parse(text = original), baseline); sys.source(file.path(prior_repo, path), current)
     key <- if (family == "ndlm_main") "ndlm_theory_constants" else "ndlm_univar_theory_constants"
     testthat::expect_identical(current[[key]](), baseline[[key]]())
     withr::with_envvar(c(NDLM_A_SIGMA = "3", NDLM_B_SIGMA = "4"),
@@ -151,7 +151,7 @@ testthat::test_that("the actual Gaussian variance coordinate consumes the select
   controls <- calibration_gaussian_prior_apply(list(a_sigma = 2, b_sigma = 2), "N-M-T1")
   definition <- Filter(function(x) is.call(x) && identical(x[[1L]], as.name("<-")) &&
     identical(x[[2L]], as.name("ndlm_exact_sigma_update")),
-    parse("R/unified/families/ndlm_main/08_vb_cavi_exact.R"))
+    parse(file.path(prior_repo, "R/unified/families/ndlm_main/08_vb_cavi_exact.R")))
   testthat::expect_length(definition, 1L)
   owner <- new.env(parent = baseenv()); eval(definition[[1L]], owner)
   sequence <- list(y = list(2), H = list(matrix(1, 1L, 1L)), sources = list("usgs"))
