@@ -113,6 +113,23 @@ def test_archive_is_deterministic(fixture):
     assert a.read_bytes() == b.read_bytes()
 
 
+def test_supervisor_scratch_changes_and_cleanup_do_not_change_retained_evidence(fixture):
+    scratch = fixture["runtime"] / "attempts/0001_failed/tmp/pytest-fixture"
+    scratch.mkdir(parents=True)
+    disposable = scratch / "contracts.json"
+    disposable.write_text("ephemeral fake metadata, deliberately not campaign JSON\n")
+    linked = scratch / "linked.json"; linked.symlink_to(fixture["protected"])
+    make_bundle(fixture)
+    manifest = freeze.load_json(fixture["output"] / "manifest.json")
+    assert all(not Path(x).is_relative_to(scratch) for x in manifest["runtime_files"])
+    assert manifest["runtime_exclusions"][0]["pattern"] == "attempts/*/tmp/**"
+    assert str(fixture["runtime"] / "attempts/0001_failed/receipt.json") in manifest["runtime_files"]
+    disposable.write_text("changed scratch\n")
+    assert freeze.verify_bundle(fixture["output"])["status"] == "pass"
+    disposable.unlink(); linked.unlink(); scratch.rmdir()
+    assert freeze.verify_bundle(fixture["output"])["status"] == "pass"
+
+
 @pytest.mark.parametrize("change", ["modify", "delete", "new_tracked", "new_untracked"])
 def test_source_changes_refuse_verification(fixture, change):
     make_bundle(fixture)

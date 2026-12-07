@@ -196,6 +196,11 @@ def runtime_inventory(runtime):
                 raise ValueError(f"Other unfinished attempt prevents final freeze: {receipt}")
             excluded_attempts.append(receipt.parent)
     for path in sorted(runtime.rglob("*")):
+        relative = path.relative_to(runtime).parts
+        # Supervisor-owned test scratch is ephemeral and can contain complete
+        # fake repositories/bundles. Never treat it as campaign evidence.
+        if len(relative) >= 3 and relative[0] == "attempts" and relative[2] == "tmp":
+            continue
         if not path.is_file() or path.suffix.lower() not in METADATA_SUFFIXES:
             continue
         if path.is_symlink():
@@ -332,6 +337,8 @@ def freeze(repo, runtime, output):
         "requires explicit user approval after the selection and input decisions.\n\n"
         "Verification checks source bytes/membership, archive members, retained evidence, package files "
         "and protected artifacts. Mutable supervisor live state and this freeze/verify attempt are excluded. "
+        "The exact runtime namespace attempts/*/tmp/** is also excluded as ephemeral supervisor test scratch; "
+        "attempt receipts/command logs and retained scientific outputs outside scratch remain recorded. "
         "Historical failed/inconclusive receipts are preserved; their inclusion is not a success claim.\n")
     manifest = {"schema_version": 1, "kind": "all_model_optimization_source_freeze",
                 "repo_root": str(repo), "runtime_root": str(runtime),
@@ -344,6 +351,9 @@ def freeze(repo, runtime, output):
                 "sources": sources, "runtime_files": runtime_files, "stage_releases": stages,
                 "protected_files": protected, "dependency_files": dependencies,
                 "excluded_supervisor_attempts": excluded,
+                "runtime_exclusions": [{"pattern": "attempts/*/tmp/**",
+                    "reason": "Ephemeral supervisor test scratch, including fake fixture repositories and bundles; not retained campaign evidence."},
+                    {"pattern": "control/live.json", "reason": "Mutable supervisor live state; immutable terminal receipts remain recorded."}],
                 "execution_permitted": False, "authority_replacement_permitted": False,
                 "bundle_files": {name: {"sha256": sha256(output / name), "bytes": (output / name).stat().st_size}
                                  for name in ("source.tar", "pending_handoff.json", "package_identity.json", "README.md")}}
