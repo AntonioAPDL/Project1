@@ -204,9 +204,8 @@ Before execution: discuss and freeze these choices, cost the proposed study,
 review its exact commands/inputs, and obtain approval for the full-data runs
 covered by that plan. New run directories must preserve the current references.
 Subsequent verified fits would then feed draws, synthesis, scores and article
-updates as a separate step. Shared-input or Gaussian-specification changes would
-require reassessing the affected Gaussian results rather than automatically
-rerunning them here.
+updates as a separate step. The subsequent user instruction below expands the
+eventual campaign to every model, including all Gaussian variants.
 
 The main retained scientific limits are the overall mean-field approximation,
 nodal gamma quadrature, guarded plug-in covariance map, lagged transfer convention
@@ -215,3 +214,25 @@ draws are time marginals rather than coherent joint paths. U's fitted-latent-s
 replicated responses differ from postprocessing's fresh-auxiliary exAL draws;
 those targets must remain distinguished. None of these limitations is removed
 by the successful implementation checks.
+
+## Subsequent user instruction: rerun every model after selection
+
+After the final inputs, lambda, discounts, c, epsilon and other applicable
+settings are agreed, the future approved campaign must rerun **all nine model
+variants**, including the three Gaussian variants. At the present five origins,
+this means 15 Gaussian fits plus 30 quantile model-origin cases (210 quantile
+constituents). The existing corrected Gaussian fits remain current references
+until the replacement campaign is verified; they are not exempt from that rerun.
+
+The user will first specify how the inputs and parameters are to be selected.
+No selection method, candidate values or study is chosen or executed by this
+amendment. Parameter applicability and any common versus model-specific values
+will be explicit in the eventual protocol. The [updated plan](quantile_preparation_plan.md)
+sets the order: user selection instructions, protocol, frozen inputs/settings,
+complete all-model inventory, explicit full-data approval, reruns and verified
+result integration.
+
+The completed preparation bundle remains an unchanged historical quantile-only
+inventory. It does not yet list future Gaussian jobs and does not grant approval
+for any new fit. This report amendment changes the future scope, not the completed
+checks or current reference results.

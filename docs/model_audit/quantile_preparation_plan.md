@@ -12,11 +12,18 @@ specification for the bounded work, not permission for a replacement campaign.
 
 ## Refined scope and decisions
 
-The fifteen corrected Gaussian fits are complete. The prospective quantile
+The fifteen corrected Gaussian reference fits are complete. The prospective quantile
 campaign remains six variants, five origins, and seven probabilities (210
 constituents). Existing output directories remain the reference set. Some selected
 quantile roots contain predictive cubes without recoverable fitted factors;
 resynthesis cannot repair their inference calculations.
+
+The user's subsequent campaign instruction expands the eventual rerun to **all
+nine model variants, including all three Gaussian variants**, after the input and
+parameter specifications are finalized. The completed Gaussian results remain
+the present references; their completion does not exempt them from that future
+campaign. The existing 210-slot bundle is quantile preparation only, not the
+complete future all-model execution inventory.
 
 The CRAN 1.1.2 distribution routines and structured-factor implementation are
 references, not a substitute for this project's multisource/member likelihood.
@@ -88,8 +95,34 @@ specified climate component's inclusion. Evaluate small grouped alternatives
 on common development origins; reserve separate final comparison periods.
 Representative quantiles may screen alternatives, but full seven-quantile
 synthesis is required for final distributional comparison. Subset choices need
-confirmation under the intended full-history specification. Any change to shared
-inputs or Gaussian settings requires reassessing the affected Gaussian fits.
+confirmation under the intended full-history specification.
+
+## Agreed order for the next campaign
+
+1. Wait for the user's instructions on how to select inputs, transfer persistence
+   lambda, discounts, c and epsilon. Do not choose a selection method, candidate
+   values or run a selection study in advance of those instructions.
+2. Translate those instructions into an explicit selection protocol: candidate
+   specifications, model-specific parameter applicability, development periods,
+   scores and decision rules. Review its cost and computational checks before
+   any study. Shared inputs must have the same meaning across comparable models;
+   model-specific parameters need not have identical values or even occur in
+   every model.
+3. Freeze the selected origin-specific inputs and effective settings, then prepare
+   one complete all-model inventory. With the present five origins, it includes
+   15 Gaussian model-origin fits and 30 quantile model-origin fits, the latter
+   comprising 210 probability-specific constituents. The complete scope is all
+   nine variants, not only variants whose previous settings appear affected.
+4. Obtain explicit user approval for the full-data runs covered by that inventory,
+   including any pilot. Rerun every Gaussian, AL and exAL variant under the final
+   agreed specification in new output directories, preserving current references.
+5. Verify the replacement fits and regenerate synthesis, scores, tables and
+   figures consistently before separately integrating the approved results into
+   the article. Quantile constituent counts must not be confused with Gaussian
+   fit counts when estimating time or concurrency.
+
+This scope amendment authorizes planning only. It does not select parameters,
+launch a study, approve full-data execution or replace the frozen evidence bundle.
 
 Execution receipts and the final preparation report record what was actually
 implemented, checked, inconclusive, or deferred. Component success must not be
