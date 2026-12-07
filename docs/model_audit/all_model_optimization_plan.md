@@ -1,10 +1,13 @@
 # Optimization before parameter selection and all-model refitting
 
-Status: planning only, requested 6 December 2026. No optimization, profiling,
-benchmark, numerical test or fit is executed by this document. The inspection
-baseline is `0fbab69` on `audit/quantile-model-theory-20261206`; its numerical
-preparation sources are checkpointed at `8b5a4c2`. Future implementation must
-freeze the actual source bytes again before comparison.
+Status: planning only, revision 2, reviewed 6 December 2026. No optimization,
+profiling, benchmark, numerical test or fit is executed by this document or its
+revision audit. Revision 1 is committed at `91009ab` on
+`audit/quantile-model-theory-20261206`; the earlier source inspection was at
+`0fbab69`, and numerical preparation sources are checkpointed at `8b5a4c2`.
+The revision audit rechecked all 53 selected preparation source hashes: none
+changed. Future implementation must freeze the actual all-model source bytes
+again before comparison.
 
 The agreed sequence is now **optimization and equivalence qualification →
 user-defined selection procedure → selected input/parameter specifications →
@@ -13,6 +16,34 @@ integration**. The user will supply the selection procedure. Optimization does
 not choose inputs, lambda, discounts, c, epsilon, covariates or a new inference
 method. Every full-data fit, including a pilot or confirmation, still requires
 explicit user approval.
+
+## 0. Current readiness and justified revisions
+
+The inspected campaigns are closed, not jobs awaiting completion: the Gaussian
+controller reports `complete`, 15 accepted, zero pending/running; the quantile
+preparation has 43 terminal attempts and no owned descendants. No corresponding
+active model worker was found during this read-only review. This does not imply
+that unrelated research jobs are idle. The current planning branch is clean
+before these document edits; no optimization has been implemented. All 14
+production choices remain unselected.
+
+| Capability | Current status | Consequence before implementation |
+| --- | --- | --- |
+| Corrected mathematical references and 18 structured quantile driver captures | Available, method/fixture-specific | Reuse only after exact workload/source/input matching; they establish no new speedup |
+| Gaussian corrected fitters and independent dense-reference checks | Available | Add an actual 48-row Gaussian constructor/driver adapter; do not assume existing tiny unit fixtures are that same dataset |
+| All-nine source/environment/refusal supervisor | Missing scope extensions | Add Gaussian dependencies and `NDLM_*` handling, common verified-input guards and native version ownership |
+| General synthetic-history/layout generator | Not available | Current generator fixes 48 rows and its forecast date, and permits only `1 < shorter < longer <= 28`; qualify extensions separately |
+| Timing without full forensic captures | Not qualified | Existing adapter serializes broad local scopes. Separate correctness captures from neutral lightweight timing instrumentation |
+| Actual stopping equivalence for arithmetic changes | Not yet established | Existing active Gaussian one-sweep checks deliberately stop at the cap; require a tiny actual convergent/threshold witness when these calculations change |
+| Structured real-data subset execution | Not available | The existing guard permits only verified synthetic histories up to 512 rows; O5 stays conditional and separately scoped |
+| Full-data fitting or parameter selection | Not authorized by this stage | Await the user's selection procedure and later explicit full-data approval |
+
+Revision 2 retains the original sequence and independent-equivalence requirements.
+It corrects the native source pointers to the active `_W` entrypoints, separates
+Gaussian residual statistics from updated variance factors, limits cache lifetime,
+and makes baseline release, process isolation, fixture qualification and total
+matrix cost explicit. Broad native rewrites and mass-only error-gate changes
+remain deferred; no finding justifies starting with those higher-risk changes.
 
 ## 1. Scope and comparison baselines
 
@@ -67,14 +98,14 @@ unless the earlier changes leave an important cost.
 | Candidate | Evidence | Proposed change and equivalence condition |
 | --- | --- | --- |
 | P1: fixed Gaussian sequence construction | `ndlm_main/08_vb_cavi_exact.R:227–332` rebuilds observations, loadings, source/member layout and lists each sweep | Separate immutable layout from changing precision/Q values; preserve ordering, ragged dimensions and every member contribution |
-| P1: unused Gaussian intermediate arrays | `08_vb_cavi_exact.R:100–158` retains historical filtered arrays; `ndlm_kalman_backend.cpp:471–489` wraps predicted/filtered arrays each sweep | Optional internal reduced output: retain identical recursions, lag covariances and stabilization; preserve full default API and complete final refreshed outputs |
-| P1: repeated Gaussian residual calculations | `08_vb_cavi_exact.R:382–448` computes sigma residual/count statistics and repeats observation terms for the objective | Reuse statistics only from the identical state/precision tuple; do not reuse pre-update statistics in a later phase |
+| P1: unused Gaussian intermediate arrays | R historical retention at `08_vb_cavi_exact.R:124–145`; native wrapping at `ndlm_kalman_backend.cpp:471–489` | Two separate changes: stop retaining unused R arrays; later reduce native-to-R wrapping. Keep native histories required by RTS, all smooth/lag/dimension/guard fields, full default API and full final refresh |
+| P1: repeated Gaussian residual calculations | `08_vb_cavi_exact.R:382–448,740–789`: the same smoother feeds residual statistics, then updated sigma/W feed the objective | Reuse ordered residual expectations by state + y/H/layout epoch; calculate precision/Elog-sigma from the new, possibly damped shape/rate. Do not reuse the old weighted objective or old IW terms |
 | P1: unchanged quantile statistics revalidated per node | `quantile_structured_candidate.R:119` calls validation, including PSD algebra, although `qsc_update():389` validated the same tuple | Public checked wrapper plus a private evaluator for that validated immutable tuple; invalid input and mutation checks must remain effective |
 | P1: fixed quantile context | Candidate `:100–104,342–349`; engine prior construction; hook support calculation | Reuse support roots, quadrature rules and normalized fixed priors with exact keys; keep original prior support distinct from integration support |
 | P2: conditional integral work | Candidate `:214–244,268,322` computes centered moments for mass probes, but tilted entropy errors also feed the active error/convergence gate at `:334,491–495` | Reuse work only while preserving that conservative decision. A mass-only path that drops those error contributions is a changed numerical method, not an equivalent optimization |
 | P1: quadrature allocation | Candidate `:426–447` creates a data frame at each node, then binds rows | Typed preallocated columns with identical node order, fields, classes, weights, diagnostics and reduction order; refinement rules are not assumed nested |
-| P1: duplicate native decomposition | `DISC_kalman_synth.cpp:381–382,410–411`, keep analogues near `:451,480`, separately calculate inverse and inverse square root | Share the same sanitized SVD and derive both existing outputs with the same cutoffs/fallbacks; do not merge a differently regularized log-determinant calculation |
-| P1: repeated terminal anchor projection | Drop monolith `:3724–3727`, keep `:5764–5767`, inside lead loops | Hoist only within the same current-state epoch and projected segment dimension; invalidate on state change, rollback or segment change |
+| P1: duplicate native decomposition | Active `_W` function: drop `DISC_kalman_synth.cpp:1092–1093,1121–1122,1202–1203,1257–1258`; keep `:1162–1163,1191–1192,1276–1277,1334–1335` | Share the same sanitized SVD with unchanged formulas/fallbacks. Compare standardized forecast errors as well as states/covariances; do not merge differently regularized solves/log determinants |
+| P1: repeated terminal anchor projection | Drop monolith `:3724–3727`, keep `:5764–5767`, inside lead loops | Lazy first-use reuse at the original evaluation position, within one state epoch/projection/dimension. Preserve failure ordering; cache the repaired original anchor without repairing the cached output again |
 | P1/P2: fixed sampler setup | `sampling_exal.cpp:193–228,262–264,394–395,445–446` repeats parameter functions/setup inside draw/time loops | Reuse deterministic setup at its correct source/draw/latent-coordinate scope; retain rejection decisions, traversal and random stream consumption |
 | P2: repeated factor hashing | `quantile_factor_engine.R:6–18,196–227,360–361` and hook assertions traverse whole payloads | Measure first; remove only redundant checks within a trusted transition. A factor-ID-only cache would miss payload mutation and is unacceptable |
 | P2: history-to-native copying and objective arrays | Monolith state/pseudodata assembly and objective sections | Reuse immutable loading matrices and response squares; preallocate buffers, then consider smaller native inputs/returned projections. Preserve actual source/member indexing and all saved shapes |
@@ -96,6 +127,14 @@ measured need; large structural refactoring would enlarge the verification burde
 - The quantile inverse/SVD and log-determinant helpers use different effective
   regularizations. Sharing their result without reconciling those definitions
   changes the algorithm.
+- Quantile `robust_linear_solve` first adds solve jitter; its SVD fallback
+  sanitizes/adds jitter again, with successive `1e-12`/`1e-8` thresholds and RHS
+  sanitization. Preserve this branch-specific calculation and failure order.
+- Gaussian IW objective terms also have distinct operations: the raw-S log
+  determinant, expected precision with hardcoded stabilization controls
+  (`08_vb_cavi_exact.R:468–469`), and pseudo-covariance with caller controls.
+  Do not combine these matrices/decompositions or change the hardcoded controls
+  as an optimization. Exercise non-default controls if this code is touched.
 - Adaptive historical covariance depends on current variance factors. It cannot
   be cached across changing sweeps as a fixed input.
 - A held scale factor's sufficient statistics need not describe the current full
@@ -146,6 +185,14 @@ corresponding lifecycle relationships. Require factor/commit/draw identities to
 be internally consistent within each run; do not force hashes to match across
 source versions or numerically equivalent floating-point payloads.
 
+Distinguish physical operation counts from logical scientific events. A cached
+anchor may require one physical factorization rather than one per lead, while
+all logical anchor uses and repair classifications remain explainable. Allowlist
+such intended performance-counter differences before comparison; do not use that
+allowlist to hide a changed fallback, missing input check or altered first failure.
+If an independent reference exposes a correctness defect, record it separately
+and requalify a corrected baseline before claiming optimization equivalence.
+
 A deliberate change to random-number consumption is outside the default
 optimization contract. If a worthwhile candidate requires it, present a separate
 proposal with exact target-law justification, independent moment/CDF/cross-moment
@@ -178,6 +225,30 @@ directories/backends and remove/record inherited Gaussian settings. Retain exact
 commands and every consumed input hash, including directory-contained RDS inputs.
 Add focused refusal/failure tests for these extensions before numerical work.
 
+Apply a common pre-launch gate to Gaussian, legacy quantile and structured
+quantile paths: verified synthetic kind/paths/content hashes and row cap,
+origin/layout agreement, no warm starts, no fallback to external inputs or
+network retrieval, and fresh outputs outside protected roots. The existing
+structured hook alone does not guard all nine variants. Preserve the active
+authority pointer/manifest, input/package/proof records and reference archives,
+not only the supervisor's five article-file hashes.
+
+Run baseline and candidate in separate fresh R processes with version-owned
+compiled caches and verified loaded DLL identities. The Gaussian loaders return
+early when familiar function names exist; a same-process comparison can measure
+one version twice. The same ownership rule applies to R helpers whose closures
+could otherwise resolve dependencies from a differently sourced environment.
+Repeat a warm component inside its version-owned worker; alternate A/B workers
+for paired measurements. Record actual loaded code, not just intended paths.
+
+Qualify fixture extensions before use. Keep the current 48-row fixture unchanged.
+New history lengths need consistent derived origin/forecast dates, row counts,
+features and hashes; equal/reversed or single-step horizons require supported
+constructor canonicalization or explicit refusal. Do not silently reorder source
+identities to satisfy a direct native contract. The Gaussian fixture adapter must
+use the actual constructors and declare its realized dimensions; identical input
+CSVs do not prove equal model matrices.
+
 Do not execute `repro/run_stage4_timing.sh` unchanged: it copies a February
 baseline `.RData` into the repository and invokes an old fitting entrypoint.
 `benchmark_test.R` allocates 10,000-square matrices and is not a representative
@@ -186,6 +257,12 @@ model benchmark. Neither is a suitable default or equivalence oracle.
 **Gate:** a dry plan identifies all nine active routes, has no full-data command,
 protects existing artifacts, and refuses inherited/unrecorded settings and stale
 or changed evidence.
+
+Use a closed evidence schema with declared required case IDs, allowed status
+values and required metrics. `process_completed`, an empty/partial summary or an
+unknown status is not a passed gate. A `measured` limitation can remain in the
+report but cannot satisfy a required `pass`. Planned output files in this section
+are deliverables, not evidence that the capability already exists.
 
 ### Stage O1 — Measure the current implementation before editing it
 
@@ -209,6 +286,21 @@ reading. Do not clear shared system caches. Record uncontrolled system load and
 cache conditions. First verify profiling enabled/disabled yields the same
 scientific result and RNG state.
 
+The current quantile adapter captures and serializes broad local scopes. Keep
+full captures for correctness; qualify a lightweight timing mode separately,
+preserving offline/synthetic guards and all mandatory scientific operations.
+Compare capture/profiling enabled versus disabled results and RNG checkpoints
+on representative actual routes. Report forensic-capture, required serialization
+and numerical-fit costs separately. Baseline and candidate use the same timing
+mode and the same nonbinding safety deadlines; a deadline hit is inconclusive.
+
+Before editing an algorithm, release a frozen baseline with exact workload counts
+(sweeps, actual updates, member/lead rows, quadrature refinements, draws and guard
+events), independent-reference checks, source/input/package/DLL identities,
+instrumentation-neutrality evidence and no surviving descendants. The proposed
+`baseline_release.json` must list every required case and its pass status. A
+failed or incomplete baseline blocks candidate speed claims.
+
 **Deliverable:** a measured cost table per route/method and a ranked candidate
 register with expected scope, risk, independent check, estimated effort and
 prospective campaign saving. No hotspot is declared from static inspection alone.
@@ -230,6 +322,32 @@ keys cover source/include dependencies, flags, compiler, R/Rcpp/library versions
 and ABI. Never round floating-point keys or let changed c/epsilon/discounts reuse
 an earlier factor. Test changed-input/parameter/support/version invalidation and
 payload-mutation detection, not just cache hits.
+
+Prefer fit-local or sweep-local reuse over a generic cross-run cache. Fix a
+lifetime, maximum entries/bytes and eviction rule before adding one; measure key
+construction, hits/misses, eviction cost and retained RSS. Coordinate tuples
+usually change each sweep, so storing every grid can consume memory without hits.
+Keep mutable caches outside committed factors, rollback snapshots and saved
+payloads; no environment/external-pointer alias may mutate an earlier factor.
+Exercise cache churn, eviction, rollback and attempted payload mutation.
+`qsc_update` accepts arbitrary prior callbacks: cache only known pure engine-built
+priors by frozen specification, or immutable captured state. The function body
+alone is not a valid prior identity.
+
+For Gaussian work, use this finer dataflow instead of one whole-object cache:
+
+| Reusable object | Changes that invalidate it | Changes that do not, by themselves |
+| --- | --- | --- |
+| Observation layout/y/H/source metadata | Input/member values, missingness, dates, features, registry/transfer structure | New variance factors when layout/data are identical |
+| Ordered residual expectations | State means/covariances, y/H/layout, numerical clipping rule | Sigma or IW updates while that same state and layout are retained |
+| Source precision and expected log sigma | New or damped sigma shape/rate | Repeated use within the unchanged factor epoch |
+| IW pseudo-covariance | nu/S and its particular stabilization controls | Another request with exactly that tuple and operation definition |
+
+Keep observation-order residual terms initially, rather than immediately
+replacing their sum with differently grouped source totals. Test damping below
+one, strongly changed variance, altered member values/masks and changed state
+epochs. This directly checks that reusable residuals are combined with the
+updated factors, not a stale weighted objective.
 
 **Gate:** each change passes affected mathematical, lifecycle and input/output
 checks before any timing result is accepted. Keep neutral/failed attempts and
@@ -256,10 +374,23 @@ RNG consumption or altered numerical methods go to a separate proposal.
 
 Run the bounded matrix below through actual drivers, rather than only extracted
 functions. Compare fixed-sweep state/factor trajectories and full saved results.
-Use a separate small convergence-enabled case to check stopping behavior where
-feasible; capped smoke runs are explicitly not convergence evidence. Verify
+For arithmetic, objective or stopping-sensitive changes, require a separate tiny
+actual-driver convergent/threshold witness with the same stop iteration/reason,
+trajectory and final-refresh residuals. Current one-sweep Gaussian tests and
+older convergence helpers do not exercise the active CAVI inline gate. If that
+witness cannot be obtained within the budget, leave the change unqualified;
+capped smoke runs are explicitly not convergence evidence. Verify
 holds, rollback, initialization/update counts, sampled-factor identity and final
 state refresh. Confirm compilation uses the selected current sources.
+
+Treat the two Gaussian reduced-output changes separately. Removing R historical
+array retention must leave its adaptive recursion identical. Reducing native
+return wrapping must still retain the internal predicted/filtered histories
+required for RTS smoothing, smooth/lag outputs, terminal empty lag block,
+state dimensions and stabilization information. The existing final refresh must
+request full outputs for final diagnostics. Compare full/reduced modes on
+one-step, no-observation and rectangular-transition cases and an actual
+multi-sweep-plus-refresh route.
 
 Apply independent saved-output algebra, forecast/scale/gauge-projection tests,
 synthesis and score contracts, RNG replay/advance checks and reload tests. Reuse
@@ -282,6 +413,13 @@ fit establishes convergence or forecast quality.
 This optional subset check is not required by default. No full 1987-to-origin
 fit, production pilot or reference replacement is included in optimization-stage
 authorization. Any such full-data work requires explicit approval.
+
+O5 is currently unavailable for `structured_ig`: its guard accepts only verified
+synthetic histories of at most 512 rows. A bounded real-data scope would require
+its own reviewed interface, exact dates/row cap, offline inputs, no warm starts,
+refusal tests and separate cost declaration. Do not relabel real data synthetic,
+weaken the existing guard, or add a general full-history bypass to enable it.
+Unless a documented unresolved question warrants that extra work, omit O5.
 
 ### Stage O6 — Freeze qualified optimizations and hand off to selection
 
@@ -327,6 +465,29 @@ stable-moment and factor-engine checks, retained-output and driver-hook checks,
 plus the focused feature, horizon, post-synthesis and serialization regressions.
 Older helper tests alone do not qualify the active Gaussian CAVI path.
 
+### Qualification count and baseline reuse
+
+One complete baseline matrix plus one complete candidate matrix is **42 cases**
+for a single quantile method. It is not a 21-case timing experiment. The prior
+quantile campaign charged 19.95 integrated minutes including repeated attempts;
+its 18 final cases do not establish that two new matrices fit a 30-minute budget.
+
+Reuse retained baseline captures for numerical comparison only when source bytes,
+fixture hashes, method, realized inputs/layout, effective settings, sweep/update
+counts, draw law/count and RNG initialization match exactly. The 18 structured
+captures are eligible for this assessment, not automatically reusable. Changed
+fixture construction, new instrumentation or changed work requires a new witness.
+Do not use retained full Gaussian publication fits as the 48-row baseline. The
+three Gaussian fixture-route baselines must be constructed and qualified.
+
+Old elapsed times do not supply fresh paired performance evidence. Time the
+baseline again only for shortlisted affected paths, in the same timing mode and
+environment as the candidate. Reuse qualifying numerical captures, run targeted
+paired timings, then run the combined candidate correctness matrix once. If the
+declared budget cannot cover the required fresh work, reduce the proposed scope
+or record a revised bounded cost plan before launch; never silently omit cases
+and claim full qualification.
+
 Do not multiply all 21 native cases by every candidate and every timing repeat.
 Repeat inexpensive component timings at least five paired times after warmup;
 use alternating baseline/candidate order and record median, spread and per-pair
@@ -336,7 +497,50 @@ full correctness matrix once per qualified combined revision. Compare the same
 fixed sweep count and separately the same convergence rules; changing work is not
 speedup. Record setup and complete-driver costs alongside kernel rates.
 
-## 6. Benefit, budgets and stopping rules
+## 6. Ordered work packages and execution waves
+
+This ordering refines O0–O6 without authorizing implementation. Each package is
+conditional on the profiling and prior gates. Where a later comparison changes
+shared code, rerun the affected combined checks, not only the last local test.
+
+| Package | Scope and first witnesses | Dependency/decision |
+| --- | --- | --- |
+| I0: benchmark qualification | All-nine dispatch/dependencies, Gaussian environment/input adapter, fresh-process DLL ownership, refusal/evidence tests, capture neutrality | Required before any timing claim or algorithm edit |
+| G1: Gaussian R retention and immutable layout | Drop/keep, altered member value/mask, changed precision, rectangular dimensions | First Gaussian candidates to measure; keep adaptive Q recursion unchanged |
+| Q1: fixed context, checked evaluator and buffers | Seven p0 values, both gamma branches/zero, changed prior/support, callback refusal, bounded cache churn | First structured quantile candidates to measure; no accuracy/refinement change |
+| G2: ordered residual/source-scalar reuse | Damped/undamped updated sigma, changed state/layout, actual CAVI threshold/stopping witness | After G1 or independently if profiling ranks it higher |
+| Q2: lazy anchor reuse | Both M projections, already-SPD/jitter/eigen-repaired anchors, changed state/rollback, competing invalid inputs | Preserve original first-use and failure order; distinguish physical work from logical use |
+| G3: native return-copy reduction | Full/reduced mode, one-step/no-observation/rectangular cases, final full refresh | Only if boundary copying remains material after G1/G2 |
+| Q3: active native SVD reuse | Active `_W` historical/member blocks; non-diagonal/repeated-singular/near-floor inputs and standardized forecast errors | Only after measuring cost and preserving exact regularization/fallback formulas |
+| S1: deterministic sampler setup | Seeded replay/advance, exact before/after RNG states, repeated sources/members and tail rejection | Only if draw time is material; no reordering or new random algorithm |
+| L1: remaining large changes | Native history/TN rewrite, broad univariate changes, generic cross-run cache, mass-only gate work | Defer unless residual cost justifies effort; changed scientific/numerical gates require a separate proposal |
+
+Execute these packages through five bounded waves:
+
+1. **W0, infrastructure:** qualify I0 and fixture capabilities with no fitting
+   before its refusal/scope checks pass. Preserve original source/fixture bundles.
+2. **W1, baseline release:** independent references, missing matched Gaussian
+   baselines, instrumentation-neutrality witnesses and exact workload accounting.
+   Produce the proposed `baseline_release.json`; no candidate edits before it passes.
+3. **W2, profiling:** sample representative routes and repeat inexpensive warm
+   components in isolated version-owned workers. Rank packages by measured
+   campaign-weighted saving, risk and cost. Reject negligible candidates here.
+4. **W3, optimization:** one selected change per commit, local independent
+   checks, targeted same-work timing, then combined candidate qualification.
+   This wave is future implementation, not work performed during plan revision.
+5. **W4, closeout:** final affected regressions, independent saved-output algebra,
+   preservation/completeness checks and a new source preparation bundle. Record
+   numerical/method scopes that remain unqualified; hand off to user-defined selection.
+
+Use one cumulative optimization ledger across all waves. A candidate register
+records ID, active callers/method, baseline/candidate source identities, exact
+fixture/workload, cache dependencies, reference tests/tolerances, allowed metadata
+differences, timing scope/repeats, peak memory, numerical discrepancies and final
+accepted/rejected/deferred/inconclusive decision. Receipts and manifests identify
+the actual loaded code and outputs. These are proposed artifacts, not existing
+executed evidence.
+
+## 7. Benefit, budgets and stopping rules
 
 Proposed screening criteria are a reproducible roughly 10% improvement in a
 material measured stage, a roughly 5% model-wall saving, or a meaningful memory
@@ -350,9 +554,12 @@ speedup or call a design optimal without measurements.
 Use serial jobs, one numerical thread, the existing default 4 GiB combined owned
 RSS/8 GiB address-space limits and 20 GiB disk reserve for initial bounded work.
 Cost the first profiling wave before execution. A proposed starting envelope is
-45 component/control minutes and 30 integrated-driver minutes per explicitly
-specified wave; choose case sizes/repeats from a short pilot so the matrix fits.
-Do not silently restart budgets or multiply waves to bypass the cap. Use fresh
+45 component/control minutes and 30 integrated-driver minutes for the initial
+optimization campaign, charged cumulatively across W0–W4, not renewed per wave.
+Choose fresh work/repeats from a short bounded pilot and explicit cost table.
+The earlier 43-attempt campaign is closed historical evidence, not an active
+budget to restart or a job to monitor. Do not silently restart budgets or multiply
+waves to bypass the cap. Use fresh
 external caches/receipts and monitor the owned process tree and descendants;
 leave unrelated jobs untouched. Any cap, timeout or missing case is reported,
 not interpreted as successful qualification.
@@ -363,7 +570,7 @@ is reached. Report what remains and proceed to selection only with a clearly
 qualified source version. Production-size speed and memory claims remain pending
 an explicitly approved production-size confirmation.
 
-## 7. Planned deliverables
+## 8. Planned deliverables
 
 The implementation stage should produce these artifacts; none is implied to
 exist or have been executed by this plan:
