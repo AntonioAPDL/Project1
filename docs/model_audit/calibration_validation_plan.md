@@ -13,9 +13,10 @@ quantile-stage and first-release scope ambiguities without adding a new study.
 The [preparation execution report](calibration_preparation_execution.md) and its
 evidence index distinguish completed input/output work from remaining production
 qualification and scientific decisions. The 51-date registration and common
-1993 history rule are implemented; the input release record establishes when
-all saved bundles are qualified. Candidate settings, the selection criterion
-and fitting budgets below remain proposals. No parameter search or reference
+1993 history rule are implemented; the input release record establishes
+saved-file qualification, not historical publication availability. Candidate
+settings, the selection criterion and fitting budgets below remain proposals.
+No parameter search or reference
 replacement is authorized merely by this document. Agree on the scientific
 choices and approve the fitting scope and resource budget before execution. Any full-data
 run intended to replace current reference work requires the user's explicit
@@ -34,11 +35,12 @@ fit states retained only for explicitly selected diagnostic or restart needs.
 |---|---|---|
 | Forecast origin | User agreed on 7 December 2026 that T is the forecast issue day; the first daily forecast target is T+1 | Source intervals and publication policy still determine the usable historical prefix |
 | Information cutoff | User agreed on 7 December 2026 to 23:59 UTC on T for the retrospective study | This sets the information deadline, not a guarantee of historical product availability or finished-forecast publication |
+| Historical publication policy | User selected reconstruction of information actually published by each cutoff on 7 December 2026 | Establish source-specific available versions and historical endpoints; finalized archives are not automatically valid substitutes for their historical releases |
 | Historical start | 1993-01-01, selected for every Gaussian and quantile variant | Use the same start in calibration and assessment; do not revert to older 2010 or 1987 plans |
 | Input registration | 51 origins, with the original 28 releases preserved | Use the strict catalogue and its saved-file qualification receipt |
 | Expanded calendar | 47 regular 15-day origins plus four original off-grid cases, 51 unique dates | Preparation includes 23 additional dates; decide fitting density before assessment |
 | Forecast covariates | Daily GEFS member data and arithmetic means have a strict issued-input consumer | Require complete qualified files; do not require future realized covariates or an unused climate component |
-| Historical products | Cutoff-specific retrospective versions and documented NWM issued-forecast fills | Preserve source versions, dates, the four approved historical exceptions and their exact leads |
+| Historical products | Prepared cutoff-specific retrospective versions and documented NWM issued-forecast fills | Preserve parent records, dates and the four approved historical exceptions; independently qualify publication availability before study reuse |
 | Inference | Qualified Gaussian corrections and bounded quantile/optimization evidence exist | Freeze the chosen numerical methods before selection; decide explicitly whether to adopt the structured scale and skewness factor |
 | Reference results | Existing fits and article remain the current references | New study outputs have separate identities and locations until an approved replacement |
 | Storage | Compact readers, scoring, figures and forecast finalizers are implemented; automatic fit producers still require qualification | No existing file is selected for deletion; do not run the old queue assuming it saves compact outputs |
@@ -136,9 +138,12 @@ are investigated; the issue-day choice alone does not certify calendar
 alignment. Keep the released input records and their pending readiness flags
 unchanged until these remaining requirements are resolved.
 
-**Next decision: historical publication policy.** Reconstructing data available
-at each historical cutoff and conditioning on finalized historical archives are
-different study assumptions. Neither is selected by the clock agreement.
+**Agreed historical publication policy, 7 December 2026:** reconstruct the
+information actually published by each cutoff. The user selected this instead
+of conditioning on finalized historical archives under an assumed availability.
+Source coverage, model-version matching, interval completion, initial
+publication and later revisions must be checked separately. A later download
+of a dated record does not establish which value was available at its origin.
 ECMWF's [December 2022 release announcement](https://forum.ecmwf.int/t/release-of-era5-land-t-data-and-new-selection-limit-in-place/1249)
 states that ERA5-Land-T began on 19 December 2022 with a five-day delay,
 compared with the prior two-to-three-month delay for validated ERA5-Land.
@@ -149,16 +154,29 @@ defines its day as ending at 12 UTC and its first daily release as about
 24 hours later; subsequent revisions mean a currently retrieved grid is not
 automatically the value available at its original release.
 
-For availability-based reconstruction, establish feasible source products and
-their observation/publication intervals before fixing the historical endpoint.
-For a conditional retrospective study, specify explicitly which finalized
-historical values are assumed available and limit its interpretation accordingly.
+Establish feasible source products and their observation/publication intervals
+before fixing each historical endpoint. Where the required historical release
+cannot be recovered or supported, retain that status as unresolved and prepare
+a source or missing-data treatment for review; do not substitute the current
+finalized series while asserting historical availability.
 A common T-1 endpoint alone does not resolve publication delays. The current
 consumer blocks any history ending before T until the state/covariate bridge
 has been qualified (`R/calibration/input_contract.R`); no such bridge is yet
 qualified. Existing GEFS archives contain issue-day weather values, but these
 do not establish a complete state bridge or resolve months of soil-data delay.
-The historical policy remains pending; no new data recipe is adopted here.
+The policy is agreed; its source-specific implementation is pending. No new
+data recipe is adopted here.
+
+The audited local records do not establish original historical snapshots or
+per-origin arrival times for all consumed sources. This includes historical
+discharge products, not only weather: the existing matching audit classifies
+same-version NWM pairings as conditional because retrospective publication
+dates are incomplete (`repro/NWS_NWM_GLOFAS_DATA_AUDIT_PLAN.md`, Section 9.1).
+The next information request is whether the user has original dated input
+snapshots or retrieval logs outside the audited locations. Public archive and
+release evidence can also support reconstruction; absence of a local snapshot
+does not prove that recovery is impossible. Preserve all 51 prepared bundles
+while establishing which components can be reused under the selected policy.
 
 At each origin record the decision timestamp, product issue times, target
 intervals, historical observation availability and source versions. An issue
@@ -166,9 +184,9 @@ timestamp alone does not establish that its files were already published.
 GEFS uses the selected 00 UTC issue and NWM the selected 12 UTC issue. Check that
 the chosen decision occurs after their availability and before the first target
 day. Trim historical endpoints when a complete observation day was not yet
-released. Where historical publication vintages cannot be verified, record the
-scope of the retrospective reconstruction rather than asserting exact
-operational availability.
+released. Where historical publication vintages cannot be verified, retain the
+affected inputs as unqualified pending a reviewed source or missing-data
+treatment rather than asserting exact operational availability.
 
 Also establish the actual observation and forecast intervals, timezones and
 daylight-saving conventions. Matching date strings do not prove that gauge,
