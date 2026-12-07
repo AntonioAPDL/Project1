@@ -1,3 +1,11 @@
+Latest input/output preparation (7 December 2026): see the
+[next-stage execution record](calibration_next_stage_execution_20261207.md).
+The user accepted qualification of the previous day's 00 UTC GEFS issue,
+retaining the 23:59 UTC deadline, all 31 members and the same target dates.
+This candidate does not replace the released inputs or qualify the historical
+weather/discharge recipe. New compact exports also distinguish retained
+summaries from plotting support and bind the actual direct-model identity.
+
 Latest structural status (7 December 2026): see the
 [direct-plus-transfer execution report](direct_regression_transfer_execution.md).
 The nine active variants now have an opt-in implementation and bounded checks.

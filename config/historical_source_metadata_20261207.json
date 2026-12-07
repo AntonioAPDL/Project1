@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "kind": "historical_source_metadata_only",
+  "max_body_bytes": 3145728,
+  "total_body_bytes_cap": 8388608,
+  "timeout_seconds": 15,
+  "sample_calibration_origins": ["2021-01-23", "2021-06-07", "2021-10-20"],
+  "scope": "Archive descriptions and small listings only; no point grids, recipe adoption or model fitting",
+  "sources": [
+    {"name": "gefs_v12_dated_production_schedule", "url": "https://www.weather.gov/media/notification/pdf2/scn20-75gefs_v12_changes.pdf"},
+    {"name": "noaa_gefs_archive_description", "url": "https://www.ncei.noaa.gov/products/weather-climate-models/global-ensemble-forecast"},
+    {"name": "gefs_public_reforecast_description", "url": "https://noaa-gefs-retrospective.s3.amazonaws.com/Description_of_reforecast_data.pdf"},
+    {"name": "gefs_v12_reforecast_revision", "url": "https://www.emc.ncep.noaa.gov/gmb/wd20hg/Guan_GEFSv12_refcst_revision.pdf"},
+    {"name": "gefs_1993_prefix_listing", "url": "https://noaa-gefs-retrospective.s3.amazonaws.com/?list-type=2&prefix=GEFSv12%2Freforecast%2F1993%2F&delimiter=%2F&max-keys=5"},
+    {"name": "gefs_2020_prefix_listing", "url": "https://noaa-gefs-retrospective.s3.amazonaws.com/?list-type=2&prefix=GEFSv12%2Freforecast%2F2020%2F&delimiter=%2F&max-keys=5"},
+    {"name": "nldas_reprocessing_notice", "url": "https://ldas.gsfc.nasa.gov/nldas/news/nldas-2-data-re-processed-2022-08-01-2024-03-01"},
+    {"name": "nldas_availability_faq", "url": "https://ldas.gsfc.nasa.gov/faq/NLDAS"},
+    {"name": "nldas_forcing_description", "url": "https://ldas.gsfc.nasa.gov/nldas/v2/forcing"},
+    {"name": "nldas_revision_readme", "url": "https://hydro1.gesdisc.eosdis.nasa.gov/data/NLDAS/NLDAS2_README.pdf"}
+  ]
+}

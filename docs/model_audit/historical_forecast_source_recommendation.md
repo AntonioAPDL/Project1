@@ -2,6 +2,13 @@
 
 Date: 7 December 2026, America/Los_Angeles.
 
+Later timing decision: the user accepted **qualification** of the previous
+day's 00 UTC GEFS issue for the same 28 target days and 31-member means.
+The [next-stage execution record](calibration_next_stage_execution_20261207.md)
+and [archive update](weather_archive_access_update_20261207.md) document the
+delayed extended-range production evidence and the candidate's scope.
+Historical source alternatives remain unselected; released inputs are preserved.
+
 Subsequent scope update: the user now requests direct regression alongside
 transfer effects. The [extension plan](direct_regression_transfer_extension_plan.md)
 supersedes this report's recommendation to leave the statistical specification

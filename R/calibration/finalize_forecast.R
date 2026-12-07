@@ -25,6 +25,7 @@ calibration_finalize_forecast <- function(
   actual_seed <- calibration_forecast_seed(adapted$adapter$seed)
   cco_require(identical(declared_seed, actual_seed),
               "Declare the actual adapter seed as metadata$seed$forecast")
+  metadata <- calibration_compact_model_metadata(metadata, adapted)
   metadata$source_refs <- calibration_merge_refs(
     metadata$source_refs, adapted$adapter$source_refs,
     list(cco_file_ref(adapter_source),
@@ -64,11 +65,13 @@ calibration_finalize_quantile <- function(
     forecast_cube_log1p, probabilities, target_dates, metadata, output_dir,
     seed, n_samp = dim(forecast_cube_log1p)[2L], grid_M = 1001L,
     support_policy = "clip_zero", repo_root = getwd(),
-    observed_raw = NULL, verification_refs = list(), endpoint_summaries = NULL) {
+    observed_raw = NULL, verification_refs = list(), endpoint_summaries = NULL,
+    model_specification = attr(forecast_cube_log1p, "model_specification")) {
   cco_require(identical(as.numeric(probabilities), cco_probabilities),
     "A full compact synthesis requires all seven fitted probabilities; screening cubes remain separate")
   adapted <- calibration_quantile_forecast(forecast_cube_log1p, probabilities,
-    metadata$variant, seed, n_samp, grid_M, support_policy, repo_root)
+    metadata$variant, seed, n_samp, grid_M, support_policy, repo_root,
+    model_specification = model_specification)
   calibration_finalize_forecast(adapted, target_dates, metadata, output_dir,
     observed_raw, verification_refs, endpoint_summaries,
     file.path(repo_root, "R/calibration/driver_adapters.R"))

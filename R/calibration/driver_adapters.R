@@ -61,6 +61,8 @@ calibration_compact_model_metadata <- function(metadata, forecast_result) {
       stop("A forecast without new-model identity cannot be labelled as direct regression.")
     return(metadata)
   }
+  if (!identical(spec, calibration_model_specification(spec)))
+    stop("Forecast adapter model specification is not canonical or has an invalid identity.")
   if (!is.null(metadata$model_specification) &&
       !identical(metadata$model_specification, spec))
     stop("Forecast and compact metadata model specifications differ.")
@@ -148,9 +150,13 @@ calibration_gaussian_forecast <- function(
     internal_scale = pred$internal_scale, representation_kind = "monte_carlo_marginals",
     forecast_draw_control = pred$forecast_draw_control,
     source_refs = Map(function(p, h) list(path = p, sha256 = h), helper$paths, helper$hashes))
-  spec <- fit_result$model_specification
-  if (is.null(spec)) spec <- theta$covariate_state
-  if (!is.null(spec)) result$adapter$model_specification <- calibration_model_specification(spec)
+  specs <- Filter(Negate(is.null), list(fit_result$model_specification, theta$covariate_state))
+  if (length(specs)) {
+    specs <- lapply(specs, calibration_model_specification)
+    if (length(specs) > 1L && !identical(specs[[1L]], specs[[2L]]))
+      stop("Fitted Gaussian result and state model specifications differ.")
+    result$adapter$model_specification <- specs[[1L]]
+  }
   result
 }
 
@@ -185,7 +191,16 @@ calibration_quantile_forecast <- function(
     variant = variant, representation_kind = "monte_carlo_marginals",
     sorted_marginals_not_joint_paths = TRUE, seed = seed, grid_M = grid_M,
     source_refs = Map(function(p, h) list(path = p, sha256 = h), helper$paths, helper$hashes))
-  if (!is.null(model_specification))
-    result$adapter$model_specification <- calibration_model_specification(model_specification)
+  if (!is.null(model_specification)) {
+    spec <- calibration_model_specification(model_specification)
+    cube_spec <- attr(forecast_cube_log1p, "model_specification")
+    if (!is.null(cube_spec) &&
+        !identical(spec, calibration_model_specification(cube_spec)))
+      stop("Forecast cube and supplied model specifications differ.")
+    if (!is.null(spec$constituents) &&
+        !identical(spec$probabilities, as.numeric(probabilities)))
+      stop("Forecast probabilities and constituent model specifications differ.")
+    result$adapter$model_specification <- spec
+  }
   result
 }
