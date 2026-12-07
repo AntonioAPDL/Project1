@@ -1392,6 +1392,16 @@ for (j in 1:(J+1)) {
 }
 ###########################################################################################
 ########### For every j
+if (nzchar(Sys.getenv("CALIBRATION_INPUT_SPEC", ""))) {
+  .calibration_prior_owner <- new.env(parent = baseenv())
+  sys.source(file.path(Sys.getenv("CALIBRATION_CODE_ROOT", getwd()), "R/calibration/prior_controls.R"), .calibration_prior_owner)
+  .calibration_prior_result <- .calibration_prior_owner$calibration_quantile_prior_apply(
+    PriorSigma, PriorGamma, paste0(if (isTRUE(UNIV_AL_MODE)) "AL" else "exAL", "-U-T1"))
+  PriorSigma <- .calibration_prior_result$PriorSigma
+  PriorGamma <- .calibration_prior_result$PriorGamma
+  .calibration_prior_controls <- .calibration_prior_result$record
+  rm(.calibration_prior_owner, .calibration_prior_result)
+}
 gam0 = gam.init 
 sig0 = sig.init 
 if (isTRUE(UNIV_AL_MODE)) {

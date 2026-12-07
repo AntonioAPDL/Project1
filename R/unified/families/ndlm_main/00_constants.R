@@ -96,7 +96,7 @@ ndlm_theory_constants <- function(seed = 777L) {
   forecast_iw_scale_mult <- env_num("NDLM_FORECAST_IW_SCALE_MULT", default = 1.0, min_val = 1e-8)
   forecast_iw_jitter <- env_num("NDLM_FORECAST_IW_JITTER", default = 1e-8, min_val = 0)
 
-  list(
+  constants <- list(
     state_dim = 26L,
     active_hist_dim = 14L,
     forecast_horizon_cap = horizon_cap,
@@ -140,4 +140,11 @@ ndlm_theory_constants <- function(seed = 777L) {
     ),
     p0 = 0.5
   )
+  if (nzchar(Sys.getenv("CALIBRATION_INPUT_SPEC", ""))) {
+    prior_owner <- new.env(parent = baseenv())
+    sys.source(file.path(Sys.getenv("CALIBRATION_CODE_ROOT", getwd()), "R/calibration/prior_controls.R"), prior_owner)
+    constants <- prior_owner$calibration_gaussian_prior_apply(constants,
+      if (identical(forecast_transfer_mode, "keep")) "N-M-T1" else "N-M-T0")
+  }
+  constants
 }
