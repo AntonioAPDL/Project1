@@ -420,6 +420,29 @@ qsc_update <- function(stats, p0, a_sigma, b_sigma, log_prior_gamma,
   plain_grid <- !is.object(stats) && all(vapply(list(p0, a_sigma, b_sigma,
     stats$N, stats$sum_r2_inv, stats$sum_r, stats$sum_v,
     stats$sum_sr_inv, stats$sum_s, stats$sum_s2_inv), plain_scalar, logical(1L)))
+  if (plain_grid) {
+    # Entry and geometry have validated these canonical frozen statistics.
+    terms_validated <- function(gamma, stats, p0, a_sigma, b_sigma, log_prior_gamma) {
+      if (length(gamma) != 1L || !is.finite(gamma) ||
+          length(a_sigma) != 1L || !is.finite(a_sigma) || a_sigma <= 0 ||
+          length(b_sigma) != 1L || !is.finite(b_sigma) || b_sigma <= 0 || !is.function(log_prior_gamma)) {
+        stop("Invalid structured-coordinate parameters.", call. = FALSE)
+      }
+      z <- qsc_constants(p0, gamma)
+      chi <- 2 * b_sigma + 2 * stats$sum_v +
+        (stats$sum_r2_inv - 2 * z$A * stats$sum_r + z$A^2 * stats$sum_v) / z$B
+      psi <- z$D^2 * stats$sum_s2_inv / z$B
+      cross <- z$D * (stats$sum_sr_inv - z$A * stats$sum_s) / z$B
+      lp <- as.numeric(log_prior_gamma(gamma))
+      if (length(lp) != 1L || is.na(lp) || lp == Inf || !is.finite(chi) || chi <= 0 ||
+          !is.finite(psi) || psi < 0 || !is.finite(cross)) stop("Invalid structured GIG kernel or gamma prior.", call. = FALSE)
+      log_shape <- -stats$N * log(z$B) / 2
+      list(nu = -a_sigma - 1.5 * stats$N, chi = chi, psi = psi,
+        cross = cross, log_shape = log_shape, log_prior_gamma = lp,
+        log_c = lp + log_shape + cross, A = z$A, B = z$B, D = z$D, gamma = gamma)
+    }
+    term_at <- function(g) terms_validated(g, stats, p0, a_sigma, b_sigma, log_prior_gamma)
+  }
   active_panels <- sum(vapply(geometry, function(branch)
     sum(branch$breaks[-1L] > branch$breaks[-length(branch$breaks)]), numeric(1L)))
   previous <- NULL; diagnostics <- list(); final <- NULL

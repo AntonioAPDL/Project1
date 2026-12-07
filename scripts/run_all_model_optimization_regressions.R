@@ -5,7 +5,7 @@ out<-args[1];stage<-if(length(args)==2L)args[2]else'infrastructure'
 stopifnot(!file.exists(out),stage%in%c('infrastructure','scientific','final'))
 files<-c('test_all_model_optimization_guards.R','test_all_model_gaussian_benchmark_contract.R','test_quantile_optimization_components.R',
  'test_all_model_optimization_output_comparison.R','test_quantile_optimization_equivalence.R','test_gaussian_g1_component_contract.R',
- 'test_quantile_quadrature_representation.R')
+ 'test_quantile_quadrature_representation.R','test_quantile_validated_terms.R')
 if(stage%in%c('scientific','final'))files<-c(files,'test_model_audit_gaussian_core.R','test_ndlm_univar_wh_recursions.R',
  'test_ndlm_forecast_sampling_controls.R','test_post_quantile_synthesis_rearrangement.R','test_post_quantile_subset_contract.R',
  'test_univar_featurecov_design_contract.R','test_covariate_feature_engineering.R','test_exdqlm_multivar_structure_contract.R',
