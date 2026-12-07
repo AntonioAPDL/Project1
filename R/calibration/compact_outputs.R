@@ -231,7 +231,8 @@ cco_capabilities <- function(scores, endpoint_summaries) {
     unrestricted_resynthesis = FALSE)
 }
 
-cco_record_validate <- function(record, verify_refs = TRUE) {
+cco_record_validate <- function(record, verify_refs = TRUE,
+                                verify_verification_refs = verify_refs) {
   cco_require(is.list(record) && identical(record$schema, cco_schema), "Unknown compact schema")
   record$metadata <- cco_metadata(record$metadata, verify_refs)
   cco_targets(record$target_dates, record$metadata$origin)
@@ -251,7 +252,7 @@ cco_record_validate <- function(record, verify_refs = TRUE) {
     "Invalid capabilities; restart/resynthesis are unsupported and other capabilities require saved fields")
   if (!is.null(record$endpoint_summaries)) cco_check_small(record$endpoint_summaries, "endpoint summaries")
   if (!is.null(record$verification)) {
-    if (verify_refs) cco_check_refs(record$verification$refs, "verification_refs")
+    if (verify_verification_refs) cco_check_refs(record$verification$refs, "verification_refs")
     expected <- cco_score(matrices$stored, record$verification$observed_raw, record$scale)
     expected$per_target$target_date <- record$target_dates
     cco_require(identical(record$scores, expected), "Saved scores do not replay exactly")
@@ -326,7 +327,8 @@ cco_export <- function(forecast_matrix, target_dates, metadata, output_dir,
 }
 
 cco_read <- function(output_dir, verify_refs = TRUE, expected_role = NULL,
-                     expected_origin = NULL, expected_run_id = NULL) {
+                     expected_origin = NULL, expected_run_id = NULL,
+                     verify_verification_refs = verify_refs) {
   manifest_path <- file.path(output_dir, "manifest.json")
   cco_require(file.exists(manifest_path), "Missing explicit compact manifest; no old-file fallback")
   manifest <- jsonlite::read_json(manifest_path, simplifyVector = FALSE)
@@ -339,7 +341,7 @@ cco_read <- function(output_dir, verify_refs = TRUE, expected_role = NULL,
                 identical(as.numeric(file.info(payload)$size), as.numeric(manifest$files[[1L]]$bytes)),
               "Compact payload source/hash mismatch")
   record <- readRDS(payload)
-  cco_record_validate(record, verify_refs)
+  cco_record_validate(record, verify_refs, verify_verification_refs)
   for (field in c("run_id", "origin", "role", "variant"))
     cco_require(identical(manifest[[field]], record$metadata[[field]]), "Manifest identity mismatch")
   cco_require(identical(manifest$scale, record$scale) &&
@@ -361,7 +363,11 @@ cco_read <- function(output_dir, verify_refs = TRUE, expected_role = NULL,
     cco_require(identical(record$metadata[[field]], expected[[field]]),
                 paste("Unexpected compact", field))
   measured <- sum(file.info(c(payload, manifest_path))$size)
-  list(record = record, manifest = manifest, references_verified = isTRUE(verify_refs),
+  all_refs <- isTRUE(verify_refs) &&
+    (is.null(record$verification) || isTRUE(verify_verification_refs))
+  list(record = record, manifest = manifest, references_verified = all_refs,
+       source_input_references_verified = isTRUE(verify_refs),
+       verification_references_verified = !is.null(record$verification) && isTRUE(verify_verification_refs),
        storage_measurement = list(total_bytes = unname(measured),
          routine_target_bytes = 5 * 1024^2, exceeds_routine_target = measured > 5 * 1024^2))
 }
