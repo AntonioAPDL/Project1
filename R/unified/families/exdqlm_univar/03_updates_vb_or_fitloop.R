@@ -79,6 +79,14 @@ univar_theory_metric_delta <- function(current, previous, abs_tol, rel_tol) {
 }
 
 univar_theory_run_cavi <- function(inputs, constants) {
+  # This separate diagnostic is an identity-transition regression model,
+  # not the production U transfer model. Never label its existing regressors as
+  # the requested direct-plus-transfer extension or silently add another model.
+  direct_requested <- isTRUE(constants$direct_regression$enabled) ||
+    tolower(trimws(Sys.getenv("DIRECT_REGRESSION_ENABLED", "false"))) %in% c("true", "1")
+  if (direct_requested) {
+    stop("The theory_aligned U diagnostic has no transfer state. Direct-plus-transfer is supported by the legacy_bridge U route; this diagnostic cannot substitute for that model", call. = FALSE)
+  }
   fmt_iter_num <- function(x, digits = 8L) {
     if (!is.finite(x)) {
       return("NA")

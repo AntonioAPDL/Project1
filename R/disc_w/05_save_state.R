@@ -111,9 +111,17 @@ disc_w_save_state <- function(p0, ending, disc_w_paths, env = parent.frame()) {
     seq.eigen_name
   )
 
+  # Only the opt-in specification adds these fields; legacy save names remain unchanged.
+  direct_metadata <- if (exists("DISC_DIRECT_METADATA", envir = env, inherits = FALSE)) get("DISC_DIRECT_METADATA", envir = env) else NULL
+  if (!is.null(direct_metadata)) {
+    metadata_name <- paste0("direct_regression_metadata_", result_suffix, ending)
+    assign(metadata_name, direct_metadata, envir = env)
+    vars_to_save <- c(vars_to_save, metadata_name)
+  }
+
   disc_w_save_variables(
     vars_to_save,
-    filename = paste0("DISC_variables_", result_suffix, ending, ".RData"),
+    filename = paste0("DISC_variables_", result_suffix, ending, if (!is.null(direct_metadata)) "_direct_v1", ".RData"),
     dir_path = disc_w_paths$output_dir,
     env = env
   )

@@ -2,11 +2,14 @@
 
 Date: 7 December 2026, America/Los_Angeles.
 
-**Status: plan and source audit only.** The user requests direct covariate
-regression in addition to the existing transfer contribution, across all nine
-Gaussian/AL/exAL variants. This is a new statistical specification. No fitting
-code, inputs, existing fits, source-release receipts or article text are changed
-by this plan. Full-data reference replacement retains its approval requirement.
+**Status: approved structure implemented as an explicit opt-in capability.**
+The user confirmed common direct effects alongside transfer, configurable
+near-static beta dynamics, and recursive discount-based univariate quantile
+forecast innovations. The [execution report](direct_regression_transfer_execution.md)
+records actual coverage, bounded checks, departures justified by the audit,
+reproduction commands and remaining calibration/availability gates. No real-data
+fit or article/reference replacement has been made. Numerical calibration
+settings remain unselected.
 
 This request supersedes the previous recommendation to keep the statistical
 specification unchanged while resolving sources. The source-compatibility work
@@ -129,7 +132,7 @@ data. Examine total covariate effects, impulse responses and beta/psi posterior
 dependence before interpreting individual coefficients. Do not describe these
 contributions as identified causal mechanisms.
 
-Recommended initial choices, to be finalized before calibration:
+Accepted structural choices, with numerical values still to be selected before calibration:
 
 - Zero-centered proper direct-coefficient priors on a declared historical
   feature scale; no automatically copied diffuse 1e10 variance.
@@ -180,7 +183,7 @@ quantile fits; this plan does not introduce cross-probability pooling.
 | Forecast readers and exports: `R/calibration/{driver_adapters,compact_outputs,compact_plots}.R`, `R/environmetrics/02_helpers_core.R`, family save modules | Retain per-lead complete gauge loadings, direct/transfer metadata and joint endpoint summaries; prevent old positional fallback from omitting beta. Version the extended specification and compact semantics without rewriting old records. |
 | Theory, orchestration and performance evidence; `R/model_audit/quantile_native_v3.R` and `quantile_source_contracts.R` | Extend Gaussian/quantile derivations and the equation-to-code map; update exact-source audit captures together with their native entry points; rebuild compiled/checkpoint identities, run manifests, qualification records and cost measurements. Earlier speedups and fixtures qualify their original specification only. |
 
-Introduce one semantic block specification, proposed in
+The implementation uses one semantic block specification in
 `R/unified/covariate_state_spec.R`, with dimensions, names and index maps for
 theta, beta, zeta, psi and each discrepancy. Adapters may permute this
 ordering for a native route, but must export that permutation and use it
@@ -196,6 +199,12 @@ c/epsilon constructions are distinct; do not silently equate them. Keeping the
 same numerical c/epsilon does not waive these checks.
 
 ## 4 Staged execution and completion criteria
+
+The implementation completes the structural work in Stages 1, 3 and 4 and the
+bounded construction/prediction/output checks in Stage 5. Stage 2 retains the
+separate source-availability qualification. Candidate-grid closure and Stages
+6–8 require those inputs, numerical choices and the applicable run approvals;
+passing synthetic checks does not waive them.
 
 | Stage | Work | Required result |
 |---|---|---|

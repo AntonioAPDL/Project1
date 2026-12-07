@@ -41,6 +41,11 @@ calibration_quantile_load_inputs <- function(spec_path, variant, scale_contract 
     cutoff_date_local = prepared$cutoff_date, specific_date = prepared$forecast_start_date,
     CFSToCMS_CONVERSION_FACTOR = 0.0283168466, San_Lorenzo_Daily_USGS_R = historical_gauge,
     design = list(mode = "strict_issued_forecast_contract", feature_names = colnames(X)))
+  if (!is.null(prepared$direct_regression)) {
+    frame$X_direct_hist <- prepared$X_direct_hist
+    frame$X_direct_future <- prepared$X_direct_future
+    frame$direct_regression_metadata <- prepared$direct_regression
+  }
   list(legacy_frame = frame, calibration = prepared$calibration,
     input_preparation_qualified = TRUE, production_fit_qualified = FALSE,
     preserved_guard = "existing_quantile_factor_synthetic_only_guard_not_modified")

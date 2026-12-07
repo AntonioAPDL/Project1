@@ -324,7 +324,8 @@ calibration_validate_controls <- function(variant, requested, effective = NULL,
 # or a replacement for route-specific qualified kernels.
 calibration_covariance_witness <- function(variant, W_T, c, epsilon,
     stage = "overlap", n_features = 2L, common_dim = 7L,
-    dof_offset = 4, scale_mult = 1, jitter = 0, innovation = NULL) {
+    dof_offset = 4, scale_mult = 1, jitter = 0, innovation = NULL,
+    n_direct = 0L) {
   route <- calibration_variant_parts(variant)
   if (!route$multivariate) calibration_input_error("c/epsilon are inapplicable to U routes")
   if (!stage %in% c("overlap", "tail")) calibration_input_error("Unknown forecast segment")
@@ -332,7 +333,10 @@ calibration_covariance_witness <- function(variant, W_T, c, epsilon,
   if (length(n_features) != 1L || !is.finite(n_features) || n_features < 0 || n_features != as.integer(n_features) ||
       common_dim != as.integer(common_dim) || !is.finite(dof_offset) || dof_offset < 2 || !is.finite(jitter) || jitter < 0)
     calibration_input_error("Invalid dimension, IW offset or jitter")
+  if (length(n_direct) != 1L || !is.numeric(n_direct) || !is.finite(n_direct) ||
+      n_direct < 0 || n_direct != as.integer(n_direct)) calibration_input_error("Invalid direct-state dimension")
   d <- common_dim * if (stage == "overlap") 3L else 2L
+  d <- d + n_direct
   if (route$keep) d <- d + 1L + n_features
   validate_matrix <- function(A, label, positive = TRUE) {
     if (!is.matrix(A) || !is.numeric(A) || !identical(dim(A), as.integer(c(d, d))) || any(!is.finite(A)) ||

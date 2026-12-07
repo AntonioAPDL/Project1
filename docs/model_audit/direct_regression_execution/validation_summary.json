@@ -1,0 +1,7 @@
+{
+  "status": "final_frozen_aggregate_pending",
+  "scope": "pre-fit opt-in direct-plus-transfer implementation",
+  "real_data_fits": 0,
+  "reference_replacement": false,
+  "note": "Source commit is followed by the frozen aggregate check and final evidence-register commit before publication."
+}

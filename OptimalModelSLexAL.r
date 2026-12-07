@@ -50,6 +50,10 @@ if (file.exists(shared_helpers_path)) {
   source(shared_helpers_path)
 }
 
+# Optional direct covariate states share the semantic block contract.
+source(file.path(getwd(), "R", "unified", "covariate_state_spec.R"))
+source(file.path(getwd(), "R", "unified", "univar_quantile_direct.R"))
+
 univar_scale_contract_path <- file.path(getwd(), "R", "unified", "univar_legacy_scale_contract.R")
 if (file.exists(univar_scale_contract_path)) {
   source(univar_scale_contract_path)
@@ -1353,6 +1357,31 @@ if (use_covariates) {
   GG <- model$GG
 }
 
+# Keep the historical native representation unchanged when disabled. When
+# enabled, one common beta block is inserted and all matrices are permuted to
+# theta,beta,zeta,psi,source discrepancies before entering any VB calculation.
+univ_direct_settings <- covariate_direct_settings()
+univ_covariate_state <- NULL
+if (isTRUE(univ_direct_settings$enabled)) {
+  if (!use_covariates) stop("Direct-plus-transfer U requires UNIV_USE_COVARIATES=true", call. = FALSE)
+  direct_input_frame <- list(X = X, X_f = X_f)
+  if (exists("X_direct_hist", inherits = FALSE)) direct_input_frame$X_direct_hist <- X_direct_hist
+  if (exists("X_direct_future", inherits = FALSE)) direct_input_frame$X_direct_future <- X_direct_future
+  direct_design <- covariate_direct_inputs(direct_input_frame,
+    univ_direct_settings, TT, nrow(X_f), history_candidates = "X", future_candidates = "X_f")
+  direct_extension <- univar_quantile_direct_extend(model, X, X_f,
+    direct_design$history, direct_design$future, univ_direct_settings,
+    base_dim = p, source_names = if (J) paste0("source", seq_len(J)) else character(),
+    discount_matrix = ex.df.mat, discount_matrix_k = ex.df.mat.k,
+    lambda = lambda, k = k,
+    forecast_rule = Sys.getenv("DIRECT_REGRESSION_U_FORECAST_RULE", ""))
+  model <- direct_extension$model
+  FF <- model$FF; GG <- model$GG
+  ex.df.mat <- direct_extension$discount_matrix
+  ex.df.mat.k <- direct_extension$discount_matrix_k
+  univ_covariate_state <- direct_extension$metadata
+}
+
 L = L.fn(p0)
 U = U.fn(p0)
 
@@ -2149,6 +2178,22 @@ if(USE_PREV){
   new.sts.out <- get(paste0("new.sts.out_", result_suffix_prev, ending_prev))
   new.gamsig.out <- get(paste0("new.gamsig.out_", result_suffix_prev, ending_prev))
   new.theta.out <- get(paste0("new.theta.out_", result_suffix_prev, ending_prev))
+  if (isTRUE(univ_direct_settings$enabled)) {
+    previous_spec <- new.theta.out$covariate_state
+    if (is.null(previous_spec) ||
+        !identical(previous_spec$specification_id, univ_covariate_state$specification_id) ||
+        !identical(previous_spec$state_spec, univ_covariate_state$state_spec) ||
+        !identical(previous_spec$direct_settings, univ_covariate_state$direct_settings) ||
+        !identical(previous_spec$FF_history, univ_covariate_state$FF_history) ||
+        !identical(previous_spec$GG_future, univ_covariate_state$GG_future) ||
+        !identical(previous_spec$FF_future, univ_covariate_state$FF_future) ||
+        !identical(previous_spec$forecast_rule, univ_covariate_state$forecast_rule) ||
+        !identical(previous_spec$discount_matrix, univ_covariate_state$discount_matrix)) {
+      stop("Previous U fit has a different direct/transfer specification; set UNIV_USE_PREV=false or provide a matching new-specification fit", call. = FALSE)
+    }
+  } else if (!is.null(new.theta.out$covariate_state)) {
+    stop("A direct-regression fit cannot initialize the legacy transfer-only specification", call. = FALSE)
+  }
   m0 <- new.theta.out$sm0[,1]
   # C0 <- new.theta.out$sC0[,,1]
 }
@@ -2320,6 +2365,10 @@ if(USE_PREV){
   }
 ########################
 run.time = tictoc::toc(quiet = TRUE)
+if (!is.null(univ_covariate_state)) {
+  new.theta.out$covariate_state <- univ_covariate_state
+  new.theta.out$specification_id <- univ_covariate_state$specification_id
+}
 ########################
 if (verbose) {
   cat(sprintf("VB converged: %s iterations, %s seconds", 
@@ -2333,7 +2382,7 @@ tictoc::tic("run time")
 ########################
 if (identical(Sys.getenv("QUANTILE_SCALE_FACTOR_MODE", "legacy"), "structured_ig")) {
   list2env(qph_sample_scope(environment(), n.samp, "U"), envir = environment())
-  result <- generate_samples(n.samp, TT, p+ppx, J, FF, new.theta.out$sC, new.theta.out$sm, samp.sigma, p0, samp.gamma, samp.sts)
+  result <- generate_samples(n.samp, TT, nrow(FF) - J, J, FF, new.theta.out$sC, new.theta.out$sm, samp.sigma, p0, samp.gamma, samp.sts)
 } else {
 samp.gamma = array(NA_real_, c(J+1, n.samp))
 samp.sigma = array(NA_real_, c(J+1, n.samp))
@@ -2446,7 +2495,7 @@ new.theta.out  <- update.theta
 new.theta.out$exps  <- exps
 new.theta.out$exps2  <- exps2
 new.theta.out$vars  <- vars
-result <- generate_samples(n.samp, TT, p+ppx, J, FF, new.theta.out$sC, new.theta.out$sm, samp.sigma, p0, samp.gamma, samp.sts)
+result <- generate_samples(n.samp, TT, nrow(FF) - J, J, FF, new.theta.out$sC, new.theta.out$sm, samp.sigma, p0, samp.gamma, samp.sts)
 
 } # Legacy terminal-refresh branch.
 run.time = tictoc::toc(quiet = TRUE)
@@ -2500,6 +2549,13 @@ assign(samp.post.pred_name, result$samp_post_pred)
 assign(new.uts.out_name, new.uts.out)
 assign(new.sts.out_name, new.sts.out)
 assign(new.gamsig.out_name, new.gamsig.out)
+if (!is.null(univ_covariate_state)) {
+  new.theta.out$covariate_state <- univ_covariate_state
+  new.theta.out$specification_id <- univ_covariate_state$specification_id
+  # Endpoint summaries retain the joint theta/beta/zeta/psi uncertainty.
+  new.theta.out$forecast_state_moments <- univar_quantile_direct_forecast_moments(
+    univ_covariate_state, new.theta.out$sm[, TT], new.theta.out$sC[, , TT])
+}
 assign(new.theta.out_name, new.theta.out)
 assign(seq.gamma_name, seq.gamma)
 assign(seq.sigma_name, seq.sigma)
@@ -2507,7 +2563,8 @@ assign(seq.elbo_name, seq.elbo)
 # List of variables to save
 vars_to_save <- c(samp.gamma_name, samp.sigma_name, samp.uts_name, samp.sts_name, samp.theta_name, samp.post.pred_name, new.uts.out_name, new.sts.out_name, new.gamsig.out_name, new.theta.out_name, seq.gamma_name, seq.sigma_name, seq.elbo_name, delta_name)
 # Save the variables
-save_variables(vars_to_save, paste0("variables_", result_suffix, ending,".RData"), "/data/muscat_data/jaguir26/project1_ucsc_phd")
+univ_output_version <- if (isTRUE(univ_direct_settings$enabled)) "_direct_v1" else ""
+save_variables(vars_to_save, paste0("variables_", result_suffix, ending, univ_output_version, ".RData"), "/data/muscat_data/jaguir26/project1_ucsc_phd")
 
 summary_log <- Sys.getenv("UNIV_THEORY_SUMMARY_LOG", "")
 final_sigma <- suppressWarnings(as.numeric(new.gamsig.out$E.sigma[1, 1]))
@@ -2517,6 +2574,8 @@ write_summary_log(
   summary_log,
   c(
     "implementation_mode=legacy_bridge",
+    sprintf("specification_id=%s", univ_direct_settings$specification_id),
+    sprintf("direct_regression_enabled=%s", tolower(as.character(univ_direct_settings$enabled))),
     sprintf("likelihood_mode=%s", UNIV_LIKELIHOOD_MODE),
     sprintf("quantile=%.2f", as.numeric(p0)),
     sprintf("q_num=%d", as.integer(round(p0 * 100))),

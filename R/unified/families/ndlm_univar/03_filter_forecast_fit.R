@@ -127,7 +127,7 @@ ndlm_univar_cov_stabilize_array <- function(cov_arr, stabilization = NULL) {
   out
 }
 
-ndlm_univar_build_model_sequences <- function(inputs, constants) {
+ndlm_univar_build_legacy_model_sequences <- function(inputs, constants) {
   y <- as.numeric(inputs$y)
   X_hist <- as.matrix(inputs$X_hist)
   X_future <- as.matrix(inputs$X_future)
@@ -210,6 +210,51 @@ ndlm_univar_build_model_sequences <- function(inputs, constants) {
     p_cov = as.integer(p_cov),
     transfer_keep = isTRUE(transfer_keep)
   )
+}
+
+ndlm_univar_build_model_sequences <- function(inputs, constants) {
+  legacy <- ndlm_univar_build_legacy_model_sequences(inputs, constants)
+  declared_enabled <- constants$direct_regression$enabled
+  if (identical(declared_enabled,FALSE)) return(legacy)
+  if (is.null(declared_enabled)) {
+    ambient_enabled <- tolower(trimws(Sys.getenv("DIRECT_REGRESSION_ENABLED","false")))
+    if (!ambient_enabled %in% c("false","true","0","1")) stop("DIRECT_REGRESSION_ENABLED must be true or false",call.=FALSE)
+    if (ambient_enabled %in% c("false","0")) return(legacy)
+  }
+  contract <- ndlm_univar_covariate_contract()
+  settings <- contract$covariate_direct_settings(constants)
+  if (!settings$enabled) return(legacy)
+  features <- contract$covariate_direct_inputs(inputs, settings, length(inputs$y), nrow(legacy$F_future))
+  transfer_names <- colnames(as.matrix(inputs$X_hist))
+  if (is.null(transfer_names)) transfer_names <- paste0("x", seq_len(legacy$p_cov))
+  old <- contract$covariate_state_spec(7L, transfer_names = transfer_names)
+  spec <- contract$covariate_state_spec(7L, settings$feature_names, transfer_names)
+  P <- t(contract$covariate_state_projection(spec, old))
+  out <- legacy
+  out$p_total <- spec$state_dim
+  out$F_hist <- legacy$F_hist %*% t(P)
+  out$F_hist[, spec$idx_beta] <- features$history
+  out$F_future <- legacy$F_future %*% t(P)
+  out$F_future[, spec$idx_beta] <- features$future
+  extend_G <- function(G) {
+    ans <- P %*% G %*% t(P)
+    ans[spec$idx_beta, spec$idx_beta] <- diag(length(spec$idx_beta))
+    ans
+  }
+  out$G_hist <- array(0, c(spec$state_dim, spec$state_dim, dim(legacy$G_hist)[3L]))
+  out$G_future <- array(0, c(spec$state_dim, spec$state_dim, dim(legacy$G_future)[3L]))
+  for (t in seq_len(dim(legacy$G_hist)[3L])) out$G_hist[, , t] <- extend_G(legacy$G_hist[, , t])
+  for (k in seq_len(dim(legacy$G_future)[3L])) out$G_future[, , k] <- extend_G(legacy$G_future[, , k])
+  out$m0 <- as.numeric(P %*% legacy$m0)
+  # C0_star and all discount innovations are conditional on the common sigma^2.
+  # This is not an independent Gaussian beta prior copied from N-M.
+  out$C0_star <- P %*% legacy$C0_star %*% t(P)
+  out$C0_star[spec$idx_beta, spec$idx_beta] <- diag(settings$prior_variance, length(spec$idx_beta))
+  out$discount_mat <- P %*% legacy$discount_mat %*% t(P)
+  out$discount_mat[spec$idx_beta, spec$idx_beta] <- matrix((1 - settings$discount) / settings$discount, length(spec$idx_beta), length(spec$idx_beta))
+  out$state_specification <- list(specification_id = settings$specification_id, direct = settings, history = spec, direct_shared_across_sources = TRUE, transfer_timing = "x_t_psi_previous", forecast_direct_retained = TRUE, gaussian_prior_scaling = "conditional_on_common_sigma2")
+  if (is.list(inputs$direct_regression)) out$state_specification$input_configuration <- inputs$direct_regression
+  out
 }
 
 ndlm_univar_loglik_sequence <- function(filter_out, n0, S0) {
@@ -516,7 +561,12 @@ ndlm_univar_run_closed_form <- function(inputs, constants) {
     )
   )
 
-  list(
+  if (is.list(model$state_specification)) {
+    new_theta$covariate_state <- model$state_specification
+    new_theta$direct_regression <- model$state_specification$direct
+    new_theta$history_gauge_loading <- model$F_hist
+  }
+  fit <- list(
     new_theta = new_theta,
     samp_theta = list(samp_theta = samp_theta_retro),
     samp_theta_ens = list(list(samp_theta = samp_theta_ens_1), list(samp_theta = samp_theta_ens_2)),
@@ -573,4 +623,6 @@ ndlm_univar_run_closed_form <- function(inputs, constants) {
     S_T = S_T,
     p_total = model$p_total
   )
+  if (is.list(model$state_specification)) fit$model_specification <- model$state_specification
+  fit
 }

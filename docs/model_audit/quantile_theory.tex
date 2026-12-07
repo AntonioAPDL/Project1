@@ -269,4 +269,100 @@ quantiles after rearrangement; a common joint seven-fit posterior is not implied
 Per-time sorting and marginal state sampling do not establish valid joint future
 trajectories. Numerical, Monte Carlo, synthesis-grid and statistical
 approximation errors must remain separate.
+
+\section{Direct regression together with the transfer contribution}
+The optional specification \texttt{direct\_transfer\_v1} adds a common direct
+regression without replacing the transfer contribution. With $r$ direct features
+$z_t$, $m$ transfer features $x_t$, and $J$ hydrologic products, write
+\begin{align}
+ \eta_{t0}&=f_t^\top\theta_t+z_t^\top\beta_t+\zeta_t,\\
+ \eta_{tj}&=\eta_{t0}+f_t^\top\delta_t^j,\quad j=1,\ldots,J,\\
+ \zeta_t&=\lambda\zeta_{t-1}+x_t^\top\psi_{t-1}+w_{\zeta,t},\\
+ \beta_t&=\beta_{t-1}+w_{\beta,t},\qquad
+ \psi_t=\psi_{t-1}+w_{\psi,t}.
+\end{align}
+The direct coefficients occur once in the common component. Source discrepancies
+remain $p$ dimensional, where $p$ is the original level/seasonal dimension.
+There is no second covariate intercept beside the level. The canonical state is
+\[
+ \alpha_t=(\theta_t^\top,\beta_t^\top,\zeta_t,\psi_t^\top,
+            \delta_t^{1\top},\ldots,\delta_t^{J\top})^\top.
+\]
+Its gauge loading is $(f_t^\top,z_t^\top,1,0_m^\top,0_{Jp}^\top)$.
+The transition has identity blocks for beta and psi, the existing base/source
+transitions, and transfer row $(\lambda,x_t^\top)$. In particular, the transfer
+uses the current input and the previous transfer coefficient. Known covariates
+make observation loadings time dependent without destroying conditional linearity.
+The multivariate native implementation uses an explicitly recorded permutation;
+means, covariances and lag covariances must use that same permutation.
+
+The historical dimension is $(J+1)p+r+1+m$. At lead $h$, with $J_h$ active
+products, M-T1 has $(J_h+1)p+r+1+m$ states and M-T0 has $(J_h+1)p+r$.
+M-T0 retains direct regression while omitting the forecast transfer coordinates;
+its historical fit still includes transfer. Rectangular selection matrices
+carry every retained cross-covariance at the history/forecast boundary and
+when a product ceases to supply forecasts: $m^+=Pm$, $C^+=PCP^\top$.
+
+A proper zero-centered initial beta prior and a separate declared beta discount
+are required. For historical propagated covariance $P_t=G_tC_{t-1}G_t^\top$,
+the beta innovation block is
+\[
+ (W_t)_{\beta\beta}=(d_\beta^{-1}-1)(P_t)_{\beta\beta},
+ \qquad 0<d_\beta<1.
+\]
+This applies to the full beta block, including within-block covariances.
+It does not impose independence of beta and the remaining posterior states.
+Near-static historical discounting does not mean zero forecast innovation:
+existing multivariate forecast covariance constructions, including their
+regularization and dimension-dependent terms, remain explicit. Exactly static
+coefficients need a separate construction and are not accepted by this version.
+Numerical priors/discounts in small verification fixtures are not selected study
+settings.
+
+For the Gaussian state factor $(m_t,C_t)$, every observation/residual update uses
+\[
+ \E(\eta_t)=h_t^\top m_t,\quad
+ \Var(\eta_t)=h_t^\top C_t h_t,\quad
+ \E\{(y_t-\eta_t)^2\}=(y_t-h_t^\top m_t)^2+h_t^\top C_t h_t.
+\]
+These expressions include beta--transfer, beta--level and other cross terms.
+Predictive intervals add the observation law and are distinct from latent
+location or coefficient intervals. Separately computed component interval
+endpoints must not be added.
+
+With static coefficients and identical direct/transfer features, a unit input
+has impact $\beta+\psi$ and subsequent transfer tail $\lambda^h\psi$.
+At $\lambda=0$, only their sum is identified in this limiting case. Persistent
+inputs and a flexible level can also weaken separation. Proper priors regularize
+but do not create information. Total response and joint coefficient uncertainty
+must accompany any interpretation of separate contributions.
+
+\paragraph{Quantile factors and future innovations.}
+Here $\eta$ is the probability-specific AL/exAL location. Each probability has
+its own beta and transfer coefficients, jointly included in its Gaussian state
+factor. No new latent augmentation or cross-probability pooling is introduced.
+The augmented conditional mean also contains the existing scale/skewness and
+latent-variable offsets; it is not itself $\eta$. All unchanged AL/exAL
+scale/skewness formulas receive residual moments from the full new loading.
+The active native multivariate entry points are
+\texttt{DISC\_update\_theta\_synth\_cpp\_W}; an optional direct dimension and
+per-lead observation loading cubes preserve the original matrix interface
+when the direct block is absent.
+
+For the new univariate quantile specification, the selected future rule is
+recursive historical discounting:
+\[
+ P_h=G_hC_{h-1}G_h^\top,\quad W_h=D\mathbin{\circ}P_h,\quad
+ C_h=P_h+W_h.
+\]
+Joint endpoint draws are propagated with these innovations, and each lead uses
+its own saved direct-covariate loading. The previous post-processing rule used
+$W_h=G_hC_TG_h^\top$ at every lead. It remains an explicitly labelled compatibility
+option, not the selected rule for the new study. Thus old/new predictive
+comparisons can reflect this forecast-variance correction as well as the direct
+term. This rule choice belongs in run identity. The secondary univariate
+\texttt{theory\_aligned} diagnostic has a different existing specification and
+rejects this extension explicitly; it is not counted as an additional qualified
+implementation of U-T1.
+
 \end{document}

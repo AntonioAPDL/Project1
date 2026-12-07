@@ -190,6 +190,40 @@ cco_metadata <- function(metadata, verify_refs = TRUE) {
     "Unknown forecast representation kind")
   cco_require(is.null(metadata$verification_refs),
               "verification_refs belong in the separate explicit verification argument")
+  if (!is.null(metadata$model_specification)) {
+    spec <- metadata$model_specification
+    validate_spec <- function(spec) {
+      cco_require(is.list(spec) && identical(spec$specification_id, "direct_transfer_v1") &&
+        is.character(spec$direct_configuration_sha256) && length(spec$direct_configuration_sha256) == 1L &&
+        grepl("^[0-9a-f]{64}$", spec$direct_configuration_sha256),
+        "Invalid compact direct-regression model specification")
+      if (!is.null(spec$constituents)) {
+        p <- spec$probabilities
+        cco_require(identical(spec$identity_scope, "quantile_constituent_direct_specifications") &&
+          is.list(spec$constituents) && length(spec$constituents) >= 2L &&
+          is.numeric(p) && length(p) == length(spec$constituents) && all(is.finite(p)) &&
+          all(p > 0 & p < 1) && !is.unsorted(p, strictly = TRUE),
+          "Invalid compact constituent specifications")
+        lapply(spec$constituents, validate_spec)
+      } else cco_require(
+        is.character(spec$direct_feature_names) && length(spec$direct_feature_names) >= 1L &&
+        !anyNA(spec$direct_feature_names) && all(nzchar(spec$direct_feature_names)) &&
+        !anyDuplicated(spec$direct_feature_names) &&
+        identical(spec$identity_scope, "direct_regression_and_declared_forecast_rule") &&
+        is.numeric(spec$prior_variance) && length(spec$prior_variance) == 1L &&
+        is.finite(spec$prior_variance) && spec$prior_variance > 0 &&
+        is.numeric(spec$discount) && length(spec$discount) == 1L &&
+        is.finite(spec$discount) && spec$discount > 0 && spec$discount < 1,
+        "Invalid compact direct-regression model specification")
+      content <- spec; content$direct_configuration_sha256 <- NULL
+      actual <- digest::digest(jsonlite::toJSON(content, auto_unbox = TRUE,
+        digits = NA, null = "null"), algo = "sha256", serialize = FALSE)
+      cco_require(identical(actual, spec$direct_configuration_sha256),
+        "Compact model specification hash mismatch")
+      invisible(TRUE)
+    }
+    validate_spec(spec)
+  }
   if (verify_refs) {
     metadata$source_refs <- cco_check_refs(metadata$source_refs, "source_refs")
     metadata$input_refs <- cco_check_refs(metadata$input_refs, "input_refs")
@@ -318,6 +352,10 @@ cco_export <- function(forecast_matrix, target_dates, metadata, output_dir,
     storage = list(float_precision = "float64_lossless", duplicate_scale_matrices = FALSE,
       routine_target_bytes = 5 * 1024^2, payload_bytes = unname(file.info(payload)$size),
       target_is_measured_not_lossy_cap = TRUE))
+  if (!is.null(metadata$model_specification)) {
+    manifest$model_specification_id <- metadata$model_specification$specification_id
+    manifest$model_direct_configuration_sha256 <- metadata$model_specification$direct_configuration_sha256
+  }
   jsonlite::write_json(manifest, file.path(temporary, "manifest.json"),
     auto_unbox = TRUE, pretty = TRUE, digits = NA, null = "null")
   cco_read(temporary)
@@ -342,6 +380,14 @@ cco_read <- function(output_dir, verify_refs = TRUE, expected_role = NULL,
               "Compact payload source/hash mismatch")
   record <- readRDS(payload)
   cco_record_validate(record, verify_refs, verify_verification_refs)
+  if (!is.null(record$metadata$model_specification)) {
+    cco_require(identical(manifest$model_specification_id,
+      record$metadata$model_specification$specification_id) &&
+      identical(manifest$model_direct_configuration_sha256,
+      record$metadata$model_specification$direct_configuration_sha256),
+      "Manifest model specification mismatch")
+  } else cco_require(is.null(manifest$model_specification_id) &&
+      is.null(manifest$model_direct_configuration_sha256), "Unexpected manifest model specification")
   for (field in c("run_id", "origin", "role", "variant"))
     cco_require(identical(manifest[[field]], record$metadata[[field]]), "Manifest identity mismatch")
   cco_require(identical(manifest$scale, record$scale) &&

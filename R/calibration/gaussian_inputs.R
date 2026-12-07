@@ -131,6 +131,21 @@ calibration_issued_load_inputs <- function(spec_path, variant, horizon_cap = 28L
     common$retros <- list(usgs = common$y, nws = log1p(history$nws_cms), glofas = log1p(history$glofas_cms))
     common$X <- prepared$X_history; common$T <- nrow(history)
   } else common$X_hist <- prepared$X_history
+  # An explicitly enabled extension uses the same prepared/scaled features.
+  # Its declaration must agree with the active run settings; no environment
+  # mutation or numerical parameter selection occurs in this input adapter.
+  direct_declared <- spec$direct_regression
+  direct_active <- tolower(trimws(Sys.getenv("DIRECT_REGRESSION_ENABLED", "false")))
+  if (!is.null(direct_declared) || direct_active != "false") {
+    direct_owner <- new.env(parent = baseenv())
+    roots <- unique(c(Sys.getenv("CALIBRATION_CODE_ROOT", getwd()), getwd(),
+      dirname(getwd()), dirname(dirname(getwd()))))
+    paths <- file.path(roots, "R", "calibration", "direct_regression.R")
+    paths <- paths[file.exists(paths)]
+    if (!length(paths)) calibration_input_error("Cannot locate direct-regression input adapter")
+    sys.source(paths[[1L]], envir = direct_owner)
+    common <- direct_owner$calibration_direct_apply_inputs(common, direct_declared, variant)
+  }
   common
 }
 

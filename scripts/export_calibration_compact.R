@@ -35,6 +35,16 @@ if (flag) {
 # JSON arrays remain lists to retain reference objects. Convert only declared
 # scalar/list fields that require numeric vectors in the canonical R record.
 metadata <- spec$metadata
+if (!is.null(metadata$model_specification)) {
+  normalize_model_specification <- function(x) {
+    if (!is.null(x$constituents)) {
+      x$probabilities <- as.numeric(unlist(x$probabilities, use.names = FALSE))
+      x$constituents <- lapply(x$constituents, normalize_model_specification)
+    } else x$direct_feature_names <- as.character(unlist(x$direct_feature_names, use.names = FALSE))
+    x
+  }
+  metadata$model_specification <- normalize_model_specification(metadata$model_specification)
+}
 out <- cco_export(readRDS(spec$forecast_rds), target_dates, metadata,
   output_dir = value("--output"), scale = spec$scale,
   observed_raw = if (flag) verification$observed_raw else NULL,

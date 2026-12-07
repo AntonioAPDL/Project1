@@ -5,6 +5,69 @@ calibration_models <- function() {
   as.vector(outer(c("N", "AL", "exAL"), c("U-T1", "M-T0", "M-T1"), paste, sep = "-"))
 }
 
+# Keep the small mathematical specification with forecasts, without carrying
+# historical loading cubes or sampled state paths into routine compact records.
+calibration_model_specification <- function(x) {
+  if (is.null(x)) return(NULL)
+  if (!is.list(x)) stop("Model specification must be an explicit list.")
+  if (is.list(x$model_specification)) x <- x$model_specification
+  else if (is.list(x$covariate_state)) x <- x$covariate_state
+  else if (is.list(x$direct_regression_metadata)) x <- x$direct_regression_metadata
+  if (!identical(x$specification_id, "direct_transfer_v1"))
+    stop("Unknown direct-regression model specification.")
+  if (!is.null(x$constituents)) {
+    probabilities <- as.numeric(x$probabilities)
+    if (!is.list(x$constituents) || length(x$constituents) < 2L ||
+        length(probabilities) != length(x$constituents) || any(!is.finite(probabilities)) ||
+        any(probabilities <= 0 | probabilities >= 1) || is.unsorted(probabilities, strictly = TRUE))
+      stop("Constituent specifications require aligned increasing quantile probabilities.")
+    out <- list(specification_id = "direct_transfer_v1",
+      identity_scope = "quantile_constituent_direct_specifications", probabilities = probabilities,
+      constituents = lapply(x$constituents, calibration_model_specification))
+    out$direct_configuration_sha256 <- digest::digest(jsonlite::toJSON(out,
+      auto_unbox = TRUE, digits = NA, null = "null"), algo = "sha256", serialize = FALSE)
+    return(out)
+  }
+  settings <- x$direct
+  if (is.null(settings)) settings <- x$direct_settings
+  if (is.null(settings)) settings <- x$settings
+  if (is.null(settings)) settings <- x
+  if (is.null(settings$feature_names) && !is.null(settings$direct_feature_names))
+    settings$feature_names <- settings$direct_feature_names
+  features <- as.character(settings$feature_names)
+  if (!length(features) || anyNA(features) || any(!nzchar(features)) || anyDuplicated(features) ||
+      length(settings$prior_variance) != 1L || !is.finite(settings$prior_variance) ||
+      settings$prior_variance <= 0 || length(settings$discount) != 1L ||
+      !is.finite(settings$discount) || settings$discount <= 0 || settings$discount >= 1)
+    stop("Incomplete explicit direct-regression settings.")
+  out <- list(specification_id = "direct_transfer_v1", direct_feature_names = features,
+    identity_scope = "direct_regression_and_declared_forecast_rule",
+    prior_mean = 0, prior_variance = as.numeric(settings$prior_variance),
+    discount = as.numeric(settings$discount),
+    coefficient_scope = "common_gauge_and_product_component",
+    forecast_direct_active = TRUE)
+  if (!is.null(x$forecast_rule)) out$univariate_quantile_forecast_rule <- x$forecast_rule
+  if (!is.null(x$univariate_quantile_forecast_rule))
+    out$univariate_quantile_forecast_rule <- x$univariate_quantile_forecast_rule
+  out$direct_configuration_sha256 <- digest::digest(jsonlite::toJSON(out,
+    auto_unbox = TRUE, digits = NA, null = "null"), algo = "sha256", serialize = FALSE)
+  out
+}
+
+calibration_compact_model_metadata <- function(metadata, forecast_result) {
+  spec <- forecast_result$adapter$model_specification
+  if (is.null(spec)) {
+    if (!is.null(metadata$model_specification))
+      stop("A forecast without new-model identity cannot be labelled as direct regression.")
+    return(metadata)
+  }
+  if (!is.null(metadata$model_specification) &&
+      !identical(metadata$model_specification, spec))
+    stop("Forecast and compact metadata model specifications differ.")
+  metadata$model_specification <- spec
+  metadata
+}
+
 calibration_forecast_seed <- function(seed) {
   if (!is.numeric(seed) || length(seed) != 1L || !is.finite(seed) ||
       seed < 0 || seed > .Machine$integer.max || seed != floor(seed))
@@ -85,13 +148,17 @@ calibration_gaussian_forecast <- function(
     internal_scale = pred$internal_scale, representation_kind = "monte_carlo_marginals",
     forecast_draw_control = pred$forecast_draw_control,
     source_refs = Map(function(p, h) list(path = p, sha256 = h), helper$paths, helper$hashes))
+  spec <- fit_result$model_specification
+  if (is.null(spec)) spec <- theta$covariate_state
+  if (!is.null(spec)) result$adapter$model_specification <- calibration_model_specification(spec)
   result
 }
 
 calibration_quantile_forecast <- function(
     forecast_cube_log1p, probabilities, variant, seed,
     n_samp = dim(forecast_cube_log1p)[2L], grid_M = 1001L,
-    support_policy = "clip_zero", repo_root = getwd()) {
+    support_policy = "clip_zero", repo_root = getwd(),
+    model_specification = attr(forecast_cube_log1p, "model_specification")) {
   if (!variant %in% setdiff(calibration_models(), c("N-U-T1", "N-M-T0", "N-M-T1")))
     stop("Quantile adapter requires an explicit registered AL/exAL variant.")
   seed <- calibration_forecast_seed(seed)
@@ -118,5 +185,7 @@ calibration_quantile_forecast <- function(
     variant = variant, representation_kind = "monte_carlo_marginals",
     sorted_marginals_not_joint_paths = TRUE, seed = seed, grid_M = grid_M,
     source_refs = Map(function(p, h) list(path = p, sha256 = h), helper$paths, helper$hashes))
+  if (!is.null(model_specification))
+    result$adapter$model_specification <- calibration_model_specification(model_specification)
   result
 }

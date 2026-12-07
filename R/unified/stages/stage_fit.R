@@ -88,8 +88,12 @@ unified_multivar_fit_health_check <- function(
 
   transfer_level_max_abs <- NA_real_
   transfer_level_median_abs <- NA_real_
-  if (nrow(sm_mat) >= 22L && ncol(sm_mat) > 0L) {
-    transfer_level_vals <- as.numeric(sm_mat[22L, , drop = TRUE])
+  direct_history <- theta$covariate_state$history
+  native_names <- theta$direct_regression_metadata$native_state_names
+  zeta_index <- if (length(native_names)) which(native_names == "zeta") else if (is.list(direct_history) && length(direct_history$idx_zeta)) direct_history$idx_zeta else 22L
+  psi_index <- if (length(native_names)) which(startsWith(native_names, "psi:")) else if (is.list(direct_history)) direct_history$idx_psi else if (nrow(sm_mat) >= 23L) 23L:nrow(sm_mat) else integer()
+  if (length(zeta_index) == 1L && nrow(sm_mat) >= zeta_index && ncol(sm_mat) > 0L) {
+    transfer_level_vals <- as.numeric(sm_mat[zeta_index, , drop = TRUE])
     transfer_level_finite <- transfer_level_vals[is.finite(transfer_level_vals)]
     if (length(transfer_level_finite) > 0L) {
       transfer_level_max_abs <- max(abs(transfer_level_finite), na.rm = TRUE)
@@ -98,8 +102,8 @@ unified_multivar_fit_health_check <- function(
   }
 
   transfer_coef_max_abs <- NA_real_
-  if (nrow(sm_mat) >= 23L && ncol(sm_mat) > 0L) {
-    transfer_coef_vals <- as.numeric(sm_mat[23L:nrow(sm_mat), , drop = FALSE])
+  if (length(psi_index) && nrow(sm_mat) >= max(psi_index) && ncol(sm_mat) > 0L) {
+    transfer_coef_vals <- as.numeric(sm_mat[psi_index, , drop = FALSE])
     transfer_coef_vals <- transfer_coef_vals[is.finite(transfer_coef_vals)]
     if (length(transfer_coef_vals) > 0L) {
       transfer_coef_max_abs <- max(abs(transfer_coef_vals), na.rm = TRUE)
@@ -487,6 +491,12 @@ unified_stage_fit <- function(cfg, run_root, repo_root, manifest) {
   oldwd <- getwd()
   on.exit(setwd(oldwd), add = TRUE)
   setwd(repo_root)
+  source(file.path(repo_root, "R/unified/direct_regression_config.R"), local = environment())
+  direct_regression <- unified_direct_regression_config(cfg, repo_root)
+  if (direct_regression$enabled) {
+    manifest$model_specification <- direct_regression$settings
+    manifest$model_source_identity <- unified_direct_identity(direct_regression,repo_root)
+  }
 
   run_root_abs <- normalizePath(run_root, mustWork = FALSE)
   io_settings <- unified_get_run_io_settings(cfg)
@@ -1015,6 +1025,8 @@ unified_stage_fit <- function(cfg, run_root, repo_root, manifest) {
       q_outputs,
       sprintf("DISC_variables_%d_exAL_synth_%s.RData", q_num, output_suffix)
     )
+
+    expected_output_path <- unified_direct_result_path(expected_output_path, direct_regression)
 
     warm_start_enabled <- isTRUE(unified_get(cfg, c("fit", "warm_start", "enabled"), default = FALSE))
     warm_start_source_run_root <- unified_get(cfg, c("fit", "warm_start", "source_run_root"), default = NULL)
@@ -1607,6 +1619,7 @@ unified_stage_fit <- function(cfg, run_root, repo_root, manifest) {
     if (length(cov_env_overrides) > 0L) {
       env_overrides <- c(env_overrides, cov_env_overrides)
     }
+    env_overrides <- unified_direct_environment(env_overrides, direct_regression)
     env_kv <- sprintf("%s=%s", names(env_overrides), unname(env_overrides))
 
     log_path <- file.path(q_logs, "fit.log")
@@ -1816,7 +1829,7 @@ unified_stage_fit <- function(cfg, run_root, repo_root, manifest) {
     dir.create(q_logs, recursive = TRUE, showWarnings = FALSE)
     univar_gamsig_policy <- unified_resolve_gamma_sigma_policy(cfg, "exdqlm_univar", q = q)
 
-    output_path <- file.path(q_outputs, sprintf("variables_%s_exAL_synth_DISC_uni.RData", q_lab))
+    output_path <- unified_direct_result_path(file.path(q_outputs, sprintf("variables_%s_exAL_synth_DISC_uni.RData", q_lab)), direct_regression)
     log_name <- if (identical(univar_impl_mode, "theory_aligned")) {
       sprintf("univar_theory_%s.log", as.character(univar_likelihood_mode))
     } else {
@@ -1962,6 +1975,7 @@ unified_stage_fit <- function(cfg, run_root, repo_root, manifest) {
       ))) "TRUE" else "FALSE",
       UNIV_THEORY_SUMMARY_LOG = file.path(q_logs, "univar_theory_summary.log")
     )
+    env_overrides <- unified_direct_environment(env_overrides, direct_regression)
     env_kv <- sprintf("%s=%s", names(env_overrides), unname(env_overrides))
 
     script_args <- c("--vanilla", univar_script, as.character(q), as.character(cfg$run$seed))
@@ -2142,7 +2156,7 @@ unified_stage_fit <- function(cfg, run_root, repo_root, manifest) {
   }
 
   run_ndlm_fit <- function() {
-    output_path <- file.path(ndlm_outputs, "DISC_variables_50_NDLM_synth_DISC.RData")
+    output_path <- unified_direct_result_path(file.path(ndlm_outputs, "DISC_variables_50_NDLM_synth_DISC.RData"), direct_regression)
     log_name <- if (identical(ndlm_impl_mode, "theory_aligned")) "ndlm_theory.log" else "ndlm_legacy.log"
     log_path <- file.path(ndlm_logs, log_name)
     ndlm_forecast_iw_epsilon <- unified_get(
@@ -2279,6 +2293,7 @@ unified_stage_fit <- function(cfg, run_root, repo_root, manifest) {
       ))) "TRUE" else "FALSE",
       NDLM_THEORY_SUMMARY_LOG = file.path(ndlm_logs, "ndlm_theory_summary.log")
     )
+    env_overrides <- unified_direct_environment(env_overrides, direct_regression)
     env_kv <- sprintf("%s=%s", names(env_overrides), unname(env_overrides))
 
     script_args <- c("--vanilla", ndlm_script, as.character(cfg$run$seed))
@@ -2712,7 +2727,7 @@ unified_stage_fit <- function(cfg, run_root, repo_root, manifest) {
   }
 
   run_ndlm_univar_fit <- function() {
-    output_path <- file.path(ndlm_univar_outputs, "DISC_variables_50_NDLM_univar_synth_DISC.RData")
+    output_path <- unified_direct_result_path(file.path(ndlm_univar_outputs, "DISC_variables_50_NDLM_univar_synth_DISC.RData"), direct_regression)
     log_path <- file.path(ndlm_univar_logs, "ndlm_univar_theory.log")
     summary_log_path <- file.path(ndlm_univar_logs, "ndlm_univar_theory_summary.log")
     env_overrides <- c(
@@ -2787,6 +2802,7 @@ unified_stage_fit <- function(cfg, run_root, repo_root, manifest) {
       )),
       NDLM_UNIV_THEORY_SUMMARY_LOG = summary_log_path
     )
+    env_overrides <- unified_direct_environment(env_overrides, direct_regression)
     env_kv <- sprintf("%s=%s", names(env_overrides), unname(env_overrides))
 
     script_args <- c("--vanilla", ndlm_univar_script, as.character(cfg$run$seed))
@@ -3224,6 +3240,15 @@ unified_stage_fit <- function(cfg, run_root, repo_root, manifest) {
         }
       }
     }
+  }
+
+  if (direct_regression$enabled) {
+    # A receipt is published only after every requested worker succeeds and the
+    # exact source set is unchanged over the fitting interval.
+    unified_direct_check_identity(manifest$model_source_identity, unified_direct_identity(direct_regression,repo_root))
+    receipt_path <- file.path(fit_root,"direct_regression_identity.rds")
+    saveRDS(manifest$model_source_identity,receipt_path,compress="xz")
+    manifest <- unified_manifest_add_artifact(manifest,receipt_path,storage_scale="rds",role="model_specification")
   }
 
   list(manifest = manifest)

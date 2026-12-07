@@ -11,7 +11,7 @@ unified_extract_artifact_quantiles <- function(paths, family = c("multivar", "un
       reg <- regmatches(
         p,
         regexec(
-          "fit/exdqlm_multivar/([a-z0-9_\\-]+)/q=([0-9]{2})/outputs/DISC_variables_([0-9]+)_exAL_synth_DISC\\.RData$",
+          "fit/exdqlm_multivar/([a-z0-9_\\-]+)/q=([0-9]{2})/outputs/DISC_variables_([0-9]+)_exAL_synth_DISC(?:_direct_v1)?\\.RData$",
           p,
           perl = TRUE
         )
@@ -27,7 +27,7 @@ unified_extract_artifact_quantiles <- function(paths, family = c("multivar", "un
       reg <- regmatches(
         p,
         regexec(
-          "fit/q=([0-9]{2})/outputs/DISC_variables_([0-9]+)_exAL_synth_DISC\\.RData$",
+          "fit/q=([0-9]{2})/outputs/DISC_variables_([0-9]+)_exAL_synth_DISC(?:_direct_v1)?\\.RData$",
           p,
           perl = TRUE
         )
@@ -46,7 +46,7 @@ unified_extract_artifact_quantiles <- function(paths, family = c("multivar", "un
     reg <- regmatches(
       p,
       regexec(
-        "fit/exdqlm_univar/q=([0-9]{2})/outputs/variables_([0-9]+)_exAL_synth_DISC_uni\\.RData$",
+        "fit/exdqlm_univar/q=([0-9]{2})/outputs/variables_([0-9]+)_exAL_synth_DISC_uni(?:_direct_v1)?\\.RData$",
         p,
         perl = TRUE
       )
@@ -63,7 +63,7 @@ unified_extract_artifact_quantiles <- function(paths, family = c("multivar", "un
     reg <- regmatches(
       p,
       regexec(
-        "fit/exdqlm_univar/.*/variables_([0-9]+)_exAL_synth_DISC_uni\\.RData$",
+        "fit/exdqlm_univar/.*/variables_([0-9]+)_exAL_synth_DISC_uni(?:_direct_v1)?\\.RData$",
         p,
         perl = TRUE
       )
@@ -96,7 +96,7 @@ unified_extract_multivar_quantiles_by_mode <- function(paths, primary_mode = "dr
     reg_mode <- regmatches(
       p,
       regexec(
-        "fit/exdqlm_multivar/([a-z0-9_\\-]+)/q=([0-9]{2})/outputs/DISC_variables_([0-9]+)_exAL_synth_DISC\\.RData$",
+        "fit/exdqlm_multivar/([a-z0-9_\\-]+)/q=([0-9]{2})/outputs/DISC_variables_([0-9]+)_exAL_synth_DISC(?:_direct_v1)?\\.RData$",
         p,
         perl = TRUE
       )
@@ -113,7 +113,7 @@ unified_extract_multivar_quantiles_by_mode <- function(paths, primary_mode = "dr
     reg_legacy <- regmatches(
       p,
       regexec(
-        "fit/q=([0-9]{2})/outputs/DISC_variables_([0-9]+)_exAL_synth_DISC\\.RData$",
+        "fit/q=([0-9]{2})/outputs/DISC_variables_([0-9]+)_exAL_synth_DISC(?:_direct_v1)?\\.RData$",
         p,
         perl = TRUE
       )
@@ -142,7 +142,7 @@ unified_merge_quantiles_by_mode <- function(lhs, rhs) {
   out
 }
 
-unified_detect_multivar_quantiles_by_mode_from_run_root <- function(run_root, primary_mode = "drop") {
+unified_detect_multivar_quantiles_by_mode_from_run_root <- function(run_root, primary_mode = "drop", filename_suffix = NULL) {
   out <- list()
   run_root <- normalizePath(run_root, mustWork = FALSE)
   fit_root <- file.path(run_root, "fit", "exdqlm_multivar")
@@ -162,6 +162,7 @@ unified_detect_multivar_quantiles_by_mode_from_run_root <- function(run_root, pr
     q_dirs <- list.dirs(fit_root, recursive = TRUE, full.names = TRUE)
     q_dirs <- q_dirs[grepl("/q=[0-9]{2}$", q_dirs, perl = TRUE)]
     for (q_dir in q_dirs) {
+      if (!is.null(filename_suffix) && !length(list.files(file.path(q_dir, "outputs"), pattern = paste0(filename_suffix, "\\.RData$")))) next
       rel <- sub(paste0("^", gsub("([\\^\\$\\.\\|\\?\\*\\+\\(\\)\\[\\]\\{\\}\\\\])", "\\\\\\1", fit_root), "/?"), "", q_dir, perl = TRUE)
       parts <- strsplit(rel, "/", fixed = TRUE)[[1L]]
       q_token <- parts[[length(parts)]]
@@ -176,6 +177,7 @@ unified_detect_multivar_quantiles_by_mode_from_run_root <- function(run_root, pr
     q_dirs <- list.dirs(legacy_fit_root, recursive = FALSE, full.names = TRUE)
     q_dirs <- q_dirs[grepl("/q=[0-9]{2}$", q_dirs, perl = TRUE)]
     for (q_dir in q_dirs) {
+      if (!is.null(filename_suffix) && !length(list.files(file.path(q_dir, "outputs"), pattern = paste0(filename_suffix, "\\.RData$")))) next
       q_val <- suppressWarnings(as.integer(sub("^q=", "", basename(q_dir))))
       append_q(primary_mode, q_val)
     }
@@ -188,7 +190,7 @@ unified_detect_ndlm_output_present <- function(paths) {
   paths <- as.character(paths)
   paths <- paths[nzchar(paths)]
   any(grepl(
-    "fit/ndlm_main/outputs/(DISC_variables_50_NDLM_synth_DISC|ndlm_main_state|ndlm_main[^/]*)\\.RData$",
+    "fit/ndlm_main/outputs/(DISC_variables_50_NDLM_synth_DISC(?:_direct_v1)?|ndlm_main_state|ndlm_main[^/]*)\\.RData$",
     paths,
     perl = TRUE
   ))
@@ -198,13 +200,19 @@ unified_detect_ndlm_univar_output_present <- function(paths) {
   paths <- as.character(paths)
   paths <- paths[nzchar(paths)]
   any(grepl(
-    "fit/ndlm_univar/outputs/(DISC_variables_50_NDLM_univar_synth_DISC|ndlm_univar_state|ndlm_univar[^/]*)\\.RData$",
+    "fit/ndlm_univar/outputs/(DISC_variables_50_NDLM_univar_synth_DISC(?:_direct_v1)?|ndlm_univar_state|ndlm_univar[^/]*)\\.RData$",
     paths,
     perl = TRUE
   ))
 }
 
 unified_stage_report <- function(cfg, run_root, repo_root, manifest) {
+  direct_helper_roots <- unique(c(repo_root, getwd(), dirname(repo_root), dirname(dirname(repo_root))))
+  direct_helper_paths <- file.path(direct_helper_roots, "R/unified/direct_regression_config.R")
+  direct_helper_path <- direct_helper_paths[file.exists(direct_helper_paths)][1L]
+  if (is.na(direct_helper_path)) stop("Cannot locate the direct-regression orchestration contract", call. = FALSE)
+  source(direct_helper_path, local = environment())
+  direct_regression <- unified_direct_regression_config(cfg, dirname(dirname(dirname(direct_helper_path))))
   report_root <- file.path(run_root, "report")
   dir.create(report_root, recursive = TRUE, showWarnings = FALSE)
 
@@ -298,7 +306,9 @@ unified_stage_report <- function(cfg, run_root, repo_root, manifest) {
     val <- x$path
     if (is.null(val)) "" else as.character(val)
   }), use.names = FALSE)
-  artifact_paths <- artifact_paths[nzchar(artifact_paths)]
+  artifact_paths <- as.character(artifact_paths[nzchar(artifact_paths)])
+  if (direct_regression$enabled) artifact_paths <- artifact_paths[endsWith(artifact_paths, paste0(direct_regression$filename_suffix, ".RData"))]
+  else artifact_paths <- artifact_paths[!endsWith(artifact_paths,"_direct_v1.RData")]
 
   multivar_found_by_mode_raw <- unified_extract_multivar_quantiles_by_mode(
     artifact_paths,
@@ -306,7 +316,8 @@ unified_stage_report <- function(cfg, run_root, repo_root, manifest) {
   )
   multivar_found_by_mode_fs <- unified_detect_multivar_quantiles_by_mode_from_run_root(
     run_root,
-    primary_mode = primary_multivar_transfer_mode
+    primary_mode = primary_multivar_transfer_mode,
+    filename_suffix = if (direct_regression$enabled) direct_regression$filename_suffix else NULL
   )
   multivar_found_by_mode_raw <- unified_merge_quantiles_by_mode(
     multivar_found_by_mode_raw,
@@ -390,6 +401,7 @@ unified_stage_report <- function(cfg, run_root, repo_root, manifest) {
     run_id = cfg$run$run_id,
     run_root = run_root,
     git_commit = manifest$git$commit,
+    model_specification = if (direct_regression$enabled) direct_regression$settings else NULL,
     repro_mode = cfg$run$repro_mode,
     seed = cfg$run$seed,
     stages_enabled = names(cfg$stages)[vapply(cfg$stages, isTRUE, logical(1))],

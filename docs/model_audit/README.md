@@ -3,8 +3,10 @@
 The [direct regression and transfer extension plan](direct_regression_transfer_extension_plan.md)
 is the current requested structural work: direct coefficient states in all nine
 variants, time-varying observation loadings, explicit state/projection maps and
-bounded qualification before calibration. It is a plan, not implemented code
-or a new fitted reference set.
+bounded qualification before calibration. The opt-in capability is now implemented;
+the [execution report](direct_regression_transfer_execution.md) records qualification,
+explicit limitations and the remaining real-data decisions. Existing reference
+fits remain authoritative.
 
 The [current health check and next stages](calibration_health_and_next_steps.md)
 confirm completed preparation, distinguish future model fits from input tasks,

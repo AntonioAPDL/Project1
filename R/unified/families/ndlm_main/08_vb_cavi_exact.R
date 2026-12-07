@@ -114,7 +114,7 @@ ndlm_exact_hist_forward_pass <- function(inputs, registry, tau_by_source, consta
       glofas = as.numeric(inputs$retros$glofas[[t]]),
       nws = as.numeric(inputs$retros$nws[[t]])
     )
-    rows <- rbind(registry$hist_obs$usgs, registry$hist_obs$glofas, registry$hist_obs$nws)
+    rows <- do.call(rbind, lapply(c("usgs", "glofas", "nws"), function(src) ndlm_exact_hist_loading(registry, src, t)))
     srcs <- c("usgs", "glofas", "nws")
     ok <- is.finite(vals)
     list(
@@ -247,7 +247,7 @@ ndlm_exact_build_unified_sequence <- function(inputs, registry, tau_by_source, h
       glofas = as.numeric(inputs$retros$glofas[[t]]),
       nws = as.numeric(inputs$retros$nws[[t]])
     )
-    rows <- rbind(registry$hist_obs$usgs, registry$hist_obs$glofas, registry$hist_obs$nws)
+    rows <- do.call(rbind, lapply(c("usgs", "glofas", "nws"), function(src) ndlm_exact_hist_loading(registry, src, t)))
     srcs <- c("usgs", "glofas", "nws")
     ok <- is.finite(vals)
     list(
@@ -496,23 +496,23 @@ ndlm_exact_collect_state_summaries <- function(sequence, smoother, registry, sig
   hist_cov <- array(0, dim = c(registry$hist_dim, registry$hist_dim, Tn))
   for (t in seq_len(Tn)) hist_cov[, , t] <- as.matrix(smoother$smooth_cov[[hist_idx[[t]]]])
 
-  hist_mu_usgs <- vapply(hist_idx, function(i) as.numeric(crossprod(registry$hist_obs$usgs, smoother$smooth_mean[[i]])), numeric(1))
-  hist_mu_glofas <- vapply(hist_idx, function(i) as.numeric(crossprod(registry$hist_obs$glofas, smoother$smooth_mean[[i]])), numeric(1))
-  hist_mu_nws <- vapply(hist_idx, function(i) as.numeric(crossprod(registry$hist_obs$nws, smoother$smooth_mean[[i]])), numeric(1))
+  hist_mu_usgs <- vapply(hist_idx, function(i) as.numeric(crossprod(ndlm_exact_hist_loading(registry, "usgs", i), smoother$smooth_mean[[i]])), numeric(1))
+  hist_mu_glofas <- vapply(hist_idx, function(i) as.numeric(crossprod(ndlm_exact_hist_loading(registry, "glofas", i), smoother$smooth_mean[[i]])), numeric(1))
+  hist_mu_nws <- vapply(hist_idx, function(i) as.numeric(crossprod(ndlm_exact_hist_loading(registry, "nws", i), smoother$smooth_mean[[i]])), numeric(1))
   hist_delta_g <- hist_mu_glofas - hist_mu_usgs
   hist_delta_n <- hist_mu_nws - hist_mu_usgs
   hist_y_var <- vapply(hist_idx, function(i) {
     C_t <- as.matrix(smoother$smooth_cov[[i]])
-    h <- matrix(registry$hist_obs$usgs, ncol = 1L)
+    h <- matrix(ndlm_exact_hist_loading(registry, "usgs", i), ncol = 1L)
     max(as.numeric(crossprod(h, C_t %*% h)) + sigma_mean[["usgs"]], 1e-10)
   }, numeric(1))
   # Keep genuinely one-step and filtered diagnostics distinct from smoothed
   # projections; their conditioning sets differ even under fixed factors.
   hist_projection <- function(means, covs) {
-    h <- matrix(registry$hist_obs$usgs, ncol = 1L)
     list(
-      mean = vapply(hist_idx, function(i) as.numeric(crossprod(h, means[[i]])), numeric(1)),
+      mean = vapply(hist_idx, function(i) as.numeric(crossprod(ndlm_exact_hist_loading(registry, "usgs", i), means[[i]])), numeric(1)),
       variance = vapply(hist_idx, function(i) {
+        h <- matrix(ndlm_exact_hist_loading(registry, "usgs", i), ncol = 1L)
         max(as.numeric(crossprod(h, covs[[i]] %*% h)) + sigma_mean[["usgs"]], 1e-10)
       }, numeric(1))
     )
@@ -1065,6 +1065,12 @@ ndlm_exact_fit <- function(inputs, constants) {
     )
   )
 
+  if (is.list(registry$state_specification)) {
+    new_theta$covariate_state <- registry$state_specification
+    new_theta$direct_regression <- registry$state_specification$direct
+    new_theta$history_gauge_loading <- registry$hist_obs_by_time$usgs
+  }
+
   if (nzchar(log_paths$progress_log)) {
     ndlm_exact_log_write(
       log_paths$progress_log,
@@ -1086,7 +1092,7 @@ ndlm_exact_fit <- function(inputs, constants) {
     )
   }
 
-  list(
+  fit <- list(
     new_theta = new_theta,
     samp_theta = list(samp_theta = samp_theta_retro),
     samp_theta_ens = list(list(samp_theta = samp_theta_ens_1), list(samp_theta = samp_theta_ens_2)),
@@ -1211,4 +1217,6 @@ ndlm_exact_fit <- function(inputs, constants) {
     forecast_cov_diagnostics = forecast_cov_diagnostics,
     state_registry = registry
   )
+  if (is.list(registry$state_specification)) fit$model_specification <- registry$state_specification
+  fit
 }

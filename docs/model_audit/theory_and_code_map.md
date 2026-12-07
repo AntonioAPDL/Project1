@@ -1,9 +1,18 @@
+The optional direct-plus-transfer state extension is now implemented; see its
+[plan](direct_regression_transfer_extension_plan.md) and
+[execution report](direct_regression_transfer_execution.md). Both theory
+references include the new state, priors, projections and observation moments.
+The existing univariate theory-aligned diagnostic has a different specification;
+it rejects this extension explicitly. Actual U-T1 fitting uses the qualified
+legacy bridge. Historical implementation descriptions below retain their dated
+scope.
+
 # Mathematical sources and implementations
 
-The later [direct regression extension plan](direct_regression_transfer_extension_plan.md)
-proposes an enlarged common state and time-varying observation loadings. The
-implementations and qualification mapped below describe their existing
-specification; they do not yet include or qualify this extension.
+The [direct regression extension plan](direct_regression_transfer_extension_plan.md)
+now has a separately recorded implementation. The dated table below describes
+the preceding specification; use the execution report for the enlarged states,
+time-varying loadings and additional bounded qualification.
 
 The subsequent [quantile audit](quantile_execution_report.md) supplies the
 [route-complete AL/exAL specification](quantile_theory.tex), actual native

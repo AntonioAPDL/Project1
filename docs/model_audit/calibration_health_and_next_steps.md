@@ -1,3 +1,10 @@
+Latest structural status (7 December 2026): the opt-in direct-plus-transfer
+extension is implemented and bounded synthetic qualification is recorded in the
+[execution report](direct_regression_transfer_execution.md). The earlier counts
+below describe the preparation release, not newly completed calibration fits.
+Numerical selection, real-data source qualification and approved full-history
+pilots remain subsequent stages.
+
 # Calibration health and next steps
 
 Checked 7 December 2026 at 8:57 a.m. PST, California time.
@@ -11,8 +18,9 @@ Current fits and the article remain unchanged.
 New structural request: add direct regression alongside transfer effects in
 all nine variants. The [extension plan](direct_regression_transfer_extension_plan.md)
 sets out the equations, state ordering, priors, implementation changes and
-bounded checks. None of this extension is yet implemented or fitted. Earlier
-passing tests and measured savings concern the existing specification.
+bounded checks. The extension is now implemented and tested on small synthetic
+cases; no real-data fit has been made. Earlier measured savings concern the
+preceding specification and are not a runtime estimate for the enlarged models.
 
 Decision update, 7 December 2026: the user selected T as the forecast issue
 day, with the first daily target on T+1, and then selected 23:59 UTC on T as

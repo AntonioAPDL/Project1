@@ -66,13 +66,13 @@ qnative_instrument <- function(source, route) {
       "audit_fore_R[audit_lead] = R; audit_fore_a[audit_lead] = a; }\n"), 2L)
     gain_carry <- if (route == "keep")
       "arma::mat sB = C_cross * GG_list_ens_mat.t() * R_inv;" else
-      "arma::mat sB = C_ens[index].slice(k_j-1).submat(0, 0, p*(j+2) - 1, p*(j+1) - 1) * GG_list_ens_mat.t() * R_inv;"
+      "arma::mat sB = C_ens[index].slice(k_j-1).submat(0, 0, (direct_dim + p * (j + 2)) - 1, (direct_dim + p * (j + 1)) - 1) * GG_list_ens_mat.t() * R_inv;"
     after(gain_carry, "\naudit_fore_gain[(int)k_ens[j]-1] = sB;")
     after("arma::mat sB = C_slice * GG_list_ens_mat.t() * R_inv;", paste0(
       "\naudit_fore_gain[(j == J-1 ? 0 : (int)k_ens[j+1]) + kk] = sB;"))
     bridge <- if (route == "keep")
       "arma::mat sB = C.slice(TT-1).cols(idx_bridge) * GG_list_ens_mat.t() * R_inv;" else
-      "arma::mat sB = C.slice(TT-1).submat(0, 0, p*(J+1) + ppx - 1, p*(J+1) - 1) * GG_list_ens_mat.t() * R_inv;"
+      "arma::mat sB = C.slice(TT-1).submat(0, 0, (direct_dim + p * (J + 1)) + ppx - 1, (direct_dim + p * (J + 1)) - 1) * GG_list_ens_mat.t() * R_inv;"
     after(bridge, "\naudit_hist_gain[TT-1] = sB;")
     term <- function(xx) paste0(
       "audit_iw_terms.push_back(Rcpp::List::create(",

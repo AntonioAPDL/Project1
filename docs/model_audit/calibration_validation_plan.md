@@ -1,3 +1,9 @@
+Latest structural status (7 December 2026): see the
+[direct-plus-transfer execution report](direct_regression_transfer_execution.md).
+The nine active variants now have an opt-in implementation and bounded checks.
+This does not select priors/discounts, qualify newly reconstructed weather
+sources, authorize full-history fitting or replace article results.
+
 # Calibration and validation with compact model outputs
 
 Date: 7 December 2026, America/Los_Angeles.
@@ -5,8 +11,9 @@ Date: 7 December 2026, America/Los_Angeles.
 **New scope:** the user requests direct covariate regression in addition to
 transfer effects in all nine variants. The [extension plan](direct_regression_transfer_extension_plan.md)
 now governs structural specification and qualification before the selection
-stages below. It is plan-only: the extended models have not been implemented
-or fitted. Existing implementation evidence applies to its original models.
+stages below. The extended models are implemented as an explicit opt-in
+capability with bounded synthetic evidence. Earlier full-fit evidence applies
+to its original models; real-data selection/assessment remains subsequent work.
 
 Refined after the [readiness audit](calibration_validation_readiness_audit.md)
 of the initial plan at revision a41217c. The audit retains the chronological
@@ -43,7 +50,7 @@ fit states retained only for explicitly selected diagnostic or restart needs.
 | Information cutoff | User agreed on 7 December 2026 to 23:59 UTC on T for the retrospective study | This sets the information deadline, not a guarantee of historical product availability or finished-forecast publication |
 | Historical publication policy | User selected reconstruction of information actually published by each cutoff on 7 December 2026 | Establish source-specific available versions and historical endpoints; finalized archives are not automatically valid substitutes for their historical releases |
 | Alternative weather resources | User is open to valid, compatible alternatives and requests investigation before selection | Preserve the agreed issued GEFS paths; compare historical-source compatibility and any justified adjustment before adopting a new recipe |
-| Direct regression plus transfer | User requests a direct coefficient state per declared regressor across all nine variants | Specify common direct effects, time-varying loadings and enlarged priors/projections; proposed M-T0 retains direct effects while dropping future transfer |
+| Direct regression plus transfer | User requests a direct coefficient state per declared regressor across all nine variants | Specify common direct effects, time-varying loadings and enlarged priors/projections; accepted M-T0 retains direct effects while dropping future transfer |
 | Historical start | 1993-01-01, selected for every Gaussian and quantile variant | Use the same start in calibration and assessment; do not revert to older 2010 or 1987 plans |
 | Input registration | 51 origins, with the original 28 releases preserved | Use the strict catalogue and its saved-file qualification receipt |
 | Expanded calendar | 47 regular 15-day origins plus four original off-grid cases, 51 unique dates | Preparation includes 23 additional dates; decide fitting density before assessment |

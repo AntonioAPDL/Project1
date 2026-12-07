@@ -26,6 +26,10 @@ DISC_DEBUG <- FALSE
 source("R/disc_w/_init.R")
 source("R/disc_w/09_state_blend.R")
 source("R/unified/families/exdqlm_multivar_structure.R")
+source("R/unified/covariate_state_spec.R")
+source("R/unified/families/exdqlm_multivar_direct.R")
+DISC_DIRECT_DIM <- 0L
+DISC_DIRECT_METADATA <- NULL
 
 n.samp <- 2000
 cut <- 1
@@ -500,7 +504,8 @@ disc_materialize_theta_cpp_payload <- function(
   p,
   ppx,
   num_mem,
-  context_label = "theta_cpp"
+  context_label = "theta_cpp",
+  direct_dim = 0L
 ) {
   materialized <- list(
     sm = theta_cpp$sm,
@@ -519,7 +524,7 @@ disc_materialize_theta_cpp_payload <- function(
   )
 
   for (j in seq_len(J)) {
-    state_rows <- p * (J + 1) + ppx - p * (j - 1)
+    state_rows <- direct_dim + p * (J + 1) + ppx - p * (j - 1)
     r_j <- disc_theta_cpp_horizon_count(
       length(theta_cpp$sm_ens[[j]]),
       state_rows,
@@ -1889,6 +1894,29 @@ for (j in 1:J) {
   }
 }
 
+# Explicit opt-in extension: beta is shared once, outside the source p-blocks.
+DIRECT_SETTINGS <- covariate_direct_settings()
+if (isTRUE(DIRECT_SETTINGS$enabled)) {
+  if (isTRUE(USE_PREV)) stop("Direct-regression fits require DISC_USE_PREV=false; legacy warm starts are incompatible", call. = FALSE)
+  .direct_input_frame <- list(X_hist = X, X_future = X_f)
+  if (exists("X_direct_hist", inherits = FALSE)) .direct_input_frame$X_direct_hist <- X_direct_hist
+  if (exists("X_direct_future", inherits = FALSE)) .direct_input_frame$X_direct_future <- X_direct_future
+  .direct_design <- covariate_direct_inputs(.direct_input_frame, DIRECT_SETTINGS, TT, max(ranges))
+  .direct_design$transfer_history <- X
+  .direct_design$source_names <- c("glofas", "nws")[seq_len(J)]
+  .direct_extension <- disc_direct_extend_multivar(model, ex.df.mat, ex.df.mat.k,
+    DF.MAT, DF.MAT_k, GG_list, FF_list, .direct_design, DIRECT_SETTINGS,
+    p, J, ppx, ranges, k, keep_transfer = TRUE)
+  model <- .direct_extension$model
+  FF <- model$FF; GG <- model$GG
+  ex.df.mat <- .direct_extension$ex_df; ex.df.mat.k <- .direct_extension$ex_df_k
+  DF.MAT <- .direct_extension$forecast_df; DF.MAT_k <- .direct_extension$forecast_df_k
+  GG_list <- .direct_extension$forecast_G; FF_list <- .direct_extension$forecast_F
+  DISC_DIRECT_DIM <- .direct_extension$direct_dim
+  DISC_DIRECT_METADATA <- .direct_extension$metadata
+  rm(.direct_extension)
+}
+
 ########### For every j
 for (j in 1:(J+1)) {
   if (!is.na(gam.init[j,])) {
@@ -2063,6 +2091,7 @@ exps2 <- exps0^2
 
 new.theta.out = list(exps = exps0, 
                       exps2 = exps2)
+if (DISC_DIRECT_DIM > 0L) new.theta.out$direct_regression_metadata <- DISC_DIRECT_METADATA
 ###########################################################################################
 iter = 0
 conv.count = 0
@@ -3623,7 +3652,8 @@ disc_w_validate_cpp_contract <- function(
   J,
   ppx,
   TT_sub,
-  context_label = ""
+  context_label = "",
+  direct_dim = 0L
 ) {
   ranges_i <- suppressWarnings(as.integer(ranges))
   num_mem_i <- suppressWarnings(as.integer(num_mem))
@@ -3636,7 +3666,7 @@ disc_w_validate_cpp_contract <- function(
   if (any(diff(ranges_i) > 0L)) {
     stop(sprintf("contract %s: ranges must be non-increasing, got [%s]", context_label, paste(ranges_i, collapse = ",")), call. = FALSE)
   }
-  total_state <- as.integer(p * (J + 1) + ppx)
+  total_state <- as.integer(direct_dim + p * (J + 1) + ppx)
   disc_w_assert_shape(GG, c(total_state, total_state, as.integer(TT_sub)), sprintf("GG (%s)", context_label), allow_array = TRUE)
   disc_w_assert_shape(C0, c(total_state, total_state), sprintf("C0 (%s)", context_label))
   if (length(as.numeric(m0)) != total_state) {
@@ -3657,7 +3687,7 @@ disc_w_validate_cpp_contract <- function(
   }
   horizon_i <- rev(ranges_per_i)
   for (seg in seq_len(J)) {
-    expected_state <- as.integer(p * (J - seg + 2L) + ppx)
+    expected_state <- as.integer(direct_dim + p * (J - seg + 2L) + ppx)
     expected_series <- as.integer(J - seg + 1L)
     expected_h <- as.integer(horizon_i[seg])
     expected_obs <- as.integer(sum(num_mem_i[seq_len(expected_series)]))
@@ -3670,12 +3700,16 @@ disc_w_validate_cpp_contract <- function(
     } else {
       stop(sprintf("contract %s: GG_list[[%d]] must be matrix or 3D array", context_label, as.integer(seg)), call. = FALSE)
     }
-    FF_seg <- as.matrix(FF_list[[seg]])
+    FF_seg <- as.array(FF_list[[seg]])
     FFF_seg <- as.matrix(FFF_forecast[[seg]])
     ens_seg <- as.matrix(ensembles_forecast[[seg]])
     QQQ_seg <- as.array(QQQ_forecast[[seg]])
     cov_seg <- as.array(cur.covs_list[[seg]])
-    disc_w_assert_shape(FF_seg, c(expected_state, expected_series), sprintf("FF_list[[%d]] (%s)", as.integer(seg), context_label))
+    if (length(dim(FF_seg)) == 3L) {
+      disc_w_assert_shape(FF_seg, c(expected_state, expected_series, expected_h), sprintf("FF_list[[%d]] (%s)", as.integer(seg), context_label), allow_array = TRUE)
+    } else {
+      disc_w_assert_shape(FF_seg, c(expected_state, expected_series), sprintf("FF_list[[%d]] (%s)", as.integer(seg), context_label))
+    }
     disc_w_assert_shape(FFF_seg, c(expected_obs, expected_h), sprintf("FFF_forecast[[%d]] (%s)", as.integer(seg), context_label))
     disc_w_assert_shape(ens_seg, c(expected_obs, expected_h), sprintf("ensembles_forecast[[%d]] (%s)", as.integer(seg), context_label))
     disc_w_assert_shape(QQQ_seg, c(expected_obs, expected_obs, expected_h), sprintf("QQQ_forecast[[%d]] (%s)", as.integer(seg), context_label), allow_array = TRUE)
@@ -4969,7 +5003,7 @@ if(USE_PREV){
 }
 
 # Precompute dimensions and replication counts
-dim_theta <- p * ((J+1):2) + ppx
+dim_theta <- DISC_DIRECT_DIM + p * ((J+1):2) + ppx
 ranges_per <- ranges - c(ranges[2:J], 0)
 r_vec <- rev(ranges_per)
 
@@ -5295,6 +5329,7 @@ disc_w_materialize_theta_payload <- function(theta_out, context_label = "theta_s
       J = J,
       ppx = ppx,
       TT_sub = TT_sub,
+      direct_dim = DISC_DIRECT_DIM,
       context_label = sprintf("theta_seed %s", context_label)
     )
   }
@@ -5309,7 +5344,7 @@ disc_w_materialize_theta_payload <- function(theta_out, context_label = "theta_s
     DF.MAT, DF.MAT_k,
     ensembles_forecast, ranges, Ones_ens,
     sum(num_mem), num_mem, new.covs_list,
-    epsilon
+    epsilon, direct_dim = DISC_DIRECT_DIM
   )
 
   FF_t_seed <- aperm(FF, c(2, 1, 3))
@@ -5334,6 +5369,7 @@ disc_w_materialize_theta_payload <- function(theta_out, context_label = "theta_s
     p = p,
     ppx = ppx,
     num_mem = num_mem,
+    direct_dim = DISC_DIRECT_DIM,
     context_label = sprintf("%s materialized", context_label)
   )
   rs_seed <- 0
@@ -5341,9 +5377,12 @@ disc_w_materialize_theta_payload <- function(theta_out, context_label = "theta_s
     r_j_seed <- ncol(materialized_seed$sm_ens[[j]])
     rs_seed <- r_j_seed + rs_seed
     FF_synth_seed <- FF_list[[j]]
-    exps_ens_seed <- t(FF_synth_seed) %*% materialized_seed$sm_ens[[j]]
+    exps_ens_seed <- if (DISC_DIRECT_DIM > 0L) {
+      disc_direct_location_moments(FF_synth_seed, materialized_seed$sm_ens[[j]], materialized_seed$sC_ens[[j]])$mean
+    } else t(FF_synth_seed) %*% materialized_seed$sm_ens[[j]]
     vars_ens_seed_arr <- simplify2array(lapply(seq_len(r_j_seed), function(t_idx) {
-      t(FF_synth_seed) %*% materialized_seed$sC_ens[[j]][, , t_idx] %*% FF_synth_seed
+      H_seed <- disc_direct_loading_at(FF_synth_seed, t_idx)
+      t(H_seed) %*% materialized_seed$sC_ens[[j]][, , t_idx] %*% H_seed
     }))
     if (j == J) {
       vars_ens_seed <- vars_ens_seed_arr
@@ -5585,6 +5624,7 @@ while (isTRUE(FLAG) && iter < max_iter) {
         p = p,
         J = J,
         ppx = ppx,
+        direct_dim = DISC_DIRECT_DIM,
         TT_sub = TT_sub,
         context_label = sprintf("p0=%s iter=%d", as.character(p0), as.integer(iter))
       )
@@ -5598,12 +5638,13 @@ while (isTRUE(FLAG) && iter < max_iter) {
                                             DF.MAT, DF.MAT_k,
                                             ensembles_forecast, ranges, Ones_ens,
                                             sum(num_mem), num_mem, cur.covs_list,
-                                            epsilon)
+                                            epsilon, direct_dim = DISC_DIRECT_DIM)
     update.theta <- disc_materialize_theta_cpp_payload(
       update.theta.raw,
       J = J,
       p = p,
       ppx = ppx,
+      direct_dim = DISC_DIRECT_DIM,
       num_mem = num_mem,
       context_label = sprintf("p0=%s iter=%d materialized", as.character(p0), as.integer(iter_candidate))
     )
@@ -5663,12 +5704,16 @@ while (isTRUE(FLAG) && iter < max_iter) {
 
     FF_synth <- FF_list[[j]]
 
-    FF_t <- t(FF_synth)
-    exps_ens <- FF_t %*% sm_j
+    if (DISC_DIRECT_DIM > 0L) {
+      exps_ens <- disc_direct_location_moments(FF_synth, sm_j, sC_j)$mean
+    } else {
+      FF_t <- t(FF_synth)
+      exps_ens <- FF_t %*% sm_j
+    }
 
     compute_product_1 <- function(t) {
         sC_slice <- sC_j[,,t]
-        FF_slice <- FF_synth
+        FF_slice <- disc_direct_loading_at(FF_synth, t)
         result_slice <- t(FF_slice)%*%sC_slice%*%(FF_slice )
         return(result_slice)
     }
@@ -6178,7 +6223,7 @@ while (isTRUE(FLAG) && iter < max_iter) {
 
   ######################
 
-  elbo <- elbo/sum(T_size)/( p*(J+1) + ppx)
+  elbo <- elbo/sum(T_size)/( DISC_DIRECT_DIM + p*(J+1) + ppx)
   prev_ELBO_iter <- disc_w_scalar_finite_or_default(ELBO, default = NA_real_)
   elbo <- disc_w_scalar_finite_or_default(elbo, default = NA_real_)
   crit_ELBO <- if (is.finite(prev_ELBO_iter) && is.finite(elbo)) {
@@ -7141,7 +7186,13 @@ mvnorm_sampler_vectorized <- function(mu, S, n.sample, progress_callback = NULL)
     if (!is.null(progress_callback)) {
       progress_callback(t, T)
     }
-    samples[,t,] <- mvrnorm(n = n.sample, mu = mu[,t], Sigma = S[,,t])
+    draw_matrix <- mvrnorm(n = n.sample, mu = mu[,t], Sigma = S[,,t])
+    if (DISC_DIRECT_DIM > 0L) {
+      # MASS returns draw x state; the saved cube is state x time x draw.
+      samples[,t,] <- t(matrix(draw_matrix, nrow = n.sample, ncol = p))
+    } else {
+      samples[,t,] <- draw_matrix
+    }
   }  
   return(samples)
 }

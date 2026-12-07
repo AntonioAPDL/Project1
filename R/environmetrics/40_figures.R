@@ -10,6 +10,105 @@
 #   - Many save calls use absolute canonical paths; runner redirects to OUT_DIR.
 ###############################################################################
 
+# Saved named coordinates qualify projections of the optional direct model.
+post_figure_base_loading <- function(FF, theta_obj) {
+  meta <- theta_obj$direct_regression_metadata
+  if (is.null(meta)) return(as.numeric(FF[1:7,1,1]))
+  idx <- match(paste0("theta:",seq_len(meta$semantic_spec$base_dim)),meta$native_state_names)
+  if (anyNA(idx) || length(idx) != 7L) stop("Legacy component figures require seven named base states",call.=FALSE)
+  as.numeric(meta$gauge_loadings_history[1L,idx])
+}
+
+post_figure_legacy_state_array <- function(theta_obj, samples) {
+  meta <- theta_obj$direct_regression_metadata
+  if(is.null(meta)) return(samples)
+  names <- meta$native_state_names
+  if(length(dim(samples))!=3L || length(names)!=dim(samples)[1L]) stop("Named component samples differ from state coordinates",call.=FALSE)
+  samples[which(!startsWith(names,"beta:")),,,drop=FALSE]
+}
+
+post_figure_named_coefficients <- function(theta_objects,samples,time_index) {
+  rows <- list()
+  for(q in names(theta_objects)) {
+    meta <- theta_objects[[q]]$direct_regression_metadata
+    names <- meta$native_state_names
+    A <- samples[[q]]$samp_theta
+    idx <- which(startsWith(names,"beta:") | startsWith(names,"psi:"))
+    if(length(dim(A))!=3L || dim(A)[1L]!=length(names) || time_index>dim(A)[2L]) stop("Named coefficient samples differ from saved coordinates",call.=FALSE)
+    for(i in idx) {
+      draw <- A[i,time_index,]
+      rows[[length(rows)+1L]] <- data.frame(Component=i,Covariate=sub("^[^:]+:","",names[i]),
+        Mechanism=if(startsWith(names[i],"beta:")) "direct" else "transfer", Quantile=as.integer(q),
+        Lower=as.numeric(quantile(draw,.025)),Mean=mean(draw),Upper=as.numeric(quantile(draw,.975)),
+        Units="coefficient per unit of supplied feature; no back-transformation",stringsAsFactors=FALSE)
+    }
+  }
+  do.call(rbind,rows)
+}
+
+post_figure_component_title <- function(component,legacy_title,theta_obj=NULL) {
+  if(is.null(theta_obj)) theta_obj <- get0("new.theta.out_50_exAL_synth_DISC",inherits=TRUE)
+  meta <- theta_obj$direct_regression_metadata
+  if(is.null(meta)) return(legacy_title)
+  names <- meta$native_state_names
+  rows <- which(!startsWith(names,"beta:"))
+  if(component<1L || component>length(rows)) stop("Legacy component is absent from the named new state",call.=FALSE)
+  name <- names[rows[component]]
+  if(startsWith(name,"psi:")) paste("Transfer coefficient:",sub("^psi:","",name)) else legacy_title
+}
+
+post_figure_history_loading <- function(theta_obj,t,fallback) {
+  saved <- post_covariate_state_loading(theta_obj,"history",t)
+  if (is.null(saved)) fallback else saved
+}
+
+post_figure_restore_history_FF <- function(theta_obj, fallback) {
+  meta <- theta_obj$direct_regression_metadata
+  if (is.null(meta)) return(fallback)
+  names <- meta$native_state_names
+  H <- meta$gauge_loadings_history
+  spec <- meta$semantic_spec
+  if (!is.matrix(H) || ncol(H) != length(names) || any(!is.finite(H)) || anyDuplicated(names))
+    stop("Direct figures require complete saved historical loadings",call.=FALSE)
+  base_idx <- match(paste0("theta:",seq_len(spec$base_dim)),names)
+  if (anyNA(base_idx)) stop("Named base coordinates are missing",call.=FALSE)
+  F <- array(0,c(length(names),length(spec$source_names)+1L,nrow(H)))
+  for(t in seq_len(nrow(H))) {
+    F[,1L,t] <- H[t,]
+    for(j in seq_along(spec$source_names)) {
+      idx <- match(paste0("delta:",spec$source_names[j],":",seq_len(spec$base_dim)),names)
+      if(anyNA(idx)) stop("Named product discrepancy coordinates are missing",call.=FALSE)
+      F[,j+1L,t] <- H[t,]
+      F[idx,j+1L,t] <- F[idx,j+1L,t] + H[t,base_idx]
+    }
+  }
+  F
+}
+
+post_figure_direct_sample_layout <- function(theta_arr,segment,last_segment,horizon) {
+  d <- dim(theta_arr)
+  if (!is.numeric(theta_arr) || length(d)!=3L) stop("Direct sampled state requires three axes",call.=FALSE)
+  # sampling_exal.cpp::DISC_sample_multivariate_normal constructs [state,time,sample],
+  # as does the final R sampler. Equal axis lengths never determine orientation.
+  if(length(segment)!=1L || length(last_segment)!=1L || segment<1L || segment>last_segment) stop("Invalid forecast segment",call.=FALSE)
+  arr <- theta_arr
+  if(dim(arr)[2L] != horizon) stop("Direct sampled forecast time axis differs from its segment",call.=FALSE)
+  arr
+}
+
+post_figure_discrepancy_segment <- function(theta_obj,segment,base_loading,legacy_rows=8:14) {
+  names <- theta_obj$direct_regression_metadata$forecast_state_names[[segment]]
+  M <- theta_obj$sm_ens[[segment]]
+  if(is.null(names)) return(drop(base_loading %*% M[legacy_rows,,drop=FALSE]))
+  idx <- match(paste0("delta:glofas:",seq_along(base_loading)),names)
+  if(anyNA(idx)) stop("Direct discrepancy figure requires the named GloFAS component",call.=FALSE)
+  drop(base_loading %*% M[idx,,drop=FALSE])
+}
+
+# Restore all product columns, rather than rebuilding old positional loadings.
+if (exists("new.theta.out_50_exAL_synth_DISC",inherits=TRUE) && exists("FF",inherits=TRUE))
+  FF <- post_figure_restore_history_FF(get("new.theta.out_50_exAL_synth_DISC",inherits=TRUE),FF)
+
 # Guard plotting-only failures from mismatched x/y lengths. This is a no-op
 # when lengths already match and only trims mismatched pairs to the common size.
 safe_lines <- function(x, y = NULL, ...) {
@@ -272,6 +371,26 @@ ndlm_project_discrepancy_from_sm <- function(sm_mat, F_constant, context = "ndlm
 
 ndlm_discrepancy_pair <- function(theta_obj, F_constant, target_len, context = "ndlm") {
   sm_ens <- theta_obj$sm_ens
+  spec <- theta_obj$covariate_state$history
+  if (is.list(spec)) {
+    base <- as.numeric(F_constant)
+    if(length(base)!=spec$base_dim) stop("Gaussian discrepancy base loading dimension differs",call.=FALSE)
+    out <- numeric()
+    lead <- 0L
+    state_names <- theta_obj$covariate_state$forecast_state_names
+    if(!is.list(state_names)) stop("Direct Gaussian discrepancy requires named forecast coordinates",call.=FALSE)
+    for(segment in seq_along(sm_ens)) {
+      M <- sm_ens[[segment]]
+      for(k in seq_len(ncol(M))) {
+        lead <- lead+1L
+        names <- state_names[[lead]]
+        if(length(names)!=nrow(M)) stop("Direct Gaussian forecast state names differ from state dimension",call.=FALSE)
+        rows <- match(paste0("delta:glofas:",seq_len(spec$base_dim)),names)
+        out <- c(out,if(anyNA(rows)) NA_real_ else sum(base*M[rows,k]))
+      }
+    }
+    return(align_to_len(out,target_len,sprintf("%s named discrepancy",context)))
+  }
   if (!is.list(sm_ens) || length(sm_ens) < 2L) {
     ndlm_warn_once(
       paste0("pair:", context),
@@ -395,7 +514,7 @@ profile_detail_section("figures.build_xbs_discrep", {
 	    xb_discrep1 <- array(NA_real_ , c(7,TT,n.samp))
 	    xb_discrep2 <- array(NA_real_ , c(7,TT,n.samp))
 
-	    F_constant_disc <- FF[1:7,1,1]
+	    F_constant_disc <- post_figure_base_loading(FF,new.theta.out_50_exAL_synth_DISC)
 	    forecast_transfer_mode <- tolower(trimws(Sys.getenv("UNIFIED_MULTIVAR_FORECAST_TRANSFER_MODE", "drop")))
 	    if (!forecast_transfer_mode %in% c("drop", "keep")) {
 	      forecast_transfer_mode <- "drop"
@@ -449,7 +568,7 @@ profile_detail_section("figures.build_xbs_discrep", {
 	      weights
 	    }
 
-	    project_state_gaussian <- function(Mu, Sigma, ff_seg, seg_id, eps_reg = 0, context = "forecast_projection") {
+	    project_state_gaussian <- function(Mu, Sigma, ff_seg, seg_id, eps_reg = 0, context = "forecast_projection", complete_loading = NULL) {
 	      if (!is.numeric(Mu)) {
 	        stop(sprintf("[%s_MU] expected numeric Mu vector.", context), call. = FALSE)
 	      }
@@ -466,7 +585,8 @@ profile_detail_section("figures.build_xbs_discrep", {
 	        )
 	      }
 
-	      w <- build_usgs_projection_weights(ff_seg, state_len = length(Mu), seg_id = seg_id, context = context)
+	      w <- if (is.null(complete_loading)) build_usgs_projection_weights(ff_seg, state_len = length(Mu), seg_id = seg_id, context = context) else complete_loading
+          if (length(w) != length(Mu) || any(!is.finite(w))) stop("Invalid saved complete forecast loading", call. = FALSE)
 	      idx_use <- which(abs(w) > 0)
 	      if (length(idx_use) == 0L) {
 	        return(c(mean = NA_real_, sd = NA_real_))
@@ -618,7 +738,18 @@ profile_detail_section("figures.build_xbs_discrep", {
 	        FF_s <- FF_list[[j]]
 	        segment_len <- length(idx)
 
-	        fill_xbs_segment <- function(theta_arr, out_row) {
+	        fill_xbs_segment <- function(theta_arr, out_row, theta_obj) {
+              complete <- post_covariate_state_loading(theta_obj, "forecast", idx[1L], segment = j, local_index = 1L)
+              if (!is.null(complete)) {
+                arr <- post_figure_direct_sample_layout(theta_arr,j,J,segment_len)
+                arr <- normalize_theta_time_sample(arr, segment_len, n.samp, "direct_forecast_segment")
+                for (lead in seq_len(segment_len)) {
+                  h <- post_covariate_state_loading(theta_obj, "forecast", idx[lead], segment = j, local_index = lead)
+                  if (length(h) != dim(arr)[1L]) stop("Direct state and complete loading differ", call. = FALSE)
+                  xbs[out_row, idx[lead], ] <<- drop(crossprod(h, matrix(arr[, lead, ], nrow = length(h))))
+                }
+                return(invisible(NULL))
+              }
 	            if (j == J) {
 	                theta_arr <- aperm(theta_arr, c(1, 3, 2))
 	            }
@@ -643,24 +774,25 @@ profile_detail_section("figures.build_xbs_discrep", {
 	            invisible(NULL)
 	        }
 
-	        fill_xbs_segment(samp.theta_ens_5_exAL_synth_DISC[[j]]$samp_theta, 1)
-	        fill_xbs_segment(samp.theta_ens_20_exAL_synth_DISC[[j]]$samp_theta, 2)
-	        fill_xbs_segment(samp.theta_ens_35_exAL_synth_DISC[[j]]$samp_theta, 3)
-	        fill_xbs_segment(samp.theta_ens_50_exAL_synth_DISC[[j]]$samp_theta, 4)
-	        fill_xbs_segment(samp.theta_ens_65_exAL_synth_DISC[[j]]$samp_theta, 5)
-	        fill_xbs_segment(samp.theta_ens_80_exAL_synth_DISC[[j]]$samp_theta, 6)
-	        fill_xbs_segment(samp.theta_ens_95_exAL_synth_DISC[[j]]$samp_theta, 7)
+	        fill_xbs_segment(samp.theta_ens_5_exAL_synth_DISC[[j]]$samp_theta, 1, new.theta.out_5_exAL_synth_DISC)
+	        fill_xbs_segment(samp.theta_ens_20_exAL_synth_DISC[[j]]$samp_theta, 2, new.theta.out_20_exAL_synth_DISC)
+	        fill_xbs_segment(samp.theta_ens_35_exAL_synth_DISC[[j]]$samp_theta, 3, new.theta.out_35_exAL_synth_DISC)
+	        fill_xbs_segment(samp.theta_ens_50_exAL_synth_DISC[[j]]$samp_theta, 4, new.theta.out_50_exAL_synth_DISC)
+	        fill_xbs_segment(samp.theta_ens_65_exAL_synth_DISC[[j]]$samp_theta, 5, new.theta.out_65_exAL_synth_DISC)
+	        fill_xbs_segment(samp.theta_ens_80_exAL_synth_DISC[[j]]$samp_theta, 6, new.theta.out_80_exAL_synth_DISC)
+	        fill_xbs_segment(samp.theta_ens_95_exAL_synth_DISC[[j]]$samp_theta, 7, new.theta.out_95_exAL_synth_DISC)
 
 	        if (j == 1) {
             fill_discrep <- function(theta_arr, out_row) {
+                theta_obj <- get(sprintf("new.theta.out_%d_exAL_synth_DISC", c(5,20,35,50,65,80,95)[out_row]), inherits = TRUE)
                 xb_discrep1[out_row, , ] <- project_discrep_block(
                   theta_arr = theta_arr,
-                  row_idx = 8:14,
+                  row_idx = post_covariate_legacy_indices(theta_obj, 8:14),
                   context = sprintf("exal_discrep1_qrow%d", as.integer(out_row))
                 )
                 xb_discrep2[out_row, , ] <- project_discrep_block(
                   theta_arr = theta_arr,
-                  row_idx = 15:21,
+                  row_idx = post_covariate_legacy_indices(theta_obj, 15:21),
                   context = sprintf("exal_discrep2_qrow%d", as.integer(out_row))
                 )
             }
@@ -697,8 +829,10 @@ build_discrep_quantiles_from_state_posterior <- function(theta_obj_list, row_idx
   z025 <- qnorm(0.025)
   z975 <- qnorm(0.975)
 
+  legacy_row_idx <- row_idx
   for (i in seq_along(theta_obj_list)) {
     obj <- theta_obj_list[[i]]
+    row_idx <- post_covariate_legacy_indices(obj, legacy_row_idx)
     sm <- obj$sm
     sC <- obj$sC
     if (!is.numeric(sm) || is.null(dim(sm)) || length(dim(sm)) != 2L) {
@@ -871,6 +1005,7 @@ eps <- 0.0
 	            Mu = Mu,
 	            Sigma = Sigma,
 	            ff_seg = FF_list[[j]],
+                complete_loading = post_covariate_state_loading(theta_obj, "forecast", t, segment = j, local_index = tt),
 	            seg_id = j,
 	            eps_reg = eps,
 	            context = sprintf("xbs_sm_ens_q%s_seg%d_t%d", q_label, as.integer(j), as.integer(tt))
@@ -1229,49 +1364,49 @@ profile_section("figures.sample_xbs_retro", {
 
 	        Mu <- new.theta.out_50_NDLM_synth_DISC$sm[, t]
 	        Sigma <- new.theta.out_50_NDLM_synth_DISC$sC[, , t]
-	        stats_ndlm <- gaussian_projection_mean_sd(Ft, Mu, Sigma, context = "retro.ndlm")
+	        stats_ndlm <- gaussian_projection_mean_sd(post_figure_history_loading(new.theta.out_50_NDLM_synth_DISC,t,Ft), Mu, Sigma, context = "retro.ndlm")
 	        mean_ndlm <- stats_ndlm[["mean"]]
 	        sd_ndlm <- stats_ndlm[["sd"]]
 
 	        Mu <- new.theta.out_95_exAL_synth_DISC$sm[, t]
 	        Sigma <- new.theta.out_95_exAL_synth_DISC$sC[, , t]
-	        stats_95 <- gaussian_projection_mean_sd(Ft, Mu, Sigma, context = "retro.exal95")
+	        stats_95 <- gaussian_projection_mean_sd(post_figure_history_loading(new.theta.out_95_exAL_synth_DISC,t,Ft), Mu, Sigma, context = "retro.exal95")
 	        mean_95 <- stats_95[["mean"]]
 	        sd_95 <- stats_95[["sd"]]
 
 	        Mu <- new.theta.out_80_exAL_synth_DISC$sm[, t]
 	        Sigma <- new.theta.out_80_exAL_synth_DISC$sC[, , t]
-	        stats_80 <- gaussian_projection_mean_sd(Ft, Mu, Sigma, context = "retro.exal80")
+	        stats_80 <- gaussian_projection_mean_sd(post_figure_history_loading(new.theta.out_80_exAL_synth_DISC,t,Ft), Mu, Sigma, context = "retro.exal80")
 	        mean_80 <- stats_80[["mean"]]
 	        sd_80 <- stats_80[["sd"]]
 
 	        Mu <- new.theta.out_65_exAL_synth_DISC$sm[, t]
 	        Sigma <- new.theta.out_65_exAL_synth_DISC$sC[, , t]
-	        stats_65 <- gaussian_projection_mean_sd(Ft, Mu, Sigma, context = "retro.exal65")
+	        stats_65 <- gaussian_projection_mean_sd(post_figure_history_loading(new.theta.out_65_exAL_synth_DISC,t,Ft), Mu, Sigma, context = "retro.exal65")
 	        mean_65 <- stats_65[["mean"]]
 	        sd_65 <- stats_65[["sd"]]
 
 	        Mu <- new.theta.out_50_exAL_synth_DISC$sm[, t]
 	        Sigma <- new.theta.out_50_exAL_synth_DISC$sC[, , t]
-	        stats_50 <- gaussian_projection_mean_sd(Ft, Mu, Sigma, context = "retro.exal50")
+	        stats_50 <- gaussian_projection_mean_sd(post_figure_history_loading(new.theta.out_50_exAL_synth_DISC,t,Ft), Mu, Sigma, context = "retro.exal50")
 	        mean_50 <- stats_50[["mean"]]
 	        sd_50 <- stats_50[["sd"]]
 
 	        Mu <- new.theta.out_35_exAL_synth_DISC$sm[, t]
 	        Sigma <- new.theta.out_35_exAL_synth_DISC$sC[, , t]
-	        stats_35 <- gaussian_projection_mean_sd(Ft, Mu, Sigma, context = "retro.exal35")
+	        stats_35 <- gaussian_projection_mean_sd(post_figure_history_loading(new.theta.out_35_exAL_synth_DISC,t,Ft), Mu, Sigma, context = "retro.exal35")
 	        mean_35 <- stats_35[["mean"]]
 	        sd_35 <- stats_35[["sd"]]
 
 	        Mu <- new.theta.out_20_exAL_synth_DISC$sm[, t]
 	        Sigma <- new.theta.out_20_exAL_synth_DISC$sC[, , t]
-	        stats_20 <- gaussian_projection_mean_sd(Ft, Mu, Sigma, context = "retro.exal20")
+	        stats_20 <- gaussian_projection_mean_sd(post_figure_history_loading(new.theta.out_20_exAL_synth_DISC,t,Ft), Mu, Sigma, context = "retro.exal20")
 	        mean_20 <- stats_20[["mean"]]
 	        sd_20 <- stats_20[["sd"]]
 
 	        Mu <- new.theta.out_5_exAL_synth_DISC$sm[, t]
 	        Sigma <- new.theta.out_5_exAL_synth_DISC$sC[, , t]
-	        stats_5 <- gaussian_projection_mean_sd(Ft, Mu, Sigma, context = "retro.exal05")
+	        stats_5 <- gaussian_projection_mean_sd(post_figure_history_loading(new.theta.out_5_exAL_synth_DISC,t,Ft), Mu, Sigma, context = "retro.exal05")
 	        mean_5 <- stats_5[["mean"]]
 	        sd_5 <- stats_5[["sd"]]
 
@@ -1410,57 +1545,57 @@ points(Y[1,idx_y], col = 'black', pch = 16, cex = 0.6)
 # d1 <- new.theta.out_95_exAL_synth_DISC$sm_ens[[1]][8,]
 # d2 <- new.theta.out_95_exAL_synth_DISC$sm_ens[[2]][8,]
 
-F_constant_disc <- FF[1:7,1,1]
-d1 <- F_constant_disc%*%new.theta.out_5_exAL_synth_DISC$sm_ens[[1]][8:14,]
-d2 <- F_constant_disc%*%new.theta.out_5_exAL_synth_DISC$sm_ens[[2]][8:14,]
+F_constant_disc <- post_figure_base_loading(FF,new.theta.out_50_exAL_synth_DISC)
+d1 <- post_figure_discrepancy_segment(new.theta.out_5_exAL_synth_DISC,1,F_constant_disc)
+d2 <- post_figure_discrepancy_segment(new.theta.out_5_exAL_synth_DISC,2,F_constant_disc)
 discrep <- c(d1, d2) 
 estim_dqlm <- new.theta.out_5_exAL_synth_DISC$exps[2,(TT+1):(TT+ranges[1])] - discrep
 q_exps[1,] <- align_to_len(estim_dqlm, ncol(q_exps), "q_exps[1,]")
 lines(new.theta.out_5_exAL_synth_DISC$exps[1,idx1], col = 'darkred', lwd = 2)
 
-F_constant_disc <- FF[1:7,1,1]
-d1 <- F_constant_disc%*%new.theta.out_20_exAL_synth_DISC$sm_ens[[1]][8:14,]
-d2 <- F_constant_disc%*%new.theta.out_20_exAL_synth_DISC$sm_ens[[2]][8:14,]
+F_constant_disc <- post_figure_base_loading(FF,new.theta.out_50_exAL_synth_DISC)
+d1 <- post_figure_discrepancy_segment(new.theta.out_20_exAL_synth_DISC,1,F_constant_disc)
+d2 <- post_figure_discrepancy_segment(new.theta.out_20_exAL_synth_DISC,2,F_constant_disc)
 discrep <- c(d1, d2) 
 estim_dqlm <- new.theta.out_20_exAL_synth_DISC$exps[2,(TT+1):(TT+ranges[1])] - discrep
 q_exps[2,] <- align_to_len(estim_dqlm, ncol(q_exps), "q_exps[2,]")
 lines(new.theta.out_20_exAL_synth_DISC$exps[1,idx1], col = 'purple', lwd = 2)
 
-F_constant_disc <- FF[1:7,1,1]
-d1 <- F_constant_disc%*%new.theta.out_35_exAL_synth_DISC$sm_ens[[1]][8:14,]
-d2 <- F_constant_disc%*%new.theta.out_35_exAL_synth_DISC$sm_ens[[2]][8:14,]
+F_constant_disc <- post_figure_base_loading(FF,new.theta.out_50_exAL_synth_DISC)
+d1 <- post_figure_discrepancy_segment(new.theta.out_35_exAL_synth_DISC,1,F_constant_disc)
+d2 <- post_figure_discrepancy_segment(new.theta.out_35_exAL_synth_DISC,2,F_constant_disc)
 discrep <- c(d1, d2) 
 estim_dqlm <- new.theta.out_35_exAL_synth_DISC$exps[2,(TT+1):(TT+ranges[1])] - discrep
 q_exps[3,] <- align_to_len(estim_dqlm, ncol(q_exps), "q_exps[3,]")
 lines(new.theta.out_35_exAL_synth_DISC$exps[1,idx1], col = 'purple', lwd = 2)
 
-F_constant_disc <- FF[1:7,1,1]
-d1 <- F_constant_disc%*%new.theta.out_50_exAL_synth_DISC$sm_ens[[1]][8:14,]
-d2 <- F_constant_disc%*%new.theta.out_50_exAL_synth_DISC$sm_ens[[2]][8:14,]
+F_constant_disc <- post_figure_base_loading(FF,new.theta.out_50_exAL_synth_DISC)
+d1 <- post_figure_discrepancy_segment(new.theta.out_50_exAL_synth_DISC,1,F_constant_disc)
+d2 <- post_figure_discrepancy_segment(new.theta.out_50_exAL_synth_DISC,2,F_constant_disc)
 discrep <- c(d1, d2) 
 estim_dqlm <- new.theta.out_50_exAL_synth_DISC$exps[2,(TT+1):(TT+ranges[1])] - discrep
 q_exps[4,] <- align_to_len(estim_dqlm, ncol(q_exps), "q_exps[4,]")
 lines(new.theta.out_50_exAL_synth_DISC$exps[1,idx1], col = 'darkgreen', lwd = 2)
 
-F_constant_disc <- FF[1:7,1,1]
-d1 <- F_constant_disc%*%new.theta.out_65_exAL_synth_DISC$sm_ens[[1]][8:14,]
-d2 <- F_constant_disc%*%new.theta.out_65_exAL_synth_DISC$sm_ens[[2]][8:14,]
+F_constant_disc <- post_figure_base_loading(FF,new.theta.out_50_exAL_synth_DISC)
+d1 <- post_figure_discrepancy_segment(new.theta.out_65_exAL_synth_DISC,1,F_constant_disc)
+d2 <- post_figure_discrepancy_segment(new.theta.out_65_exAL_synth_DISC,2,F_constant_disc)
 discrep <- c(d1, d2) 
 estim_dqlm <- new.theta.out_65_exAL_synth_DISC$exps[2,(TT+1):(TT+ranges[1])] - discrep
 q_exps[5,] <- align_to_len(estim_dqlm, ncol(q_exps), "q_exps[5,]")
 lines(new.theta.out_65_exAL_synth_DISC$exps[1,idx1], col = 'purple', lwd = 2)
 
-F_constant_disc <- FF[1:7,1,1]
-d1 <- F_constant_disc%*%new.theta.out_80_exAL_synth_DISC$sm_ens[[1]][8:14,]
-d2 <- F_constant_disc%*%new.theta.out_80_exAL_synth_DISC$sm_ens[[2]][8:14,]
+F_constant_disc <- post_figure_base_loading(FF,new.theta.out_50_exAL_synth_DISC)
+d1 <- post_figure_discrepancy_segment(new.theta.out_80_exAL_synth_DISC,1,F_constant_disc)
+d2 <- post_figure_discrepancy_segment(new.theta.out_80_exAL_synth_DISC,2,F_constant_disc)
 discrep <- c(d1, d2) 
 estim_dqlm <- new.theta.out_80_exAL_synth_DISC$exps[2,(TT+1):(TT+ranges[1])] - discrep
 q_exps[6,] <- align_to_len(estim_dqlm, ncol(q_exps), "q_exps[6,]")
 lines(new.theta.out_80_exAL_synth_DISC$exps[1,idx1], col = 'purple', lwd = 2)
 
-F_constant_disc <- FF[1:7,1,1]
-d1 <- F_constant_disc%*%new.theta.out_95_exAL_synth_DISC$sm_ens[[1]][8:14,]
-d2 <- F_constant_disc%*%new.theta.out_95_exAL_synth_DISC$sm_ens[[2]][8:14,]
+F_constant_disc <- post_figure_base_loading(FF,new.theta.out_50_exAL_synth_DISC)
+d1 <- post_figure_discrepancy_segment(new.theta.out_95_exAL_synth_DISC,1,F_constant_disc)
+d2 <- post_figure_discrepancy_segment(new.theta.out_95_exAL_synth_DISC,2,F_constant_disc)
 discrep <- c(d1, d2) 
 estim_dqlm <- new.theta.out_95_exAL_synth_DISC$exps[2,(TT+1):(TT+ranges[1])] - discrep
 q_exps[7,] <- align_to_len(estim_dqlm, ncol(q_exps), "q_exps[7,]")
@@ -1643,9 +1778,9 @@ points(Y[1,idx_y], col = 'black', pch = 16, cex = 0.6)
 # d2 <- new.theta.out_95_exAL_synth_DISC$sm_ens[[2]][8,]
 # discrep <- c(d1, d2) 
 
-F_constant_disc <- FF[1:7,1,1]
-d1 <- F_constant_disc%*%new.theta.out_5_exAL_synth_DISC$sm_ens[[1]][8:14,]
-d2 <- F_constant_disc%*%new.theta.out_5_exAL_synth_DISC$sm_ens[[2]][8:14,]
+F_constant_disc <- post_figure_base_loading(FF,new.theta.out_50_exAL_synth_DISC)
+d1 <- post_figure_discrepancy_segment(new.theta.out_5_exAL_synth_DISC,1,F_constant_disc)
+d2 <- post_figure_discrepancy_segment(new.theta.out_5_exAL_synth_DISC,2,F_constant_disc)
 discrep <- c(d1, d2) 
 estim_dqlm <- new.theta.out_5_exAL_synth_DISC$exps[2,(TT+1):(TT+ranges[1])] - discrep
 q_exps[1,] <- align_to_len(estim_dqlm, ncol(q_exps), "q_exps[1,]")
@@ -1667,9 +1802,9 @@ lines(new.theta.out_5_exAL_synth_DISC$exps[1,idx1], col = 'darkred', lwd = 2)
 # q_exps[3,] <- estim_dqlm 
 # lines(new.theta.out_35_exAL_synth_DISC$exps[1,idx1], col = 'purple', lwd = 2)
 
-F_constant_disc <- FF[1:7,1,1]
-d1 <- F_constant_disc%*%new.theta.out_50_exAL_synth_DISC$sm_ens[[1]][8:14,]
-d2 <- F_constant_disc%*%new.theta.out_50_exAL_synth_DISC$sm_ens[[2]][8:14,]
+F_constant_disc <- post_figure_base_loading(FF,new.theta.out_50_exAL_synth_DISC)
+d1 <- post_figure_discrepancy_segment(new.theta.out_50_exAL_synth_DISC,1,F_constant_disc)
+d2 <- post_figure_discrepancy_segment(new.theta.out_50_exAL_synth_DISC,2,F_constant_disc)
 discrep <- c(d1, d2) 
 estim_dqlm <- new.theta.out_50_exAL_synth_DISC$exps[2,(TT+1):(TT+ranges[1])] - discrep
 q_exps[4,] <- align_to_len(estim_dqlm, ncol(q_exps), "q_exps[4,]")
@@ -1691,9 +1826,9 @@ lines(new.theta.out_50_exAL_synth_DISC$exps[1,idx1], col = 'darkgreen', lwd = 2)
 # q_exps[6,] <- estim_dqlm 
 # lines(new.theta.out_80_exAL_synth_DISC$exps[1,idx1], col = 'purple', lwd = 2)
 
-F_constant_disc <- FF[1:7,1,1]
-d1 <- F_constant_disc%*%new.theta.out_95_exAL_synth_DISC$sm_ens[[1]][8:14,]
-d2 <- F_constant_disc%*%new.theta.out_95_exAL_synth_DISC$sm_ens[[2]][8:14,]
+F_constant_disc <- post_figure_base_loading(FF,new.theta.out_50_exAL_synth_DISC)
+d1 <- post_figure_discrepancy_segment(new.theta.out_95_exAL_synth_DISC,1,F_constant_disc)
+d2 <- post_figure_discrepancy_segment(new.theta.out_95_exAL_synth_DISC,2,F_constant_disc)
 discrep <- c(d1, d2) 
 estim_dqlm <- new.theta.out_95_exAL_synth_DISC$exps[2,(TT+1):(TT+ranges[1])] - discrep
 q_exps[7,] <- align_to_len(estim_dqlm, ncol(q_exps), "q_exps[7,]")
@@ -1998,7 +2133,7 @@ sd_ndlm <- mean(sqrt(samp.sigma_50_NDLM_synth_DISC[1,]))
 
 discrep <- ndlm_discrepancy_pair(
   new.theta.out_50_NDLM_synth_DISC,
-  F_constant = FF[1:7, 1, 1],
+  F_constant = post_figure_base_loading(FF,new.theta.out_50_exAL_synth_DISC),
   target_len = ranges[1],
   context = "ndlm.q50.allth"
 )
@@ -2219,7 +2354,7 @@ sd_ndlm <- mean(sqrt(samp.sigma_50_NDLM_synth_DISC[1,]))
 # discrep <- c(d1, d2) 
 
 
-F_constant_disc <- FF[1:7,1,1]
+F_constant_disc <- post_figure_base_loading(FF,new.theta.out_50_exAL_synth_DISC)
 discrep <- ndlm_discrepancy_pair(
   new.theta.out_50_NDLM_synth_DISC,
   F_constant = F_constant_disc,
@@ -2324,9 +2459,9 @@ points(Y[1,idx_y], col = 'black', pch = 16, cex = 0.6)
 # d2 <- new.theta.out_95_exAL_synth_DISC$sm_ens[[2]][8,]
 # discrep <- c(d1, d2) 
 
-F_constant_disc <- FF[1:7,1,1]
-d1 <- F_constant_disc%*%new.theta.out_95_exAL_synth_DISC$sm_ens[[1]][8:14,]
-d2 <- F_constant_disc%*%new.theta.out_95_exAL_synth_DISC$sm_ens[[2]][8:14,]
+F_constant_disc <- post_figure_base_loading(FF,new.theta.out_50_exAL_synth_DISC)
+d1 <- post_figure_discrepancy_segment(new.theta.out_95_exAL_synth_DISC,1,F_constant_disc)
+d2 <- post_figure_discrepancy_segment(new.theta.out_95_exAL_synth_DISC,2,F_constant_disc)
 discrep <- c(d1, d2) 
 estim_dqlm <- new.theta.out_95_exAL_synth_DISC$exps[2,(TT+1):(TT+ranges[1])] - discrep
 q_exps[7,] <- align_to_len(estim_dqlm, ncol(q_exps), "q_exps[7,]")
@@ -2349,7 +2484,7 @@ lines(idx_f, result[3,], col = 'orange', lty = 2, lwd = 1)
 # d1 <- new.theta.out_50_NDLM_synth_DISC$sm_ens[[1]][8,]
 # d2 <- new.theta.out_50_NDLM_synth_DISC$sm_ens[[2]][8,]
 # discrep <- c(d1, d2) 
-F_constant_disc <- FF[1:7,1,1]
+F_constant_disc <- post_figure_base_loading(FF,new.theta.out_50_exAL_synth_DISC)
 discrep <- ndlm_discrepancy_pair(
   new.theta.out_50_NDLM_synth_DISC,
   F_constant = F_constant_disc,
@@ -2457,9 +2592,9 @@ points(Y[1,idx_y], col = 'black', pch = 16, cex = 0.6)
 # d1 <- new.theta.out_50_exAL_synth_DISC$sm_ens[[1]][8,]
 # d2 <- new.theta.out_50_exAL_synth_DISC$sm_ens[[2]][8,]
 # discrep <- c(d1, d2) 
-F_constant_disc <- FF[1:7,1,1]
-d1 <- F_constant_disc%*%new.theta.out_50_exAL_synth_DISC$sm_ens[[1]][8:14,]
-d2 <- F_constant_disc%*%new.theta.out_50_exAL_synth_DISC$sm_ens[[2]][8:14,]
+F_constant_disc <- post_figure_base_loading(FF,new.theta.out_50_exAL_synth_DISC)
+d1 <- post_figure_discrepancy_segment(new.theta.out_50_exAL_synth_DISC,1,F_constant_disc)
+d2 <- post_figure_discrepancy_segment(new.theta.out_50_exAL_synth_DISC,2,F_constant_disc)
 discrep <- c(d1, d2) 
 estim_dqlm <- new.theta.out_50_exAL_synth_DISC$exps[2,(TT+1):(TT+ranges[1])] - discrep
 q_exps[7,] <- align_to_len(estim_dqlm, ncol(q_exps), "q_exps[7,]")
@@ -2482,7 +2617,7 @@ lines(idx_f, result[3,], col = 'orange', lty = 2, lwd = 1)
 # d1 <- new.theta.out_50_NDLM_synth_DISC$sm_ens[[1]][8,]
 # d2 <- new.theta.out_50_NDLM_synth_DISC$sm_ens[[2]][8,]
 # discrep <- c(d1, d2) 
-F_constant_disc <- FF[1:7,1,1]
+F_constant_disc <- post_figure_base_loading(FF,new.theta.out_50_exAL_synth_DISC)
 discrep <- ndlm_discrepancy_pair(
   new.theta.out_50_NDLM_synth_DISC,
   F_constant = F_constant_disc,
@@ -2588,9 +2723,9 @@ points(Y[1,idx_y], col = 'black', pch = 16, cex = 0.6)
 # d1 <- new.theta.out_5_exAL_synth_DISC$sm_ens[[1]][8,]
 # d2 <- new.theta.out_5_exAL_synth_DISC$sm_ens[[2]][8,]
 # discrep <- c(d1, d2) 
-F_constant_disc <- FF[1:7,1,1]
-d1 <- F_constant_disc%*%new.theta.out_5_exAL_synth_DISC$sm_ens[[1]][8:14,]
-d2 <- F_constant_disc%*%new.theta.out_5_exAL_synth_DISC$sm_ens[[2]][8:14,]
+F_constant_disc <- post_figure_base_loading(FF,new.theta.out_50_exAL_synth_DISC)
+d1 <- post_figure_discrepancy_segment(new.theta.out_5_exAL_synth_DISC,1,F_constant_disc)
+d2 <- post_figure_discrepancy_segment(new.theta.out_5_exAL_synth_DISC,2,F_constant_disc)
 discrep <- c(d1, d2) 
 estim_dqlm <- new.theta.out_5_exAL_synth_DISC$exps[2,(TT+1):(TT+ranges[1])] - discrep
 q_exps[7,] <- align_to_len(estim_dqlm, ncol(q_exps), "q_exps[7,]")
@@ -2612,7 +2747,7 @@ lines(idx_f, result[3,], col = 'orange', lty = 2, lwd = 1)
 # Adding NDLM estimation
 discrep <- ndlm_discrepancy_pair(
   new.theta.out_50_NDLM_synth_DISC,
-  F_constant = FF[1:7, 1, 1],
+  F_constant = post_figure_base_loading(FF,new.theta.out_50_exAL_synth_DISC),
   target_len = ranges[1],
   context = "ndlm.q50.p05"
 )
@@ -2837,14 +2972,14 @@ prepare_quantile_data <- function(v_d) {
   q_d <- aperm(q_d_transposed, c(2, 3, 1))
   q_d
 }
-q_d_50 <- prepare_quantile_data(samp.theta_50_exAL_synth_DISC$samp_theta)
-q_d_05 <- prepare_quantile_data(samp.theta_5_exAL_synth_DISC$samp_theta)
-q_d_95 <- prepare_quantile_data(samp.theta_95_exAL_synth_DISC$samp_theta)
+q_d_50 <- prepare_quantile_data(post_figure_legacy_state_array(new.theta.out_50_exAL_synth_DISC,samp.theta_50_exAL_synth_DISC$samp_theta))
+q_d_05 <- prepare_quantile_data(post_figure_legacy_state_array(new.theta.out_5_exAL_synth_DISC,samp.theta_5_exAL_synth_DISC$samp_theta))
+q_d_95 <- prepare_quantile_data(post_figure_legacy_state_array(new.theta.out_95_exAL_synth_DISC,samp.theta_95_exAL_synth_DISC$samp_theta))
 
-q_d_20 <- prepare_quantile_data(samp.theta_20_exAL_synth_DISC$samp_theta)
-q_d_35 <- prepare_quantile_data(samp.theta_35_exAL_synth_DISC$samp_theta)
-q_d_65 <- prepare_quantile_data(samp.theta_65_exAL_synth_DISC$samp_theta)
-q_d_80 <- prepare_quantile_data(samp.theta_80_exAL_synth_DISC$samp_theta)
+q_d_20 <- prepare_quantile_data(post_figure_legacy_state_array(new.theta.out_20_exAL_synth_DISC,samp.theta_20_exAL_synth_DISC$samp_theta))
+q_d_35 <- prepare_quantile_data(post_figure_legacy_state_array(new.theta.out_35_exAL_synth_DISC,samp.theta_35_exAL_synth_DISC$samp_theta))
+q_d_65 <- prepare_quantile_data(post_figure_legacy_state_array(new.theta.out_65_exAL_synth_DISC,samp.theta_65_exAL_synth_DISC$samp_theta))
+q_d_80 <- prepare_quantile_data(post_figure_legacy_state_array(new.theta.out_80_exAL_synth_DISC,samp.theta_80_exAL_synth_DISC$samp_theta))
 
 prepare_quantile_data <- function(v_d) {
   v_d_transposed <- aperm(v_d, c(3, 1, 2))
@@ -3343,14 +3478,14 @@ idx <- safe_time_index(TT - 2000, TT, TT, context = "40_figures.tt_minus_2000")
 yy <- Y[1,idx]
 yy <- (yy-mean(yy))/sd(yy)
 plot.ts(yy, ylim = c(-3,3), col = 'gray')
-yy <- new.theta.out_95_exAL_synth_DISC$sm[22,idx]
+yy <- new.theta.out_95_exAL_synth_DISC$sm[post_covariate_legacy_indices(new.theta.out_95_exAL_synth_DISC,22L),idx]
 yy <- (yy-mean(yy))/sd(yy)
 lines(yy, col = 'blue')
-yy <- new.theta.out_5_exAL_synth_DISC$sm[22,idx]
+yy <- new.theta.out_5_exAL_synth_DISC$sm[post_covariate_legacy_indices(new.theta.out_5_exAL_synth_DISC,22L),idx]
 yy <- 
 (yy-mean(yy))/sd(yy)
 lines(yy, col = 'red')
-yy <- new.theta.out_50_exAL_synth_DISC$sm[22,idx]
+yy <- new.theta.out_50_exAL_synth_DISC$sm[post_covariate_legacy_indices(new.theta.out_50_exAL_synth_DISC,22L),idx]
 yy <- (yy-mean(yy))/sd(yy)
 lines(yy, col = 'green')
 
@@ -3525,16 +3660,16 @@ plot_quantile_component <- function(q_d_50, q_d_05, q_d_95, q_d_20, q_d_35, q_d_
         xlab = " ", ylab = "log-flow", main = "Cummulative Transfer   -  1991-2022", xaxt = "n")
   } else if (component == 23) {
     plot(idx, 0*Y[1, idx], type = "l", col = "gray", lwd = 2, ylim=c(0,0.04), 
-        xlab = " ", ylab = "log-flow", main = "PPT   -  1991-2022", xaxt = "n")
+        xlab = " ", ylab = "log-flow", main = post_figure_component_title(component,"PPT   -  1991-2022"), xaxt = "n")
   } else if (component == 24) {
     plot(idx, 0*Y[1, idx], type = "l", col = "gray", lwd = 2, ylim=c(-0.01,0.01), 
-        xlab = " ", ylab = "log-flow", main = "Soil Misture   -  1991-2022", xaxt = "n")
+        xlab = " ", ylab = "log-flow", main = post_figure_component_title(component,"Soil Misture   -  1991-2022"), xaxt = "n")
   } else if (component == 25) {
     plot(idx, 0*Y[1, idx], type = "l", col = "gray", lwd = 2, ylim=c(0,0.001), 
-        xlab = " ", ylab = "log-flow", main = "GPCA Component -  1991-2022", xaxt = "n")
+        xlab = " ", ylab = "log-flow", main = post_figure_component_title(component,"GPCA Component -  1991-2022"), xaxt = "n")
   } else {
     plot(idx, 0*Y[1, idx], type = "l", col = "gray", lwd = 2, ylim=c(-0.04,0), 
-        xlab = " ", ylab = "log-flow", main = "Const   -  1991-2022", xaxt = "n")
+        xlab = " ", ylab = "log-flow", main = post_figure_component_title(component,"Const   -  1991-2022"), xaxt = "n")
   
   } 
 
@@ -3868,16 +4003,16 @@ plot_quantile_component <- function(q_d_50, q_d_05, q_d_95, q_d_20, q_d_35, q_d_
         xlab = " ", ylab = "log-flow", main = "Cummulative Transfer   -  2012-2016", xaxt = "n")
   } else if (component == 23) {
     plot(idx, 0*Y[1, idx], type = "l", col = "gray", lwd = 2, ylim=c(0,0.04), 
-        xlab = " ", ylab = "log-flow", main = "PPT   -  2012-2016", xaxt = "n")
+        xlab = " ", ylab = "log-flow", main = post_figure_component_title(component,"PPT   -  2012-2016"), xaxt = "n")
   } else if (component == 24) {
     plot(idx, 0*Y[1, idx], type = "l", col = "gray", lwd = 2, ylim=c(-0.01,0.01), 
-        xlab = " ", ylab = "log-flow", main = "Soil Misture   -  2012-2016", xaxt = "n")
+        xlab = " ", ylab = "log-flow", main = post_figure_component_title(component,"Soil Misture   -  2012-2016"), xaxt = "n")
   } else if (component == 25) {
     plot(idx, 0*Y[1, idx], type = "l", col = "gray", lwd = 2, ylim=c(0,0.001), 
-        xlab = " ", ylab = "log-flow", main = "GPCA Component -  2012-2016", xaxt = "n")
+        xlab = " ", ylab = "log-flow", main = post_figure_component_title(component,"GPCA Component -  2012-2016"), xaxt = "n")
   } else {
     plot(idx, 0*Y[1, idx], type = "l", col = "gray", lwd = 2, ylim=c(-0.04,0), 
-        xlab = " ", ylab = "log-flow", main = "Const   -  2012-2016", xaxt = "n")
+        xlab = " ", ylab = "log-flow", main = post_figure_component_title(component,"Const   -  2012-2016"), xaxt = "n")
   } 
 
 
@@ -4080,16 +4215,16 @@ plot_quantile_component <- function(q_d_50, q_d_05, q_d_95, q_d_20, q_d_35, q_d_
         xlab = " ", ylab = "log-flow", main = "Cummulative Transfer   -  2017-2019", xaxt = "n")
   } else if (component == 23) {
     plot(idx, 0*Y[1, idx], type = "l", col = "gray", lwd = 2, ylim=c(0,0.04), 
-        xlab = " ", ylab = "log-flow", main = "PPT   -  2017-2019", xaxt = "n")
+        xlab = " ", ylab = "log-flow", main = post_figure_component_title(component,"PPT   -  2017-2019"), xaxt = "n")
   } else if (component == 24) {
     plot(idx, 0*Y[1, idx], type = "l", col = "gray", lwd = 2, ylim=c(-0.01,0.01), 
-        xlab = " ", ylab = "log-flow", main = "Soil Misture   -  2017-2019", xaxt = "n")
+        xlab = " ", ylab = "log-flow", main = post_figure_component_title(component,"Soil Misture   -  2017-2019"), xaxt = "n")
   } else if (component == 25) {
     plot(idx, 0*Y[1, idx], type = "l", col = "gray", lwd = 2, ylim=c(0,0.001), 
-        xlab = " ", ylab = "log-flow", main = "GPCA Component -  2017-2019", xaxt = "n")
+        xlab = " ", ylab = "log-flow", main = post_figure_component_title(component,"GPCA Component -  2017-2019"), xaxt = "n")
   } else {
     plot(idx, 0*Y[1, idx], type = "l", col = "gray", lwd = 2, ylim=c(-0.04,0), 
-        xlab = " ", ylab = "log-flow", main = "Const   -  2017-2019", xaxt = "n")
+        xlab = " ", ylab = "log-flow", main = post_figure_component_title(component,"Const   -  2017-2019"), xaxt = "n")
 
   } 
 
@@ -4357,7 +4492,10 @@ p_tot <- dim(new.theta.out_20_exAL_synth_DISC$sm)[1]
 reg_idx <- (p_tot - (ppx - 1) + 1):(p_tot)
 
 # Define lambda
-lambda <- 0.99
+if(!is.null(new.theta.out_50_exAL_synth_DISC$direct_regression_metadata)) {
+  lambda <- new.theta.out_50_exAL_synth_DISC$direct_regression_metadata$transfer_persistence
+  if(length(lambda)!=1L || !is.finite(lambda) || lambda<=0 || lambda>=1) stop("Transfer persistence is required for the direct-model memory diagnostic",call.=FALSE)
+} else lambda <- 0.99
 
 # Define epsilon values
 epsilon_values <- c(0.5, 0.4, 0.3, 0.2, 0.1, 0.05, 0.01, 0.005, 0.001)
@@ -4532,7 +4670,12 @@ compute_y_post <- function(p0, samp_theta, samp_sts, samp_gamma, samp_sigma, FF,
 
   # Reshape FF to align dimensions for matrix multiplication across time steps
   TT <- dim(samp_theta$samp_theta)[2]        # Number of time steps
-  FF_reshaped <- array(FF[, j, ], dim = c(dim(samp_theta$samp_theta)[1], 1, TT))
+  own_theta <- get0(sprintf("new.theta.out_%d_exAL_synth_DISC",as.integer(round(100*p0))),inherits=TRUE)
+  if(!is.null(own_theta$direct_regression_metadata)) {
+    H <- own_theta$direct_regression_metadata$gauge_loadings_history
+    if(!is.matrix(H) || nrow(H)!=TT || ncol(H)!=dim(th)[1L]) stop("Direct historical predictive draw loading differs",call.=FALSE)
+    FF_reshaped <- array(t(H),dim=c(ncol(H),1L,TT))
+  } else FF_reshaped <- array(FF[, j, ], dim = c(dim(samp_theta$samp_theta)[1], 1, TT))
 
   # Compute XB by applying the matrix multiplication for each time step `t`
   result_list <- lapply(1:TT, function(t) t(FF_reshaped[,,t]) %*% th[,t,])
@@ -6014,18 +6157,18 @@ for(i in (p+2):p_uni){
 p <- 7
 
 for(i in 2:(ppx)){
-    m <- new.theta.out_50_exAL_synth_DISC$sm[p*(J+1)+i,]
-    E <- qnorm(0.975)*sqrt(new.theta.out_50_exAL_synth_DISC$sC[p*(J+1)+i,p*(J+1)+i,])
+    m <- new.theta.out_50_exAL_synth_DISC$sm[post_covariate_legacy_indices(new.theta.out_50_exAL_synth_DISC,p*(J+1)+i),]
+    E <- qnorm(0.975)*sqrt(new.theta.out_50_exAL_synth_DISC$sC[post_covariate_legacy_indices(new.theta.out_50_exAL_synth_DISC,p*(J+1)+i),post_covariate_legacy_indices(new.theta.out_50_exAL_synth_DISC,p*(J+1)+i),])
     plot.ts(m, ylim=c(-0.3,0.3), col='darkgreen')
     lines(m+E, col='darkgreen')
     lines(m-E, col='darkgreen')
-    m <- new.theta.out_5_exAL_synth_DISC$sm[p*(J+1)+i,]
-    E <- qnorm(0.975)*sqrt(new.theta.out_5_exAL_synth_DISC$sC[p*(J+1)+i,p*(J+1)+i,])
+    m <- new.theta.out_5_exAL_synth_DISC$sm[post_covariate_legacy_indices(new.theta.out_5_exAL_synth_DISC,p*(J+1)+i),]
+    E <- qnorm(0.975)*sqrt(new.theta.out_5_exAL_synth_DISC$sC[post_covariate_legacy_indices(new.theta.out_5_exAL_synth_DISC,p*(J+1)+i),post_covariate_legacy_indices(new.theta.out_5_exAL_synth_DISC,p*(J+1)+i),])
     lines(m, ylim=c(-0.3,0.3), col='darkred')
     lines(m+E, col='red')
     lines(m-E, col='red')
-    m <- new.theta.out_95_exAL_synth_DISC$sm[p*(J+1)+i,]
-    E <- qnorm(0.975)*sqrt(new.theta.out_95_exAL_synth_DISC$sC[p*(J+1)+i,p*(J+1)+i,])
+    m <- new.theta.out_95_exAL_synth_DISC$sm[post_covariate_legacy_indices(new.theta.out_95_exAL_synth_DISC,p*(J+1)+i),]
+    E <- qnorm(0.975)*sqrt(new.theta.out_95_exAL_synth_DISC$sC[post_covariate_legacy_indices(new.theta.out_95_exAL_synth_DISC,p*(J+1)+i),post_covariate_legacy_indices(new.theta.out_95_exAL_synth_DISC,p*(J+1)+i),])
     lines(m, ylim=c(-0.3,0.3), col='darkblue')
     lines(m+E, col='blue')
     lines(m-E, col='blue')
@@ -8457,6 +8600,20 @@ names(new.theta.out_50_exAL_synth_DISC_uni)
 
 # }
 
+if (!is.null(new.theta.out_50_exAL_synth_DISC$direct_regression_metadata)) {
+  coefficient_objects <- stats::setNames(lapply(c(5,50,95),function(q)get(sprintf("new.theta.out_%d_exAL_synth_DISC",q),inherits=TRUE)),c("5","50","95"))
+  coefficient_samples <- stats::setNames(lapply(c(5,50,95),function(q)get(sprintf("samp.theta_%d_exAL_synth_DISC",q),inherits=TRUE)),c("5","50","95"))
+  summary_df <- post_figure_named_coefficients(coefficient_objects,coefficient_samples,TT)
+  if(posterior_table_exports_enabled) {
+    cov_export <- post_export_tables(tables=list(direct_transfer_coefficients=summary_df),
+      output_dir=posterior_table_output_dir,
+      file_stems=list(direct_transfer_coefficients="direct_transfer_coefficient_summary"),
+      formats=posterior_table_formats,keep_na=posterior_table_keep_na,
+      sort_keys=list(direct_transfer_coefficients=c("Mechanism","Covariate","Quantile")),numeric_digits=10L)
+    posterior_table_export_manifest <- rbind(posterior_table_export_manifest,cov_export$manifest)
+    post_write_table_exports_manifest(posterior_table_export_manifest,posterior_table_output_dir)
+  }
+} else {
 # Indices and quantile labels
 indices <- 23:31
 sd_vec <- c(sd_ppt,sd_soil,sd_pca,1,sd1,sd2,sd3,sd4,sd5)
@@ -8509,6 +8666,8 @@ if (posterior_table_exports_enabled) {
       table_formats = posterior_table_formats
     )
   })
+}
+
 }
 
 

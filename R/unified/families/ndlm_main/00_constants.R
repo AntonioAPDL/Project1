@@ -148,3 +148,18 @@ ndlm_theory_constants <- function(seed = 777L) {
   }
   constants
 }
+
+# Load the shared optional state contract locally, including external job roots.
+ndlm_exact_covariate_contract <- local({
+  owner <- NULL
+  function() {
+    if (is.environment(owner)) return(owner)
+    roots <- unique(c(Sys.getenv("CALIBRATION_CODE_ROOT", ""), getwd(), dirname(getwd()), dirname(dirname(getwd())), dirname(dirname(dirname(getwd())))))
+    paths <- file.path(roots[nzchar(roots)], "R/unified/covariate_state_spec.R")
+    found <- paths[file.exists(paths)]
+    if (!length(found)) stop("Cannot locate direct state contract; set CALIBRATION_CODE_ROOT", call. = FALSE)
+    owner <<- new.env(parent = baseenv())
+    sys.source(found[[1L]], owner)
+    owner
+  }
+})

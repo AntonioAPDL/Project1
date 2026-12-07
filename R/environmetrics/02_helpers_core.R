@@ -701,7 +701,13 @@ post_build_ndlm_state_draw_array <- function(
       Mu <- sm_j[, tt]
       Sigma <- sC_j[, , tt, drop = FALSE]
       dim(Sigma) <- dim(sC_j)[1:2]
-      if (is.list(ndlm_obj$forecast_gauge_loading)) {
+      complete_loading <- post_covariate_state_loading(ndlm_obj, "forecast", t_idx,
+        segment = j, local_index = tt)
+      if (!is.null(complete_loading)) {
+        Ft <- complete_loading
+        if (length(Ft) != length(Mu))
+          stop("Saved complete loading differs from the fitted forecast state dimension", call. = FALSE)
+      } else if (is.list(ndlm_obj$forecast_gauge_loading)) {
         Ft <- as.numeric(ndlm_obj$forecast_gauge_loading[[t_idx]])
         if (length(Ft) != length(Mu)) {
           stop(sprintf("[%s_LOADING] gauge loading must match the complete state at lead %d.", context, t_idx), call. = FALSE)
@@ -906,6 +912,66 @@ post_ndlm_fitted_predictive_draws <- function(
     out$gauge_projection <- "legacy_base_state"
   } else out$gauge_projection <- if (is.null(ndlm_obj$forecast_mean_draws_loglog1p) || cache_overridden) "full_state" else "saved_gauge_draws"
   out
+}
+
+# Resolve saved complete loadings for the opt-in specification. A new-model
+# object must never fall back to a positional projection built for old states.
+post_covariate_state_loading <- function(theta_obj, phase = c("history", "forecast"),
+    index, segment = NULL, local_index = index) {
+  phase <- match.arg(phase)
+  meta <- theta_obj$covariate_state
+  if (is.null(meta)) meta <- theta_obj$direct_regression_metadata
+  direct <- !is.null(meta) || identical(theta_obj$specification_id, "direct_transfer_v1") ||
+    identical(theta_obj$direct_regression$specification_id, "direct_transfer_v1")
+  if (!direct) return(NULL)
+  if (length(index) != 1L || !is.finite(index) || index < 1 || index != as.integer(index))
+    stop("Invalid complete-state loading index", call. = FALSE)
+  h <- NULL
+  if (phase == "history") {
+    if (length(dim(meta$FF_history)) == 3L && index <= dim(meta$FF_history)[3L])
+      h <- meta$FF_history[, 1L, index]
+    else if (is.matrix(meta$gauge_loadings_history) && index <= nrow(meta$gauge_loadings_history))
+      h <- meta$gauge_loadings_history[index, ]
+    else if (is.matrix(theta_obj$history_gauge_loading) && index <= nrow(theta_obj$history_gauge_loading))
+      h <- theta_obj$history_gauge_loading[index, ]
+  } else {
+    if (length(dim(meta$FF_future)) == 3L && index <= dim(meta$FF_future)[3L])
+      h <- meta$FF_future[, 1L, index]
+    else if (is.list(theta_obj$forecast_gauge_loading) && index <= length(theta_obj$forecast_gauge_loading))
+      h <- theta_obj$forecast_gauge_loading[[index]]
+    else if (!is.null(segment) && is.list(meta$gauge_loadings_forecast) &&
+        segment <= length(meta$gauge_loadings_forecast) &&
+        is.matrix(meta$gauge_loadings_forecast[[segment]]) &&
+        local_index <= nrow(meta$gauge_loadings_forecast[[segment]]))
+      h <- meta$gauge_loadings_forecast[[segment]][local_index, ]
+  }
+  if (!is.numeric(h) || !length(h) || any(!is.finite(h)))
+    stop("New direct-regression state lacks its saved complete observation loading", call. = FALSE)
+  as.numeric(h)
+}
+
+post_complete_location_moments <- function(mean, covariance, loading) {
+  mean <- as.numeric(mean); covariance <- as.matrix(covariance)
+  if (!is.numeric(loading) || length(loading) != length(mean) ||
+      !identical(dim(covariance), c(length(mean), length(mean))) ||
+      any(!is.finite(c(mean, covariance, loading))))
+    stop("Complete observation loading and joint state moments must align", call. = FALSE)
+  variance <- as.numeric(crossprod(loading, covariance %*% loading))
+  tolerance <- 1e-10 * max(1, max(abs(covariance)) * sum(abs(loading))^2)
+  if (variance < -tolerance) stop("Negative complete-state projected variance", call. = FALSE)
+  c(mean = sum(mean * loading), variance = max(variance, 0))
+}
+
+post_covariate_legacy_indices <- function(theta_obj, indices, segment = NULL) {
+  meta <- theta_obj$direct_regression_metadata
+  if (is.null(meta)) return(indices)
+  names <- if (is.null(segment)) meta$native_state_names else meta$forecast_state_names[[segment]]
+  if (!is.character(names) || anyDuplicated(names))
+    stop("Direct-regression state requires explicit native coordinate names", call. = FALSE)
+  retained <- which(!startsWith(names, "beta:"))
+  if (anyNA(indices) || any(indices < 1L) || any(indices > length(retained)))
+    stop("Old projection cannot be mapped to named direct-regression states", call. = FALSE)
+  retained[indices]
 }
 
 post_quantile_crossing_summary <- function(sample_cube, q_probs, context = "quantile.crossing") {
