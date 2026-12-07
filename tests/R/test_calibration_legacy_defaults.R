@@ -17,8 +17,10 @@ for (file in models) {
       flattened <- list(parts[[1L]])
       for (expr in parts[-1L]) {
         if (is_input_switch(expr)) {
-          stopifnot(length(expr) == 4L, identical(expr[[4L]][[1L]], as.name("{")))
-          flattened <- c(flattened, as.list(expr[[4L]])[-1L]); n_switch <<- n_switch + 1L
+          if (length(expr) == 4L) {
+            stopifnot(identical(expr[[4L]][[1L]], as.name("{")))
+            flattened <- c(flattened, as.list(expr[[4L]])[-1L]); n_switch <<- n_switch + 1L
+          } else stopifnot(length(expr) == 3L) # opt-in prior override: no legacy expression
         } else flattened <- c(flattened, list(expr))
       }
       parts <- flattened

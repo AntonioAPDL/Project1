@@ -97,7 +97,7 @@ calibration_quantile_forecast <- function(
   seed <- calibration_forecast_seed(seed)
   if (length(dim(forecast_cube_log1p)) != 3L ||
       dim(forecast_cube_log1p)[1L] != length(probabilities) ||
-      any(!is.finite(forecast_cube_log1p)) || any(forecast_cube_log1p < 0))
+      any(!is.finite(forecast_cube_log1p)))
     stop("Expected a finite forecast-only [quantile, draw, lead] log1p cube.")
   if (any(!is.finite(probabilities)) || any(probabilities <= 0 | probabilities >= 1) ||
       is.unsorted(probabilities, strictly = TRUE))

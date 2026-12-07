@@ -78,3 +78,23 @@ testthat::test_that("all six quantile adapter labels use the existing seven-anch
   testthat::expect_error(calibration_quantile_forecast(cube, rev(probs), "AL-U-T1", 1L), "increasing")
   testthat::expect_error(calibration_quantile_forecast(cube, probs, "AL-U-T1", NULL), "integer forecast seed")
 })
+
+testthat::test_that("signed log1p draws are synthesized before the declared physical support policy", {
+  testthat::skip_if_not_installed("exdqlm")
+  probs <- c(.05, .2, .35, .5, .65, .8, .95)
+  cube <- array(seq(-1, .5, length.out = 7 * 16 * 4), c(7, 16, 4))
+  helper <- calibration_post_helpers(repo)
+  expected <- helper$owner$post_synthesize_rearranged_sample_cube(cube, probs,
+    n_samp = 24L, seed = 917L, grid_M = 101L,
+    enforce_isotonic = TRUE, rearrange = TRUE, sort_draws_by_time = TRUE)
+  for (variant in setdiff(calibration_models(), c("N-U-T1", "N-M-T0", "N-M-T1"))) {
+    got <- calibration_quantile_forecast(cube, probs, variant, 917L,
+      n_samp = 24L, grid_M = 101L, repo_root = repo)
+    testthat::expect_identical(got$forecast_matrix, pmax(expm1(expected$sample_mat), 0))
+    testthat::expect_identical(got$anchors$synth_anchor_log1p, expected$anchor_quantiles)
+    testthat::expect_gt(got$negative_values_clipped, 0)
+    testthat::expect_true(any(got$anchors$synth_anchor_log1p < 0))
+  }
+  testthat::expect_error(calibration_quantile_forecast(cube, probs, "AL-U-T1", 917L,
+    n_samp = 24L, grid_M = 101L, support_policy = "reject_negative", repo_root = repo), "Negative physical")
+})
