@@ -21,8 +21,10 @@ qoc_parse <- function(args) {
 
 qoc_environment <- function(root) {
   # Each version owns its complete dependency environment. No lookup into another
-  # sourced version is needed; head/tail are the only unqualified utils helpers.
+  # sourced version is needed. Explicit non-base imports retain the source's
+  # normal attached-package resolution without inheriting another version.
   e <- new.env(parent = baseenv()); e$head <- utils::head; e$tail <- utils::tail
+  e$setNames <- stats::setNames
   for (path in qoc_sources) sys.source(file.path(root, path), envir = e, keep.source = TRUE)
   e
 }
