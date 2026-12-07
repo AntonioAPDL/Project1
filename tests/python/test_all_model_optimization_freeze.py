@@ -42,8 +42,10 @@ def fixture(tmp_path):
     package_file = tmp_path / "package" / "DESCRIPTION"
     package_file.parent.mkdir(); package_file.write_text("Version: fixture\n")
     identity = tmp_path / "dependency_identity.json"
+    executable = tmp_path / "fixture_Rscript"; executable.write_text("fixture executable identity\n")
     write_json(identity, {"dependency.fixture": {"version": "fixture", "path": str(package_file.parent),
-               "sha256": {str(package_file): freeze.sha256(package_file)}}})
+               "sha256": {str(package_file): freeze.sha256(package_file)}},
+               str(executable): {"sha256": freeze.sha256(executable)}})
     config = {"cutoffs": ["20210123", "20211112", "20211221", "20220511", "20221225"],
               "probabilities": [0.05, 0.2, 0.35, 0.5, 0.65, 0.8, 0.95],
               "families": list(freeze.QUANTILE), "dependency_identity_receipt": str(identity)}
@@ -87,6 +89,7 @@ def test_freeze_and_verify_preserve_pending_all_nine_and_failed_history(fixture)
     assert "command" not in json.dumps(handoff)
     manifest = freeze.load_json(fixture["output"] / "manifest.json")
     assert manifest["stage_releases"]["Q1b_release.json"]["decision"] == "rejected_reverted"
+    assert len(freeze.load_json(fixture["output"] / "package_identity.json")["executables"]) == 1
     assert str(fixture["runtime"] / "attempts/0001_failed/receipt.json") in manifest["runtime_files"]
     with tarfile.open(fixture["output"] / "source.tar") as archive:
         names = archive.getnames()

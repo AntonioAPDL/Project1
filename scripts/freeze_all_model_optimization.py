@@ -223,8 +223,13 @@ def package_snapshot(repo):
     config = load_json(Path(repo) / "config/quantile_replacement_preparation.json")
     path = Path(config["dependency_identity_receipt"])
     original = load_json(path)
-    packages, records = {}, {str(path): file_record(path)}
+    packages, executables, records = {}, {}, {str(path): file_record(path)}
     for name, value in sorted(original.items()):
+        if Path(name).is_absolute() and isinstance(value, dict) and isinstance(value.get("sha256"), str):
+            checked = checked_hash_mapping({name: value["sha256"]})
+            records.update(checked)
+            executables[name] = checked[name]
+            continue
         if not name.startswith("dependency.") or not isinstance(value, dict):
             continue
         hashes = value.get("sha256", {})
@@ -234,7 +239,7 @@ def package_snapshot(repo):
     if not packages:
         raise ValueError("Original package identity receipt has no package identities")
     return {"scope": "Original retained installed-package identities, rechecked read-only; no installation or R invocation",
-            "receipt": str(path), "packages": packages}, records
+            "receipt": str(path), "packages": packages, "executables": executables}, records
 
 
 def pending_handoff(config):
