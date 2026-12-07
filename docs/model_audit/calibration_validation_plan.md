@@ -273,10 +273,11 @@ AL/exAL scale priors. Distinguish prior hyperparameters from initialization.
 Use small synthetic prior predictive checks to exclude implausible implied
 variability or tails ([Gelman et al.](https://arxiv.org/abs/2011.01808)).
 
-Some prior settings are currently fixed in code rather than exposed as
-validated inputs, including Gaussian M observation-prior defaults and legacy
-quantile scale/skewness defaults. A selectable prior requires an explicit
-interface, validation and an effective-prior record first. Include initial
+The opt-in interfaces now expose validated Gaussian M observation-variance
+shape/rate and legacy quantile scale/skewness prior controls, while Gaussian U
+retains its existing degrees-of-freedom/scale controls. Requested and effective
+values are recorded; the existing defaults remain unchanged outside that mode.
+Select the scientific priors before the campaign. Include initial
 state priors, seasonal periods and harmonics in the same complete specification.
 Prespecify those structural quantities or derive them from permitted earlier
 history; do not inherit unexamined fitted constants.

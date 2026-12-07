@@ -1,5 +1,9 @@
 # Model theory and implementation audit
 
+The [current health check and next stages](calibration_health_and_next_steps.md)
+confirm completed preparation, distinguish future model fits from input tasks,
+and give the remaining decisions, run-count scenarios and California timing.
+
 The [calibration preparation execution report](calibration_preparation_execution.md)
 is the current implementation status. It documents the 51-origin input
 registration, strict issued-input branches, prior interfaces, compact forecast
