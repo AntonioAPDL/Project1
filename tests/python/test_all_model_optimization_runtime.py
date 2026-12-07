@@ -38,10 +38,20 @@ class RuntimeContracts(unittest.TestCase):
   with self.assertRaises(ValueError):runtime.required_cases(quantile,['adapter.qualification'])
   with self.assertRaises(ValueError):runtime.required_cases(['Rscript','scripts/run_all_model_optimization_regressions.R'])
   with self.assertRaises(ValueError):runtime.required_cases(['Rscript','scripts/run_all_model_optimization_regressions.R'],[])
- def artifact(self,document,command,required_ids=None,required_metrics=None):
+ def artifact(self,document,command,required_ids=None,required_metrics=None,auxiliary_ids=()):
   with tempfile.TemporaryDirectory() as td:
    path=Path(td)/'evidence.json';path.write_text(json.dumps(document))
-   return runtime.validate_artifact(path,command,required_ids,required_metrics)
+   return runtime.validate_artifact(path,command,required_ids,required_metrics,auxiliary_ids)
+ def test_measurements_cannot_replace_required_passes(self):
+  command=['Rscript','scripts/run_gaussian_g1_components.R']
+  document={'schema_version':1,'kind':'components','rows':[
+   {'id':'science','status':'pass','scope':'synthetic'},
+   {'id':'timing','status':'measured','scope':'synthetic','metrics':{'seconds':1.0}}]}
+  self.assertEqual(self.artifact(document,command,['science'],auxiliary_ids=['timing'])['auxiliary_cases'],1)
+  with self.assertRaises(ValueError):self.artifact(document,command,['science','timing'])
+  with self.assertRaises(ValueError):self.artifact(document,command,['science'])
+  document['rows'][1]['status']='inconclusive'
+  with self.assertRaises(ValueError):self.artifact(document,command,['science'],auxiliary_ids=['timing'])
  def quantile_document(self):
   command=['Rscript','scripts/run_all_model_quantile_benchmark.R']
   return command,{'rows':[{'id':key,'status':'pass','scope':'synthetic'} for key in runtime.required_cases(command)],'warnings':[]}

@@ -29,10 +29,20 @@ if(mode=='profile'){Rprof(NULL);file.copy(prof_temp,file.path(out,'fit_Rprof.out
 elapsed<-proc.time()-t0
 jsonlite::write_json(guard,file.path(out,'scope_guard.json'),auto_unbox=TRUE,pretty=TRUE)
 libs<-lapply(getLoadedDLLs(),function(d)list(name=d[['name']],path=d[['path']],sha256=if(file.exists(d[['path']]))agb_file_hash(d[['path']])else NA_character_))
+native_names<-c('sampling_exal.cpp','sampling_truncnorm.cpp',switch(route,U='kalman.cpp',drop='DISC_kalman_synth.cpp',keep='DISC_kalman_synth_transfer_forecast.cpp'))
+native_sources<-setNames(vapply(file.path(source_root,native_names),agb_file_hash,''),native_names)
+cache_root<-normalizePath(file.path(dirname(out),'native_cache'),mustWork=TRUE)
+owned<-Filter(function(x)startsWith(x$path,paste0(cache_root,'/')),libs)
+stopifnot(length(owned)==3L)
+for(nm in native_names) {
+ prefix<-paste0(cache_root,'/',nm,'_',native_sources[[nm]],'_',Sys.getenv('MODEL_AUDIT_NATIVE_BUILD_KEY'),'/')
+ stopifnot(sum(vapply(owned,function(x)startsWith(x$path,prefix)&&!is.na(x$sha256),FALSE))==1L)
+}
 jsonlite::write_json(list(schema_version=1L,kind='bounded_quantile_driver_benchmark',source_root=source_root,
  mode=mode,model=model,p0=p0,history_rows=spec$history_rows,sweeps=4L,draws=64L,
  elapsed_seconds=unname(elapsed[['elapsed']]),cpu_seconds=unname(sum(elapsed[c('user.self','sys.self')])),
- loaded_libraries=libs,build_identity=native_identity,capture_mode=Sys.getenv('MODEL_AUDIT_CAPTURE_MODE')),
+ loaded_libraries=libs,native_sources=native_sources,owned_native_libraries=owned,
+ build_identity=native_identity,capture_mode=Sys.getenv('MODEL_AUDIT_CAPTURE_MODE')),
  file.path(out,'timings.json'),pretty=TRUE,auto_unbox=TRUE)
 evidence<-jsonlite::read_json(file.path(out,'evidence.json'),simplifyVector=FALSE)
 stopifnot(length(evidence$rows)==7L,all(vapply(evidence$rows,function(r)identical(r$status,'pass'),FALSE)),length(evidence$warnings)==0L)

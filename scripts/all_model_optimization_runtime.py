@@ -14,7 +14,7 @@ ALLOWED_SCRIPTS={
     'check_quantile_preparation_outputs.R','run_quantile_driver_hook_checks.R',
     'check_all_model_optimization_outputs.R','prepare_quantile_replacement.py'}
 ALLOWED_SCRIPTS.update({'run_quantile_optimization_equivalence.R','run_gaussian_g1_components.R',
-    'prepare_all_model_optimization_comparison_contracts.R'})
+    'prepare_all_model_optimization_comparison_contracts.R','diagnose_quantile_optimization_pair.R'})
 
 _spec=importlib.util.spec_from_file_location('all_model_closed_evidence',ROOT/'scripts/all_model_optimization_evidence.py')
 _evidence=importlib.util.module_from_spec(_spec);_spec.loader.exec_module(_evidence)

@@ -80,6 +80,8 @@ def sources(argv=None):
         elif 'check_all_model_optimization_outputs.R' in command:
             patterns=common+['scripts/check_all_model_optimization_outputs.R',
                 'R/model_audit/all_model_optimization_guards.R','scripts/all_model_optimization_evidence.py']
+        elif 'diagnose_quantile_optimization_pair.R' in command:
+            patterns=common+['scripts/diagnose_quantile_optimization_pair.R']
         elif 'prepare_all_model_optimization_comparison_contracts.R' in command:
             patterns=common+['scripts/prepare_all_model_optimization_comparison_contracts.R',
                 'scripts/check_all_model_optimization_outputs.R','R/model_audit/all_model_optimization_guards.R',
@@ -91,7 +93,8 @@ def sources(argv=None):
                 'scripts/run_quantile_factor_engine_checks.R']
         elif 'run_gaussian_g1_components.R' in command:
             patterns=common+['scripts/run_gaussian_g1_components.R',
-                'R/model_audit/all_model_optimization_guards.R','R/model_audit/gaussian_reference.R',
+                'R/model_audit/all_model_optimization_guards.R','R/model_audit/all_model_gaussian_benchmark.R',
+                'R/model_audit/gaussian_reference.R',
                 'R/unified/families/ndlm_main/*','R/unified/families/shared_input_helpers.R',
                 'scripts/prepare_quantile_audit_fixtures.py']
         elif 'run_all_model_optimization_regressions.R' in command:
