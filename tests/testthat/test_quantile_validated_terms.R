@@ -84,8 +84,9 @@ testthat::test_that("Q1b_ast_private_terms_exact_public_tail", {
   testthat::expect_true(length(geometry) == 1L && length(eligibility) == 1L &&
     geometry < eligibility && eligibility < q1b_selection)
   testthat::expect_length(q1b_selected, 2L)
-  testthat::expect_identical(q1b_selected[[2L]],
-    quote(term_at <- function(g) terms_validated(g, stats, p0, a_sigma, b_sigma, log_prior_gamma)))
+  expected_selector <- parse(text = paste0("term_at <- function(g) ",
+    "terms_validated(g, stats, p0, a_sigma, b_sigma, log_prior_gamma)"), keep.source = FALSE)[[1L]]
+  testthat::expect_identical(q1b_selected[[2L]], expected_selector)
 })
 
 testthat::test_that("Q1b_public_validation_error_order", {
