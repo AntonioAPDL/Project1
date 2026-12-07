@@ -1,5 +1,10 @@
 # Model theory and implementation audit
 
+The proposed [calibration and validation plan](calibration_validation_plan.md)
+sets out the 1993 history rule, chronological origin split, issued-forecast
+inputs, staged parameter selection and compact output retention for the next
+study. It does not authorize fits or replacement of current article results.
+
 The subsequent AL/exAL investigation is documented in the
 [quantile audit and refit decision](quantile_execution_report.md), with a
 [shared six-route derivation](quantile_theory.tex),
