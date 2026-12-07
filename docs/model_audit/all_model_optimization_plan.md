@@ -1,6 +1,12 @@
 # Optimization before parameter selection and all-model refitting
 
-Status: planning only, revision 2, reviewed 6 December 2026. No optimization,
+Execution update, 7 December 2026: the selected bounded optimizations and their
+numerical qualification are complete. Decisions, measurements, preservation boundaries and replay
+instructions are in the [execution report](all_model_optimization_report.md).
+The dated planning baseline below is retained to make departures and deferred
+packages reviewable; its readiness table describes the state before execution.
+
+Historical planning status: revision 2, reviewed 6 December 2026. No optimization,
 profiling, benchmark, numerical test or fit is executed by this document or its
 revision audit. Revision 1 is committed at `91009ab` on
 `audit/quantile-model-theory-20261206`; the earlier source inspection was at
