@@ -1,0 +1,97 @@
+# Input preparation for the 51-origin study
+
+Date: 7 December 2026, America/Los_Angeles.
+
+This is data preparation under the user's implementation instruction. Model
+fitting, parameter selection, replacement of existing results and article
+changes remain unauthorized by these input records. The existing 28-origin
+release and its 1993 history views are immutable parents.
+
+The [configuration](../../config/calibration_input_preparation_20261207.json)
+declares 47 regular 15-day dates and four additional original cases: 21
+calibration, three separation, 23 assessment and four illustrative origins.
+Every model history starts on 1993-01-01. The extra 23 dates require new GEFS
+inputs; their NWM scalar archive and GloFAS forecasts are already local.
+
+## New release contract
+
+The runtime root is
+`/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/calibration_preparation_20261207_r01/inputs`.
+Its `catalogue.json` is published only after every origin qualifies. Before
+that, `assembly_status.json` states the qualified count and explicit failures.
+No missing source is repaired using another date or observations after the
+cutoff. Existing histories and forecasts are referenced by identity instead
+of copied into each candidate result.
+
+`history_registration.json` adds the 51 origins to a fresh registration of
+the unchanged, version-matched historical components. New origin histories
+are materialized separately; the original 28 history files remain unchanged.
+Each origin manifest retains the existing `common_1993_model_input_view`
+schema, its role, history identity, forecast/verification identities and
+qualification limits. The four approved historical exceptions retain their
+source issue dates and recorded leads.
+
+The qualified physical GEFS series are aggregated within each member first:
+daily precipitation sums four disjoint six-hour accumulations, and soil is
+the mean of four common six-hour samples. Arithmetic means across all 31
+members provide the deterministic forecast paths. Full member series remain
+available. Native lead 696 hours is needed to complete target day 28.
+
+Native UTC target intervals and issue cycles remain explicit. Historical
+observations retain their source daily dates. This registration does not
+certify identical historical/forecast observation intervals, past publication
+availability or numeric operational versions beyond the source evidence.
+Those limits remain separate study decisions.
+
+## Reproduction and fitting resolution
+
+The [new builder](../../scripts/prepare_calibration_inputs.py) imports the
+qualified immutable extraction and validation helpers. It does not repurpose
+the old assembler's 28-origin/2010 assumptions.
+
+```sh
+python3 -B scripts/prepare_calibration_inputs.py register \
+  --config config/calibration_input_preparation_20261207.json
+
+python3 -B scripts/prepare_calibration_inputs.py assemble \
+  --config config/calibration_input_preparation_20261207.json
+
+python3 -B scripts/prepare_calibration_inputs.py verify \
+  --catalogue /data/muscat_data/jaguir26/project1_ucsc_phd_runtime/calibration_preparation_20261207_r01/inputs/catalogue.json
+```
+
+The resolver accepts an exact origin and optional required study role.
+Without `--include-verification`, it neither reads nor requires the future
+verification file and returns no verification reference. The Python APIs are
+`resolve_calibration_origin` for checked identities and
+`read_calibration_origin` for the corresponding data frames.
+
+```sh
+python3 -B scripts/prepare_calibration_inputs.py resolve \
+  --catalogue /data/muscat_data/jaguir26/project1_ucsc_phd_runtime/calibration_preparation_20261207_r01/inputs/catalogue.json \
+  --origin 2021-02-07 --role calibration
+```
+
+## Extraction controls and evidence
+
+GEFS runs use at most 16 network workers and one numerical-library thread.
+The cumulative new metadata/retrieval payload allowance is 40 GB, with a
+20 GiB free-space reserve. Only selected GRIB messages are decoded; global
+GRIB archives are not retained. The SQLite task ledger retains successful
+native extractions and transfer charges for a source-bound resume.
+
+The command records and logs live under `plan/`, `logs/` and `control/`.
+All six-hour archive objects and indexes are checked before retrieval.
+Independent local NWM aggregation and GloFAS native-file checks reuse archived
+validators in fresh evidence directories; their wiring changes and source
+identities are recorded. GEFS daily means are checked independently against
+the retained native values during assembly.
+
+The focused [tests](../../tests/python/test_prepare_calibration_inputs.py)
+cover dates and calendar roles, the 1993 start, source integrity, physical
+values, all-member means, explicit forecast intervals and the separation of
+fitting inputs from verification. These checks do not fit a model.
+
+The eventual release receipt records the completed catalogue, source and
+helper identities, verification results, actual transfer/storage costs and
+preservation evidence. An input release is not authorization to start fits.

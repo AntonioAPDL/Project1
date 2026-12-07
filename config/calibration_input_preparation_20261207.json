@@ -1,0 +1,445 @@
+{
+  "schema_version": 1,
+  "kind": "calibration_input_preparation",
+  "common_start": "1993-01-01",
+  "site_id": "11160500",
+  "origins": [
+    {
+      "date": "2021-01-23",
+      "role": "calibration",
+      "regular_grid": true,
+      "original_case": true,
+      "existing_qualified_origin": true
+    },
+    {
+      "date": "2021-02-07",
+      "role": "calibration",
+      "regular_grid": true,
+      "original_case": false,
+      "existing_qualified_origin": false
+    },
+    {
+      "date": "2021-02-22",
+      "role": "calibration",
+      "regular_grid": true,
+      "original_case": false,
+      "existing_qualified_origin": true
+    },
+    {
+      "date": "2021-03-09",
+      "role": "calibration",
+      "regular_grid": true,
+      "original_case": false,
+      "existing_qualified_origin": false
+    },
+    {
+      "date": "2021-03-24",
+      "role": "calibration",
+      "regular_grid": true,
+      "original_case": false,
+      "existing_qualified_origin": true
+    },
+    {
+      "date": "2021-04-08",
+      "role": "calibration",
+      "regular_grid": true,
+      "original_case": false,
+      "existing_qualified_origin": false
+    },
+    {
+      "date": "2021-04-23",
+      "role": "calibration",
+      "regular_grid": true,
+      "original_case": false,
+      "existing_qualified_origin": true
+    },
+    {
+      "date": "2021-05-08",
+      "role": "calibration",
+      "regular_grid": true,
+      "original_case": false,
+      "existing_qualified_origin": false
+    },
+    {
+      "date": "2021-05-23",
+      "role": "calibration",
+      "regular_grid": true,
+      "original_case": false,
+      "existing_qualified_origin": true
+    },
+    {
+      "date": "2021-06-07",
+      "role": "calibration",
+      "regular_grid": true,
+      "original_case": false,
+      "existing_qualified_origin": false
+    },
+    {
+      "date": "2021-06-22",
+      "role": "calibration",
+      "regular_grid": true,
+      "original_case": false,
+      "existing_qualified_origin": true
+    },
+    {
+      "date": "2021-07-07",
+      "role": "calibration",
+      "regular_grid": true,
+      "original_case": false,
+      "existing_qualified_origin": false
+    },
+    {
+      "date": "2021-07-22",
+      "role": "calibration",
+      "regular_grid": true,
+      "original_case": false,
+      "existing_qualified_origin": true
+    },
+    {
+      "date": "2021-08-06",
+      "role": "calibration",
+      "regular_grid": true,
+      "original_case": false,
+      "existing_qualified_origin": false
+    },
+    {
+      "date": "2021-08-21",
+      "role": "calibration",
+      "regular_grid": true,
+      "original_case": false,
+      "existing_qualified_origin": true
+    },
+    {
+      "date": "2021-09-05",
+      "role": "calibration",
+      "regular_grid": true,
+      "original_case": false,
+      "existing_qualified_origin": false
+    },
+    {
+      "date": "2021-09-20",
+      "role": "calibration",
+      "regular_grid": true,
+      "original_case": false,
+      "existing_qualified_origin": true
+    },
+    {
+      "date": "2021-10-05",
+      "role": "calibration",
+      "regular_grid": true,
+      "original_case": false,
+      "existing_qualified_origin": false
+    },
+    {
+      "date": "2021-10-20",
+      "role": "calibration",
+      "regular_grid": true,
+      "original_case": false,
+      "existing_qualified_origin": true
+    },
+    {
+      "date": "2021-11-04",
+      "role": "calibration",
+      "regular_grid": true,
+      "original_case": false,
+      "existing_qualified_origin": false
+    },
+    {
+      "date": "2021-11-12",
+      "role": "illustration",
+      "regular_grid": false,
+      "original_case": true,
+      "existing_qualified_origin": true
+    },
+    {
+      "date": "2021-11-19",
+      "role": "calibration",
+      "regular_grid": true,
+      "original_case": false,
+      "existing_qualified_origin": true
+    },
+    {
+      "date": "2021-12-04",
+      "role": "separation",
+      "regular_grid": true,
+      "original_case": false,
+      "existing_qualified_origin": false
+    },
+    {
+      "date": "2021-12-19",
+      "role": "separation",
+      "regular_grid": true,
+      "original_case": false,
+      "existing_qualified_origin": true
+    },
+    {
+      "date": "2021-12-21",
+      "role": "illustration",
+      "regular_grid": false,
+      "original_case": true,
+      "existing_qualified_origin": true
+    },
+    {
+      "date": "2022-01-03",
+      "role": "separation",
+      "regular_grid": true,
+      "original_case": false,
+      "existing_qualified_origin": false
+    },
+    {
+      "date": "2022-01-18",
+      "role": "assessment",
+      "regular_grid": true,
+      "original_case": false,
+      "existing_qualified_origin": true
+    },
+    {
+      "date": "2022-02-02",
+      "role": "assessment",
+      "regular_grid": true,
+      "original_case": false,
+      "existing_qualified_origin": false
+    },
+    {
+      "date": "2022-02-17",
+      "role": "assessment",
+      "regular_grid": true,
+      "original_case": false,
+      "existing_qualified_origin": true
+    },
+    {
+      "date": "2022-03-04",
+      "role": "assessment",
+      "regular_grid": true,
+      "original_case": false,
+      "existing_qualified_origin": false
+    },
+    {
+      "date": "2022-03-19",
+      "role": "assessment",
+      "regular_grid": true,
+      "original_case": false,
+      "existing_qualified_origin": true
+    },
+    {
+      "date": "2022-04-03",
+      "role": "assessment",
+      "regular_grid": true,
+      "original_case": false,
+      "existing_qualified_origin": false
+    },
+    {
+      "date": "2022-04-18",
+      "role": "assessment",
+      "regular_grid": true,
+      "original_case": false,
+      "existing_qualified_origin": true
+    },
+    {
+      "date": "2022-05-03",
+      "role": "assessment",
+      "regular_grid": true,
+      "original_case": false,
+      "existing_qualified_origin": false
+    },
+    {
+      "date": "2022-05-11",
+      "role": "illustration",
+      "regular_grid": false,
+      "original_case": true,
+      "existing_qualified_origin": true
+    },
+    {
+      "date": "2022-05-18",
+      "role": "assessment",
+      "regular_grid": true,
+      "original_case": false,
+      "existing_qualified_origin": true
+    },
+    {
+      "date": "2022-06-02",
+      "role": "assessment",
+      "regular_grid": true,
+      "original_case": false,
+      "existing_qualified_origin": false
+    },
+    {
+      "date": "2022-06-17",
+      "role": "assessment",
+      "regular_grid": true,
+      "original_case": false,
+      "existing_qualified_origin": true
+    },
+    {
+      "date": "2022-07-02",
+      "role": "assessment",
+      "regular_grid": true,
+      "original_case": false,
+      "existing_qualified_origin": false
+    },
+    {
+      "date": "2022-07-17",
+      "role": "assessment",
+      "regular_grid": true,
+      "original_case": false,
+      "existing_qualified_origin": true
+    },
+    {
+      "date": "2022-08-01",
+      "role": "assessment",
+      "regular_grid": true,
+      "original_case": false,
+      "existing_qualified_origin": false
+    },
+    {
+      "date": "2022-08-16",
+      "role": "assessment",
+      "regular_grid": true,
+      "original_case": false,
+      "existing_qualified_origin": true
+    },
+    {
+      "date": "2022-08-31",
+      "role": "assessment",
+      "regular_grid": true,
+      "original_case": false,
+      "existing_qualified_origin": false
+    },
+    {
+      "date": "2022-09-15",
+      "role": "assessment",
+      "regular_grid": true,
+      "original_case": false,
+      "existing_qualified_origin": true
+    },
+    {
+      "date": "2022-09-30",
+      "role": "assessment",
+      "regular_grid": true,
+      "original_case": false,
+      "existing_qualified_origin": false
+    },
+    {
+      "date": "2022-10-15",
+      "role": "assessment",
+      "regular_grid": true,
+      "original_case": false,
+      "existing_qualified_origin": true
+    },
+    {
+      "date": "2022-10-30",
+      "role": "assessment",
+      "regular_grid": true,
+      "original_case": false,
+      "existing_qualified_origin": false
+    },
+    {
+      "date": "2022-11-14",
+      "role": "assessment",
+      "regular_grid": true,
+      "original_case": false,
+      "existing_qualified_origin": true
+    },
+    {
+      "date": "2022-11-29",
+      "role": "assessment",
+      "regular_grid": true,
+      "original_case": false,
+      "existing_qualified_origin": false
+    },
+    {
+      "date": "2022-12-14",
+      "role": "assessment",
+      "regular_grid": true,
+      "original_case": false,
+      "existing_qualified_origin": true
+    },
+    {
+      "date": "2022-12-25",
+      "role": "illustration",
+      "regular_grid": false,
+      "original_case": true,
+      "existing_qualified_origin": true
+    }
+  ],
+  "permissions": {
+    "data_preparation": true,
+    "model_fitting": false,
+    "reference_replacement": false,
+    "article_changes": false
+  },
+  "parent_common_history_configuration": {
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/origin_inputs_20261206/config/origin_common_history_1993.json",
+    "sha256": "c8cc146c0a1b16de0f5beefbde1cc16b6e16930dd55db14f3b32b5da95ccca71",
+    "bytes": 7547
+  },
+  "parent_common_history_release": {
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/origin_inputs_20261206/docs/model_audit/common_history_1993_release.json",
+    "sha256": "575678d361a617381ed935f0260fddf5b56a2e7964262fe16fc727b57cda9be1",
+    "bytes": 1439
+  },
+  "parent_catalogue": {
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/origin_input_bundles_common1993_20261206_r01/catalogue.json",
+    "sha256": "e43e6e83c2f1b492232ad99cd8c33dd895947a2170906619b2fe7762a63cc839",
+    "bytes": 11406
+  },
+  "parent_history_manifest": {
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/origin_input_bundles_20261206_r01/history_final/manifest.json",
+    "sha256": "4336b83b836b637a862bb76dab5eee43cf25bafe4da895bedc61901258faa9e7",
+    "bytes": 734563
+  },
+  "parent_bundle_root": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/origin_input_bundles_20261206_r01/bundles",
+  "nwm_archive": {
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd/data/recovery_bootstrap/muscat_backup_20260406/results.pkl",
+    "sha256": "34bf8c085190afcde6afd71a70f2644eb904f923a42d48f624cf86b94159b947",
+    "bytes": 166592726
+  },
+  "parent_nwm_manifest": {
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/origin_input_bundles_20261206_r01/nwm_final/manifest.json",
+    "sha256": "d6145620e31b2b394251b42c79f7ba585866a779c9d50fb79f7268a83d457f2a",
+    "bytes": 31116
+  },
+  "glofas_root": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/data_recovery/site=11160500/recovery_run=site11160500_recovery_20260406T185022Z/family=glofas_operational_forecasts/full_runs/glofas_operational_parallel_20260407T023100Z/outputs/forecast_cache/glofas",
+  "output_root": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/calibration_preparation_20261207_r01/inputs",
+  "resource_limits": {
+    "minimum_free_bytes": 21474836480,
+    "gefs_payload_bytes_cumulative_cap": 40000000000,
+    "gefs_retrieval_bytes_cap": 39800000000,
+    "workers_max": 16,
+    "blas_threads": 1
+  },
+  "frozen_helpers": [
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/origin_inputs_20261206/scripts/origin_bundle_gefs.py",
+      "sha256": "e3f34d867f26b97abded91d7573bd11387275bea538d49019b451adc06c002fa",
+      "bytes": 29381
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/origin_inputs_20261206/scripts/origin_bundle_gefs_availability.py",
+      "sha256": "9b32c0caa87bedfe169022bf8d2b1f703ea3b9b05134b72d6ceae83a1752f21e",
+      "bytes": 4463
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/origin_inputs_20261206/scripts/origin_bundle_history.py",
+      "sha256": "15fa69f9011dad6ce6b0a5377899b16858d2e177efd2fc8f8a25245feccb965c",
+      "bytes": 32819
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/origin_inputs_20261206/scripts/origin_bundle_nwm.py",
+      "sha256": "603e72cca0e5a5edbdccfded2ae6724c07e0fdaa075af6d65ed5668937549d41",
+      "bytes": 34153
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/origin_inputs_20261206/scripts/prepare_origin_input_bundles.py",
+      "sha256": "03605c8033aa04a5d395b4c37ac37ae06e1b119a25ca5b21c9f26d193559d388",
+      "bytes": 29937
+    }
+  ],
+  "qualification_limits": {
+    "historical_daily_intervals": "source reported daily dates preserved; equivalence with UTC forecast day not certified",
+    "source_publication_vintages": "not independently certified; issue times alone do not establish prior publication",
+    "native_version_certification": "documented chronology is retained; cached discharge files are not independently version-certified",
+    "forecast_weather": "all31 GEFS members retained; deterministic mean path is arithmetic mean on physical scale; no future realized weather",
+    "decision_time": "pending study agreement; data qualification does not certify exact operational availability"
+  }
+}
