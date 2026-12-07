@@ -78,6 +78,43 @@ testthat::test_that("carry-in uses measured days and never silently changes the 
     "ppt_soil_antecedent", initial_lag = "carry_in", carry_in = carry[-1, ], horizon = 3L), "exact preceding")
 })
 
+testthat::test_that("vectorized antecedents match independent date-by-date physical means and scaling", {
+  start <- as.Date("1993-01-01"); origin <- start + 53L
+  h <- data.frame(date = as.character(start + 0:53),
+    ppt_mm = 3 + 2 * sin((0:53) / 3), soil_m3_m3 = .3 + .1 * cos((0:53) / 9))
+  f <- data.frame(date = as.character(origin + 1:28),
+    ppt_mm = 30 + 20 * sin((1:28) / 5), soil_m3_m3 = .4 + .2 * cos((1:28) / 7))
+  for (k in c(1L, 3L, 7L)) for (initial in c("zero_before_start", "carry_in")) {
+    carry <- data.frame(date = as.character(start - k:1L), ppt_mm = 11 + seq_len(k) / 7)
+    physical <- rbind(h, f); dates <- as.Date(physical$date)
+    source_dates <- if (initial == "carry_in") c(as.Date(carry$date), dates) else dates
+    source_values <- if (initial == "carry_in") c(carry$ppt_mm, physical$ppt_mm) else physical$ppt_mm
+    antecedent <- numeric(length(dates))
+    for (i in seq_along(dates)) {
+      values <- numeric(k)
+      for (lag in seq_len(k)) {
+        position <- which(source_dates == dates[i] - lag)
+        values[lag] <- if (length(position)) source_values[position] else 0
+      }
+      antecedent[i] <- mean(values)
+    }
+    for (transform in c("identity", "log1p")) for (scaling in c("none", "sd", "zscore")) {
+      fun <- if (transform == "identity") identity else log1p
+      raw <- cbind(PPT = fun(physical$ppt_mm), SOIL = physical$soil_m3_m3,
+        antecedent = fun(antecedent), PPT_x_SOIL = fun(physical$ppt_mm) * physical$soil_m3_m3)
+      colnames(raw)[3L] <- paste0("PPT_antecedent", k)
+      center <- if (scaling == "zscore") colMeans(raw[1:54, , drop = FALSE]) else rep(0, 4)
+      spread <- if (scaling == "none") rep(1, 4) else apply(raw[1:54, , drop = FALSE], 2L, stats::sd)
+      reference <- sweep(sweep(raw, 2L, center, "-"), 2L, spread, "/")
+      actual <- calibration_build_features(h, f, as.character(origin), "ppt_soil_antecedent_interaction",
+        antecedent_days = k, scaling = scaling, initial_lag = initial, carry_in = carry,
+        precip_transform = transform)
+      testthat::expect_lt(max(abs(rbind(actual$raw_history, actual$raw_future) - raw)), 1e-12)
+      testthat::expect_lt(max(abs(rbind(actual$X_history, actual$X_future) - reference)), 1e-12)
+    }
+  }
+})
+
 testthat::test_that("scaling uses only the historical prefix and transforms precede interaction", {
   x <- input_fixture_frames()
   out <- calibration_build_features(x$history, x$forecast, "1993-01-05", horizon = 3L)

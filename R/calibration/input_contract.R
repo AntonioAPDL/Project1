@@ -117,26 +117,29 @@ calibration_build_features <- function(history, forecast, origin,
   if (recipe != "ppt_soil") {
     if (is.null(initial_lag) || !initial_lag %in% c("zero_before_start", "carry_in"))
       calibration_input_error("Antecedent recipes require an explicit initial_lag rule")
-    lookup <- stats::setNames(physical$ppt_mm, as.character(all_dates))
+    lookup_dates <- as.numeric(all_dates)
+    lookup_values <- physical$ppt_mm
     if (initial_lag == "carry_in") {
       calibration_input_required(carry_in, c("date", "ppt_mm"), "carry_in")
       cd <- calibration_input_date(as.character(carry_in$date), "carry-in dates")
       if (!calibration_input_same_dates(cd, seq(start - as.integer(antecedent_days), start - 1, by = "day")) ||
           !is.numeric(carry_in$ppt_mm) || any(!is.finite(carry_in$ppt_mm)) || any(carry_in$ppt_mm < 0))
         calibration_input_error("Carry-in must supply the exact preceding physical precipitation days")
-      lookup <- c(stats::setNames(carry_in$ppt_mm, as.character(cd)), lookup)
+      lookup_dates <- c(as.numeric(cd), lookup_dates)
+      lookup_values <- c(carry_in$ppt_mm, lookup_values)
     }
-    antecedent <- vapply(seq_along(all_dates), function(i) {
-      days <- all_dates[i] - seq_len(as.integer(antecedent_days))
-      value <- unname(lookup[as.character(days)])
-      missing <- is.na(value)
-      if (any(missing & days >= start)) calibration_input_error("A required antecedent date is unavailable")
-      if (any(missing)) {
-        if (initial_lag != "zero_before_start") calibration_input_error("Missing carry-in precipitation")
-        value[missing] <- 0
-      }
-      transform_p(mean(value))
-    }, numeric(1))
+    # Match all preceding dates once. Columns retain lag order 1,...,k;
+    # means remain on the physical precipitation scale before transformation.
+    lag_days <- outer(as.numeric(all_dates), seq_len(as.integer(antecedent_days)), "-")
+    lag_values <- matrix(lookup_values[match(as.vector(lag_days), lookup_dates)],
+      nrow = length(all_dates), ncol = as.integer(antecedent_days))
+    missing <- is.na(lag_values)
+    if (any(missing & lag_days >= as.numeric(start))) calibration_input_error("A required antecedent date is unavailable")
+    if (any(missing)) {
+      if (initial_lag != "zero_before_start") calibration_input_error("Missing carry-in precipitation")
+      lag_values[missing] <- 0
+    }
+    antecedent <- transform_p(rowMeans(lag_values))
     X <- cbind(X, antecedent)
     colnames(X)[ncol(X)] <- paste0("PPT_antecedent", as.integer(antecedent_days))
   }

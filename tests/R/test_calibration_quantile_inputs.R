@@ -17,7 +17,8 @@ quantile_input_expressions <- function(path) {
 
 quantile_input_branch <- function(path) {
   candidates <- Filter(function(x) is.call(x) && identical(x[[1L]], as.name("if")) &&
-    any(grepl("CALIBRATION_INPUT_SPEC", deparse(x[[2L]]), fixed = TRUE)), quantile_input_expressions(path))
+    any(grepl("CALIBRATION_INPUT_SPEC", deparse(x[[2L]]), fixed = TRUE)) &&
+    any(grepl("calibration_quantile_load_opt_in", deparse(x[[3L]]), fixed = TRUE)), quantile_input_expressions(path))
   stopifnot(length(candidates) == 1L)
   candidates[[1L]]
 }
