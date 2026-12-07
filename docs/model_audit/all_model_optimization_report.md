@@ -128,7 +128,7 @@ case in the selected release:
 | Independent stable moments and complete-factor lifecycle | 54 and 16 checks respectively |
 | Final optimization/Gaussian/postprocessing R regressions | 87 blocks, 711 passed expectations |
 | Legacy quantile/downstream R compatibility regressions | 78 blocks, 471 passed expectations |
-| Python supervision, closed evidence and archive refusal tests | 59 passed tests |
+| Python supervision, closed evidence and archive refusal tests | 60 unique cases: 28 unchanged supervision/evidence cases and 32 archive cases; the initial combined 59-case run passed, then all 32 archive cases passed after the final metadata refinement |
 | Reference/input/package/article preservation | All 455 protected file identities agree |
 
 Before final metadata preparation, cumulative supervised charges are 2,163.50
@@ -202,6 +202,14 @@ adding a new data scope, and the structured guard remains synthetic-only.
 
 ## Replay and source preparation
 
+The source inventory excludes historical `reports/**/links/**` navigation links,
+while active-source symlinks are refused. The runtime evidence inventory excludes
+ephemeral `attempts/*/tmp/**` compiler/test scratch; it retains receipts, command
+logs, released scientific artifacts and explicitly bound evidence. A final
+fixture check proves that scratch mutation or cleanup does not invalidate the
+archive, while retained-evidence changes still do. This prevents temporary test
+fixtures from becoming accidental long-term evidence dependencies.
+
 The final external source bundle records the exact qualified revision, selected
 source bytes, deterministic source archive, evidence hashes, preservation checks
 and pending specifications for all nine variants. The historical quantile-only
@@ -229,6 +237,11 @@ A separately refreshed quantile-only metadata preparation belongs at
 It inventories existing inputs and leaves all scientific choices pending. Neither
 bundle installs packages, copies full datasets into the source archive, executes
 fits, deletes existing fits or changes an authority pointer.
+
+The quantile-only snapshot records its 53 selected source files at `9c3341f`.
+Subsequent changes concern the archive utility, its tests and this report; the
+final qualification rechecks that all 53 recorded source byte identities still
+match. The all-model archive binds the final complete harness revision.
 
 For a same-machine replay, use the qualified checkout and retain the immutable
 baseline, original captures and contract file. The following initialization
