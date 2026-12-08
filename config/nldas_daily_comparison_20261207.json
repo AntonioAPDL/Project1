@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "kind": "nldas_complete_daily_native_point_comparison",
+  "target_days": [
+    "2020-10-03",
+    "2020-10-22",
+    "2021-01-01",
+    "2021-01-02"
+  ],
+  "earthaccess_version": "0.17.0",
+  "total_body_bytes_cap": 6000000,
+  "max_body_bytes": 65536,
+  "timeout_seconds": 30,
+  "workers": 1,
+  "retries": 0,
+  "latitude_indices": [
+    95,
+    96,
+    97
+  ],
+  "longitude_indices": [
+    22,
+    23,
+    24
+  ],
+  "selected_cell": [
+    37.0625,
+    -122.0625
+  ],
+  "source_recipe_adopted": false,
+  "historical_publication_proven": false
+}

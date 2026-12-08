@@ -1,3 +1,14 @@
+Current execution (7 December 2026): see the
+[daily comparison and readiness record](daily_weather_execution_20261207.md).
+Native daily extraction is qualified for four NLDAS days and two all-member
+GEFS days. The user requires recovered original editions for older NLDAS;
+current NetCDF extraction does not authorize historical input adoption.
+
+Current staged sequence (7 December 2026): see the
+[weather comparison through refitting plan](weather_comparison_to_refit_plan_20261207.md).
+It organizes the source, algorithm, statistical and resource decisions below;
+candidate grids and fitting budgets remain proposals for agreement.
+
 Latest input qualification (7 December 2026): see the
 [authenticated NLDAS execution record](nldas_authenticated_access_execution_20261207.md).
 Owner authorization resolved the agreement-related access rejection; four
