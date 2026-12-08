@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "kind": "shared_input_preparation_register",
+  "scope": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "origins": [
+    "2021-01-23",
+    "2021-02-07",
+    "2021-02-22",
+    "2021-03-09",
+    "2021-03-24",
+    "2021-04-08",
+    "2021-04-23",
+    "2021-05-08",
+    "2021-05-23",
+    "2021-06-07",
+    "2021-06-22",
+    "2021-07-07",
+    "2021-07-22",
+    "2021-08-06",
+    "2021-08-21",
+    "2021-09-05",
+    "2021-09-20",
+    "2021-10-05",
+    "2021-10-20",
+    "2021-11-04",
+    "2021-11-12",
+    "2021-11-19",
+    "2021-12-04",
+    "2021-12-19",
+    "2021-12-21",
+    "2022-01-03",
+    "2022-01-18",
+    "2022-02-02",
+    "2022-02-17",
+    "2022-03-04",
+    "2022-03-19",
+    "2022-04-03",
+    "2022-04-18",
+    "2022-05-03",
+    "2022-05-11",
+    "2022-05-18",
+    "2022-06-02",
+    "2022-06-17",
+    "2022-07-02",
+    "2022-07-17",
+    "2022-08-01",
+    "2022-08-16",
+    "2022-08-31",
+    "2022-09-15",
+    "2022-09-30",
+    "2022-10-15",
+    "2022-10-30",
+    "2022-11-14",
+    "2022-11-29",
+    "2022-12-14",
+    "2022-12-25"
+  ],
+  "evidence": {
+    "stage_contract": {
+      "root": "repository",
+      "path": "config/weather_to_refit_stage_contract_20261207.json",
+      "bytes": 21007,
+      "sha256": "5f18a0c7adeac7a8cd0858a1f0dc9b74ddb557c2fb2960091da74b251c4a83f4"
+    },
+    "cfs_execution": {
+      "root": "repository",
+      "path": "docs/model_audit/cfs_native_qualification_execution_20261208.json",
+      "bytes": 12422,
+      "sha256": "ea0b1e2e864c716f651c7c3f58d2a1d0091bfa96bd50e7d29370b317771bd2dd"
+    },
+    "gefs_pilot": {
+      "root": "runtime",
+      "path": "gefs_prior_cycle_preparation_20261207_r01/pilot/receipt.json",
+      "bytes": 2368,
+      "sha256": "761397f8efcba7142340b2f1ab9e3422fc02799126056fe06407fe2ec16fe02e"
+    },
+    "archive_execution": {
+      "root": "repository",
+      "path": "docs/model_audit/weather_archive_recovery_execution_20261207.json",
+      "bytes": 10588,
+      "sha256": "73892c447b95e1615c283238cbcc7000126431e83757f523957830ca17aae9d0"
+    },
+    "historical_qualification": {
+      "root": "repository",
+      "path": "docs/model_audit/historical_input_qualification_20261207.json",
+      "bytes": 21804,
+      "sha256": "2c522598473b8753c914b0f5e0c8338233d726b50fc34dfd4b421434d428fc04"
+    },
+    "legacy_input_config": {
+      "root": "repository",
+      "path": "config/calibration_input_preparation_20261207.json",
+      "bytes": 13121,
+      "sha256": "4fe4edfb331645bd23490424ffe4fd0ea6c9842ac88ab1d32b293e4ef500a8ca"
+    }
+  }
+}
