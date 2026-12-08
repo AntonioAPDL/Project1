@@ -1,0 +1,105 @@
+{
+  "GEFS_heartbeat": "2026-12-08T21:32:20.466014+00:00",
+  "GEFS_snapshot": {
+    "completed_origins": 1,
+    "completed_tasks": 6400,
+    "phase": "indices",
+    "status": "running",
+    "total_tasks": 173600,
+    "uncertain_bytes": 0,
+    "updated_at_utc": "2026-12-08T21:30:59.797725+00:00"
+  },
+  "all_metadata_complete": true,
+  "article_head_unchanged_and_clean": true,
+  "article_modified": false,
+  "both_datasets_report_usable_subset_metadata": true,
+  "canonical_legacy_identifiers_confirmed_by_actual_templates": {
+    "d093001": "ds093.1",
+    "d094001": "ds094.1"
+  },
+  "credential_value_recorded": false,
+  "cumulative_A_keys": 40,
+  "cumulative_attempts": 36,
+  "cumulative_charged_bytes": 4288415,
+  "cumulative_observed_bytes": 4026271,
+  "execution_receipts": [
+    {
+      "bytes": 9133,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gdex_authenticated_continuation_20261208_r01/metadata_receipt.json",
+      "sha256": "d34553f7615dcae4359acf42caeff6661f44f503b9811c175091285371e3226e"
+    },
+    {
+      "bytes": 10478,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gdex_current_schema_continuation_20261208_r01/metadata_receipt.json",
+      "sha256": "a67bc0e56eef10937e3420e7de0dcb73799a561bca07aa49e0d4c80ef627c292"
+    },
+    {
+      "bytes": 13049,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gdex_dataset_id_continuation_20261208_r01/metadata_receipt.json",
+      "sha256": "a8c3681e6697b6862c872489d15d06d87fbb5f6a5a93c398d31d27239652994a"
+    }
+  ],
+  "final_continuation_cached_records": 2,
+  "final_continuation_new_GETs": 2,
+  "kind": "gdex_current_api_execution_result",
+  "metadata_checks_complete": 4,
+  "model_fits_started": 0,
+  "native_CFS_fields_retrieved": 0,
+  "new_GETs_after_token_setup": 4,
+  "new_response_bytes_after_token_setup": 1121,
+  "private_token_configured": true,
+  "qualification": {
+    "bytes": 5368,
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gdex_current_api_qualification_20261208_r01/qualification_dataset_alias_r01.json",
+    "sha256": "4d6189ae138e66f96df8de2298162a18928b72d1cfe8cba40c4c77f11daa3c9e"
+  },
+  "recorded_at_utc": "2026-12-08T21:32:30.341483+00:00",
+  "reference_results_replaced": false,
+  "schema_version": 1,
+  "selected_files_unchanged": true,
+  "selected_preservation_files_checked": 10,
+  "source_recipe_adopted": false,
+  "subset_submitted": false,
+  "tds_host_state": {
+    "blocked": true,
+    "failure_time_evidence": "actual_prior_request_finished_at_utc",
+    "headers": {
+      "Content-Encoding": null,
+      "Content-Length": "27",
+      "Content-Range": null,
+      "Content-Type": null,
+      "Date": "Tue, 08 Dec 2026 18:18:24 GMT",
+      "ETag": null,
+      "Last-Modified": null,
+      "Location": null,
+      "Retry-After": null
+    },
+    "last_failure_utc": "2026-12-08T18:18:24.792098+00:00",
+    "last_started": 1796753904.5572872,
+    "prior_request_id": "beabe7c4479e381be21f850b9a3cc20c978f722b31926d767eded88f288131dd",
+    "reason": "HTTP429",
+    "recovered_at_utc": "2026-12-08T18:08:09.164877+00:00",
+    "recovery": {
+      "authorization": {
+        "max_attempts": 1,
+        "not_before": "2026-12-08T18:08:07.854841+00:00",
+        "reason": "One actual advertised lightweight CFS catalogue after over10hours quiet since retained ERA429; no reset of old DDS lifetime attempts"
+      },
+      "registered_at_utc": "2026-12-08T18:08:08.412438+00:00",
+      "used": 1
+    },
+    "recovery_request_key": "1fb7cc3a6d8f2195d24410973faca268b1bcb2a33ac25c28b20b99aac1f7d6e0",
+    "source": {
+      "bytes": 1077795,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/stage1_weather_qualification_20261207_r01/capture/state.json",
+      "sha256": "6b0a2bec1a26c84bc5bfd8b15363742561d3847b4742281e090269da5b229b02"
+    }
+  },
+  "tested_cases": 143,
+  "tested_source": {
+    "bytes": 55723,
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/gdex_api_20261208/scripts/gdex_authenticated_metadata.py",
+    "sha256": "a9e748fdef88f12eb56e93591e53ca9f11462d620a6a70e8093036e0c30089bd"
+  },
+  "user_specific_token_authorization_proven": false
+}
