@@ -144,6 +144,12 @@ freeze. No failed stage is rewritten as a historical success.
   listed body size, and used that transport key's final permitted attempt.
   The other five files used one attempt each. The initial refusal was not
   silently promoted or given a fresh lifetime allowance.
+- Pull-request review identified a maximum-size boundary: an accepted native
+  payload plus its EOF byte could exceed the collector response limit. The
+  accepted payload now leaves that byte available, and each generated raw task
+  is validated before its manifest is frozen. Exact-boundary regression cases
+  pass. This correction does not change the actual tiny captures, accounting
+  or scientific findings above.
 
 ## Resources and boundaries
 
@@ -199,8 +205,8 @@ parameters, authorize calibration or change the current article's results.
 
 ## Verification and reproducibility
 
-The final frozen regression suite passed **608 tests across 11 files**, with
-zero failures, errors or skips, in 250.59 seconds. All 332 frozen Python source
+The final frozen regression suite passed **618 tests across 12 files**, with
+zero failures, errors or skips, in 210.22 seconds. All 333 frozen Python source
 and test files matched their checkout copies before/after qualification. The
 suite includes the existing 143-case access reader and 57-case public collector
 regressions, native GRIB fixtures, the policy amendment, private submission,
@@ -212,7 +218,8 @@ Actual evidence also includes the two metadata responses, four accepted and
 completed subset jobs, six raw files, eight decoded messages, source-bound mask
 inspection, blocked two-day preparation and two isolated offline replays.
 Independent code/scientific review found no remaining material issue after
-the campaign-lock and provenance hardening. The executed freezes remain
+the campaign-lock, provenance and response-bound corrections. The earlier
+608-test qualification and all executed freezes remain
 preserved separately from subsequent defensive improvements.
 
 There were 22 new controlled source attempts and 675,827 charged response bytes
