@@ -105,7 +105,7 @@ def metadata_crosswalk(job):
             'source_adopted': False}
 
 
-def validate_job(job):
+def validate_job(job, spatial_recipe=None):
     require(isinstance(job, dict) and job.get('dataset') in TARGETS
             and job.get('variable') in ('precipitation', 'soil')
             and job.get('target_date') == TARGETS[job['dataset']]
@@ -125,16 +125,18 @@ def validate_job(job):
             and job['spatial_scope'].get('interpolation_requested') is False
             and job['spatial_scope'].get('ocean_or_mask_replacement_authorized') is False,
             'Daily spatial recipe changed')
+    inspector.spatial_binding(job, spatial_recipe)
     return start, end, metadata_crosswalk(job)
 
 
-def record_checks(job, observation, geometry):
+def record_checks(job, observation, geometry, spatial_recipe=None):
     """Native definitions and geometry, independent of day-membership selection."""
     soil = job['variable'] == 'soil'; h, cell = observation['headers'], observation['point']
     time = observation.get('time'); extent = geometry.get('coordinate_extent', {})
     box = {key: float(job['control'][key]) for key in ('nlat', 'slat', 'wlon', 'elon')}
     tol = inspector.COORDINATE_TOLERANCE_DEGREES
-    expected = job['spatial_scope']['advertised_geometry_nearest']
+    selection = inspector.spatial_binding(job, spatial_recipe)
+    expected = job['spatial_scope']['advertised_geometry_nearest'] if selection is None else selection
     lat, lon, value = cell.get('latitude'), cell.get('normalized_longitude'), cell.get('value')
     valid_coordinates = all(isinstance(v, (int, float)) and math.isfinite(v) for v in (lat, lon))
     checks = {'native_time_structurally_verified': observation.get('native_time_status') == 'structurally_verified',
@@ -154,6 +156,9 @@ def record_checks(job, observation, geometry):
             and math.isfinite(value) and value >= 0 and (not soil or value <= 1),
         'native_units': native._normalized_units(h.get('units')) in
             ({'m3m-3', 'fraction', 'proportion', '~', 'numeric', '1'} if soil else {'kgm-2s-1', 'mms-1'})}
+    if selection is not None:
+        checks['fixed_native_cell'] = checks.pop('nearest_global_cell')
+        checks['fixed_recipe_observation_binding'] = observation.get('spatial_selection') == selection
     try:
         depth = native._depth(h) if soil else (None, None)
         checks['native_depth_or_surface'] = (math.isclose(depth[0], 0, abs_tol=1e-12)
@@ -243,16 +248,24 @@ def compile_day(day, ppt_records, soil_records, *, allowed_days=DAYS):
         'historical_edition': 'UNKNOWN', 'historical_publication': 'UNKNOWN', 'source_adopted': False}
 
 
-def analyze_days(draft, receipt, *, observer=None, geometry=None):
+def analyze_days(draft, receipt, *, observer=None, geometry=None, spatial_recipe=None):
     require(isinstance(draft, dict) and isinstance(draft.get('jobs'), list) and len(draft['jobs']) == 4,
             'Exactly four daily jobs are required')
     require(receipt.get('complete') is True and isinstance(receipt.get('records'), list),
             'Daily native capture is incomplete')
+    if spatial_recipe is None: spatial_recipe = draft.get('spatial_recipe')
+    if spatial_recipe is not None:
+        module = inspector.fixed_spatial_module()
+        module.validate_recipe(spatial_recipe)
+        require(draft.get('spatial_recipe') == spatial_recipe
+                and draft.get('spatial_recipe_sha256') == module.recipe_digest(spatial_recipe),
+                'Daily draft fixed spatial recipe identity changed')
+    else:
+        require('spatial_recipe_sha256' not in draft, 'Daily fixed spatial recipe is missing')
     jobs = {job['id']: job for job in draft['jobs']}
     require(len(jobs) == 4 and {(j['dataset'], j['variable']) for j in jobs.values()}
             == {(ds, var) for ds in TARGETS for var in ('precipitation', 'soil')}, 'Duplicate/missing daily job role')
     require(1 <= len(receipt['records']) <= 16, 'Daily file count exceeds the declared allowance')
-    observer = inspector._observe_bounded_message if observer is None else observer
     geometry = inspector._header_geometry if geometry is None else geometry
     grouped = {key: [] for key in jobs}; total_bytes = total_messages = 0; seen_files = set()
     # Preflight every identity and exact record boundary before decoding values.
@@ -271,7 +284,12 @@ def analyze_days(draft, receipt, *, observer=None, geometry=None):
         grouped[item['job']].extend((evidence, item['filename'], offset, message) for offset, message in messages)
     reports, selected = [], {}
     for key, job in jobs.items():
-        _, _, crosswalk = validate_job(job)
+        _, _, crosswalk = validate_job(job, spatial_recipe)
+        selection = inspector.spatial_binding(job, spatial_recipe)
+        decode = observer
+        if decode is None:
+            decode = (inspector._observe_bounded_message if selection is None else
+                      lambda message, point: inspector.fixed_spatial_module().observe_fixed_message(message, selection))
         require(1 <= len(grouped[key]) <= 6, 'Missing or excessive records for one daily variable')
         records = []
         for evidence, filename, offset, message in grouped[key]:
@@ -282,9 +300,9 @@ def analyze_days(draft, receipt, *, observer=None, geometry=None):
                 geo = geometry(message)
                 require(type(geo.get('numberOfPoints')) is int and 1 <= geo['numberOfPoints'] <= 512,
                         'Native geometry exceeds the 512-point pre-value bound')
-                observation = observer(message, point=native.SITE)
+                observation = decode(message, point=native.SITE)
                 record.update(observation=observation, native_subset_geometry=geo)
-                checks = record_checks(job, observation, geo); record['checks'] = checks
+                checks = record_checks(job, observation, geo, spatial_recipe); record['checks'] = checks
                 require(all(checks.values()), 'Native parameter/time/geometry/value checks failed')
                 role, reason = select_support(job['variable'], observation['time'], job['target_date'])
                 record.update(selection=role, exclusion_reason=reason)
@@ -309,7 +327,7 @@ def analyze_days(draft, receipt, *, observer=None, geometry=None):
                 item['numerical_UTC_day_diagnostic_qualified'] = True
             except Exception as error: item['analysis_error'] = {'type': type(error).__name__, 'reason': str(error)}
         daily.append(item)
-    return {'kind': 'gdex_cfs_two_UTC_day_native_parameter_diagnostics', 'reports': reports, 'daily': daily,
+    report = {'kind': 'gdex_cfs_two_UTC_day_native_parameter_diagnostics', 'reports': reports, 'daily': daily,
         'all_numeric_UTC_days_qualified': all(row['numerical_UTC_day_diagnostic_qualified'] for row in daily),
         'numerical_UTC_day_diagnostic_count': sum(row['numerical_UTC_day_diagnostic_qualified'] for row in daily),
         'source_files': len(seen_files), 'source_bytes': total_bytes, 'native_records_retained': total_messages,
@@ -317,6 +335,10 @@ def analyze_days(draft, receipt, *, observer=None, geometry=None):
             'historical_edition': 'UNKNOWN', 'historical_publication': 'UNKNOWN',
             'source_physical_crosswalk_approved': False}, 'source_adopted': False,
         'production_inputs_replaced': False, 'network_requests': 0, 'credentials_read': False, 'model_fits_started': 0}
+    if spatial_recipe is not None:
+        report.update(spatial_recipe_sha256=inspector.fixed_spatial_module().recipe_digest(spatial_recipe),
+                      spatial_selections={job['id']: job['spatial_selection'] for job in jobs.values()})
+    return report
 
 
 def main(argv=None):

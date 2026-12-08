@@ -226,3 +226,77 @@ def test_actual_bitmap_nearest_missing_is_retained_without_land_or_value_substit
     assert point['index']==index and point['masked'] is True and point['value'] is None
     assert result['observations'][0]['checks']['point_not_masked'] is False
     assert json.loads(json.dumps(result,allow_nan=False))==result
+
+
+def synthetic_spatial_recipe():
+    """Adapter fixture only; synthetic bitmap claims never qualify real inputs."""
+    fixed=m.fixed_spatial_module();cohorts={}
+    for dataset in fixed.DATASETS:
+        nodes=fixed.nodes_in_radius(dataset);candidates=[]
+        for index,node in enumerate(nodes):
+            supported=not(dataset=='d093001' and index==0)
+            samples=[{'message_sha256':digest,'bitmap':int(supported)} for digest in ('1'*64,'2'*64)]
+            candidates.append({**node,'soil_samples':samples,'soil_supported':supported})
+        chosen=next(candidate for candidate in candidates if candidate['soil_supported'])
+        cohorts[dataset]={'grid':fixed.grid_for(dataset),'candidate_domain_complete':True,
+            'radius_candidates':candidates,'soil_sample_message_sha256':['1'*64,'2'*64],
+            'selections':{'precipitation':fixed._descriptor(dataset,'precipitation',nodes[0]),
+                          'soil':fixed._descriptor(dataset,'soil',chosen)}}
+    return fixed.validate_recipe({'kind':'cfs_fixed_soil_spatial_recipe','schema_version':1,
+        'reference_point':list(m.native.SITE),'radius_km':25.,'cohorts':cohorts,
+        'source_adopted':False,'fitting_authorized':False,'geographic_suitability_approved':False,
+        'native_land_mask_qualified':False,'full_history_support_qualified':False,
+        'eligibility_basis':'retained_soil_bitmap_samples_only_not_a_static_land_mask'})
+
+
+def bind_spatial(item,recipe):
+    fixed=m.fixed_spatial_module()
+    item['spatial_recipe_sha256']=fixed.recipe_digest(recipe)
+    item['spatial_selection']=fixed.selection_for(recipe,item['dataset'],item['variable'])
+    return item
+
+
+def test_fixed_supported_cell_can_pass_without_changing_original_masked_gate(offline):
+    codes=pytest.importorskip('eccodes');recipe=synthetic_spatial_recipe()
+    item=job('d093001','soil');raw=generated_grib(item)
+    initial=m._observe_bounded_message(raw);index=initial['point']['index']
+    handle=codes.codes_new_from_message(raw)
+    try:
+        values=[.2]*codes.codes_get_long(handle,'numberOfPoints');values[index]=9999.
+        codes.codes_set(handle,'missingValue',9999.);codes.codes_set(handle,'bitmapPresent',1)
+        codes.codes_set_values(handle,values);raw=codes.codes_get_message(handle)
+    finally:codes.codes_release(handle)
+    legacy=m.inspect(copy.deepcopy(item),raw)
+    assert not legacy['selected_target_qualified']
+    assert legacy['observations'][0]['observation']['point']['masked'] is True
+    result=m.inspect(bind_spatial(item,recipe),raw,spatial_recipe=recipe)
+    assert result['selected_target_qualified'],result
+    point=result['observations'][0]['observation']['point']
+    assert point['index']!=index and point['masked'] is False
+    assert point['value']==pytest.approx(.2,abs=1e-6)
+    assert result['spatial_recipe_sha256']==m.fixed_spatial_module().recipe_digest(recipe)
+    assert 'fixed_cell_matches_recipe' in result['observations'][0]['checks']
+    assert result['unresolved_evidence']['total_water_phase']=='UNKNOWN'
+    assert legacy['selected_target_qualified'] is False
+
+
+@pytest.mark.parametrize('fault',['job_hash','job_cell','missing_recipe','observation_hash','fixed_cell_masked'])
+def test_fixed_cell_recipe_and_observation_bindings_cannot_be_bypassed(monkeypatch,offline,fault):
+    recipe=synthetic_spatial_recipe();item=bind_spatial(job(),recipe)
+    obs=observed(item);selection=item['spatial_selection']
+    obs['point'].update(latitude=selection['latitude'],normalized_longitude=selection['longitude'])
+    obs['spatial_selection']=copy.deepcopy(selection)
+    if fault=='job_hash':item['spatial_recipe_sha256']='0'*64
+    if fault=='job_cell':item['spatial_selection']['longitude']+=.01
+    if fault=='missing_recipe':
+        with pytest.raises(ValueError,match='silently ignored'):m.inspect(item,message())
+        return
+    if fault in ('job_hash','job_cell'):
+        with pytest.raises(ValueError,match='identity changed'):m.inspect(item,message(),spatial_recipe=recipe)
+        return
+    if fault=='observation_hash':obs['spatial_selection']['recipe_sha256']='0'*64
+    if fault=='fixed_cell_masked':obs['point'].update(masked=True,value=None)
+    monkeypatch.setattr(m,'_header_geometry',lambda raw:geometry())
+    result=m.inspect(item,message(),lambda raw,point:obs,spatial_recipe=recipe)
+    assert not result['selected_target_qualified']
+    assert result['source_adopted'] is False

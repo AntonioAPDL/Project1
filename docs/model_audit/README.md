@@ -1,5 +1,10 @@
 # Model theory and implementation audit
 
+The [fixed soil support and two-day plan](cfs_fixed_soil_plan_20261208.md)
+continues the spatial investigation after the nearest-cell failure. It preserves
+the original failed result and distinguishes regional-proxy diagnostics from
+production source adoption.
+
 The [point 1 execution plan](cfs_point1_execution_plan_20261208.md) continues the
 historical-weather investigation through the authenticated GDEX subset service.
 Its [execution report](cfs_point1_execution_20261208.md) is the current source

@@ -154,7 +154,31 @@ def _job(job):
     return reference, start, end
 
 
-def _checks(job, observation, geometry):
+def fixed_spatial_module():
+    # Import only for the explicitly bound alternative recipe. Legacy probes
+    # retain their original dependency boundary and exact output structure.
+    import cfs_fixed_spatial
+    return cfs_fixed_spatial
+
+
+def spatial_binding(job, spatial_recipe=None):
+    if spatial_recipe is None:
+        require(not any(key in job for key in ('spatial_selection', 'spatial_recipe_sha256')),
+                'A bound fixed spatial recipe cannot be silently ignored')
+        return None
+    module = fixed_spatial_module()
+    module.validate_recipe(spatial_recipe)
+    expected = module.selection_for(spatial_recipe, job['dataset'], job['variable'])
+    require(job.get('spatial_recipe_sha256') == module.recipe_digest(spatial_recipe)
+            and job.get('spatial_selection') == expected,
+            'Job fixed-cell selection or recipe identity changed')
+    require(expected.get('mode') == 'fixed_native_cell'
+            and expected.get('reference_point') == list(native.SITE),
+            'Fixed spatial descriptor changes the reference point or selection mode')
+    return expected
+
+
+def _checks(job, observation, geometry, spatial_recipe=None):
     reference, target_start, target_end = _job(job)
     headers, point = observation['headers'], observation['point']
     variable = job['variable']; soil = variable == 'soil'
@@ -180,13 +204,18 @@ def _checks(job, observation, geometry):
     units = native._normalized_units(headers.get('units'))
     checks['native_units_consistent'] = units in ({'m3m-3','fraction','proportion','~','numeric','1'}
         if soil else {'kgm-2s-1','mms-1'})
-    expected = job['spatial_scope']['advertised_geometry_nearest']
+    selection = spatial_binding(job, spatial_recipe)
+    expected = job['spatial_scope']['advertised_geometry_nearest'] if selection is None else selection
     lat, lon = point.get('latitude'), point.get('normalized_longitude')
     valid_coordinate = all(isinstance(value,(int,float)) and math.isfinite(value) for value in (lat,lon))
     checks['nearest_cell_matches_declared'] = valid_coordinate and abs(lat-expected['latitude']) <= tol \
         and abs((lon-expected['longitude']+180) % 360-180) <= tol
     checks['nearest_cell_inside_bbox'] = valid_coordinate and bbox['slat']-tol <= lat <= bbox['nlat']+tol \
         and bbox['wlon']-tol <= lon <= bbox['elon']+tol
+    if selection is not None:
+        checks['fixed_cell_matches_recipe'] = checks.pop('nearest_cell_matches_declared')
+        checks['fixed_cell_inside_bbox'] = checks.pop('nearest_cell_inside_bbox')
+        checks['fixed_recipe_observation_binding'] = observation.get('spatial_selection') == selection
     value = point.get('value')
     checks['value_within_physical_bounds'] = (isinstance(value,(int,float)) and not isinstance(value,bool)
         and math.isfinite(value) and value >= 0 and (not soil or value <= 1))
@@ -211,11 +240,14 @@ def _checks(job, observation, geometry):
     return {key: bool(value) for key, value in checks.items()}, bool(exact)
 
 
-def inspect(job, raw, observer=None):
+def inspect(job, raw, observer=None, *, spatial_recipe=None):
     """Observe every bounded message and require one exact target; never adopt."""
     _job(job)
+    selection = spatial_binding(job, spatial_recipe)
     messages = split_messages(raw)
-    observer = _observe_bounded_message if observer is None else observer
+    if observer is None:
+        observer = (_observe_bounded_message if selection is None else
+                    lambda message, point: fixed_spatial_module().observe_fixed_message(message, selection))
     observations = []
     for index, message in enumerate(messages):
         row = {'message_index': index, 'message_bytes': len(message),
@@ -226,7 +258,7 @@ def inspect(job, raw, observer=None):
             row['native_subset_geometry'] = geometry
             observation = observer(message, point=native.SITE)
             row['observation'] = observation
-            checks, exact = _checks(job, observation, geometry)
+            checks, exact = _checks(job, observation, geometry, spatial_recipe)
             row.update(checks=checks, exact_target_time=exact,
                 numeric_checks_passed=all(checks.values()))
         except Exception as error:
@@ -235,7 +267,7 @@ def inspect(job, raw, observer=None):
     matches = [row['message_index'] for row in observations if row['exact_target_time']]
     selected = matches[0] if len(matches) == 1 else None
     complete = selected is not None and all(row['numeric_checks_passed'] for row in observations)
-    return {'kind': 'gdex_cfs_native_probe_inspection', 'job_id': job['id'],
+    report = {'kind': 'gdex_cfs_native_probe_inspection', 'job_id': job['id'],
         'dataset': job['dataset'], 'variable': job['variable'],
         'source_bytes': len(raw), 'source_sha256': hashlib.sha256(raw).hexdigest(),
         'message_count': len(messages), 'observations': observations,
@@ -248,9 +280,12 @@ def inspect(job, raw, observer=None):
             'historical_publication': 'UNKNOWN', 'source_physical_crosswalk_approved': False},
         'network_requests': 0, 'credentials_read': False, 'source_adopted': False,
         'complete_UTC_days_qualified': 0, 'model_fits_started': 0}
+    if selection is not None:
+        report.update(spatial_selection=selection, spatial_recipe_sha256=selection['recipe_sha256'])
+    return report
 
 
-def inspect_collection(inputs, observer=None):
+def inspect_collection(inputs, observer=None, *, spatial_recipe=None):
     """Inspect four distinct jobs under the shared 8MiB/eight-message limits."""
     require(isinstance(inputs, list) and len(inputs) == 4, 'Exactly four probe job/file pairs required')
     require({(job['dataset'],job['variable']) for job,raw in inputs}
@@ -260,8 +295,18 @@ def inspect_collection(inputs, observer=None):
         and sum(len(raw) for job,raw in inputs) <= MAX_COLLECTION_BYTES, 'Collection exceeds 8MiB')
     counts = [len(split_messages(raw)) for job,raw in inputs]
     require(sum(counts) <= MAX_COLLECTION_MESSAGES, 'Collection exceeds eight GRIB2 messages')
-    reports = [inspect(job,raw,observer) for job,raw in inputs]
-    return {'kind': 'gdex_cfs_four_probe_inspection', 'reports': reports,
+    reports = [inspect(job,raw,observer,spatial_recipe=spatial_recipe) if spatial_recipe is not None
+               else inspect(job,raw,observer) for job,raw in inputs]
+    report = {'kind': 'gdex_cfs_four_probe_inspection', 'reports': reports,
         'all_numeric_targets_qualified': all(r['selected_target_qualified'] for r in reports),
         'total_messages': sum(counts), 'source_adopted': False, 'model_fits_started': 0,
         'complete_UTC_days_qualified': 0, 'network_requests': 0}
+    if spatial_recipe is not None:
+        report.update(spatial_recipe=spatial_recipe,
+                      spatial_recipe_sha256=fixed_spatial_module().recipe_digest(spatial_recipe))
+    return report
+
+
+def inspect_four(inputs, observer=None, *, spatial_recipe=None):
+    """Explicit four-job entrypoint; preserved legacy collection API remains."""
+    return inspect_collection(inputs, observer, spatial_recipe=spatial_recipe)

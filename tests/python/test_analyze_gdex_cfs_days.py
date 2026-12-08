@@ -193,12 +193,63 @@ def test_missing_scope_or_changed_evidence_fails_closed(tmp_path,fault):
     with pytest.raises((ValueError,m.access.SafeMetadataError)):analyze(inputs)
 
 
-def test_real_eccodes_gaussian_full_day_diagnostic_roundtrip(tmp_path):
+def bind_fixed_fixture(inputs):
+    path=Path(__file__).with_name('test_inspect_gdex_cfs_probe_outputs.py')
+    spec=importlib.util.spec_from_file_location('daily_fixed_recipe_fixture',path)
+    helper=importlib.util.module_from_spec(spec);spec.loader.exec_module(helper)
+    recipe=helper.synthetic_spatial_recipe()
+    draft,_,observations,geometries=inputs
+    draft.update(spatial_recipe=recipe,spatial_recipe_sha256=m.inspector.fixed_spatial_module().recipe_digest(recipe))
+    for item in draft['jobs']:helper.bind_spatial(item,recipe)
+    for raw,obs in observations.items():
+        dataset='d093001' if obs['time']['end_utc'].startswith(('1992','1993')) else 'd094001'
+        variable='soil' if obs['headers']['discipline']==2 else 'precipitation'
+        selection=m.inspector.fixed_spatial_module().selection_for(recipe,dataset,variable)
+        obs['spatial_selection']=copy.deepcopy(selection)
+        obs['point'].update(latitude=selection['latitude'],longitude=selection['longitude']%360,
+            normalized_longitude=selection['longitude'],index=1 if dataset=='d093001' and variable=='soil' else 0)
+        geometries[raw]['coordinate_extent'].update(north=37.2,east=-121.85)
+    return recipe
+
+
+def test_fixed_daily_recipe_preserves_diagnostic_limits_and_fixed_support(tmp_path):
+    inputs=fixture(tmp_path);recipe=bind_fixed_fixture(inputs)
+    result=analyze(inputs)
+    assert result['all_numeric_UTC_days_qualified'] and result['native_records_retained']==20
+    assert result['spatial_recipe_sha256']==m.inspector.fixed_spatial_module().recipe_digest(recipe)
+    assert len(result['spatial_selections'])==4
+    for report in result['reports']:
+        assert all('fixed_native_cell' in row['checks'] for row in report['records'])
+    assert all(row['soil_phase']=='UNKNOWN' for row in result['daily'])
+    assert result['source_adopted'] is False and result['production_inputs_replaced'] is False
+
+
+@pytest.mark.parametrize('fault',['draft_hash','job_hash','missing_recipe','observation_binding','fixed_mask'])
+def test_fixed_daily_identity_and_masks_cannot_be_relaxed(tmp_path,fault):
+    inputs=fixture(tmp_path);bind_fixed_fixture(inputs);draft,_,observations,_=inputs
+    if fault=='draft_hash':draft['spatial_recipe_sha256']='0'*64
+    if fault=='job_hash':draft['jobs'][1]['spatial_recipe_sha256']='0'*64
+    if fault=='missing_recipe':draft.pop('spatial_recipe')
+    if fault in ('draft_hash','job_hash','missing_recipe'):
+        with pytest.raises(ValueError):analyze(inputs)
+        return
+    obs=next(value for value in observations.values() if value['headers']['discipline']==2
+             and value['time']['end_utc'].startswith('1993-01-01T06'))
+    if fault=='observation_binding':obs['spatial_selection']['recipe_sha256']='0'*64
+    if fault=='fixed_mask':obs['point'].update(masked=True,value=None)
+    result=analyze(inputs)
+    assert not result['all_numeric_UTC_days_qualified'] and result['native_records_retained']==20
+
+
+@pytest.mark.parametrize('use_fixed',[False,True])
+def test_real_eccodes_gaussian_full_day_diagnostic_roundtrip(tmp_path,use_fixed):
     codes=pytest.importorskip('eccodes')
     path=Path(__file__).with_name('test_inspect_gdex_cfs_probe_outputs.py')
     spec=importlib.util.spec_from_file_location('native_daily_fixture_helper',path)
     helper=importlib.util.module_from_spec(spec);spec.loader.exec_module(helper)
-    draft,receipt,_,_=fixture(tmp_path)
+    inputs=fixture(tmp_path)
+    if use_fixed:bind_fixed_fixture(inputs)
+    draft,receipt,_,_=inputs
     for item,record in zip(draft['jobs'],receipt['records']):
         base=helper.generated_grib(item);parts=[]
         for hour in (0,6,12,18,24):
