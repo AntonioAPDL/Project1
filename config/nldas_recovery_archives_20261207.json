@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "kind": "bounded_original_nldas_archive_recovery",
+  "total_body_bytes_cap": 5000000,
+  "workers": 1,
+  "retries": 0,
+  "source_recipe_adopted": false,
+  "full_history_recovered": false,
+  "earliest_study_cutoff_utc": "2021-01-23T23:59:00Z",
+  "boise_commit": "74d99d990db77b72052b7bad4c402fd8097545d2",
+  "allowed_hosts": ["raw.githubusercontent.com", "api.github.com", "svn-ccsm-inputdata.cgd.ucar.edu", "ftp.emc.ncep.noaa.gov", "www.sciencebase.gov"],
+  "tasks": [
+    {"id": "boise_commit", "kind": "metadata", "source": "Boise historical Git commit", "quantity": "provenance", "max_body_bytes": 65536, "url": "https://api.github.com/repos/LEAF-BoiseState/RegridNLDAS_Data/commits/74d99d990db77b72052b7bad4c402fd8097545d2"},
+    {"id": "boise_2010_xml", "kind": "metadata", "source": "Boise retained NASA XML", "quantity": "precipitation sample provenance", "max_body_bytes": 65536, "url": "https://raw.githubusercontent.com/LEAF-BoiseState/RegridNLDAS_Data/74d99d990db77b72052b7bad4c402fd8097545d2/NLDAS_FORA0125_H.A20100603.0800.002.grb.xml"},
+    {"id": "boise_2017_xml", "kind": "metadata", "source": "Boise retained NASA XML", "quantity": "precipitation sample provenance", "max_body_bytes": 65536, "url": "https://raw.githubusercontent.com/LEAF-BoiseState/RegridNLDAS_Data/74d99d990db77b72052b7bad4c402fd8097545d2/NLDAS_FORA0125_H.A20171024.1500.002.grb.xml"},
+    {"id": "boise_2010_grib", "kind": "grib", "source": "Boise retained native FORA", "quantity": "precipitation one-hour sample", "max_body_bytes": 1712467, "expected_bytes": 1712466, "file_name": "NLDAS_FORA0125_H.A20100603.0800.002.grb", "data_date": 20100603, "data_time": 800, "expected_git_blob_sha1": "1a933dd4f1f7f3bd8a964829f90a02ce5e9a2a7f", "xml_task_id": "boise_2010_xml", "url": "https://raw.githubusercontent.com/LEAF-BoiseState/RegridNLDAS_Data/74d99d990db77b72052b7bad4c402fd8097545d2/NLDAS_FORA0125_H.A20100603.0800.002.grb"},
+    {"id": "boise_2017_grib", "kind": "grib", "source": "Boise retained native FORA", "quantity": "precipitation one-hour sample", "max_body_bytes": 1742627, "expected_bytes": 1742626, "file_name": "NLDAS_FORA0125_H.A20171024.1500.002.grb", "data_date": 20171024, "data_time": 1500, "xml_task_id": "boise_2017_xml", "url": "https://raw.githubusercontent.com/LEAF-BoiseState/RegridNLDAS_Data/74d99d990db77b72052b7bad4c402fd8097545d2/NLDAS_FORA0125_H.A20171024.1500.002.grb"},
+    {"id": "ncar_readme", "kind": "metadata", "source": "NCAR 2019 NLDAS2 forcing copy", "quantity": "precipitation 1980-2018 provenance", "max_body_bytes": 8192, "url": "https://svn-ccsm-inputdata.cgd.ucar.edu/trunk/inputdata/atm/datm7/atm_forcing.datm7.NLDAS2.0.125d.v1/README_190425"},
+    {"id": "ncar_1993_provenance", "kind": "metadata", "method": "PROPFIND", "source": "NCAR Subversion", "quantity": "January 1993 precipitation revision", "max_body_bytes": 16384, "url": "https://svn-ccsm-inputdata.cgd.ucar.edu/trunk/inputdata/atm/datm7/atm_forcing.datm7.NLDAS2.0.125d.v1/Precip/ctsmforc.NLDAS2.0.125d.v1.Prec.1993-01.nc"},
+    {"id": "ncar_2018_provenance", "kind": "metadata", "method": "PROPFIND", "source": "NCAR Subversion", "quantity": "December 2018 precipitation revision", "max_body_bytes": 16384, "url": "https://svn-ccsm-inputdata.cgd.ucar.edu/trunk/inputdata/atm/datm7/atm_forcing.datm7.NLDAS2.0.125d.v1/Precip/ctsmforc.NLDAS2.0.125d.v1.Prec.2018-12.nc"},
+    {"id": "ncar_1993_header", "kind": "cdf_header", "source": "NCAR NLDAS2 reformatted forcing", "quantity": "precipitation header only", "max_body_bytes": 8192, "url": "https://svn-ccsm-inputdata.cgd.ucar.edu/trunk/inputdata/atm/datm7/atm_forcing.datm7.NLDAS2.0.125d.v1/Precip/ctsmforc.NLDAS2.0.125d.v1.Prec.1993-01.nc"},
+    {"id": "noaa_nco_directory", "kind": "metadata", "source": "NOAA former operational archive path", "quantity": "archive discovery", "max_body_bytes": 16384, "url": "https://ftp.emc.ncep.noaa.gov/nldas2/nco_nldas/"},
+    {"id": "noaa_retrospective_directory", "kind": "metadata", "source": "NOAA former retrospective archive path", "quantity": "archive discovery", "max_body_bytes": 16384, "url": "https://ftp.emc.ncep.noaa.gov/nldas2/retrospective/"},
+    {"id": "noaa_forcing_directory", "kind": "metadata", "source": "NOAA forcing archive candidate", "quantity": "archive discovery", "max_body_bytes": 16384, "url": "https://ftp.emc.ncep.noaa.gov/nldas2/forcing/"},
+    {"id": "noaa_noah_directory", "kind": "metadata", "source": "NOAA Noah archive candidate", "quantity": "archive discovery", "max_body_bytes": 16384, "url": "https://ftp.emc.ncep.noaa.gov/nldas2/Noah/"},
+    {"id": "usgs_catalogue", "kind": "metadata", "source": "USGS ScienceBase 2022 catalogue", "quantity": "historical source leads only; basin UTC-5 aggregates not adopted", "max_body_bytes": 131072, "url": "https://www.sciencebase.gov/catalog/item/62fa7a89d34e25bd092879cc?format=json"}
+  ]
+}
