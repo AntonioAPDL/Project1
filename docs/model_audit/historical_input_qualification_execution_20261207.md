@@ -2,6 +2,12 @@
 
 Date: 7 December 2026, America/Los_Angeles. Base revision: `af4361a`.
 
+Follow-up: [authenticated NLDAS qualification](nldas_authenticated_access_execution_20261207.md)
+records the owner's subsequent archive authorization and successful native
+metadata/point probes. Its access status supersedes this stage's pending
+private-login requirement; the preserved receipts below describe the earlier
+qualification.
+
 This record continues the [preceding preparation stage](calibration_next_stage_execution_20261207.md).
 It separates evidence obtained from the source services from choices still
 needed before a new input release. No hydrological fits, numerical setting

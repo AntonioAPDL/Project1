@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "kind": "nldas_authenticated_dmr_metadata_only",
+  "earthaccess_version": "0.17.0",
+  "max_body_bytes": 524288,
+  "total_body_bytes_cap": 4194304,
+  "timeout_seconds": 15,
+  "workers": 1,
+  "retries": 0,
+  "source_body_budget_excludes_official_authentication_transport": true,
+  "sources": [
+    {
+      "name": "nldas_fora_advertised_dmr_19930101",
+      "url": "https://opendap.earthdata.nasa.gov/collections/C2033151148-GES_DISC/granules/NLDAS_FORA0125_H.2.0%3ANLDAS_FORA0125_H.A19930101.0000.020.nc.dmr.xml",
+      "expected_basename": "NLDAS_FORA0125_H.A19930101.0000.020.nc"
+    },
+    {
+      "name": "nldas_fora_advertised_dmr_20210119",
+      "url": "https://opendap.earthdata.nasa.gov/collections/C2033151148-GES_DISC/granules/NLDAS_FORA0125_H.2.0%3ANLDAS_FORA0125_H.A20210119.0000.020.nc.dmr.xml",
+      "expected_basename": "NLDAS_FORA0125_H.A20210119.0000.020.nc"
+    },
+    {
+      "name": "nldas_noah_advertised_dmr_19930101",
+      "url": "https://opendap.earthdata.nasa.gov/collections/C2069246977-GES_DISC/granules/NLDAS_NOAH0125_H.2.0%3ANLDAS_NOAH0125_H.A19930101.0000.020.nc.dmr.xml",
+      "expected_basename": "NLDAS_NOAH0125_H.A19930101.0000.020.nc"
+    },
+    {
+      "name": "nldas_noah_advertised_dmr_20210119",
+      "url": "https://opendap.earthdata.nasa.gov/collections/C2069246977-GES_DISC/granules/NLDAS_NOAH0125_H.2.0%3ANLDAS_NOAH0125_H.A20210119.0000.020.nc.dmr.xml",
+      "expected_basename": "NLDAS_NOAH0125_H.A20210119.0000.020.nc"
+    }
+  ]
+}

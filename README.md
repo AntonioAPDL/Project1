@@ -69,9 +69,10 @@ Run-scoped environment captures are the active reproducibility mechanism until
 the planned formal `renv` migration is complete.
 
 The current nine-model calibration preparation is tracked in
-[the historical-input qualification record](docs/model_audit/historical_input_qualification_execution_20261207.md),
-following [the preceding execution record](docs/model_audit/calibration_next_stage_execution_20261207.md),
-with its [study plan](docs/model_audit/calibration_validation_plan.md) and
+[the authenticated NLDAS qualification record](docs/model_audit/nldas_authenticated_access_execution_20261207.md).
+The [historical-input qualification](docs/model_audit/historical_input_qualification_execution_20261207.md)
+and [earlier execution record](docs/model_audit/calibration_next_stage_execution_20261207.md)
+preserve preceding evidence, alongside the [study plan](docs/model_audit/calibration_validation_plan.md) and
 [direct-plus-transfer implementation](docs/model_audit/direct_regression_transfer_execution.md).
 Source qualification, bounded synthetic checks and approved fitting campaigns
 have separate evidence and status; preparing inputs does not authorize refits.
