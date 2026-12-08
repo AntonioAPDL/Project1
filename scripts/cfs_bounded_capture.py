@@ -1,0 +1,597 @@
+#!/usr/bin/env python3
+"""Manifest-bound CFS capture with stable identities and cumulative allowances.
+
+No request is made by construction or registration. The caller freezes its
+sources/manifests and explicitly calls ``fetch``. Completed Stage 1 evidence is
+read-only; imported costs remain separate from the new package's allowances.
+"""
+from __future__ import annotations
+
+from contextlib import contextmanager
+from datetime import datetime, timedelta, timezone
+from email.utils import parsedate_to_datetime
+import fcntl
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import threading
+import time
+from urllib.error import HTTPError
+from urllib.parse import urlparse
+from urllib.request import HTTPRedirectHandler, Request, build_opener
+
+POLICY = {
+    'A': {'bytes': 10_000_000, 'logical_requests': 40, 'attempts': 80, 'workers': 1,
+          'retained_bytes': 256 * 1024**2},
+    'B': {'bytes': 64_000_000, 'logical_requests': 160, 'attempts': 160, 'workers': 2,
+          'retained_bytes': 512 * 1024**2},
+}
+POLICIES = POLICY
+HOSTS = {'www.ncei.noaa.gov', 'gdex.ucar.edu', 'tds.gdex.ucar.edu',
+         'www.nco.ncep.noaa.gov', 'www.cpc.ncep.noaa.gov', 'nomads.ncep.noaa.gov'}
+MAXIMUM_RESPONSE_BYTES = 4 * 1024**2
+MINIMUM_FREE_BYTES = 20 * 1024**3
+REPRESENTATION_HEADERS = {'accept', 'accept-encoding', 'content-type', 'range',
+                          'if-match', 'if-unmodified-since'}
+
+
+def now():
+    return datetime.now(timezone.utc).isoformat()
+
+
+def canonical(value):
+    return (json.dumps(value, sort_keys=True, separators=(',', ':'), allow_nan=False) + '\n').encode()
+
+
+def sha(raw):
+    return hashlib.sha256(raw).hexdigest()
+
+
+def _aware_time(value):
+    if not value:
+        return None
+    try:
+        parsed = datetime.fromisoformat(str(value).replace('Z', '+00:00'))
+    except ValueError:
+        try:
+            parsed = parsedate_to_datetime(str(value))
+        except (ValueError, TypeError):
+            return None
+    return parsed if parsed.tzinfo is not None else None
+
+
+def _atomic(path, raw):
+    temporary = path.with_name(path.name + '.tmp')
+    with temporary.open('wb') as stream:
+        stream.write(raw)
+        stream.flush()
+        os.fsync(stream.fileno())
+    temporary.replace(path)
+
+
+class CaptureError(RuntimeError):
+    pass
+
+
+class NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+def transport_identity(task):
+    """Policy, caps, display IDs and phases are deliberately absent."""
+    method = str(task.get('method', 'GET')).upper()
+    headers = {str(k).lower(): str(v).strip() for k, v in task.get('headers', {}).items()}
+    headers.setdefault('accept-encoding', 'identity')
+    selected = {k: v for k, v in headers.items() if k in REPRESENTATION_HEADERS}
+    return {'method': method, 'url': task['url'], 'headers': selected,
+            'request_body_sha256': sha(b'')}
+
+
+def transport_key(task):
+    return sha(canonical(transport_identity(task)))
+
+
+def _validate_task(task):
+    task = dict(task)
+    parsed = urlparse(task.get('url', ''))
+    if (parsed.scheme != 'https' or parsed.netloc not in HOSTS or parsed.fragment
+            or parsed.username or parsed.password):
+        raise ValueError('Request is outside the fixed public CFS host allowlist')
+    if str(task.get('method', 'GET')).upper() not in ('GET', 'HEAD') or task.get('body') is not None:
+        raise ValueError('Only body-free GET and HEAD requests are supported')
+    if type(task.get('max_body_bytes')) is not int or not 0 < task['max_body_bytes'] <= MAXIMUM_RESPONSE_BYTES:
+        raise ValueError('Invalid bounded response allowance')
+    if type(task.get('timeout_seconds', 30)) is not int or not 0 < task.get('timeout_seconds', 30) <= 60:
+        raise ValueError('Invalid finite request timeout')
+    headers = {str(k).lower(): str(v).strip() for k, v in task.get('headers', {}).items()}
+    if any(k in headers for k in ('authorization', 'cookie', 'proxy-authorization')):
+        raise ValueError('Credentials are forbidden in public request descriptors')
+    if headers.get('accept-encoding', 'identity') != 'identity':
+        raise ValueError('Native responses require identity encoding')
+    if task.get('expected_total_bytes') is not None and (
+            type(task['expected_total_bytes']) is not int or task['expected_total_bytes'] <= 0):
+        raise ValueError('Expected parent size must be a positive integer')
+    if 'if-match' in headers and not re.fullmatch(r'"[^"\r\n]+"', headers['if-match']):
+        raise ValueError('If-Match requires one explicit strong parent ETag')
+    if 'range' in headers:
+        match = re.fullmatch(r'bytes=([0-9]+)-([0-9]+)', headers['range'])
+        if not match or int(match[2]) < int(match[1]) or task.get('expected_status') != 206:
+            raise ValueError('Exact GET ranges require a valid interval and status206')
+        if str(task.get('method', 'GET')).upper() != 'GET' or int(match[2])-int(match[1])+1 != task['max_body_bytes']:
+            raise ValueError('Exact range length must equal its reserved allowance')
+    return task
+
+
+def _validate_response_headers(task, status, headers):
+    """Apply the descriptor's complete byte contract to fresh and cached headers."""
+    if status != task.get('expected_status', 200):
+        raise CaptureError('Unexpected HTTP status '+str(status))
+    if headers.get('Content-Encoding') not in (None, '', 'identity'):
+        raise CaptureError('Encoded response is not exact retained bytes')
+    declared = headers.get('Content-Length')
+    if declared is not None and (not isinstance(declared, str) or not declared.isdecimal()):
+        raise CaptureError('Invalid declared response length')
+    length = int(declared) if declared is not None else None
+    identity = transport_identity(task)
+    expected_etag = identity['headers'].get('if-match')
+    if expected_etag is not None and headers.get('ETag') != expected_etag:
+        raise CaptureError('Response parent ETag differs from the conditional guard')
+    if identity['method'] == 'HEAD':
+        if task.get('expected_total_bytes') is not None and length != task['expected_total_bytes']:
+            raise CaptureError('HEAD parent size differs from the expected total')
+        return 0
+    if length is not None and (length <= 0 or length > task['max_body_bytes']):
+        raise CaptureError('Declared response exceeds its allowance')
+    expected_range = identity['headers'].get('range')
+    if expected_range:
+        match = re.fullmatch(r'bytes ([0-9]+)-([0-9]+)/([0-9]+)', headers.get('Content-Range') or '')
+        start, end = map(int, expected_range[6:].split('-'))
+        if (status != 206 or not match or int(match[1]) != start or int(match[2]) != end
+                or int(match[3]) <= end or length != end-start+1
+                or (task.get('expected_total_bytes') is not None
+                    and int(match[3]) != task['expected_total_bytes'])):
+            raise CaptureError('Exact Content-Range/length/total mismatch')
+    return length
+
+
+class BoundedCapture:
+    def __init__(self, root, *, prior_capture=None, opener=None, pace_seconds=1.0):
+        self.root = Path(root).resolve()
+        if not any(part.endswith('_runtime') for part in self.root.parts[:-1]):
+            raise ValueError('Capture requires a separate runtime directory')
+        if not 0 <= pace_seconds <= 60:
+            raise ValueError('Invalid finite source pacing')
+        self.root.mkdir(parents=True, exist_ok=True)
+        (self.root/'responses').mkdir(exist_ok=True)
+        (self.root/'host_locks').mkdir(exist_ok=True)
+        self.local = threading.RLock()
+        self.opener = opener or build_opener(NoRedirect()).open
+        self.pace_seconds = pace_seconds
+        with self._state() as state:
+            if not state:
+                state.update(schema_version=1, kind='cfs_manifest_bounded_capture', policy=POLICY,
+                    started_at_utc=now(), revision=0, manifests={}, registered={}, requests={}, hosts={},
+                    attempts=0, charged_bytes=0, observed_bytes=0, reserved_bytes=0, active=0,
+                    packages={p: {'attempts': 0, 'charged_bytes': 0, 'observed_bytes': 0,
+                        'reserved_bytes': 0, 'active': 0, 'logical_keys': []} for p in POLICY},
+                    imported=None)
+            if state['policy'] != POLICY:
+                raise CaptureError('Frozen CFS policy changed')
+            if prior_capture is not None:
+                self._import_prior(state, Path(prior_capture).resolve())
+
+    def _last_snapshot(self):
+        journal = self.root/'journal.jsonl'
+        if not journal.exists():
+            if (self.root/'state.json').exists():
+                raise CaptureError('State exists without its authoritative journal')
+            return {}
+        with journal.open('rb') as stream:
+            stream.seek(0, 2)
+            size = stream.tell()
+            if not size:
+                raise CaptureError('Empty capture journal')
+            stream.seek(-1, 2)
+            if stream.read(1) != b'\n':
+                raise CaptureError('Torn capture journal; explicit offline review required')
+            data, cursor = b'', size
+            while cursor > 0:
+                count = min(65536, cursor)
+                cursor -= count
+                stream.seek(cursor)
+                data = stream.read(count) + data
+                if b'\n' in data[:-1] or cursor == 0:
+                    break
+        try:
+            record = json.loads(data.rstrip(b'\n').split(b'\n')[-1])
+            state = record['state']
+            if sha(canonical(state)) != record['state_sha256']:
+                raise ValueError('checksum')
+            return state
+        except (ValueError, KeyError, TypeError) as exc:
+            raise CaptureError('Invalid authoritative capture journal') from exc
+
+    @contextmanager
+    def _state(self):
+        with self.local, (self.root/'state.lock').open('a+') as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            state = self._last_snapshot()
+            before = canonical(state)
+            yield state
+            raw = canonical(state)
+            if raw != before:
+                state['revision'] = state.get('revision', 0) + 1
+                raw = canonical(state)
+                record = canonical({'at_utc': now(), 'state_sha256': sha(raw), 'state': state})
+                with (self.root/'journal.jsonl').open('ab') as stream:
+                    stream.write(record)
+                    stream.flush()
+                    os.fsync(stream.fileno())
+            # The journal is authoritative if a crash precedes this cache update.
+            cache = self.root/'state.json'
+            if not cache.exists() or cache.read_bytes() != raw:
+                _atomic(cache, raw)
+
+    def _import_prior(self, state, root):
+        path = root/'state.json'
+        raw = path.read_bytes()
+        binding = {'path': str(path), 'bytes': len(raw), 'sha256': sha(raw)}
+        if state['imported'] is not None:
+            if state['imported']['source'] != binding:
+                raise CaptureError('Previously imported Stage1 capture changed')
+            # Enrich the v1 import without adding attempts/costs again. Never
+            # overwrite a later failure or a successful recovery of the host.
+            for row in json.loads(raw)['requests'].values():
+                if row['task'].get('category', 'metadata') != 'metadata' or row.get('http_status') != 429:
+                    continue
+                source = state['hosts'].get(urlparse(row['task']['url']).hostname, {})
+                if source.get('reason') != 'prior_HTTP429':
+                    continue
+                source.setdefault('headers', row.get('headers', {}))
+                if 'failure_time_evidence' not in source:
+                    failed = _aware_time(row.get('finished_at_utc'))
+                    evidence = 'actual_prior_request_finished_at_utc'
+                    if failed is None:
+                        failed = datetime.fromtimestamp(path.stat().st_mtime, timezone.utc)
+                        evidence = 'prior_closed_state_file_mtime_upper_bound'
+                    source['last_failure_utc'] = failed.isoformat()
+                    source['failure_time_evidence'] = evidence
+            return
+        previous = json.loads(raw)
+        if previous.get('active') or previous.get('reserved_bytes'):
+            raise CaptureError('Prior capture must be closed before import')
+        attempts = 0
+        for old_id, row in previous['requests'].items():
+            task = row['task']
+            if task.get('category', 'metadata') != 'metadata':
+                continue
+            key, host = transport_key(task), urlparse(task['url']).hostname
+            item = state['requests'].setdefault(key, {'identity': transport_identity(task),
+                'lifetime_attempts': 0, 'prior_attempts': 0, 'attempt_records': [], 'cache': None})
+            count = row.get('attempts', 1)
+            item['lifetime_attempts'] += count
+            item['prior_attempts'] += count
+            attempts += count
+            item['attempt_records'].append({'imported': True, 'source_request_id': old_id,
+                'attempts': count, 'status': row['status'], 'http_status': row.get('http_status'),
+                'charged_bytes': row.get('charged_bytes', 0), 'source': binding})
+            if row['status'] == 'complete':
+                body_path = (root/row['body_path']).resolve()
+                if (root/'responses').resolve() not in body_path.parents:
+                    raise CaptureError('Imported body path escapes its prior response directory')
+                body = body_path.read_bytes()
+                if len(body) != row['bytes'] or sha(body) != row['sha256']:
+                    raise CaptureError('Imported response identity changed')
+                cache = {'path': str(body_path), 'bytes': len(body), 'sha256': sha(body),
+                    'headers': row['headers'], 'http_status': row.get('http_status'), 'imported': True}
+                if item['cache'] and item['cache']['sha256'] != cache['sha256']:
+                    raise CaptureError('Prior representations conflict for one stable transport key')
+                item['cache'] = cache
+            if row.get('http_status') == 429:
+                failed = _aware_time(row.get('finished_at_utc'))
+                evidence = 'actual_prior_request_finished_at_utc'
+                if failed is None:
+                    # A closed state file was saved after its request records.
+                    # Its mtime is a conservative source bound, not a claimed
+                    # exact failure timestamp.
+                    failed = datetime.fromtimestamp(path.stat().st_mtime, timezone.utc)
+                    evidence = 'prior_closed_state_file_mtime_upper_bound'
+                prior_host = state['hosts'].get(host, {})
+                previous_failure = _aware_time(prior_host.get('last_failure_utc'))
+                if previous_failure is None or failed >= previous_failure:
+                    state['hosts'][host] = {'blocked': True, 'reason': 'prior_HTTP429',
+                        'source': binding, 'prior_request_id': old_id, 'last_started': 0,
+                        'last_failure_utc': failed.isoformat(), 'failure_time_evidence': evidence,
+                        'headers': row.get('headers', {})}
+        state['imported'] = {'source': binding, 'metadata_attempts': attempts,
+            'metadata_charged_bytes': previous.get('category_charged', {}).get('metadata', 0),
+            'note': 'Imported lifetime/service history; excluded from new-package charges'}
+
+    def register_manifest(self, phase, tasks, policy='A'):
+        if not re.fullmatch(r'[a-zA-Z0-9_]{1,80}', phase):
+            raise ValueError('Invalid immutable phase name')
+        package = policy if isinstance(policy, str) else policy.get('package')
+        if package not in POLICY:
+            raise ValueError('Unknown CFS package policy')
+        tasks = [_validate_task(task) for task in tasks]
+        keys = [transport_key(task) for task in tasks]
+        if not tasks or len(set(keys)) != len(keys):
+            raise ValueError('Manifest must contain unique logical transport requests')
+        if package == 'A' and any(task.get('category', 'metadata') != 'metadata'
+                or task.get('metadata_only') is False for task in tasks):
+            raise ValueError('Package A is metadata/access only')
+        record = {'package': package, 'tasks': tasks, 'policy': policy}
+        with self._state() as state:
+            if phase in state['manifests']:
+                if state['manifests'][phase] != record:
+                    raise CaptureError('Registered immutable manifest changed')
+                return
+            logical = set(state['packages'][package]['logical_keys']) | set(keys)
+            if len(logical) > POLICY[package]['logical_requests']:
+                raise CaptureError('Package planned-logical-request ceiling reached')
+            state['packages'][package]['logical_keys'] = sorted(logical)
+            state['manifests'][phase] = record
+            for task, key in zip(tasks, keys):
+                descriptor = sha(canonical(task))
+                old = state['registered'].get(descriptor)
+                if old and old['package'] != package:
+                    raise CaptureError('A registered descriptor cannot change package allocation')
+                state['registered'][descriptor] = {'package': package, 'phase': phase, 'key': key, 'task': task}
+
+    def snapshot(self):
+        with self._state() as state:
+            return json.loads(json.dumps(state))
+
+    def summary(self):
+        state = self.snapshot()
+        counts = {}
+        for row in state['requests'].values():
+            for attempt in row['attempt_records']:
+                status = attempt.get('status', 'unknown')
+                counts[status] = counts.get(status, 0) + attempt.get('attempts', 1)
+        return {key: state[key] for key in ('schema_version', 'kind', 'policy', 'started_at_utc',
+            'revision', 'attempts', 'charged_bytes', 'observed_bytes', 'reserved_bytes', 'active',
+            'packages', 'imported', 'hosts')} | {'logical_requests': len(state['requests']),
+                'registered_phases': sorted(state['manifests']), 'attempt_status_counts': counts,
+                'state_path': str(self.root/'state.json'), 'journal_path': str(self.root/'journal.jsonl')}
+
+    def register_recovery(self, host, reason, not_before, max_attempts=1, *, probe_task=None):
+        """Register one explicit lightweight service probe, never an automatic retry."""
+        if host not in HOSTS or not isinstance(reason, str) or not reason.strip() or type(max_attempts) is not int or max_attempts != 1:
+            raise ValueError('An identified host/reason and one recovery attempt are required')
+        when = datetime.fromisoformat(str(not_before).replace('Z', '+00:00'))
+        if when.tzinfo is None:
+            raise ValueError('Recovery time requires an explicit timezone')
+        if probe_task is None:
+            raise ValueError('Recovery requires a declared registered metadata probe')
+        probe_task = _validate_task(probe_task)
+        if (urlparse(probe_task['url']).hostname != host
+                or probe_task.get('category') != 'metadata' or probe_task.get('metadata_only') is not True
+                or (str(probe_task.get('method', 'GET')).upper() != 'HEAD'
+                    and probe_task['max_body_bytes'] > 1024**2)):
+            raise ValueError('Recovery requires a lightweight metadata-only probe on the blocked host')
+        probe_descriptor = sha(canonical(probe_task))
+        authorization = {'reason': reason, 'not_before': when.isoformat(), 'max_attempts': 1,
+                         'probe_descriptor_sha256': probe_descriptor,
+                         'probe_transport_key': transport_key(probe_task)}
+        with self._state() as state:
+            if probe_descriptor not in state['registered']:
+                raise CaptureError('Recovery probe descriptor must already be registered')
+            source = state['hosts'].get(host)
+            if source and source.get('recovery'):
+                if source['recovery']['authorization'] != authorization:
+                    raise CaptureError('An existing recovery authorization cannot be reset')
+                return
+            if not source or not source.get('blocked'):
+                raise CaptureError('Recovery is only applicable to a recorded blocked service')
+            failed = _aware_time(source.get('last_failure_utc'))
+            if failed is None:
+                raise CaptureError('A supported failure-time bound is required before recovery')
+            permitted = failed + timedelta(minutes=10)
+            retry_after = source.get('headers', {}).get('Retry-After')
+            if retry_after is not None:
+                if str(retry_after).isdecimal():
+                    permitted = max(permitted, failed + timedelta(seconds=int(retry_after)))
+                else:
+                    deadline = _aware_time(retry_after)
+                    if deadline is None:
+                        raise CaptureError('Ambiguous Retry-After prevents recovery')
+                    permitted = max(permitted, deadline)
+            if when < permitted:
+                raise CaptureError('Recovery precedes the quiet-period/Retry-After deadline')
+            source['recovery'] = {'authorization': authorization, 'used': 0, 'registered_at_utc': now()}
+
+    def _cache(self, task, record):
+        cache = record['cache']
+        path = Path(cache['path'])
+        body = path.read_bytes()
+        if len(body) != cache['bytes'] or sha(body) != cache['sha256']:
+            raise CaptureError('Retained successful response identity changed')
+        if len(body) > task['max_body_bytes'] or cache['http_status'] != task.get('expected_status', 200):
+            raise CaptureError('Cached response does not satisfy the registered descriptor')
+        length = _validate_response_headers(task, cache['http_status'], cache['headers'])
+        if (str(task.get('method', 'GET')).upper() == 'HEAD' and body
+                or length is not None and len(body) != length
+                or length is None and len(body) >= task['max_body_bytes']):
+            raise CaptureError('Cached body does not satisfy the exact response length')
+        return body, cache['headers'], path
+
+    def response_path(self, task):
+        task = _validate_task(task)
+        with self._state() as state:
+            if sha(canonical(task)) not in state['registered']:
+                raise CaptureError('Unregistered request descriptor')
+            row = state['requests'].get(transport_key(task), {})
+            if not row.get('cache'):
+                raise CaptureError('No complete successful response exists')
+            return self._cache(task, row)[2]
+
+    def fetch(self, task):
+        task = _validate_task(task)
+        host = urlparse(task['url']).hostname
+        with (self.root/'operation.lock').open('a+') as operation:
+            fcntl.flock(operation, fcntl.LOCK_SH)
+            with (self.root/'host_locks'/(sha(host.encode())+'.lock')).open('a+') as host_lock:
+                fcntl.flock(host_lock, fcntl.LOCK_EX)
+                return self._fetch(task, host)
+
+    def _fetch(self, task, host):
+        key, descriptor = transport_key(task), sha(canonical(task))
+        with self._state() as state:
+            registered = state['registered'].get(descriptor)
+            if not registered:
+                raise CaptureError('Request was not registered in an immutable manifest')
+            package = registered['package']
+            row = state['requests'].get(key)
+            if row and row.get('cache'):
+                return self._cache(task, row)[:2]
+            if row and any(a.get('status') == 'inflight' for a in row['attempt_records']):
+                raise CaptureError('Inflight request requires explicit offline reconciliation')
+            if row and row['lifetime_attempts'] >= 2:
+                raise CaptureError('Stable transport lifetime-attempt ceiling reached')
+            host_state = state['hosts'].get(host, {})
+            recovery = host_state.get('recovery', {})
+            recovering = host_state.get('blocked', False)
+            if recovering and (not recovery or recovery['used'] >= recovery['authorization']['max_attempts']
+                    or recovery['authorization'].get('probe_descriptor_sha256') != descriptor
+                    or recovery['authorization'].get('probe_transport_key') != key
+                    or datetime.now(timezone.utc) < datetime.fromisoformat(recovery['authorization']['not_before'])):
+                raise CaptureError('Service is blocked after HTTP429; explicit authorized recovery required')
+            last = host_state.get('last_started', 0)
+        delay = max(0, min(self.pace_seconds, self.pace_seconds-(time.time()-last)))
+        if delay:
+            time.sleep(delay)
+        if shutil.disk_usage(self.root).free < MINIMUM_FREE_BYTES:
+            raise CaptureError('20GiB free-space reserve reached')
+        active_packages = {r['package'] for r in self.snapshot()['manifests'].values()}
+        retained_limit = sum(POLICY[p]['retained_bytes'] for p in active_packages)
+        retained = sum(p.stat().st_size for p in self.root.parent.rglob('*') if p.is_file())
+        maximum = task['max_body_bytes']
+        if retained + maximum > retained_limit:
+            raise CaptureError('Retained-output allowance reached')
+        with self._state() as state:
+            p = state['packages'][package]
+            if state['active'] >= 2 or p['active'] >= POLICY[package]['workers']:
+                raise CaptureError('Global/package worker ceiling reached')
+            if p['attempts'] >= POLICY[package]['attempts']:
+                raise CaptureError('Package total-attempt ceiling reached')
+            if p['charged_bytes'] + p['reserved_bytes'] + maximum > POLICY[package]['bytes']:
+                raise CaptureError('Package source-body allowance reached')
+            row = state['requests'].setdefault(key, {'identity': transport_identity(task),
+                'lifetime_attempts': 0, 'prior_attempts': 0, 'attempt_records': [], 'cache': None})
+            row['lifetime_attempts'] += 1
+            attempt = row['lifetime_attempts']
+            a = {'attempt': attempt, 'status': 'inflight', 'package': package, 'phase': registered['phase'],
+                'task': task, 'reserved_bytes': maximum, 'host': host, 'started_at_utc': now(),
+                'pid': os.getpid(), 'observed_bytes': 0}
+            row['attempt_records'].append(a)
+            state['attempts'] += 1
+            state['active'] += 1
+            state['reserved_bytes'] += maximum
+            p['attempts'] += 1
+            p['active'] += 1
+            p['reserved_bytes'] += maximum
+            host_state = state['hosts'].setdefault(host, {'blocked': False})
+            host_state['last_started'] = time.time()
+            if recovering:
+                host_state['recovery']['used'] += 1
+                a['authorized_service_recovery'] = True
+        response_headers, chunks, count, reading = {}, [], 0, False
+        outcome, failure, status, uncertain = 'failed', None, None, False
+        cancellation = None
+        method = str(task.get('method', 'GET')).upper()
+        headers = {'User-Agent': 'Project1-CFS-qualification/1.0', 'Accept-Encoding': 'identity', **task.get('headers', {})}
+        try:
+            try:
+                response = self.opener(Request(task['url'], headers=headers, method=method),
+                                       timeout=task.get('timeout_seconds', 30))
+            except HTTPError as exc:
+                response = exc
+            with response:
+                status = response.status
+                response_headers = {name: response.headers.get(name) for name in
+                    ('Content-Length', 'Content-Type', 'Content-Range', 'Content-Encoding', 'ETag',
+                     'Last-Modified', 'Date', 'Location', 'Retry-After')}
+                length = _validate_response_headers(task, status, response_headers)
+                if method == 'HEAD':
+                    goal = 0  # Content-Length describes the parent, never a HEAD body.
+                else:
+                    goal = maximum if length is None else length
+                while count < goal:
+                    reading = True
+                    chunk = response.read(min(65536, goal-count))
+                    if not chunk:
+                        reading = False
+                        break
+                    if count + len(chunk) > goal:
+                        raise CaptureError('Reader exceeded its requested bound')
+                    chunks.append(chunk)
+                    count += len(chunk)
+                    reading = False
+                if method != 'HEAD' and ((length is not None and count != length) or (length is None and count == maximum)):
+                    raise CaptureError('Truncated or cap-limited response')
+                outcome = 'complete'
+        except BaseException as exc:
+            uncertain = reading
+            failure = {'type': type(exc).__name__, 'message': str(exc)}
+            if isinstance(exc, (KeyboardInterrupt, SystemExit)):
+                cancellation = exc
+        body = b''.join(chunks)
+        path = self.root/'responses'/f'{key}.attempt{attempt:04d}.response'
+        if path.exists():
+            raise CaptureError('Attempt evidence already exists; refusing overwrite')
+        with path.open('xb') as stream:
+            stream.write(body)
+            stream.flush()
+            os.fsync(stream.fileno())
+        charged = maximum if uncertain else count
+        with self._state() as state:
+            p, row = state['packages'][package], state['requests'][key]
+            row['attempt_records'][-1].update(status=outcome, observed_bytes=count, charged_bytes=charged,
+                headers=response_headers, http_status=status, error=failure, path=str(path),
+                bytes=len(body), sha256=sha(body), finished_at_utc=now())
+            for target in (state, p):
+                target['active'] -= 1
+                target['reserved_bytes'] -= maximum
+                target['charged_bytes'] += charged
+                target['observed_bytes'] += count
+            if status == 429:
+                state['hosts'][host].update(blocked=True, reason='HTTP429', headers=response_headers,
+                                           last_failure_utc=now())
+            if outcome == 'complete':
+                row['cache'] = {'path': str(path), 'bytes': len(body), 'sha256': sha(body),
+                    'headers': response_headers, 'http_status': status, 'imported': False}
+                if recovering:
+                    state['hosts'][host].update(blocked=False, recovered_at_utc=now(), recovery_request_key=key)
+        if cancellation is not None:
+            raise cancellation
+        if outcome != 'complete':
+            raise CaptureError(str(failure))
+        return body, response_headers
+
+    def reconcile(self):
+        """Explicit offline settlement; refuse while any fetch holds its lock."""
+        with (self.root/'operation.lock').open('a+') as operation:
+            try:
+                fcntl.flock(operation, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError as exc:
+                raise CaptureError('A writer/fetch is still active; reconciliation refused') from exc
+            settled = []
+            with self._state() as state:
+                for key, row in state['requests'].items():
+                    for attempt in row['attempt_records']:
+                        if attempt.get('status') != 'inflight':
+                            continue
+                        amount, package = attempt['reserved_bytes'], attempt['package']
+                        for target in (state, state['packages'][package]):
+                            target['active'] -= 1
+                            target['reserved_bytes'] -= amount
+                            target['charged_bytes'] += amount
+                        attempt.update(status='abandoned_conservatively_charged', charged_bytes=amount,
+                            reconciliation_at_utc=now(), reconciliation_proof='exclusive operation lock; no active fetch')
+                        settled.append({'request_key': key, 'attempt': attempt['attempt'], 'charged_bytes': amount})
+            return {'settled': settled, 'network_requests': 0, 'state': self.summary()}
