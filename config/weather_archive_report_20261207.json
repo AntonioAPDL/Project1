@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "kind": "weather_archive_preparation_report_configuration",
+  "registered_origins": 51,
+  "stage_root": "weather_archive_recovery_20261207_r01",
+  "approval": "weather_archive_recovery_20261207_r01/preparation_package_approval.json",
+  "nldas_report": "weather_archive_recovery_20261207_r01/nldas_recovery/report.json",
+  "era5_inventory": "weather_archive_recovery_20261207_r01/era5_inventory/analysis_final_r01/inventory.json",
+  "gefs_inventory": "gefs_prior_cycle_preparation_20261207_r01/inventory/receipt.json",
+  "gefs_pilot": "gefs_prior_cycle_preparation_20261207_r01/pilot/receipt.json",
+  "gefs_replay": "weather_archive_recovery_20261207_r01/gefs_offline_replay.json",
+  "production_readiness": "weather_archive_recovery_20261207_r01/readiness_after.json",
+  "body_accounting_receipts": [
+    {
+      "component": "nldas",
+      "path": "weather_archive_recovery_20261207_r01/nldas_recovery/receipt.json",
+      "observed_key": "source_body_bytes_read",
+      "charged_key": "source_body_bytes_read"
+    },
+    {
+      "component": "era5",
+      "path": "weather_archive_recovery_20261207_r01/era5_discovery/capture_r01/receipt.json",
+      "observed_key": "response_bytes_read",
+      "charged_key": "body_budget_charged_bytes"
+    },
+    {
+      "component": "era5",
+      "path": "weather_archive_recovery_20261207_r01/era5_discovery/html_prefix_r01/receipt.json",
+      "observed_key": "response_bytes_read",
+      "charged_key": "body_budget_charged_bytes"
+    },
+    {
+      "component": "era5",
+      "path": "weather_archive_recovery_20261207_r01/era5_discovery/filter_form_r01/receipt.json",
+      "observed_key": "response_bytes_read",
+      "charged_key": "body_budget_charged_bytes"
+    },
+    {
+      "component": "era5",
+      "path": "weather_archive_recovery_20261207_r01/era5_discovery/filtered_probe_r01/receipt.json",
+      "observed_key": "response_bytes_read",
+      "charged_key": "body_budget_charged_bytes"
+    },
+    {
+      "component": "era5",
+      "path": "weather_archive_recovery_20261207_r01/era5_discovery/filter_syntax_r01/receipt.json",
+      "observed_key": "response_bytes_read",
+      "charged_key": "body_budget_charged_bytes"
+    },
+    {
+      "component": "era5",
+      "path": "weather_archive_recovery_20261207_r01/era5_discovery/filtered_probe_r02/receipt.json",
+      "observed_key": "response_bytes_read",
+      "charged_key": "body_budget_charged_bytes"
+    },
+    {
+      "component": "era5",
+      "path": "weather_archive_recovery_20261207_r01/era5_discovery/mtpr_probe_r01/receipt.json",
+      "observed_key": "response_bytes_read",
+      "charged_key": "body_budget_charged_bytes"
+    },
+    {
+      "component": "era5",
+      "path": "weather_archive_recovery_20261207_r01/era5_discovery/native_metadata_access_r01/receipt.json",
+      "observed_key": "response_bytes_read",
+      "charged_key": "body_budget_charged_bytes"
+    },
+    {
+      "component": "era5",
+      "path": "weather_archive_recovery_20261207_r01/era5_inventory/capture/receipt.json",
+      "observed_key": "response_bytes_read",
+      "charged_key": "body_budget_charged_bytes"
+    },
+    {
+      "component": "gefs_inventory",
+      "path": "gefs_prior_cycle_preparation_20261207_r01/inventory/receipt.json",
+      "observed_key": "response_bytes_read",
+      "charged_key": "response_body_bytes_charged"
+    },
+    {
+      "component": "gefs_pilot",
+      "path": "gefs_prior_cycle_preparation_20261207_r01/pilot/receipt.json",
+      "observed_key": "response_bytes_read",
+      "charged_key": "response_body_bytes_charged"
+    }
+  ],
+  "retained_roots": [
+    "weather_archive_recovery_20261207_r01",
+    "gefs_prior_cycle_preparation_20261207_r01"
+  ],
+  "limits": {
+    "total_source_response_bytes": 1500000000,
+    "retained_bytes": 2147483648,
+    "minimum_free_bytes": 21474836480
+  },
+  "source_recipe_adopted": false,
+  "model_fitting_authorized": false,
+  "reference_replacement_authorized": false
+}

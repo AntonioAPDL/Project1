@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "kind": "gefs_prior_cycle_preparation_configuration",
+  "canonical_origins": {
+    "path": "config/calibration_input_preparation_20261207.json",
+    "bytes": 13121,
+    "sha256": "4fe4edfb331645bd23490424ffe4fd0ea6c9842ac88ab1d32b293e4ef500a8ca"
+  },
+  "expected_origin_count": 51,
+  "expected_role_counts": {
+    "calibration": 21,
+    "separation": 3,
+    "assessment": 23,
+    "illustration": 4
+  },
+  "time_contract": "gefs_point_daily_v3_prior_day00_study_origin_utc_common_6h",
+  "pilot_origin": "2021-01-23",
+  "pilot_weather_issue_date": "2021-01-22",
+  "existing_inventory_receipt": {
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/source_readiness_prior_cycle_inventory_20261207_r01/receipt.json",
+    "bytes": 2020,
+    "sha256": "6c02d0a375e62680eae8918b5f3525ed6eb7ae18c00ee5419ab588a36a55e753"
+  },
+  "existing_origin_inventories": [
+    {
+      "study_origin": "2021-01-23",
+      "identity": {
+        "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/source_readiness_prior_cycle_inventory_20261207_r01/origin=2021-01-23.json",
+        "bytes": 1430262,
+        "sha256": "bc9842b52f7e5fdd727b25e1e5127dd7afed3f2ae78719c3113f1d751fc3fb34"
+      }
+    },
+    {
+      "study_origin": "2021-06-07",
+      "identity": {
+        "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/source_readiness_prior_cycle_inventory_20261207_r01/origin=2021-06-07.json",
+        "bytes": 1430210,
+        "sha256": "7bbd8566ada5a21194ad1187d1a50f50dad76857d5d73404c03d5c27e410b555"
+      }
+    },
+    {
+      "study_origin": "2021-10-20",
+      "identity": {
+        "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/source_readiness_prior_cycle_inventory_20261207_r01/origin=2021-10-20.json",
+        "bytes": 1430262,
+        "sha256": "f77af512b385a7289cdb6a468a87de6f0a651df239c73c1d627edfae7ae49f0b"
+      }
+    }
+  ],
+  "output_root": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_prior_cycle_preparation_20261207_r01",
+  "resource_limits": {
+    "inventory_response_body_bytes": 200000000,
+    "pilot_response_body_bytes": 1000000000,
+    "retained_bytes": 2147483648,
+    "minimum_free_bytes": 21474836480,
+    "workers": 1,
+    "maximum_attempts_per_request": 2,
+    "inventory_pages_per_origin": 20
+  },
+  "permissions": {
+    "forecast_preparation_only": true,
+    "historical_weather_adoption": false,
+    "model_fitting": false,
+    "reference_replacement": false,
+    "article_changes": false,
+    "remaining_50_full_paths": false
+  },
+  "qualification_limits": {
+    "retained_object_timestamp": "archive modification time checked against study deadline; first publication is not thereby established",
+    "historical_covariates": "not selected or replaced",
+    "new_input_release": "forecast-only preparation; not a complete model input release"
+  }
+}

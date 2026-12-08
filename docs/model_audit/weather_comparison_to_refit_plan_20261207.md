@@ -2,9 +2,16 @@
 
 Date: 7 December 2026, America/Los_Angeles.
 Repository baseline: 3215f83ca9a078372cac944d132c7121ee4c1968.
-Status: reviewed staged plan with bounded implementation in progress.
+Status: broad staged plan; the initial bounded daily comparison is complete.
 The [execution record](daily_weather_execution_20261207.md) distinguishes
 completed work from pending scientific decisions and fitting approval.
+
+The [historical weather recovery and forecast preparation plan](weather_archive_recovery_plan_20261207.md)
+now refines the next source stages. Its parallel archive investigation and
+bounded GEFS preparation proceed independently of the pending NASA response.
+The [new execution report](weather_archive_recovery_execution_20261207.md)
+records their results; this broader plan retains the later scientific and
+fitting dependencies.
 
 **Owner decision during implementation:** older NLDAS history requires recovered
 original editions. The current NetCDF archive is a physical-comparison reference
