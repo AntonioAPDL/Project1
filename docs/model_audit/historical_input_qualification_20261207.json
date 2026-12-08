@@ -1,0 +1,525 @@
+{
+  "schema_version": 1,
+  "kind": "historical_input_qualification_evidence",
+  "date_pacific": "2026-12-07",
+  "created_at_utc": "2026-12-08T00:05:32.440785+00:00",
+  "base_revision": "af4361a58315886a895d6a7c78df32ba11a4e41f",
+  "accepted_decisions": {
+    "history_start": "1993-01-01",
+    "information_cutoff": "T23:59:00Z",
+    "forecast_days": "T+1..T+28",
+    "forecast_weather_candidate": "T_minus_1_00UTC_GEFS_arithmetic_mean_all31_members",
+    "historical_publication_policy": "reconstruct_original_availability",
+    "new_gauge_scope": "qualify_UTC_daily_from_native_subdaily_records_not_adopt_or_replace",
+    "earthdata_account_owner_reports_authorized": true,
+    "private_login_completed": false
+  },
+  "preceding_stage_evidence": {
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/historical_inputs_20261207/docs/model_audit/source_readiness_next_stage_20261207.json",
+    "bytes": 16463,
+    "sha256": "99ec36d94a0ecaa456ad6f7b05e6f1bb2a210f7c1ffc8293b18a22f869149d24"
+  },
+  "metadata_captures": [
+    {
+      "run": "granule_discovery",
+      "receipt": {
+        "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/historical_inputs_qualification_20261207_r01/granule_discovery/receipt.json",
+        "bytes": 9744,
+        "sha256": "3a72f59612797f7dba425748e58354e52d4268567d4d69dfed557dff87b2fde0"
+      },
+      "requests": 7,
+      "complete_documents_or_listings_captured": 6,
+      "response_body_bytes_read": 128821,
+      "response_body_budget_charged_bytes": 128821,
+      "frozen_source": {
+        "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/historical_inputs_qualification_20261207_r01/granule_discovery/capture_source.py",
+        "bytes": 8902,
+        "sha256": "b3b9714568ad3a458d90777b421ef16fec376f815554e96572bca50161884a34"
+      },
+      "frozen_specification": {
+        "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/historical_inputs_qualification_20261207_r01/granule_discovery/specification.json",
+        "bytes": 1713,
+        "sha256": "e40bac00d6e8f181e7fdbddf204125b0e5add7467e8737598365f6ceeb316312"
+      }
+    },
+    {
+      "run": "service_clock_probe",
+      "receipt": {
+        "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/historical_inputs_qualification_20261207_r01/service_clock_probe/receipt.json",
+        "bytes": 10322,
+        "sha256": "47719b872db310b176fdfe5fd5fbfc02bc80c9c24fdabba8ebfe30f1929bd627"
+      },
+      "requests": 9,
+      "complete_documents_or_listings_captured": 4,
+      "response_body_bytes_read": 72905,
+      "response_body_budget_charged_bytes": 72905,
+      "frozen_source": {
+        "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/historical_inputs_qualification_20261207_r01/service_clock_probe/capture_source.py",
+        "bytes": 8914,
+        "sha256": "a800340d04d047e5c678695f01bf1157cfab6e595165fdf92f3f7f8abd6b9b7a"
+      },
+      "frozen_specification": {
+        "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/historical_inputs_qualification_20261207_r01/service_clock_probe/specification.json",
+        "bytes": 2035,
+        "sha256": "ba1ed34bd2c9d76a4edc590cc25a6d40f57803681b58b1af83ae45f93f4e6052"
+      }
+    },
+    {
+      "run": "coverage_conversion",
+      "receipt": {
+        "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/historical_inputs_qualification_20261207_r01/coverage_conversion/receipt.json",
+        "bytes": 4242,
+        "sha256": "b3bc6f4fd6b5aecc0e12f24c87118906e5e550ebd3f5dfd63fef5ca10251ed18"
+      },
+      "requests": 2,
+      "complete_documents_or_listings_captured": 1,
+      "response_body_bytes_read": 2699,
+      "response_body_budget_charged_bytes": 2699,
+      "frozen_source": {
+        "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/historical_inputs_qualification_20261207_r01/coverage_conversion/capture_source.py",
+        "bytes": 8914,
+        "sha256": "a800340d04d047e5c678695f01bf1157cfab6e595165fdf92f3f7f8abd6b9b7a"
+      },
+      "frozen_specification": {
+        "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/historical_inputs_qualification_20261207_r01/coverage_conversion/specification.json",
+        "bytes": 683,
+        "sha256": "f1c1b47a9df7bda9e2caf9938d57c685834bf0842b993f2ad8a197f17968183c"
+      }
+    },
+    {
+      "run": "ntrs_document",
+      "receipt": {
+        "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/historical_inputs_qualification_20261207_r01/ntrs_document/receipt.json",
+        "bytes": 3073,
+        "sha256": "c7e4ff271a7da5970bd85490c0955cee1350781cf777770b410ec944d9057076"
+      },
+      "requests": 1,
+      "complete_documents_or_listings_captured": 1,
+      "response_body_bytes_read": 1400725,
+      "response_body_budget_charged_bytes": 1400725,
+      "frozen_source": {
+        "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/historical_inputs_qualification_20261207_r01/ntrs_document/capture_source.py",
+        "bytes": 8914,
+        "sha256": "a800340d04d047e5c678695f01bf1157cfab6e595165fdf92f3f7f8abd6b9b7a"
+      },
+      "frozen_specification": {
+        "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/historical_inputs_qualification_20261207_r01/ntrs_document/specification.json",
+        "bytes": 537,
+        "sha256": "8a9c36aed741f7a8fc2d61b567a7292695b7a2a48082a267da4592d2beb03f54"
+      }
+    },
+    {
+      "run": "nwm21_archive_probe",
+      "receipt": {
+        "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/historical_inputs_qualification_20261207_r01/nwm21_archive_probe/receipt.json",
+        "bytes": 3935,
+        "sha256": "6019997fc66241bc3aaef10a1ebcfb4c04bc8bbf78785bb242a220e8b8e7b43a"
+      },
+      "requests": 2,
+      "complete_documents_or_listings_captured": 2,
+      "response_body_bytes_read": 1603,
+      "response_body_budget_charged_bytes": 1603,
+      "frozen_source": {
+        "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/historical_inputs_qualification_20261207_r01/nwm21_archive_probe/capture_source.py",
+        "bytes": 8914,
+        "sha256": "a800340d04d047e5c678695f01bf1157cfab6e595165fdf92f3f7f8abd6b9b7a"
+      },
+      "frozen_specification": {
+        "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/historical_inputs_qualification_20261207_r01/nwm21_archive_probe/specification.json",
+        "bytes": 614,
+        "sha256": "8d9f58aa10dcd85f809a53ec89030befd62d7d7f2ad5da90f187ca709d3afc6a"
+      }
+    },
+    {
+      "run": "nwm21_chrt_probe",
+      "receipt": {
+        "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/historical_inputs_qualification_20261207_r01/nwm21_chrt_probe/receipt.json",
+        "bytes": 2856,
+        "sha256": "b8452a0ee241fbb1504aa128aff649f467ccf9d6b21080dcaea51d3d89ce1494"
+      },
+      "requests": 1,
+      "complete_documents_or_listings_captured": 1,
+      "response_body_bytes_read": 1707,
+      "response_body_budget_charged_bytes": 1707,
+      "frozen_source": {
+        "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/historical_inputs_qualification_20261207_r01/nwm21_chrt_probe/capture_source.py",
+        "bytes": 8914,
+        "sha256": "a800340d04d047e5c678695f01bf1157cfab6e595165fdf92f3f7f8abd6b9b7a"
+      },
+      "frozen_specification": {
+        "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/historical_inputs_qualification_20261207_r01/nwm21_chrt_probe/specification.json",
+        "bytes": 466,
+        "sha256": "1c7a2c5eddad6703da22c59b33a4d4386d48e7375fe12161d00eae7242148bf0"
+      }
+    }
+  ],
+  "discharge_header_and_document_evidence": [
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/historical_discharge_clock_20261207_r01/native_interval_headers.json",
+      "bytes": 4990,
+      "sha256": "fd0d374fb9b14441d19df6dbf348bd3247be9c79dcc8647a1279832173bc7b29"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/historical_discharge_clock_20261207_r01/github_nwm_v21_evidence.json",
+      "bytes": 310838,
+      "sha256": "211d9163d01bcc12e23b3d808fc922d19343465c3296c7bfba1a48bc77298d69"
+    }
+  ],
+  "noaa_original_archive_access": {
+    "initial_diagnostic_receipt": {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/historical_inputs_qualification_20261207_r01/noaa_legacy_ftp/receipt.json",
+      "bytes": 1940,
+      "sha256": "3979b4943235b6874d002ca7b408b8e359132aecd7d175079e3aa852d55e0ed8"
+    },
+    "parent_listing_receipt": {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/historical_inputs_qualification_20261207_r01/noaa_legacy_ftp_parent/receipt.json",
+      "bytes": 3078,
+      "sha256": "1b67ee19a80ff0e43eb1a7345d677dfd30ffd751cd3b1b8315380adda592fa21"
+    },
+    "parent_probe_source": {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/historical_inputs_qualification_20261207_r01/noaa_legacy_ftp_parent/probe_parent_listing.py",
+      "bytes": 4305,
+      "sha256": "e5b80c49db29bd5848a0a2f8ef73172bb4d432aa893d46ebd6d65676875b5240"
+    },
+    "anonymous_login_succeeded": true,
+    "advertised_nco_nldas_directory_found": false,
+    "parent_listing_complete": true,
+    "parent_listing_bytes": 64,
+    "parent_control_reply_bytes": 1124,
+    "original_operational_edition_recovered": false
+  },
+  "usgs_utc_candidate": {
+    "probe_receipts": [
+      {
+        "run": "usgs_utc_daily_qualification_20261207_r01",
+        "receipt": {
+          "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/usgs_utc_daily_qualification_20261207_r01/receipt.json",
+          "bytes": 9377,
+          "sha256": "8cdc4a87e8e0c2b7982595dbe5347669381edae62bc4b47378360b495583e774"
+        },
+        "source_freeze": {
+          "bytes": 509,
+          "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/usgs_utc_daily_qualification_20261207_r01/source_freeze.json",
+          "sha256": "26a1aec14c342d5e67be3ea4e5c098f756564710a7f3c35eec007e7e07e59162"
+        },
+        "response_body_bytes_read": 0,
+        "response_body_bytes_charged": 0,
+        "retrieval_padding_seconds_each_side": 0,
+        "windows": [
+          {
+            "name": "1993_start",
+            "status": "unresolved",
+            "days_with_complete_strict_quadrature": 0
+          },
+          {
+            "name": "2010_start",
+            "status": "unresolved",
+            "days_with_complete_strict_quadrature": 0
+          },
+          {
+            "name": "202101_pre_origin",
+            "status": "unresolved",
+            "days_with_complete_strict_quadrature": 0
+          },
+          {
+            "name": "202106_pre_origin",
+            "status": "unresolved",
+            "days_with_complete_strict_quadrature": 0
+          },
+          {
+            "name": "202110_pre_origin",
+            "status": "unresolved",
+            "days_with_complete_strict_quadrature": 0
+          }
+        ]
+      },
+      {
+        "run": "usgs_utc_daily_qualification_20261207_r02",
+        "receipt": {
+          "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/usgs_utc_daily_qualification_20261207_r02/receipt.json",
+          "bytes": 13756,
+          "sha256": "c5c5b43eca97a9129dcadcec5bba7629ba424fed5842f1f6daaf1b5c805036ee"
+        },
+        "source_freeze": {
+          "bytes": 509,
+          "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/usgs_utc_daily_qualification_20261207_r02/source_freeze.json",
+          "sha256": "259ff792aafa6820b1f378e23a12c0c0e0e23690a7b1ee4cd31038a6b94a9367"
+        },
+        "response_body_bytes_read": 128945,
+        "response_body_bytes_charged": 128945,
+        "retrieval_padding_seconds_each_side": 0,
+        "windows": [
+          {
+            "name": "1993_start",
+            "status": "native_window_captured",
+            "days_with_complete_strict_quadrature": 3
+          },
+          {
+            "name": "2010_start",
+            "status": "native_window_captured",
+            "days_with_complete_strict_quadrature": 3
+          },
+          {
+            "name": "202101_pre_origin",
+            "status": "native_window_captured",
+            "days_with_complete_strict_quadrature": 3
+          },
+          {
+            "name": "202106_pre_origin",
+            "status": "unresolved",
+            "days_with_complete_strict_quadrature": 0
+          },
+          {
+            "name": "202110_pre_origin",
+            "status": "unresolved",
+            "days_with_complete_strict_quadrature": 0
+          }
+        ]
+      },
+      {
+        "run": "usgs_utc_daily_qualification_20261207_r03",
+        "receipt": {
+          "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/usgs_utc_daily_qualification_20261207_r03/receipt.json",
+          "bytes": 9664,
+          "sha256": "f1c39b8a949862ec31d53b0a8af8d983f33961f3b3eda0483b5857eae90da6ba"
+        },
+        "source_freeze": {
+          "bytes": 509,
+          "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/usgs_utc_daily_qualification_20261207_r03/source_freeze.json",
+          "sha256": "aa8da3da6ced18469a9a9cc353c03408e8e2515ea1972e94c76ad51a8c9b594f"
+        },
+        "response_body_bytes_read": 51855,
+        "response_body_bytes_charged": 51855,
+        "retrieval_padding_seconds_each_side": 3600,
+        "windows": [
+          {
+            "name": "202106_pre_origin",
+            "status": "native_window_captured",
+            "days_with_complete_strict_quadrature": 1
+          },
+          {
+            "name": "202110_pre_origin",
+            "status": "native_window_captured",
+            "days_with_complete_strict_quadrature": 2
+          }
+        ]
+      }
+    ],
+    "distinct_target_days": 15,
+    "days_meeting_strict_quadrature_rule": 12,
+    "candidate_days": [
+      {
+        "date": "1993-01-01",
+        "mean_discharge_cms": 9.753088883635417,
+        "qualification_complete": true,
+        "unqualified_reasons": "",
+        "qualifiers_present": "A,[91]"
+      },
+      {
+        "date": "1993-01-02",
+        "mean_discharge_cms": 9.267130500578126,
+        "qualification_complete": true,
+        "unqualified_reasons": "",
+        "qualifiers_present": "A,[91]"
+      },
+      {
+        "date": "1993-01-03",
+        "mean_discharge_cms": 3.5769191697385416,
+        "qualification_complete": true,
+        "unqualified_reasons": "",
+        "qualifiers_present": "A,[91]"
+      },
+      {
+        "date": "2010-01-01",
+        "mean_discharge_cms": 0.840302422855,
+        "qualification_complete": true,
+        "unqualified_reasons": "",
+        "qualifiers_present": "A"
+      },
+      {
+        "date": "2010-01-02",
+        "mean_discharge_cms": 0.8071186182456249,
+        "qualification_complete": true,
+        "unqualified_reasons": "",
+        "qualifiers_present": "A"
+      },
+      {
+        "date": "2010-01-03",
+        "mean_discharge_cms": 0.795968859896875,
+        "qualification_complete": true,
+        "unqualified_reasons": "",
+        "qualifiers_present": "A"
+      },
+      {
+        "date": "2021-01-20",
+        "mean_discharge_cms": 0.41099248135531247,
+        "qualification_complete": true,
+        "unqualified_reasons": "",
+        "qualifiers_present": "A"
+      },
+      {
+        "date": "2021-01-21",
+        "mean_discharge_cms": 0.41926630997125003,
+        "qualification_complete": true,
+        "unqualified_reasons": "",
+        "qualifiers_present": "A"
+      },
+      {
+        "date": "2021-01-22",
+        "mean_discharge_cms": 0.44861554160354167,
+        "qualification_complete": true,
+        "unqualified_reasons": "",
+        "qualifiers_present": "A"
+      },
+      {
+        "date": "2021-06-04",
+        "mean_discharge_cms": null,
+        "qualification_complete": false,
+        "unqualified_reasons": "missing_actual_end_boundary",
+        "qualifiers_present": "A"
+      },
+      {
+        "date": "2021-06-05",
+        "mean_discharge_cms": null,
+        "qualification_complete": false,
+        "unqualified_reasons": "missing_actual_start_boundary",
+        "qualifiers_present": "A"
+      },
+      {
+        "date": "2021-06-06",
+        "mean_discharge_cms": 0.38202670702072916,
+        "qualification_complete": true,
+        "unqualified_reasons": "",
+        "qualifiers_present": "A"
+      },
+      {
+        "date": "2021-10-17",
+        "mean_discharge_cms": 0.26622702762009376,
+        "qualification_complete": true,
+        "unqualified_reasons": "",
+        "qualifiers_present": "A"
+      },
+      {
+        "date": "2021-10-18",
+        "mean_discharge_cms": 0.2779372235578021,
+        "qualification_complete": true,
+        "unqualified_reasons": "",
+        "qualifiers_present": "A"
+      },
+      {
+        "date": "2021-10-19",
+        "mean_discharge_cms": null,
+        "qualification_complete": false,
+        "unqualified_reasons": "missing_actual_end_boundary",
+        "qualifiers_present": "A"
+      }
+    ],
+    "quadrature": "piecewise_linear_trapezoids_actual_midnight_boundaries_no_extrapolation",
+    "maximum_gap_seconds_qualification_fixture": 3600,
+    "unknown_qualifiers": [
+      "[91]"
+    ],
+    "all_sampled_native_values_valid": true,
+    "full_1993_history_qualified": false,
+    "historical_publication_vintage_reconstructed": false,
+    "scientific_quality_policy_adopted": false,
+    "final_guard_change": "reject_nested_parent_receipts_before_network_to_preserve_total_budget; existing_executed_receipts_unchanged"
+  },
+  "earthdata_preparation": {
+    "receipt": {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/earthdata_access_20261207_r01/preparation.json",
+      "bytes": 1156,
+      "sha256": "b915e5c41b9cad5f4f01f728f67780bff93160614d7d0169cf70b131f7603c92"
+    },
+    "frozen_helper": {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/earthdata_access_20261207_r01/setup_earthdata_access.py",
+      "bytes": 7205,
+      "sha256": "53d69479d6763b83833c3b599f43f176e4f4adeba6d5301792a386f822c2f877"
+    },
+    "authentication_attempted_by_agent": false,
+    "real_credential_files_read_or_written_by_agent": false,
+    "model_data_retrieved_through_authenticated_client": false
+  },
+  "bounded_checks": {
+    "python_passed": 61,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "groups": {
+      "metadata": 16,
+      "usgs_utc": 33,
+      "earthdata_setup": 12
+    },
+    "junit": {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/historical_inputs_qualification_20261207_r01/final_checks/python_checks.xml",
+      "bytes": 9968,
+      "sha256": "bc4d285d3e4a87fdb7b32c4288d7f65f323b8b13fac99c845763962b99d46316"
+    },
+    "source_freeze": {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/historical_inputs_qualification_20261207_r01/final_checks/source_freeze.json",
+      "bytes": 2315,
+      "sha256": "08cf7359087a1c4568cd2e37486031044fe1283cc41115fe66bd0792f5d1b74e"
+    },
+    "all_final_tested_sources_match_repository": true,
+    "independent_reviews": [
+      "USGS_UTC_and_budget_review_fixed_nested_receipt_defect",
+      "recent_history_requirements_consistency_review"
+    ],
+    "offline_verification": {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/historical_inputs_qualification_20261207_r01/final_checks/offline_verification.json",
+      "bytes": 1018,
+      "sha256": "58afda17c7890372019c831da04cc286908d5394449c51dff7a6063051b0cd48"
+    }
+  },
+  "source_body_accounting": {
+    "current_direct_http_body_bytes": 1789260,
+    "preceding_known_direct_http_body_bytes": 20070562,
+    "cumulative_known_direct_http_body_bytes": 21859822,
+    "source_qualification_body_ceiling_bytes": 100000000,
+    "usgs_combined_body_bytes": 180800,
+    "usgs_combined_ceiling_bytes": 5000000,
+    "excludes": [
+      "HTTP_headers_and_TLS",
+      "browser_and_connected_GitHub_tool_transfers",
+      "public_PyPI_client_installation",
+      "FTP_control_and_listing_reported_separately",
+      "initial_FTP_control_diagnostic_unmetered_by_old_curl"
+    ]
+  },
+  "preservation": {
+    "before_receipt": {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/historical_inputs_qualification_20261207_r01/preservation_before.json",
+      "bytes": 1662,
+      "sha256": "9d56279041892f146f1cd4568c94c1a627ea166f5ac1c2c4eaa0360e2b1decf8"
+    },
+    "catalogue": {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/calibration_preparation_20261207_r01/inputs/catalogue.json",
+      "bytes": 22866,
+      "sha256": "8b23e528826ba712564c5c5b9519adf9a95c5c0701ffedb4a1e4d3bd99200b4c"
+    },
+    "existing_origin_manifests_reverified": 51,
+    "article_head_preserved": "3ca87006fd8b31b4f98fa03fbd5794e46537c99d",
+    "article_modified": false,
+    "existing_input_bundles_modified": false,
+    "reference_fits_replaced_or_deleted": false
+  },
+  "scope_status": {
+    "hydrological_model_fits_started": 0,
+    "new_weather_source_adopted": false,
+    "new_UTC_gauge_series_adopted": false,
+    "all51_prior_cycle_bundles_complete": false,
+    "all31_new_mean_paths_complete": false,
+    "model_missing_observation_support_implemented_by_this_stage": false,
+    "fitting_authorized": false
+  },
+  "remaining_gates": [
+    "account_owner_private_login_then_bounded_metadata_access",
+    "gauge_quality_and_boundary_policy_and_historical_edition_evidence",
+    "small_weather_physical_comparison_then_recipe_reconstruction_policy_agreement",
+    "source_specific_discharge_publication_and_editions",
+    "versioned_full_calendar_inputs_and_masked_likelihood_qualification_all9",
+    "complete_prior_cycle_input_release_with_measured_retrieval_budget",
+    "common_settings_approximation_and_full_fit_compact_qualification",
+    "explicit_named_pilot_and_campaign_approval"
+  ]
+}

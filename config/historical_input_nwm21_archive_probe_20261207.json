@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "kind": "historical_source_metadata_only",
+  "max_body_bytes": 65536,
+  "total_body_bytes_cap": 131072,
+  "timeout_seconds": 15,
+  "scope": "NWM v2.1 directory metadata only, no publication inference or data arrays",
+  "sources": [
+    {
+      "name": "nwm21_root_prefixes",
+      "url": "https://noaa-nwm-retrospective-2-1-pds.s3.amazonaws.com/?list-type=2&delimiter=%2F&max-keys=20"
+    },
+    {
+      "name": "nwm21_model_output_prefixes",
+      "url": "https://noaa-nwm-retrospective-2-1-pds.s3.amazonaws.com/?list-type=2&prefix=model_output%2F&delimiter=%2F&max-keys=5"
+    }
+  ]
+}
