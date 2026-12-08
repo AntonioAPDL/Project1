@@ -145,7 +145,7 @@ testthat::test_that("scale decisions and original structured-factor restrictions
 testthat::test_that("actual univariate state construction accepts the strict features at all seven probabilities", {
   f <- gaussian_input_fixture(); on.exit(unlink(f$root, recursive = TRUE), add = TRUE)
   withr::local_envvar(c(UNIFIED_CUTOFF_DATE = NA_character_, UNIFIED_ANALYSIS_SCALE_FIT_INTERNAL = "log1p_cms",
-    QUANTILE_SCALE_FACTOR_MODE = "legacy"))
+    QUANTILE_SCALE_FACTOR_MODE = "legacy", DIRECT_REGRESSION_ENABLED = "false"))
   expressions <- quantile_input_expressions(testthat::test_path("..", "..", "OptimalModelSLexAL.r"))
   assigned <- function(x, key) is.call(x) && as.character(x[[1L]])[1L] %in% c("<-", "=") &&
     is.symbol(x[[2L]]) && identical(as.character(x[[2L]]), key)
@@ -154,6 +154,10 @@ testthat::test_that("actual univariate state construction accepts the strict fea
   finish <- finish[finish > start][1L]
   testthat::expect_length(start, 1L)
   e <- new.env(parent = globalenv())
+  # This extracted state-construction block uses the direct-settings helper
+  # imported near the start of the actual driver. Make that dependency local
+  # rather than relying on a preceding test to populate the global environment.
+  sys.source(testthat::test_path("..", "..", "R/unified/covariate_state_spec.R"), envir = e)
   e$polytrendMod <- getExportedValue("exdqlm", "polytrendMod")
   e$seasMod <- getExportedValue("exdqlm", "seasMod"); e$bdiag <- Matrix::bdiag
   for (key in c("make_df_mat", "make_df_mat_k")) {

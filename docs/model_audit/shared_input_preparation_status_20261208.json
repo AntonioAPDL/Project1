@@ -1,0 +1,857 @@
+{
+  "article_changes": false,
+  "cfs_source_qualification_gates": {
+    "early": {
+      "availability": "UNKNOWN",
+      "complete_history": "UNKNOWN",
+      "current_numerical_diagnostic_allowed": false,
+      "cutoff_utc": "2021-01-23T23:59:00+00:00",
+      "daily_processing": "UNKNOWN",
+      "eligible_edition_and_availability": false,
+      "limitation": "Edition/availability alone do not qualify physical definitions, daily processing, full history or adoption",
+      "native_integrity": "UNKNOWN",
+      "numerical_edition": "UNKNOWN",
+      "physical_definition": "UNKNOWN",
+      "reviewed_fact_count": 0,
+      "scientific_adoption": "UNKNOWN",
+      "source_recipe_adopted": false
+    },
+    "modern": {
+      "availability": "UNKNOWN",
+      "complete_history": "UNKNOWN",
+      "current_numerical_diagnostic_allowed": false,
+      "cutoff_utc": "2021-01-23T23:59:00+00:00",
+      "daily_processing": "UNKNOWN",
+      "eligible_edition_and_availability": false,
+      "limitation": "Edition/availability alone do not qualify physical definitions, daily processing, full history or adoption",
+      "native_integrity": "UNKNOWN",
+      "numerical_edition": "UNKNOWN",
+      "physical_definition": "UNKNOWN",
+      "reviewed_fact_count": 0,
+      "scientific_adoption": "UNKNOWN",
+      "source_recipe_adopted": false
+    }
+  },
+  "evidence": {
+    "archive_execution": {
+      "bytes": 10588,
+      "path": "docs/model_audit/weather_archive_recovery_execution_20261207.json",
+      "root": "repository",
+      "sha256": "73892c447b95e1615c283238cbcc7000126431e83757f523957830ca17aae9d0"
+    },
+    "cfs_execution": {
+      "bytes": 12422,
+      "path": "docs/model_audit/cfs_native_qualification_execution_20261208.json",
+      "root": "repository",
+      "sha256": "ea0b1e2e864c716f651c7c3f58d2a1d0091bfa96bd50e7d29370b317771bd2dd"
+    },
+    "gefs_pilot": {
+      "bytes": 2368,
+      "path": "gefs_prior_cycle_preparation_20261207_r01/pilot/receipt.json",
+      "root": "runtime",
+      "sha256": "761397f8efcba7142340b2f1ab9e3422fc02799126056fe06407fe2ec16fe02e"
+    },
+    "historical_qualification": {
+      "bytes": 21804,
+      "path": "docs/model_audit/historical_input_qualification_20261207.json",
+      "root": "repository",
+      "sha256": "2c522598473b8753c914b0f5e0c8338233d726b50fc34dfd4b421434d428fc04"
+    },
+    "legacy_input_config": {
+      "bytes": 13121,
+      "path": "config/calibration_input_preparation_20261207.json",
+      "root": "repository",
+      "sha256": "4fe4edfb331645bd23490424ffe4fd0ea6c9842ac88ab1d32b293e4ef500a8ca"
+    },
+    "stage_contract": {
+      "bytes": 21007,
+      "path": "config/weather_to_refit_stage_contract_20261207.json",
+      "root": "repository",
+      "sha256": "5f18a0c7adeac7a8cd0858a1f0dc9b74ddb557c2fb2960091da74b251c4a83f4"
+    }
+  },
+  "existing_role_counts": {
+    "assessment": 23,
+    "calibration": 21,
+    "illustration": 4,
+    "separation": 3
+  },
+  "gefs_pilot": {
+    "first_publication_proven": false,
+    "mean_days_declared_complete": 28,
+    "member_days_declared_complete": 868,
+    "native_fields": 6944,
+    "native_objects": 3472,
+    "origin": "2021-01-23"
+  },
+  "kind": "shared_input_preparation_status",
+  "legacy_inputs": {
+    "authoritative_for_new_recipe": false,
+    "qualification_limits": {
+      "decision_time": "pending study agreement; data qualification does not certify exact operational availability",
+      "forecast_weather": "all31 GEFS members retained; deterministic mean path is arithmetic mean on physical scale; no future realized weather",
+      "historical_daily_intervals": "source reported daily dates preserved; equivalence with UTC forecast day not certified",
+      "native_version_certification": "documented chronology is retained; cached discharge files are not independently version-certified",
+      "source_publication_vintages": "not independently certified; issue times alone do not establish prior publication"
+    },
+    "registered_origins": 51
+  },
+  "model_capabilities": [
+    {
+      "as_of_bridge": "UNKNOWN",
+      "model": "N-U-T1",
+      "observation_masks": "UNKNOWN",
+      "shared_input_adapter": "UNKNOWN",
+      "status": "pending_qualification"
+    },
+    {
+      "as_of_bridge": "UNKNOWN",
+      "model": "N-M-T0",
+      "observation_masks": "UNKNOWN",
+      "shared_input_adapter": "UNKNOWN",
+      "status": "pending_qualification"
+    },
+    {
+      "as_of_bridge": "UNKNOWN",
+      "model": "N-M-T1",
+      "observation_masks": "UNKNOWN",
+      "shared_input_adapter": "UNKNOWN",
+      "status": "pending_qualification"
+    },
+    {
+      "as_of_bridge": "UNKNOWN",
+      "model": "AL-U-T1",
+      "observation_masks": "UNKNOWN",
+      "shared_input_adapter": "UNKNOWN",
+      "status": "pending_qualification"
+    },
+    {
+      "as_of_bridge": "UNKNOWN",
+      "model": "AL-M-T0",
+      "observation_masks": "UNKNOWN",
+      "shared_input_adapter": "UNKNOWN",
+      "status": "pending_qualification"
+    },
+    {
+      "as_of_bridge": "UNKNOWN",
+      "model": "AL-M-T1",
+      "observation_masks": "UNKNOWN",
+      "shared_input_adapter": "UNKNOWN",
+      "status": "pending_qualification"
+    },
+    {
+      "as_of_bridge": "UNKNOWN",
+      "model": "exAL-U-T1",
+      "observation_masks": "UNKNOWN",
+      "shared_input_adapter": "UNKNOWN",
+      "status": "pending_qualification"
+    },
+    {
+      "as_of_bridge": "UNKNOWN",
+      "model": "exAL-M-T0",
+      "observation_masks": "UNKNOWN",
+      "shared_input_adapter": "UNKNOWN",
+      "status": "pending_qualification"
+    },
+    {
+      "as_of_bridge": "UNKNOWN",
+      "model": "exAL-M-T1",
+      "observation_masks": "UNKNOWN",
+      "shared_input_adapter": "UNKNOWN",
+      "status": "pending_qualification"
+    }
+  ],
+  "model_fits_started_by_auditor": 0,
+  "model_fitting_authorized": false,
+  "origins": [
+    {
+      "all9_consumption_and_compact_outputs": "UNKNOWN",
+      "authoritative_shared_bundle_with_qualifying_receipt": false,
+      "existing_role_metadata": "calibration",
+      "numerical_daily_data": {
+        "forecast_numerical_complete": true,
+        "forecast_source_eligibility": "UNKNOWN",
+        "readiness": "UNKNOWN"
+      },
+      "origin": "2021-01-23",
+      "shared_origin_views": "UNKNOWN",
+      "source_editions_and_access": "UNKNOWN"
+    },
+    {
+      "all9_consumption_and_compact_outputs": "UNKNOWN",
+      "authoritative_shared_bundle_with_qualifying_receipt": false,
+      "existing_role_metadata": "calibration",
+      "numerical_daily_data": {
+        "forecast_numerical_complete": false,
+        "forecast_source_eligibility": "UNKNOWN",
+        "readiness": "UNKNOWN"
+      },
+      "origin": "2021-02-07",
+      "shared_origin_views": "UNKNOWN",
+      "source_editions_and_access": "UNKNOWN"
+    },
+    {
+      "all9_consumption_and_compact_outputs": "UNKNOWN",
+      "authoritative_shared_bundle_with_qualifying_receipt": false,
+      "existing_role_metadata": "calibration",
+      "numerical_daily_data": {
+        "forecast_numerical_complete": false,
+        "forecast_source_eligibility": "UNKNOWN",
+        "readiness": "UNKNOWN"
+      },
+      "origin": "2021-02-22",
+      "shared_origin_views": "UNKNOWN",
+      "source_editions_and_access": "UNKNOWN"
+    },
+    {
+      "all9_consumption_and_compact_outputs": "UNKNOWN",
+      "authoritative_shared_bundle_with_qualifying_receipt": false,
+      "existing_role_metadata": "calibration",
+      "numerical_daily_data": {
+        "forecast_numerical_complete": false,
+        "forecast_source_eligibility": "UNKNOWN",
+        "readiness": "UNKNOWN"
+      },
+      "origin": "2021-03-09",
+      "shared_origin_views": "UNKNOWN",
+      "source_editions_and_access": "UNKNOWN"
+    },
+    {
+      "all9_consumption_and_compact_outputs": "UNKNOWN",
+      "authoritative_shared_bundle_with_qualifying_receipt": false,
+      "existing_role_metadata": "calibration",
+      "numerical_daily_data": {
+        "forecast_numerical_complete": false,
+        "forecast_source_eligibility": "UNKNOWN",
+        "readiness": "UNKNOWN"
+      },
+      "origin": "2021-03-24",
+      "shared_origin_views": "UNKNOWN",
+      "source_editions_and_access": "UNKNOWN"
+    },
+    {
+      "all9_consumption_and_compact_outputs": "UNKNOWN",
+      "authoritative_shared_bundle_with_qualifying_receipt": false,
+      "existing_role_metadata": "calibration",
+      "numerical_daily_data": {
+        "forecast_numerical_complete": false,
+        "forecast_source_eligibility": "UNKNOWN",
+        "readiness": "UNKNOWN"
+      },
+      "origin": "2021-04-08",
+      "shared_origin_views": "UNKNOWN",
+      "source_editions_and_access": "UNKNOWN"
+    },
+    {
+      "all9_consumption_and_compact_outputs": "UNKNOWN",
+      "authoritative_shared_bundle_with_qualifying_receipt": false,
+      "existing_role_metadata": "calibration",
+      "numerical_daily_data": {
+        "forecast_numerical_complete": false,
+        "forecast_source_eligibility": "UNKNOWN",
+        "readiness": "UNKNOWN"
+      },
+      "origin": "2021-04-23",
+      "shared_origin_views": "UNKNOWN",
+      "source_editions_and_access": "UNKNOWN"
+    },
+    {
+      "all9_consumption_and_compact_outputs": "UNKNOWN",
+      "authoritative_shared_bundle_with_qualifying_receipt": false,
+      "existing_role_metadata": "calibration",
+      "numerical_daily_data": {
+        "forecast_numerical_complete": false,
+        "forecast_source_eligibility": "UNKNOWN",
+        "readiness": "UNKNOWN"
+      },
+      "origin": "2021-05-08",
+      "shared_origin_views": "UNKNOWN",
+      "source_editions_and_access": "UNKNOWN"
+    },
+    {
+      "all9_consumption_and_compact_outputs": "UNKNOWN",
+      "authoritative_shared_bundle_with_qualifying_receipt": false,
+      "existing_role_metadata": "calibration",
+      "numerical_daily_data": {
+        "forecast_numerical_complete": false,
+        "forecast_source_eligibility": "UNKNOWN",
+        "readiness": "UNKNOWN"
+      },
+      "origin": "2021-05-23",
+      "shared_origin_views": "UNKNOWN",
+      "source_editions_and_access": "UNKNOWN"
+    },
+    {
+      "all9_consumption_and_compact_outputs": "UNKNOWN",
+      "authoritative_shared_bundle_with_qualifying_receipt": false,
+      "existing_role_metadata": "calibration",
+      "numerical_daily_data": {
+        "forecast_numerical_complete": false,
+        "forecast_source_eligibility": "UNKNOWN",
+        "readiness": "UNKNOWN"
+      },
+      "origin": "2021-06-07",
+      "shared_origin_views": "UNKNOWN",
+      "source_editions_and_access": "UNKNOWN"
+    },
+    {
+      "all9_consumption_and_compact_outputs": "UNKNOWN",
+      "authoritative_shared_bundle_with_qualifying_receipt": false,
+      "existing_role_metadata": "calibration",
+      "numerical_daily_data": {
+        "forecast_numerical_complete": false,
+        "forecast_source_eligibility": "UNKNOWN",
+        "readiness": "UNKNOWN"
+      },
+      "origin": "2021-06-22",
+      "shared_origin_views": "UNKNOWN",
+      "source_editions_and_access": "UNKNOWN"
+    },
+    {
+      "all9_consumption_and_compact_outputs": "UNKNOWN",
+      "authoritative_shared_bundle_with_qualifying_receipt": false,
+      "existing_role_metadata": "calibration",
+      "numerical_daily_data": {
+        "forecast_numerical_complete": false,
+        "forecast_source_eligibility": "UNKNOWN",
+        "readiness": "UNKNOWN"
+      },
+      "origin": "2021-07-07",
+      "shared_origin_views": "UNKNOWN",
+      "source_editions_and_access": "UNKNOWN"
+    },
+    {
+      "all9_consumption_and_compact_outputs": "UNKNOWN",
+      "authoritative_shared_bundle_with_qualifying_receipt": false,
+      "existing_role_metadata": "calibration",
+      "numerical_daily_data": {
+        "forecast_numerical_complete": false,
+        "forecast_source_eligibility": "UNKNOWN",
+        "readiness": "UNKNOWN"
+      },
+      "origin": "2021-07-22",
+      "shared_origin_views": "UNKNOWN",
+      "source_editions_and_access": "UNKNOWN"
+    },
+    {
+      "all9_consumption_and_compact_outputs": "UNKNOWN",
+      "authoritative_shared_bundle_with_qualifying_receipt": false,
+      "existing_role_metadata": "calibration",
+      "numerical_daily_data": {
+        "forecast_numerical_complete": false,
+        "forecast_source_eligibility": "UNKNOWN",
+        "readiness": "UNKNOWN"
+      },
+      "origin": "2021-08-06",
+      "shared_origin_views": "UNKNOWN",
+      "source_editions_and_access": "UNKNOWN"
+    },
+    {
+      "all9_consumption_and_compact_outputs": "UNKNOWN",
+      "authoritative_shared_bundle_with_qualifying_receipt": false,
+      "existing_role_metadata": "calibration",
+      "numerical_daily_data": {
+        "forecast_numerical_complete": false,
+        "forecast_source_eligibility": "UNKNOWN",
+        "readiness": "UNKNOWN"
+      },
+      "origin": "2021-08-21",
+      "shared_origin_views": "UNKNOWN",
+      "source_editions_and_access": "UNKNOWN"
+    },
+    {
+      "all9_consumption_and_compact_outputs": "UNKNOWN",
+      "authoritative_shared_bundle_with_qualifying_receipt": false,
+      "existing_role_metadata": "calibration",
+      "numerical_daily_data": {
+        "forecast_numerical_complete": false,
+        "forecast_source_eligibility": "UNKNOWN",
+        "readiness": "UNKNOWN"
+      },
+      "origin": "2021-09-05",
+      "shared_origin_views": "UNKNOWN",
+      "source_editions_and_access": "UNKNOWN"
+    },
+    {
+      "all9_consumption_and_compact_outputs": "UNKNOWN",
+      "authoritative_shared_bundle_with_qualifying_receipt": false,
+      "existing_role_metadata": "calibration",
+      "numerical_daily_data": {
+        "forecast_numerical_complete": false,
+        "forecast_source_eligibility": "UNKNOWN",
+        "readiness": "UNKNOWN"
+      },
+      "origin": "2021-09-20",
+      "shared_origin_views": "UNKNOWN",
+      "source_editions_and_access": "UNKNOWN"
+    },
+    {
+      "all9_consumption_and_compact_outputs": "UNKNOWN",
+      "authoritative_shared_bundle_with_qualifying_receipt": false,
+      "existing_role_metadata": "calibration",
+      "numerical_daily_data": {
+        "forecast_numerical_complete": false,
+        "forecast_source_eligibility": "UNKNOWN",
+        "readiness": "UNKNOWN"
+      },
+      "origin": "2021-10-05",
+      "shared_origin_views": "UNKNOWN",
+      "source_editions_and_access": "UNKNOWN"
+    },
+    {
+      "all9_consumption_and_compact_outputs": "UNKNOWN",
+      "authoritative_shared_bundle_with_qualifying_receipt": false,
+      "existing_role_metadata": "calibration",
+      "numerical_daily_data": {
+        "forecast_numerical_complete": false,
+        "forecast_source_eligibility": "UNKNOWN",
+        "readiness": "UNKNOWN"
+      },
+      "origin": "2021-10-20",
+      "shared_origin_views": "UNKNOWN",
+      "source_editions_and_access": "UNKNOWN"
+    },
+    {
+      "all9_consumption_and_compact_outputs": "UNKNOWN",
+      "authoritative_shared_bundle_with_qualifying_receipt": false,
+      "existing_role_metadata": "calibration",
+      "numerical_daily_data": {
+        "forecast_numerical_complete": false,
+        "forecast_source_eligibility": "UNKNOWN",
+        "readiness": "UNKNOWN"
+      },
+      "origin": "2021-11-04",
+      "shared_origin_views": "UNKNOWN",
+      "source_editions_and_access": "UNKNOWN"
+    },
+    {
+      "all9_consumption_and_compact_outputs": "UNKNOWN",
+      "authoritative_shared_bundle_with_qualifying_receipt": false,
+      "existing_role_metadata": "illustration",
+      "numerical_daily_data": {
+        "forecast_numerical_complete": false,
+        "forecast_source_eligibility": "UNKNOWN",
+        "readiness": "UNKNOWN"
+      },
+      "origin": "2021-11-12",
+      "shared_origin_views": "UNKNOWN",
+      "source_editions_and_access": "UNKNOWN"
+    },
+    {
+      "all9_consumption_and_compact_outputs": "UNKNOWN",
+      "authoritative_shared_bundle_with_qualifying_receipt": false,
+      "existing_role_metadata": "calibration",
+      "numerical_daily_data": {
+        "forecast_numerical_complete": false,
+        "forecast_source_eligibility": "UNKNOWN",
+        "readiness": "UNKNOWN"
+      },
+      "origin": "2021-11-19",
+      "shared_origin_views": "UNKNOWN",
+      "source_editions_and_access": "UNKNOWN"
+    },
+    {
+      "all9_consumption_and_compact_outputs": "UNKNOWN",
+      "authoritative_shared_bundle_with_qualifying_receipt": false,
+      "existing_role_metadata": "separation",
+      "numerical_daily_data": {
+        "forecast_numerical_complete": false,
+        "forecast_source_eligibility": "UNKNOWN",
+        "readiness": "UNKNOWN"
+      },
+      "origin": "2021-12-04",
+      "shared_origin_views": "UNKNOWN",
+      "source_editions_and_access": "UNKNOWN"
+    },
+    {
+      "all9_consumption_and_compact_outputs": "UNKNOWN",
+      "authoritative_shared_bundle_with_qualifying_receipt": false,
+      "existing_role_metadata": "separation",
+      "numerical_daily_data": {
+        "forecast_numerical_complete": false,
+        "forecast_source_eligibility": "UNKNOWN",
+        "readiness": "UNKNOWN"
+      },
+      "origin": "2021-12-19",
+      "shared_origin_views": "UNKNOWN",
+      "source_editions_and_access": "UNKNOWN"
+    },
+    {
+      "all9_consumption_and_compact_outputs": "UNKNOWN",
+      "authoritative_shared_bundle_with_qualifying_receipt": false,
+      "existing_role_metadata": "illustration",
+      "numerical_daily_data": {
+        "forecast_numerical_complete": false,
+        "forecast_source_eligibility": "UNKNOWN",
+        "readiness": "UNKNOWN"
+      },
+      "origin": "2021-12-21",
+      "shared_origin_views": "UNKNOWN",
+      "source_editions_and_access": "UNKNOWN"
+    },
+    {
+      "all9_consumption_and_compact_outputs": "UNKNOWN",
+      "authoritative_shared_bundle_with_qualifying_receipt": false,
+      "existing_role_metadata": "separation",
+      "numerical_daily_data": {
+        "forecast_numerical_complete": false,
+        "forecast_source_eligibility": "UNKNOWN",
+        "readiness": "UNKNOWN"
+      },
+      "origin": "2022-01-03",
+      "shared_origin_views": "UNKNOWN",
+      "source_editions_and_access": "UNKNOWN"
+    },
+    {
+      "all9_consumption_and_compact_outputs": "UNKNOWN",
+      "authoritative_shared_bundle_with_qualifying_receipt": false,
+      "existing_role_metadata": "assessment",
+      "numerical_daily_data": {
+        "forecast_numerical_complete": false,
+        "forecast_source_eligibility": "UNKNOWN",
+        "readiness": "UNKNOWN"
+      },
+      "origin": "2022-01-18",
+      "shared_origin_views": "UNKNOWN",
+      "source_editions_and_access": "UNKNOWN"
+    },
+    {
+      "all9_consumption_and_compact_outputs": "UNKNOWN",
+      "authoritative_shared_bundle_with_qualifying_receipt": false,
+      "existing_role_metadata": "assessment",
+      "numerical_daily_data": {
+        "forecast_numerical_complete": false,
+        "forecast_source_eligibility": "UNKNOWN",
+        "readiness": "UNKNOWN"
+      },
+      "origin": "2022-02-02",
+      "shared_origin_views": "UNKNOWN",
+      "source_editions_and_access": "UNKNOWN"
+    },
+    {
+      "all9_consumption_and_compact_outputs": "UNKNOWN",
+      "authoritative_shared_bundle_with_qualifying_receipt": false,
+      "existing_role_metadata": "assessment",
+      "numerical_daily_data": {
+        "forecast_numerical_complete": false,
+        "forecast_source_eligibility": "UNKNOWN",
+        "readiness": "UNKNOWN"
+      },
+      "origin": "2022-02-17",
+      "shared_origin_views": "UNKNOWN",
+      "source_editions_and_access": "UNKNOWN"
+    },
+    {
+      "all9_consumption_and_compact_outputs": "UNKNOWN",
+      "authoritative_shared_bundle_with_qualifying_receipt": false,
+      "existing_role_metadata": "assessment",
+      "numerical_daily_data": {
+        "forecast_numerical_complete": false,
+        "forecast_source_eligibility": "UNKNOWN",
+        "readiness": "UNKNOWN"
+      },
+      "origin": "2022-03-04",
+      "shared_origin_views": "UNKNOWN",
+      "source_editions_and_access": "UNKNOWN"
+    },
+    {
+      "all9_consumption_and_compact_outputs": "UNKNOWN",
+      "authoritative_shared_bundle_with_qualifying_receipt": false,
+      "existing_role_metadata": "assessment",
+      "numerical_daily_data": {
+        "forecast_numerical_complete": false,
+        "forecast_source_eligibility": "UNKNOWN",
+        "readiness": "UNKNOWN"
+      },
+      "origin": "2022-03-19",
+      "shared_origin_views": "UNKNOWN",
+      "source_editions_and_access": "UNKNOWN"
+    },
+    {
+      "all9_consumption_and_compact_outputs": "UNKNOWN",
+      "authoritative_shared_bundle_with_qualifying_receipt": false,
+      "existing_role_metadata": "assessment",
+      "numerical_daily_data": {
+        "forecast_numerical_complete": false,
+        "forecast_source_eligibility": "UNKNOWN",
+        "readiness": "UNKNOWN"
+      },
+      "origin": "2022-04-03",
+      "shared_origin_views": "UNKNOWN",
+      "source_editions_and_access": "UNKNOWN"
+    },
+    {
+      "all9_consumption_and_compact_outputs": "UNKNOWN",
+      "authoritative_shared_bundle_with_qualifying_receipt": false,
+      "existing_role_metadata": "assessment",
+      "numerical_daily_data": {
+        "forecast_numerical_complete": false,
+        "forecast_source_eligibility": "UNKNOWN",
+        "readiness": "UNKNOWN"
+      },
+      "origin": "2022-04-18",
+      "shared_origin_views": "UNKNOWN",
+      "source_editions_and_access": "UNKNOWN"
+    },
+    {
+      "all9_consumption_and_compact_outputs": "UNKNOWN",
+      "authoritative_shared_bundle_with_qualifying_receipt": false,
+      "existing_role_metadata": "assessment",
+      "numerical_daily_data": {
+        "forecast_numerical_complete": false,
+        "forecast_source_eligibility": "UNKNOWN",
+        "readiness": "UNKNOWN"
+      },
+      "origin": "2022-05-03",
+      "shared_origin_views": "UNKNOWN",
+      "source_editions_and_access": "UNKNOWN"
+    },
+    {
+      "all9_consumption_and_compact_outputs": "UNKNOWN",
+      "authoritative_shared_bundle_with_qualifying_receipt": false,
+      "existing_role_metadata": "illustration",
+      "numerical_daily_data": {
+        "forecast_numerical_complete": false,
+        "forecast_source_eligibility": "UNKNOWN",
+        "readiness": "UNKNOWN"
+      },
+      "origin": "2022-05-11",
+      "shared_origin_views": "UNKNOWN",
+      "source_editions_and_access": "UNKNOWN"
+    },
+    {
+      "all9_consumption_and_compact_outputs": "UNKNOWN",
+      "authoritative_shared_bundle_with_qualifying_receipt": false,
+      "existing_role_metadata": "assessment",
+      "numerical_daily_data": {
+        "forecast_numerical_complete": false,
+        "forecast_source_eligibility": "UNKNOWN",
+        "readiness": "UNKNOWN"
+      },
+      "origin": "2022-05-18",
+      "shared_origin_views": "UNKNOWN",
+      "source_editions_and_access": "UNKNOWN"
+    },
+    {
+      "all9_consumption_and_compact_outputs": "UNKNOWN",
+      "authoritative_shared_bundle_with_qualifying_receipt": false,
+      "existing_role_metadata": "assessment",
+      "numerical_daily_data": {
+        "forecast_numerical_complete": false,
+        "forecast_source_eligibility": "UNKNOWN",
+        "readiness": "UNKNOWN"
+      },
+      "origin": "2022-06-02",
+      "shared_origin_views": "UNKNOWN",
+      "source_editions_and_access": "UNKNOWN"
+    },
+    {
+      "all9_consumption_and_compact_outputs": "UNKNOWN",
+      "authoritative_shared_bundle_with_qualifying_receipt": false,
+      "existing_role_metadata": "assessment",
+      "numerical_daily_data": {
+        "forecast_numerical_complete": false,
+        "forecast_source_eligibility": "UNKNOWN",
+        "readiness": "UNKNOWN"
+      },
+      "origin": "2022-06-17",
+      "shared_origin_views": "UNKNOWN",
+      "source_editions_and_access": "UNKNOWN"
+    },
+    {
+      "all9_consumption_and_compact_outputs": "UNKNOWN",
+      "authoritative_shared_bundle_with_qualifying_receipt": false,
+      "existing_role_metadata": "assessment",
+      "numerical_daily_data": {
+        "forecast_numerical_complete": false,
+        "forecast_source_eligibility": "UNKNOWN",
+        "readiness": "UNKNOWN"
+      },
+      "origin": "2022-07-02",
+      "shared_origin_views": "UNKNOWN",
+      "source_editions_and_access": "UNKNOWN"
+    },
+    {
+      "all9_consumption_and_compact_outputs": "UNKNOWN",
+      "authoritative_shared_bundle_with_qualifying_receipt": false,
+      "existing_role_metadata": "assessment",
+      "numerical_daily_data": {
+        "forecast_numerical_complete": false,
+        "forecast_source_eligibility": "UNKNOWN",
+        "readiness": "UNKNOWN"
+      },
+      "origin": "2022-07-17",
+      "shared_origin_views": "UNKNOWN",
+      "source_editions_and_access": "UNKNOWN"
+    },
+    {
+      "all9_consumption_and_compact_outputs": "UNKNOWN",
+      "authoritative_shared_bundle_with_qualifying_receipt": false,
+      "existing_role_metadata": "assessment",
+      "numerical_daily_data": {
+        "forecast_numerical_complete": false,
+        "forecast_source_eligibility": "UNKNOWN",
+        "readiness": "UNKNOWN"
+      },
+      "origin": "2022-08-01",
+      "shared_origin_views": "UNKNOWN",
+      "source_editions_and_access": "UNKNOWN"
+    },
+    {
+      "all9_consumption_and_compact_outputs": "UNKNOWN",
+      "authoritative_shared_bundle_with_qualifying_receipt": false,
+      "existing_role_metadata": "assessment",
+      "numerical_daily_data": {
+        "forecast_numerical_complete": false,
+        "forecast_source_eligibility": "UNKNOWN",
+        "readiness": "UNKNOWN"
+      },
+      "origin": "2022-08-16",
+      "shared_origin_views": "UNKNOWN",
+      "source_editions_and_access": "UNKNOWN"
+    },
+    {
+      "all9_consumption_and_compact_outputs": "UNKNOWN",
+      "authoritative_shared_bundle_with_qualifying_receipt": false,
+      "existing_role_metadata": "assessment",
+      "numerical_daily_data": {
+        "forecast_numerical_complete": false,
+        "forecast_source_eligibility": "UNKNOWN",
+        "readiness": "UNKNOWN"
+      },
+      "origin": "2022-08-31",
+      "shared_origin_views": "UNKNOWN",
+      "source_editions_and_access": "UNKNOWN"
+    },
+    {
+      "all9_consumption_and_compact_outputs": "UNKNOWN",
+      "authoritative_shared_bundle_with_qualifying_receipt": false,
+      "existing_role_metadata": "assessment",
+      "numerical_daily_data": {
+        "forecast_numerical_complete": false,
+        "forecast_source_eligibility": "UNKNOWN",
+        "readiness": "UNKNOWN"
+      },
+      "origin": "2022-09-15",
+      "shared_origin_views": "UNKNOWN",
+      "source_editions_and_access": "UNKNOWN"
+    },
+    {
+      "all9_consumption_and_compact_outputs": "UNKNOWN",
+      "authoritative_shared_bundle_with_qualifying_receipt": false,
+      "existing_role_metadata": "assessment",
+      "numerical_daily_data": {
+        "forecast_numerical_complete": false,
+        "forecast_source_eligibility": "UNKNOWN",
+        "readiness": "UNKNOWN"
+      },
+      "origin": "2022-09-30",
+      "shared_origin_views": "UNKNOWN",
+      "source_editions_and_access": "UNKNOWN"
+    },
+    {
+      "all9_consumption_and_compact_outputs": "UNKNOWN",
+      "authoritative_shared_bundle_with_qualifying_receipt": false,
+      "existing_role_metadata": "assessment",
+      "numerical_daily_data": {
+        "forecast_numerical_complete": false,
+        "forecast_source_eligibility": "UNKNOWN",
+        "readiness": "UNKNOWN"
+      },
+      "origin": "2022-10-15",
+      "shared_origin_views": "UNKNOWN",
+      "source_editions_and_access": "UNKNOWN"
+    },
+    {
+      "all9_consumption_and_compact_outputs": "UNKNOWN",
+      "authoritative_shared_bundle_with_qualifying_receipt": false,
+      "existing_role_metadata": "assessment",
+      "numerical_daily_data": {
+        "forecast_numerical_complete": false,
+        "forecast_source_eligibility": "UNKNOWN",
+        "readiness": "UNKNOWN"
+      },
+      "origin": "2022-10-30",
+      "shared_origin_views": "UNKNOWN",
+      "source_editions_and_access": "UNKNOWN"
+    },
+    {
+      "all9_consumption_and_compact_outputs": "UNKNOWN",
+      "authoritative_shared_bundle_with_qualifying_receipt": false,
+      "existing_role_metadata": "assessment",
+      "numerical_daily_data": {
+        "forecast_numerical_complete": false,
+        "forecast_source_eligibility": "UNKNOWN",
+        "readiness": "UNKNOWN"
+      },
+      "origin": "2022-11-14",
+      "shared_origin_views": "UNKNOWN",
+      "source_editions_and_access": "UNKNOWN"
+    },
+    {
+      "all9_consumption_and_compact_outputs": "UNKNOWN",
+      "authoritative_shared_bundle_with_qualifying_receipt": false,
+      "existing_role_metadata": "assessment",
+      "numerical_daily_data": {
+        "forecast_numerical_complete": false,
+        "forecast_source_eligibility": "UNKNOWN",
+        "readiness": "UNKNOWN"
+      },
+      "origin": "2022-11-29",
+      "shared_origin_views": "UNKNOWN",
+      "source_editions_and_access": "UNKNOWN"
+    },
+    {
+      "all9_consumption_and_compact_outputs": "UNKNOWN",
+      "authoritative_shared_bundle_with_qualifying_receipt": false,
+      "existing_role_metadata": "assessment",
+      "numerical_daily_data": {
+        "forecast_numerical_complete": false,
+        "forecast_source_eligibility": "UNKNOWN",
+        "readiness": "UNKNOWN"
+      },
+      "origin": "2022-12-14",
+      "shared_origin_views": "UNKNOWN",
+      "source_editions_and_access": "UNKNOWN"
+    },
+    {
+      "all9_consumption_and_compact_outputs": "UNKNOWN",
+      "authoritative_shared_bundle_with_qualifying_receipt": false,
+      "existing_role_metadata": "illustration",
+      "numerical_daily_data": {
+        "forecast_numerical_complete": false,
+        "forecast_source_eligibility": "UNKNOWN",
+        "readiness": "UNKNOWN"
+      },
+      "origin": "2022-12-25",
+      "shared_origin_views": "UNKNOWN",
+      "source_editions_and_access": "UNKNOWN"
+    }
+  ],
+  "reference_replacement_authorized": false,
+  "register_identity": {
+    "bytes": 2529,
+    "sha256": "40547b604e8bbf9e7762e350eb97d84bd5a14dfc05f2b9dac53acf640275971a"
+  },
+  "schema_version": 1,
+  "scope": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "source_recipe_adopted": false,
+  "status": "preparation_incomplete",
+  "summary": {
+    "authoritative_shared_bundles_with_qualifying_receipts": 0,
+    "cfs_verified_daily_rows": 0,
+    "cfs_verified_native_fields": 0,
+    "forecast_numerically_complete_origins": 1,
+    "forecast_paths_remaining": 50,
+    "gauge_sample_days": 15,
+    "gauge_strict_complete_sample_days": 12,
+    "gefs_origins_inventoried": 51,
+    "registered_origins": 51
+  },
+  "verification_scope": "exact six registered JSON identities and their receipt claims; nested native files not replayed"
+}

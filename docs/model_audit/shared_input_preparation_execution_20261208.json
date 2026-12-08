@@ -1,0 +1,192 @@
+{
+  "schema_version": 1,
+  "kind": "shared_input_preparation_execution",
+  "recorded_at_utc": "2026-12-08T19:16:06.948742+00:00",
+  "scope": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "status": "offline_foundation_verified_scientific_stages_incomplete",
+  "repository_baseline": "1e340a221bb289a4b31d86a3e84f2a13d94a9d28",
+  "runtime_root": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/shared_input_preparation_20261208_r01",
+  "current_status_summary": {
+    "authoritative_shared_bundles_with_qualifying_receipts": 0,
+    "cfs_verified_daily_rows": 0,
+    "cfs_verified_native_fields": 0,
+    "forecast_numerically_complete_origins": 1,
+    "forecast_paths_remaining": 50,
+    "gauge_sample_days": 15,
+    "gauge_strict_complete_sample_days": 12,
+    "gefs_origins_inventoried": 51,
+    "registered_origins": 51
+  },
+  "completed_in_this_package": [
+    "Four-stage source/data/consumer preparation plan and acceptance checks",
+    "Six-receipt offline baseline auditor with per-origin and nine-model pending statuses",
+    "Source-neutral v2 physical-frame, prior-cycle weather, mask and feature preparation boundary",
+    "Self-contained legacy extracted-state test import",
+    "Independent real pilot CSV boundary replay with synthetic history"
+  ],
+  "not_completed": [
+    "Historical source adoption, numerical edition and publication qualification",
+    "Remaining50 revised GEFS numerical forecast paths",
+    "Qualified 51-origin v2 asset resolver and common physical release",
+    "NWM/GloFAS issued forecast integration in v2 adapter",
+    "All-nine inference likelihood-mask/count integration",
+    "Actual bounded fit-to-compact producer qualification"
+  ],
+  "qualification": {
+    "python_cases": 207,
+    "new_python_cases": 57,
+    "r_cases": 59,
+    "new_r_cases": 33,
+    "r_expectations": 584,
+    "new_r_expectations": 180,
+    "failures": 0,
+    "errors": 0,
+    "warnings": 0,
+    "skipped": 0,
+    "source_and_test_identities_frozen_and_reverified": 434,
+    "initial_failed_test_attempt_preserved": true,
+    "csv_boundary_replay_only": true,
+    "actual_driver_parity_qualified": false
+  },
+  "preservation": {
+    "selected_files_unchanged": 10,
+    "article_head": "3ca87006fd8b31b4f98fa03fbd5794e46537c99d",
+    "article_worktree_clean": true,
+    "scope": "Selected user files and unchanged legacy adapters; no fit binary scan"
+  },
+  "source_files": [
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/shared_inputs_20261208/R/calibration/shared_inputs_v2.R",
+      "bytes": 12960,
+      "sha256": "33fa3c9d5eff644599e49ab43dde16bb694649e44f098871195dd9935715c12b"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/shared_inputs_20261208/scripts/check_shared_input_preparation.py",
+      "bytes": 18543,
+      "sha256": "1cd98bc0856128096b94d3aa157bdee348af99077128a913e882de7f01431cb8"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/shared_inputs_20261208/tests/R/test_shared_inputs_v2.R",
+      "bytes": 12447,
+      "sha256": "f43d2cd4d624d844e4c326f39782dce07e9c143afae7cab9f8490bec7f5e73bb"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/shared_inputs_20261208/tests/python/test_shared_input_preparation.py",
+      "bytes": 17119,
+      "sha256": "8d0233055dd35fa6d2a5a54f76867e21557a83cde47a08de9615ae695ca707ca"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/shared_inputs_20261208/tests/R/test_calibration_quantile_inputs.R",
+      "bytes": 11319,
+      "sha256": "f2956444a0ba869948d50e818da1800d4a71de11c5fff83a7953fcdf27d27992"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/shared_inputs_20261208/config/shared_input_preparation_20261208.json",
+      "bytes": 2529,
+      "sha256": "40547b604e8bbf9e7762e350eb97d84bd5a14dfc05f2b9dac53acf640275971a"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/shared_inputs_20261208/docs/model_audit/shared_input_preparation_20261208.md",
+      "bytes": 20117,
+      "sha256": "35b84e3b3153fbc967ca9d2f3d8f774587e81fab1dd6c5ce03661675fd731475"
+    }
+  ],
+  "evidence": [
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/shared_input_preparation_20261208_r01/status.json",
+      "bytes": 30553,
+      "sha256": "11ee3fde248790813ade4b790af7b770761208c99990a9edcbb78ab6863381ac"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/shared_input_preparation_20261208_r01/r_checks_r02/receipt.json",
+      "bytes": 238,
+      "sha256": "92ee43ed22d03bf26b5d6c3dfc9485f21bb64c5daa893fab335c796152c8d05a"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/shared_input_preparation_20261208_r01/r_checks_r02/tests.csv",
+      "bytes": 10735,
+      "sha256": "a8fdc3d0a7a757e90f213e6abff1cd95a713d301fb21233b1b5190a9d142f85c"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/shared_input_preparation_20261208_r01/r_checks_r02/test_output.log",
+      "bytes": 1612,
+      "sha256": "242e3b7ad5d0ac6a52a8f2fc37c324b1266cce4ce4ed9935eda1bd238005f0ac"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/shared_input_preparation_20261208_r01/r_checks_r02/session.txt",
+      "bytes": 1414,
+      "sha256": "c9f50cb4b8290c1950a5bdbbac2642ad4240cb6b2f404007df3e36a35327eed7"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/shared_input_preparation_20261208_r01/r_checks_r02/sources.json",
+      "bytes": 19967,
+      "sha256": "277317ef5c8f5135159484732999188a14c97dfb963c98224f11df53f828297a"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/shared_input_preparation_20261208_r01/python_checks/results.xml",
+      "bytes": 36134,
+      "sha256": "cd839c12b5aed91b860901a1eb26a3d94dce232e1bc74723125453fc40d62733"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/shared_input_preparation_20261208_r01/python_checks/test_output.log",
+      "bytes": 402,
+      "sha256": "a44246790af899b9ae1a788da4180e5c6ee86c67fb28d4ed070653f69b63b861"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/shared_input_preparation_20261208_r01/python_checks/sources.json",
+      "bytes": 53324,
+      "sha256": "e8812f802c05a0760dc6b1e558dcfe701826d4e81105a813c63e2f8b10dcd435"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/shared_input_preparation_20261208_r01/pilot_csv_boundary_replay.json",
+      "bytes": 1846,
+      "sha256": "46c1a1ad23003b04b479b9918d4781d4ef6950d503c8f1ae23ac9248b35b8024"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/shared_input_preparation_20261208_r01/replay_pilot_csv_boundary.R",
+      "bytes": 2946,
+      "sha256": "17e667669a873821838a2d9dfb7d82303b3c6d573250da6dfeb1ab3a631669eb"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/shared_input_preparation_20261208_r01/r_checks/failure.json",
+      "bytes": 316,
+      "sha256": "6296e0262658c486e830b1b0dc7a773bb26aeb897f4c9492fb1485440b259361"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/shared_input_preparation_20261208_r01/r_checks/test_output.log",
+      "bytes": 2178,
+      "sha256": "e0b32044eadbf4aec0f3198170465a81feddaa8050f110866f94f397ef223d42"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/shared_input_preparation_20261208_r01/r_checks/sources.json",
+      "bytes": 19820,
+      "sha256": "d88f7ba3e64617cf299837f65dafc4897e3a32f8cf4f8df58dce2a2fb275bccc"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/shared_input_preparation_20261208_r01/preservation_before.json",
+      "bytes": 2431,
+      "sha256": "e38aadb3ff43a32094f3362f1268917e9707faccfa757b32bad28e27814608d7"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/shared_input_preparation_20261208_r01/preservation_after.json",
+      "bytes": 217,
+      "sha256": "8179dd9b36b603123101228ac0f21e655071d7180faf96e968e5e82b8e58e116"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/shared_inputs_20261208/docs/model_audit/shared_input_preparation_status_20261208.json",
+      "bytes": 30553,
+      "sha256": "11ee3fde248790813ade4b790af7b770761208c99990a9edcbb78ab6863381ac"
+    }
+  ],
+  "model_fits_started": 0,
+  "source_data_requests_made": 0,
+  "article_modified": false,
+  "reference_replacement_authorized": false,
+  "model_fitting_authorized": false,
+  "source_recipe_adopted": false
+}
