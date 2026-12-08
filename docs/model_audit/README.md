@@ -1,5 +1,12 @@
 # Model theory and implementation audit
 
+The [CFS qualification execution and assessment](cfs_native_qualification_execution_20261208.md)
+records the implemented [plan](cfs_native_edition_qualification_plan_20261208.md),
+641 passing connected offline tests, complete early/modern catalogues and four
+advertised variable/subset routes. Numerical access returned HTTP429 before
+any native field or daily value was qualified. Historical editions remain
+unresolved; no source was adopted and no hydrological fit was launched.
+
 The [Stage 1 historical weather source qualification plan](stage1_weather_source_qualification_plan_20261207.md)
 defines the bounded ERA5 and CFS investigation and source-decision criteria.
 Its [execution and assessment](stage1_weather_source_qualification_execution_20261207.md)

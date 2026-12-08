@@ -1,0 +1,248 @@
+{
+  "kind": "cfs_native_qualification_execution",
+  "recorded_at_utc": "2026-12-08T18:27:58.295251+00:00",
+  "repository_baseline": "1c776fcd0bf43089c7c3e3324dc1fadee3954ee7",
+  "runtime_root": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_native_qualification_20261208_r01",
+  "status": "finite_investigation_closed_native_access_blocked",
+  "implemented_and_investigated": true,
+  "all_real_data_checks_complete": false,
+  "blocker": "The first 16-byte native indicator request received HTTP429. The service closed with its recovery allowance consumed; three indicators and all native/daily checks remain unexecuted.",
+  "common_model_history_start": "1993-01-01",
+  "daily_sample_targets": [
+    "1993-01-01",
+    "2020-09-30"
+  ],
+  "source_recipe_adopted": false,
+  "model_fits_started": 0,
+  "full_history_retrieval_started": false,
+  "article_modified": false,
+  "resources": {
+    "new_requests": 30,
+    "new_observed_bytes": 4025150,
+    "new_charged_bytes": 4025150,
+    "packages": {
+      "A": {
+        "attempts": 30,
+        "charged_bytes": 4025150,
+        "observed_bytes": 4025150,
+        "active": 0,
+        "reserved_bytes": 0,
+        "logical_requests": 35,
+        "distinct_transport_keys_attempted_in_new_package": 29,
+        "registered_transport_keys_without_new_attempt": 6,
+        "limits": {
+          "bytes": 10000000,
+          "logical_requests": 40,
+          "attempts": 80,
+          "workers": 1,
+          "retained_bytes": 268435456
+        }
+      },
+      "B": {
+        "attempts": 0,
+        "charged_bytes": 0,
+        "observed_bytes": 0,
+        "active": 0,
+        "reserved_bytes": 0,
+        "logical_requests": 0,
+        "distinct_transport_keys_attempted_in_new_package": 0,
+        "registered_transport_keys_without_new_attempt": 0,
+        "limits": {
+          "bytes": 64000000,
+          "logical_requests": 160,
+          "attempts": 160,
+          "workers": 2,
+          "retained_bytes": 536870912
+        }
+      }
+    },
+    "registered_phase_task_descriptors": 36,
+    "registered_phase_tasks_without_outcome": 6,
+    "imported_metadata_attempts": 25,
+    "imported_metadata_charged_bytes": 3658891,
+    "imported_costs_in_new_package": false,
+    "active_requests": 0,
+    "outstanding_reserved_bytes": 0
+  },
+  "failure_counts": {
+    "redirect_refused": 3,
+    "timeout": 2,
+    "size_or_length_refused": 3,
+    "http_429_service_closed": 1
+  },
+  "registered_stable_request_keys": 35,
+  "distinct_attempted_stable_keys": 29,
+  "successes": 21,
+  "unsuccessful_attempts": 9,
+  "numerical_cfs": {
+    "successful_native_response_count": 0,
+    "verified_native_field_count": 0,
+    "verified_daily_row_count": 0,
+    "real_numerical_result_replayed": false,
+    "reason": "No independently verified real CFS numerical extraction and replay are bound to this analysis"
+  },
+  "source_qualification_gates": {
+    "early": {
+      "numerical_edition": "UNKNOWN",
+      "availability": "UNKNOWN",
+      "eligible_edition_and_availability": false,
+      "current_numerical_diagnostic_allowed": false,
+      "complete_history": "UNKNOWN",
+      "scientific_adoption": "UNKNOWN",
+      "source_recipe_adopted": false,
+      "cutoff_utc": "2021-01-23T23:59:00+00:00",
+      "reviewed_fact_count": 0,
+      "limitation": "Edition/availability alone do not qualify physical definitions, daily processing, full history or adoption",
+      "native_integrity": "UNKNOWN",
+      "physical_definition": "UNKNOWN",
+      "daily_processing": "UNKNOWN"
+    },
+    "modern": {
+      "numerical_edition": "UNKNOWN",
+      "availability": "UNKNOWN",
+      "eligible_edition_and_availability": false,
+      "current_numerical_diagnostic_allowed": false,
+      "complete_history": "UNKNOWN",
+      "scientific_adoption": "UNKNOWN",
+      "source_recipe_adopted": false,
+      "cutoff_utc": "2021-01-23T23:59:00+00:00",
+      "reviewed_fact_count": 0,
+      "limitation": "Edition/availability alone do not qualify physical definitions, daily processing, full history or adoption",
+      "native_integrity": "UNKNOWN",
+      "physical_definition": "UNKNOWN",
+      "daily_processing": "UNKNOWN"
+    }
+  },
+  "prior_gefs": {
+    "reused_without_new_requests": true,
+    "native_fields": 496,
+    "daily_members": 62,
+    "daily_means": [
+      {
+        "target_date": "2020-09-26",
+        "gefs_precip_mm": 0.0,
+        "gefs_soil_m3_m3": 0.0544838690603933
+      },
+      {
+        "target_date": "2020-09-30",
+        "gefs_precip_mm": 0.0,
+        "gefs_soil_m3_m3": 0.051879030350715886
+      }
+    ],
+    "offline_replay_status": "verified",
+    "limitation": "Two dry days establish neither seasonal agreement nor historical-edition identity"
+  },
+  "integrity": {
+    "capture_unchanged_during_analysis": true,
+    "verified_response_bodies": 49,
+    "frozen_file_identities_verified": 38,
+    "nine_pre_stage_identities_preserved": true,
+    "protected_files_unchanged": 9,
+    "original_planning_notes_preserved_in_backup": 0,
+    "prior_reference_identities_verified": 60,
+    "prior_execution_evidence_identities_verified": 15
+  },
+  "validation": {
+    "tests_passed": 641,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "seconds": 87.95526177808642,
+    "exit_code": 0,
+    "new_cfs_tests": 241,
+    "existing_connected_tests": 400,
+    "test_files": 20,
+    "frozen_code_and_test_files": 325,
+    "changed_sources": [],
+    "network_requests": 0,
+    "model_fits_started": 0
+  },
+  "retained_bytes_measured_at_closeout": 17943298,
+  "free_bytes_measured_at_closeout": 91688570880,
+  "next_action": "Establish legitimate provider access or a specifically authorized later recovery, preserving cumulative service history; then complete native probes, daily samples, independent replay and separate edition qualification before full-history costing.",
+  "remaining_real_data_requirements": [
+    "Four complete native GRIB field probes",
+    "Two complete UTC days with verified intervals, cells, phase, units and endpoints",
+    "Independent point/native comparison and zero-network numerical replay",
+    "Positive precipitation and conditional winter/transition checks",
+    "Eligible numerical editions and publication evidence",
+    "Full-calendar qualification and measured acquisition cost"
+  ],
+  "evidence": [
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_native_qualification_20261208_r01/analysis.json",
+      "bytes": 26876,
+      "sha256": "55aa2b9f09cec172bc1e8e0638a1ce9815596235791303f447c45d5204957b36"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_native_qualification_20261208_r01/analysis.md",
+      "bytes": 1965,
+      "sha256": "405cd42ac04f626c77d49d60f34f40a15683b41be44093a9ebbf64a8ca6db03d"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_native_qualification_20261208_r01/preservation_before.json",
+      "bytes": 2559,
+      "sha256": "bf40fdaa846066b4176b06a1c886c5a4a831ab2fa8618bbdb26688b5884cf0c1"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_native_qualification_20261208_r01/retained_sources_bound.json",
+      "bytes": 36746,
+      "sha256": "e84b5778b8f1542cfe8179df79193fa968e92a208a1c264889204a32b036fbd3"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_native_qualification_20261208_r01/navigation_amendment.json",
+      "bytes": 910,
+      "sha256": "6c98c098bbd414cf19f82651a543854ab028b1fc041f87a714f1ac349293b5cd"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_native_qualification_20261208_r01/native_probe_amendment.json",
+      "bytes": 1045,
+      "sha256": "733695a3f88f50aa96d77d4dec71813e93b83da8356a8331176a0883442ca741"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_native_qualification_20261208_r01/evidence_analysis/cfs_source_editions_20261208.json",
+      "bytes": 12555,
+      "sha256": "84d1f0b6cdeb5a68b82638d6fa3307e7d2025de179068e08c9e620e23589284a"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_native_qualification_20261208_r01/evidence_analysis/cfs_source_editions_20261208.md",
+      "bytes": 2330,
+      "sha256": "c0b442bbb053a75ff780e6d1a5c2de145e5d18e2ad9d43a5495e89172cd9d35e"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_native_qualification_20261208_r01/evidence_analysis/cfs_ncss_review.json",
+      "bytes": 17126,
+      "sha256": "5e509ba57503d267d3e8933a12066962b2e034a5a11f7355cbbb82afd4c5770f"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_native_qualification_20261208_r01/evidence_analysis/cfs_ncss_review.md",
+      "bytes": 5251,
+      "sha256": "7f91fd4390386c16328977876c12dca5bbf077d605383bc73e42a98f41ee88bd"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_native_qualification_20261208_r01/connected_checks_r01/qualification.json",
+      "bytes": 2034,
+      "sha256": "1f5eaabd487ea5733860d30d4f5a6563955eb572ec2ca12a6e1e62008c37c15c"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_native_qualification_20261208_r01/connected_checks_r01/pytest.log",
+      "bytes": 898,
+      "sha256": "7e6ef5168f38110c87bfafcd043ce2dc5f7984c531934a63714ccc507b82f045"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_native_qualification_20261208_r01/connected_checks_r01/pytest.xml",
+      "bytes": 104035,
+      "sha256": "b87d645d6bc0a41d30856edd09515050e39a2ceb46e31c9e1bf391964614e7ed"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_native_qualification_20261208_r01/connected_checks_r01/source_freeze.json",
+      "bytes": 141756,
+      "sha256": "cd6ffe632e2b2bdf26196295acc15f2b4decb258dd3f07f84a210a13f50716e7"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_native_qualification_20261208_r01/environment.json",
+      "bytes": 434,
+      "sha256": "633beda80b11df2f2de4e367f04c604dd6d355e8665d834556ccae5e4ce887dd"
+    }
+  ]
+}
