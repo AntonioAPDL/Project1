@@ -135,6 +135,12 @@ ndlm_univar_filter_step_r <- function(
   S_prev,
   stabilization = NULL
 ) {
+  if (length(y_t) != 1L || !is.null(dim(y_t)) ||
+      !(is.numeric(y_t) || (is.logical(y_t) && is.na(y_t))) ||
+      is.nan(y_t) || is.infinite(y_t)) {
+    stop("y_t must be one finite numeric observation or NA", call. = FALSE)
+  }
+  observed <- !is.na(y_t)
   F_t <- as.numeric(F_t)
   m_prev <- as.numeric(m_prev)
   G_t <- as.matrix(G_t)
@@ -157,18 +163,27 @@ ndlm_univar_filter_step_r <- function(
   f_t <- as.numeric(crossprod(F_t, a_t))
   Q_t_star <- as.numeric(1 + crossprod(F_t, R_t_star %*% F_t))
   Q_t_star <- max(Q_t_star, 1e-10)
-  e_t <- as.numeric(y_t - f_t)
-
-  A_t <- as.vector((R_t_star %*% F_t) / Q_t_star)
-  m_t <- as.vector(a_t + A_t * e_t)
-  C_t_star <- ndlm_univar_cov_stabilize(
-    R_t_star - (A_t %*% t(A_t)) * Q_t_star,
-    stabilization = stabilization
-  )
-
-  n_t <- as.numeric(n_prev + 1)
-  S_t <- as.numeric((n_prev * S_prev + (e_t^2) / Q_t_star) / n_t)
-  if (!is.finite(S_t) || S_t <= 0) S_t <- as.numeric(S_prev)
+  if (observed) {
+    e_t <- as.numeric(y_t - f_t)
+    A_t <- as.vector((R_t_star %*% F_t) / Q_t_star)
+    m_t <- as.vector(a_t + A_t * e_t)
+    C_t_star <- ndlm_univar_cov_stabilize(
+      R_t_star - (A_t %*% t(A_t)) * Q_t_star,
+      stabilization = stabilization
+    )
+    n_t <- as.numeric(n_prev + 1)
+    S_t <- as.numeric((n_prev * S_prev + (e_t^2) / Q_t_star) / n_t)
+    if (!is.finite(S_t) || S_t <= 0) S_t <- as.numeric(S_prev)
+  } else {
+    # An unavailable response removes only its likelihood contribution.
+    # The daily transition and discount innovation have already been applied.
+    e_t <- NA_real_
+    A_t <- rep(0, p)
+    m_t <- a_t
+    C_t_star <- R_t_star
+    n_t <- as.numeric(n_prev)
+    S_t <- as.numeric(S_prev)
+  }
 
   R_scale <- S_prev * R_t_star
   Q_scale <- S_prev * Q_t_star
@@ -218,6 +233,11 @@ ndlm_univar_filter_forward_r <- function(
   S0,
   stabilization = NULL
 ) {
+  if (!length(y) || !is.null(dim(y)) ||
+      !(is.numeric(y) || (is.logical(y) && all(is.na(y)))) ||
+      any(is.nan(y) | is.infinite(y))) {
+    stop("y must be a nonempty numeric vector containing finite observations or NA", call. = FALSE)
+  }
   y <- as.numeric(y)
   F_mat <- as.matrix(F_mat)
   G_array <- as.array(G_array)
