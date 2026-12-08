@@ -1,8 +1,10 @@
 """Offline checks of the registered calendar, native arithmetic and resumable IO."""
 from collections import Counter
+import csv
 from datetime import datetime, timedelta
 import hashlib
 import importlib.util
+import io
 import json
 from pathlib import Path
 import sys
@@ -370,3 +372,53 @@ def test_offline_verification_rejects_an_incomplete_pilot(tmp_path, monkeypatch)
         (output / 'pilot/receipt.json').write_text(json.dumps({'status': 'incomplete'}))
     with pytest.raises(ValueError, match='incomplete'):
         mod.verify_pilot(config, output)
+
+
+def test_forecast_csv_replays_identically_after_json_cache_key_sorting(tmp_path):
+    rows = [
+        {'date': '2021-01-24', 'soil_m3_m3': .12345678901234567, 'ppt_mm': 12.75},
+        {'soil_m3_m3': .25, 'ppt_mm': 0., 'date': '2021-01-25'},
+    ]
+    cached = json.loads(json.dumps(rows, sort_keys=True))
+    assert list(rows[0]) != list(cached[0])
+    first = tmp_path / 'first.csv'
+    replay = tmp_path / 'replay.csv'
+    mod.immutable_csv(first, rows)
+    before = first.read_bytes()
+    # A real restart reuses the completed table. An independently serialized
+    # cached table must also have exactly the same bytes.
+    mod.immutable_csv(first, cached)
+    mod.immutable_csv(replay, cached)
+    assert first.read_bytes() == replay.read_bytes() == before
+    assert before.splitlines()[0] == b'date,ppt_mm,soil_m3_m3'
+    parsed = list(csv.DictReader(io.StringIO(before.decode())))
+    assert parsed == [{key: str(value) for key, value in row.items()} for row in rows]
+
+
+@pytest.mark.parametrize('rows', [[], [{}], [{}, {}], [None]])
+def test_empty_forecast_rows_are_rejected_without_creating_a_table(tmp_path, rows):
+    path = tmp_path / 'empty.csv'
+    with pytest.raises(ValueError):
+        mod.immutable_csv(path, rows)
+    assert not path.exists()
+
+
+@pytest.mark.parametrize('second', [
+    {'date': '2021-01-25'},
+    {'date': '2021-01-25', 'ppt_mm': 1., 'extra': 0},
+    {},
+])
+def test_forecast_csv_rejects_inconsistent_schemas_without_emitting_blanks(tmp_path, second):
+    path = tmp_path / 'inconsistent.csv'
+    with pytest.raises(ValueError, match='inconsistent schemas'):
+        mod.immutable_csv(path, [{'date': '2021-01-24', 'ppt_mm': 0.}, second])
+    assert not path.exists()
+
+
+def test_csv_canonicalization_does_not_allow_different_values_to_overwrite(tmp_path):
+    path = tmp_path / 'complete.csv'
+    mod.immutable_csv(path, [{'ppt_mm': 1., 'date': '2021-01-24'}])
+    before = path.read_bytes()
+    with pytest.raises(ValueError, match='Refusing to overwrite'):
+        mod.immutable_csv(path, [{'date': '2021-01-24', 'ppt_mm': 2.}])
+    assert path.read_bytes() == before

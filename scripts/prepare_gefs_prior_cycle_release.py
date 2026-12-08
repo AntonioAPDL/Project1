@@ -585,8 +585,17 @@ def validate_cached_task(task, record, object_inventory, *, redecode=False):
 
 
 def immutable_csv(path, rows):
+    if not rows or any(not isinstance(row, dict) for row in rows):
+        raise ValueError('Forecast tables require nonempty dictionary rows')
+    columns = set(rows[0])
+    if not columns or any(not isinstance(name, str) for name in columns):
+        raise ValueError('Forecast tables require named columns')
+    if any(set(row) != columns for row in rows):
+        raise ValueError('Forecast table rows have inconsistent schemas')
     buffer = io.StringIO(newline='')
-    writer = csv.DictWriter(buffer, fieldnames=list(rows[0]))
+    # JSON caches sort dictionary keys. Use the same column order for freshly
+    # decoded rows and cached rows, without changing row order or values.
+    writer = csv.DictWriter(buffer, fieldnames=sorted(columns))
     writer.writeheader()
     writer.writerows(rows)
     raw = buffer.getvalue().encode()
