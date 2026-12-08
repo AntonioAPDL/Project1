@@ -1,5 +1,12 @@
 # Model theory and implementation audit
 
+The [Stage 1 historical weather source qualification plan](stage1_weather_source_qualification_plan_20261207.md)
+defines the bounded ERA5 and CFS investigation and source-decision criteria.
+Its [execution and assessment](stage1_weather_source_qualification_execution_20261207.md)
+records completed GEFS qualification and replay, CFS metadata findings, tests
+and real-data ERA5 checks blocked by archive HTTP429 responses. No historical
+source was adopted and no model-fitting campaign was launched.
+
 The [historical weather recovery and forecast preparation plan](weather_archive_recovery_plan_20261207.md)
 organizes the current parallel NLDAS recovery, archived ERA5 investigation and
 revised GEFS preparation. Its [execution report](weather_archive_recovery_execution_20261207.md)
