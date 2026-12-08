@@ -43,6 +43,18 @@ import gdex_authenticated_metadata as access
 import gdex_cfs_job_metadata as jobs
 
 
+def native_task(job, position, item):
+    """Validate payload and its EOF reservation before sealing a manifest."""
+    if type(item.get('bytes')) is not int or not 0 < item['bytes'] <= jobs.MAXIMUM_FILE_BYTES:
+        raise ValueError('native_probe_payload_leaves_no_bounded_EOF_reservation')
+    task = {'id': job+'_output_'+str(position), 'job': job,
+        'url': item['url'], 'method': 'GET', 'category': 'native_probe', 'metadata_only': False,
+        'max_body_bytes': item['bytes']+1, 'expected_status': 200, 'timeout_seconds': 30,
+        'listed_bytes': item['bytes'], 'filename': item['filename'],
+        'headers': {'Accept-Encoding': 'identity', 'Accept': 'application/octet-stream'}}
+    return capture._validate_task(task)
+
+
 def prepare(runtime, filelists):
     runtime, filelists = Path(runtime).resolve(), Path(filelists).resolve()
     report = access.read_json(filelists)
@@ -67,13 +79,7 @@ def prepare(runtime, filelists):
         dependencies.extend([row['body'], evidence])
         for i, item in enumerate(actual['files']):
             total += item['bytes']
-            tasks.append({'id': row['job']+'_output_'+str(i), 'job': row['job'],
-                'url': item['url'], 'method': 'GET', 'category': 'native_probe', 'metadata_only': False,
-                # One extra reserved byte distinguishes EOF at the exact
-                # listed size from an overrun when Content-Length is absent.
-                'max_body_bytes': item['bytes']+1, 'expected_status': 200, 'timeout_seconds': 30,
-                'listed_bytes': item['bytes'], 'filename': item['filename'],
-                'headers': {'Accept-Encoding': 'identity', 'Accept': 'application/octet-stream'}})
+            tasks.append(native_task(row['job'], i, item))
     if not tasks or len(tasks) > 16 or total > 8*1024**2:
         raise ValueError('native_probe_total_allowance')
     manifest = {'kind': 'gdex_four_job_bounded_native_outputs', 'tasks': tasks,

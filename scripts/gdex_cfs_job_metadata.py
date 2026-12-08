@@ -20,7 +20,8 @@ BODY_CAP = access.BODY_CAP
 OPERATIONS = ('status', 'get_req_files')
 PENDING = frozenset({'Pending', 'Queued', 'Queued for Processing', 'Submitted', 'Processing', 'Running'})
 TERMINAL = frozenset({'Completed', 'Failed', 'Error', 'Cancelled', 'Purged'})
-MAXIMUM_FILE_BYTES = 4 * 1024**2
+# Reserve one EOF-sentinel byte within the collector's response ceiling.
+MAXIMUM_FILE_BYTES = capture.MAXIMUM_RESPONSE_BYTES - 1
 MAXIMUM_TOTAL_BYTES = 8 * 1024**2
 
 

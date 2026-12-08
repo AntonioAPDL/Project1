@@ -49,6 +49,19 @@ def filelist(legacy=False):
          'wfile': 'subset.grb2', 'size': 200}]}, legacy)
 
 
+@pytest.mark.parametrize('size,accepted', [(4*1024**2-1, True), (4*1024**2, False)])
+def test_file_size_leaves_room_for_the_collector_EOF_sentinel(size, accepted):
+    payload = filelist()
+    payload['data']['total_size'] = size
+    payload['data']['web_files'][0]['size'] = size
+    if accepted:
+        result = mod.qualify_envelope(payload, 'get_req_files', INDEX, JOB)
+        assert result['files'][0]['bytes']+1 == mod.capture.MAXIMUM_RESPONSE_BYTES
+    else:
+        with pytest.raises(mod.access.SafeMetadataError):
+            mod.qualify_envelope(payload, 'get_req_files', INDEX, JOB)
+
+
 @pytest.fixture
 def collector(tmp_path):
     parent = tmp_path/'parent_runtime'/'source'
@@ -182,7 +195,9 @@ def test_per_file_and_total_exact_upper_bounds_are_allowed():
     value = filelist(); data = value['data']; item = data['web_files'][0]
     item['size'] = mod.MAXIMUM_FILE_BYTES
     other = dict(item, wfile='soil.grb2', web_path='https://gdex.ucar.edu/dsrqst/'+JOB+'/soil.grb2')
-    data.update(web_files=[item, other], total_size=mod.MAXIMUM_TOTAL_BYTES)
+    support = {'wfile': 'unix-curl.'+INDEX+'.csh', 'size': 2,
+        'web_path': 'https://gdex.ucar.edu/dsrqst/'+JOB+'/unix-curl.'+INDEX+'.csh'}
+    data.update(web_files=[item, other, support], total_size=mod.MAXIMUM_TOTAL_BYTES)
     assert mod.qualify_envelope(value, 'get_req_files', INDEX, JOB)['total_bytes'] == mod.MAXIMUM_TOTAL_BYTES
 
 
