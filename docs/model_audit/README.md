@@ -1,5 +1,12 @@
 # Model theory and implementation audit
 
+The [weather comparison through refitting plan](weather_comparison_to_refit_plan_20261207.md)
+gives the current sequence. The [daily execution record](daily_weather_execution_20261207.md)
+reports the completed bounded source checks, compact interface preparation and
+remaining decisions. The user requires recovered original NLDAS editions;
+the [recovery review](original_nldas_recovery_20261207.md) records that constraint
+and the approved provider request. No new fitting campaign has started.
+
 The [direct regression and transfer extension plan](direct_regression_transfer_extension_plan.md)
 is the current requested structural work: direct coefficient states in all nine
 variants, time-varying observation loadings, explicit state/projection maps and

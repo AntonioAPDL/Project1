@@ -1,0 +1,253 @@
+{
+  "schema_version": 1,
+  "kind": "daily_weather_comparison_and_readiness_execution",
+  "date_pacific": "2026-12-07",
+  "recorded_at_utc": "2026-12-08T04:41:11.387285+00:00",
+  "base_revision": "3215f83ca9a078372cac944d132c7121ee4c1968",
+  "evidence": {
+    "nldas_capture": {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/nldas_daily_comparison_20261207_r01/receipt.json",
+      "bytes": 252303,
+      "sha256": "e1c5b3a3868f393def557b57d032b2c45043ad4ed3d8bcc85571d99fe2ce239c"
+    },
+    "nldas_frozen_source_plan": {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/nldas_daily_comparison_20261207_r01/before_run.json",
+      "bytes": 76238,
+      "sha256": "110ade4bb4a9d66072d436238136b2edcb069e68356b7bcdbcd21007742583f4"
+    },
+    "nldas_independent_review": {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/nldas_daily_comparison_review_20261207_r01/receipt.json",
+      "bytes": 106359,
+      "sha256": "c4bb1906787000c0e984e797487bd85f8198d94c2cbd5a08807bd337d1c04e21"
+    },
+    "gefs_capture": {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_daily_comparison_20261207_r01/receipt.json",
+      "bytes": 232032,
+      "sha256": "e44ed8d159177641b6b158c9df5e206595082014f4cd57413578c48d80687083"
+    },
+    "gefs_prelaunch_freeze": {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_daily_comparison_20261207_r02_sources/before_run.json",
+      "bytes": 2263,
+      "sha256": "123aac966d4091bc23ac90f1cfddbc3e8ad2a954a14867f05aa451de49b5e639"
+    },
+    "gefs_independent_replay": {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_daily_comparison_20261207_r01_replay/receipt.json",
+      "bytes": 1098,
+      "sha256": "cf91b86592892c45e283539ad51d677615312ec70b9d9f052d203ecab1428e57"
+    },
+    "provisional_cache": {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/daily_weather_physical_comparison_20261207_r01/cache/receipt.json",
+      "bytes": 2438,
+      "sha256": "53475ee879e9f893c939f66d04c25cc7f175fb95385cdcb2ddddcfa2706d8803"
+    },
+    "physical_comparison": {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/daily_weather_physical_comparison_20261207_r01/summary/receipt.json",
+      "bytes": 5905,
+      "sha256": "bfa682e0607553b8a736a8ae4fa9413d18be22536a6ca660cefe65eb095645eb"
+    },
+    "exact_daily_comparison": {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/daily_weather_physical_comparison_20261207_r01/summary/daily_comparison.csv",
+      "bytes": 1346,
+      "sha256": "6aa56019bc1e285dd3bdf5e9548b579cda58dba66911ccbe17b6123891010719"
+    },
+    "comparison_plot_receipt": {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/daily_weather_physical_comparison_20261207_r01/plot_r02/receipt.json",
+      "bytes": 1582,
+      "sha256": "7eb42ba97195ac2bf361f66e011f06c9ac68a7cd6fcc0ddc00ecb44f12c36fae"
+    },
+    "comparison_png": {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/daily_weather_physical_comparison_20261207_r01/plot_r02/daily_weather_comparison.png",
+      "bytes": 111059,
+      "sha256": "ef7a91c8108e80a347780b6cc6cafbc1285bf58e26e4fd7e876c115fe6107290"
+    },
+    "comparison_pdf": {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/daily_weather_physical_comparison_20261207_r01/plot_r02/daily_weather_comparison.pdf",
+      "bytes": 21218,
+      "sha256": "ff4c2b448ec3ed96b8e8b4d84e478809d63839fe9930946b5c0bdb149bed99d2"
+    },
+    "readiness_bindings": {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/daily_weather_readiness_20261207_r01/binding_receipt.json",
+      "bytes": 1113,
+      "sha256": "1e62468f6d8716e2cd72dfcff1df1c9b8ef5383f7f98b03a175e4e1559a5f6bc"
+    },
+    "readiness_report": {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/daily_weather_readiness_20261207_r01/readiness_report.json",
+      "bytes": 7130,
+      "sha256": "2f39de08a8ef312c405d695f032a49d2889fa16b767d3de46777fd372eeb7371"
+    },
+    "readiness_source_freeze": {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/daily_weather_readiness_20261207_r01/final_source_freeze.json",
+      "bytes": 3183,
+      "sha256": "79bfdc87c2ecca7786b447454d658d92c023a39009aa8491af76b1ff8321c702"
+    },
+    "protected_reference_snapshot": {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/daily_weather_readiness_20261207_r01/preservation_snapshot.json",
+      "bytes": 14549,
+      "sha256": "7f676c51e73b3185650ce86c68af69bc0fba044bacbbf4d1781c75b4886e7993"
+    },
+    "final_python_checks": {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/daily_weather_final_checks_20261207_r02/receipt.json",
+      "bytes": 6079,
+      "sha256": "1a0e455c5d5dd0c87e9cf9662b71552c8c1378f3b4a5327e4cd8a6381de1e3da"
+    },
+    "quantile_handoff_checks": {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_handoff_qualification_20261207_r01/receipt.json",
+      "bytes": 1573,
+      "sha256": "139d5059e835dbe40b6e3913da17388dd40456d0410c2d9c61424e4ac3d9ba7b"
+    }
+  },
+  "current_source_identities": [
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/daily_weather_20261207/scripts/qualify_nldas_daily_comparison.py",
+      "bytes": 16128,
+      "sha256": "f6237014723ac8349339dd77c0e9567e476a18ff3cd5b29187b7f80541efc93b",
+      "repository_path": "scripts/qualify_nldas_daily_comparison.py"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/daily_weather_20261207/scripts/qualify_gefs_daily_comparison.py",
+      "bytes": 23904,
+      "sha256": "170e900f5ac2a3ad78f8322158338978ae110ba3c22a02ad8b0948a291dcb31a",
+      "repository_path": "scripts/qualify_gefs_daily_comparison.py"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/daily_weather_20261207/scripts/summarize_daily_weather_comparison.py",
+      "bytes": 27299,
+      "sha256": "e448e279a25efd1c967a5fdfac179a90de148405552970dfc57bf1533eb9097b",
+      "repository_path": "scripts/summarize_daily_weather_comparison.py"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/daily_weather_20261207/scripts/check_weather_to_refit_readiness.py",
+      "bytes": 37550,
+      "sha256": "fcc85d99b0799741d459421cd79d0dd4230e4c5125e5447bc63be2f13870169c",
+      "repository_path": "scripts/check_weather_to_refit_readiness.py"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/daily_weather_20261207/R/calibration/producer_handoff.R",
+      "bytes": 10409,
+      "sha256": "4882558eae7ce63dc128a603bc24114968a497293498ce19f1e2e3ef59c488c4",
+      "repository_path": "R/calibration/producer_handoff.R"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/daily_weather_20261207/config/nldas_daily_comparison_20261207.json",
+      "bytes": 567,
+      "sha256": "33c77f7da77d05a12d8423c2d4eafa557fde65b3fc76b2ba0cf7a3923a2f3095",
+      "repository_path": "config/nldas_daily_comparison_20261207.json"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/daily_weather_20261207/config/weather_to_refit_stage_contract_20261207.json",
+      "bytes": 21007,
+      "sha256": "5f18a0c7adeac7a8cd0858a1f0dc9b74ddb557c2fb2960091da74b251c4a83f4",
+      "repository_path": "config/weather_to_refit_stage_contract_20261207.json"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/daily_weather_20261207/tests/python/test_nldas_daily_comparison.py",
+      "bytes": 10899,
+      "sha256": "2ca01bda48fa985b471b3450781503c1f1091c899576262759a921a866b308d7",
+      "repository_path": "tests/python/test_nldas_daily_comparison.py"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/daily_weather_20261207/tests/python/test_gefs_daily_comparison.py",
+      "bytes": 13747,
+      "sha256": "707909bbc6e8e3be646a47bd0bf08365f8e05630e35decb25cd7d436427ce911",
+      "repository_path": "tests/python/test_gefs_daily_comparison.py"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/daily_weather_20261207/tests/python/test_weather_to_refit_readiness.py",
+      "bytes": 21748,
+      "sha256": "51f06420d7ede1cf29c1519b0cbfc41b9c10a9c76440c90ce64732ee8a0fffa3",
+      "repository_path": "tests/python/test_weather_to_refit_readiness.py"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/daily_weather_20261207/tests/testthat/test_calibration_producer_handoff.R",
+      "bytes": 11829,
+      "sha256": "c49cbad970de717820ae65ecc60cfb7731be6b50fc5dd4eb5fd78ef3e9a64855",
+      "repository_path": "tests/testthat/test_calibration_producer_handoff.R"
+    }
+  ],
+  "completed_source_checks": {
+    "nldas_native_subsets": 112,
+    "nldas_daily_targets": 4,
+    "nldas_independent_assertions": 4406,
+    "gefs_native_object_tasks": 248,
+    "gefs_native_field_messages": 496,
+    "gefs_native_daily_targets": 2,
+    "gefs_daily_members_per_target": 31,
+    "gefs_http_requests": 744,
+    "provisional_cached_daily_targets": 2,
+    "full_28_day_gefs_paths_qualified": false
+  },
+  "focused_checks": {
+    "python": {
+      "tests": 175,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "R_handoff_tests": 5,
+    "R_handoff_assertions": 66,
+    "R_handoff_failures_errors_warnings_skips": 0,
+    "initial_python_attempt_preserved": "daily_weather_final_checks_20261207_r01: missing ecCodes in chosen environment; corrected split-environment check is r02"
+  },
+  "body_accounting": {
+    "nldas": 3974879,
+    "gefs": 48093124,
+    "this_stage": 52068003,
+    "previous_stages": 22231497,
+    "cumulative_known": 74299500,
+    "nominal_stage_cap": 75000000,
+    "exclusions": [
+      "official_authentication",
+      "package_installation",
+      "public_browser_tools",
+      "GitHub_Gmail_tools",
+      "HTTP_TLS_overhead"
+    ]
+  },
+  "owner_decisions": {
+    "older_nldas_edition_policy": "recovered_original_editions_only",
+    "documented_equivalence_assumption_adopted": false,
+    "NASA_request_explicitly_authorized": true
+  },
+  "provider_request": {
+    "recipient": "gsfc-dl-help-disc@mail.nasa.gov",
+    "send_status": "SENT",
+    "sent_date_pacific": "2026-12-07",
+    "approximate_time_pacific": "20:28",
+    "private_sent_message_evidence_retained": true,
+    "private_message_identifiers_in_repository": false,
+    "response_received_by_this_stage": false
+  },
+  "preservation": {
+    "protected_user_files_reverified": 6,
+    "existing_origin_manifest_identities_reverified": 51,
+    "article_head": "3ca87006fd8b31b4f98fa03fbd5794e46537c99d",
+    "fit_binary_arrays_scanned": false,
+    "article_modified": false,
+    "released_inputs_modified": false,
+    "reference_fits_deleted_or_replaced": false
+  },
+  "scope_status": {
+    "bounded_daily_comparison_complete": true,
+    "source_recipe_adopted": false,
+    "original_older_NLDAS_editions_recovered": false,
+    "historical_publication_qualification_complete": false,
+    "new_input_release_built": false,
+    "all9_missing_observation_inference_qualified": false,
+    "quantile_prepared_constituent_handoff_qualified": true,
+    "automatic_all9_fit_to_compact_qualified": false,
+    "numerical_or_statistical_settings_selected": false,
+    "hydrological_fits_started": 0,
+    "production_ready": false,
+    "named_full_history_fits_authorized": false,
+    "article_reference_replacement_authorized": false
+  },
+  "remaining_gates": [
+    "recovered_original_edition_and_publication_evidence",
+    "four_input_policy_decisions",
+    "selected_versioned_release_and_all9_missing_observation_support",
+    "actual_fit_projection_to_compact_production",
+    "user_statistical_and_numerical_method_decisions",
+    "explicit_named_timing_pilot_and_campaign_approvals",
+    "calibration_freeze_assessment_and_reviewed_replacement"
+  ]
+}

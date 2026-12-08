@@ -1,0 +1,799 @@
+{
+  "schema_version": 1,
+  "kind": "weather_to_refit_stage_contract",
+  "contract_id": "weather_to_refit_20261207_v1",
+  "baseline_revision": "3215f83ca9a078372cac944d132c7121ee4c1968",
+  "status": "preparation_register_not_production_authorization",
+  "scope_note": "The original-edition-only policy is settled. Its explicit user receipt must still be bound. Current NetCDF source samples establish physical access only; no source adoption, production qualification or fitting approval is inferred.",
+  "settled_invariants": {
+    "models": [
+      "N-U-T1",
+      "N-M-T0",
+      "N-M-T1",
+      "AL-U-T1",
+      "AL-M-T0",
+      "AL-M-T1",
+      "exAL-U-T1",
+      "exAL-M-T0",
+      "exAL-M-T1"
+    ],
+    "historical_calendar_start": "1993-01-01",
+    "registered_input_origins": [
+      "2021-01-23",
+      "2021-02-07",
+      "2021-02-22",
+      "2021-03-09",
+      "2021-03-24",
+      "2021-04-08",
+      "2021-04-23",
+      "2021-05-08",
+      "2021-05-23",
+      "2021-06-07",
+      "2021-06-22",
+      "2021-07-07",
+      "2021-07-22",
+      "2021-08-06",
+      "2021-08-21",
+      "2021-09-05",
+      "2021-09-20",
+      "2021-10-05",
+      "2021-10-20",
+      "2021-11-04",
+      "2021-11-12",
+      "2021-11-19",
+      "2021-12-04",
+      "2021-12-19",
+      "2021-12-21",
+      "2022-01-03",
+      "2022-01-18",
+      "2022-02-02",
+      "2022-02-17",
+      "2022-03-04",
+      "2022-03-19",
+      "2022-04-03",
+      "2022-04-18",
+      "2022-05-03",
+      "2022-05-11",
+      "2022-05-18",
+      "2022-06-02",
+      "2022-06-17",
+      "2022-07-02",
+      "2022-07-17",
+      "2022-08-01",
+      "2022-08-16",
+      "2022-08-31",
+      "2022-09-15",
+      "2022-09-30",
+      "2022-10-15",
+      "2022-10-30",
+      "2022-11-14",
+      "2022-11-29",
+      "2022-12-14",
+      "2022-12-25"
+    ],
+    "study_origin": "hydrological_issue_day_T",
+    "information_cutoff": "T23:59:00Z",
+    "forecast_target_day_offsets": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28
+    ],
+    "gefs_issue_day_offset": -1,
+    "gefs_issue_hour_utc": 0,
+    "gefs_members": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30
+    ],
+    "gefs_last_native_lead_hours": 720,
+    "gefs_daily_mean_order": "physical_daily_quantity_per_member_then_arithmetic_mean_all31",
+    "direct_regression": "additional_to_transfer_common_gauge_product_coefficients",
+    "direct_coefficient_evolution": "configurable_near_static_numeric_settings_unselected",
+    "M_T0_transfer": "retain_through_T_remove_from_T_plus_1",
+    "M_T0_direct_regression": "retain_in_history_and_forecast",
+    "univariate_quantile_forecast_innovations": "recursive_historical_discount",
+    "historical_publication_policy": "reconstruct_original_availability",
+    "older_nldas_edition_policy": "recovered_original_editions_only",
+    "source_adoption_or_edition_assumption_requires_user_decision": true,
+    "full_history_fitting_requires_named_user_approval": true,
+    "reference_replacement_requires_separate_user_approval": true
+  },
+  "stages": {
+    "preserve_references": {
+      "after": [],
+      "decisions": [],
+      "qualifications": [],
+      "outputs": [
+        "reference_preservation_snapshot"
+      ]
+    },
+    "bounded_daily_comparison": {
+      "after": [
+        "preserve_references"
+      ],
+      "decisions": [
+        "bounded_comparison_scope"
+      ],
+      "qualifications": [],
+      "outputs": [
+        "daily_weather_comparison"
+      ]
+    },
+    "input_policy_agreement": {
+      "after": [
+        "bounded_daily_comparison"
+      ],
+      "decisions": [],
+      "qualifications": [],
+      "outputs": [
+        "historical_edition_policy",
+        "weather_recipe_support_and_boundary",
+        "historical_weather_lead_rule",
+        "utc_gauge_quality_and_availability",
+        "weather_conditioning"
+      ]
+    },
+    "versioned_input_preparation": {
+      "after": [
+        "input_policy_agreement"
+      ],
+      "decisions": [],
+      "qualifications": [
+        "source_edition_availability"
+      ],
+      "outputs": [
+        "versioned_input_release"
+      ]
+    },
+    "all9_algorithm_preparation": {
+      "after": [
+        "input_policy_agreement"
+      ],
+      "decisions": [],
+      "qualifications": [],
+      "outputs": [
+        "all9_observation_mask_preparation",
+        "all9_compact_preparation"
+      ]
+    },
+    "statistical_agreement": {
+      "after": [
+        "input_policy_agreement",
+        "all9_algorithm_preparation"
+      ],
+      "decisions": [],
+      "qualifications": [],
+      "outputs": [
+        "numerical_method_and_controls",
+        "statistical_selection_and_assessment"
+      ]
+    },
+    "production_method_qualification": {
+      "after": [
+        "statistical_agreement",
+        "versioned_input_preparation"
+      ],
+      "decisions": [],
+      "qualifications": [],
+      "outputs": [
+        "final_production_method"
+      ]
+    },
+    "full_history_pilots": {
+      "after": [
+        "production_method_qualification"
+      ],
+      "decisions": [
+        "named_pilot_approval"
+      ],
+      "qualifications": [],
+      "outputs": [
+        "pilot_measurements"
+      ]
+    },
+    "calibration_campaign": {
+      "after": [
+        "full_history_pilots"
+      ],
+      "decisions": [
+        "named_calibration_approval"
+      ],
+      "qualifications": [],
+      "outputs": [
+        "calibration_selection_freeze"
+      ]
+    },
+    "assessment_campaign": {
+      "after": [
+        "calibration_campaign"
+      ],
+      "decisions": [
+        "named_assessment_approval"
+      ],
+      "qualifications": [],
+      "outputs": [
+        "assessment_results"
+      ]
+    },
+    "reference_replacement": {
+      "after": [
+        "assessment_campaign"
+      ],
+      "decisions": [
+        "reference_replacement_approval"
+      ],
+      "qualifications": [],
+      "outputs": [
+        "reference_replacement_record"
+      ]
+    }
+  },
+  "qualification_requirements": {
+    "reference_preservation_snapshot": {
+      "scope": "verified_reference_preservation_snapshot",
+      "all9": false,
+      "policies": [],
+      "claims": [
+        "protected_reference_identities_verified",
+        "new_outputs_separate",
+        "no_reference_deletion_or_replacement"
+      ]
+    },
+    "daily_weather_comparison": {
+      "scope": "bounded_daily_source_comparison",
+      "all9": false,
+      "policies": [
+        "bounded_comparison_scope"
+      ],
+      "claims": [
+        "complete_native_January_pairs",
+        "cached_October_status_explicit",
+        "all31_checks_for_native_January_pairs",
+        "source_adoption_not_implied"
+      ]
+    },
+    "source_edition_availability": {
+      "scope": "source_specific_original_editions_and_availability",
+      "all9": false,
+      "policies": [
+        "historical_edition_policy",
+        "weather_recipe_support_and_boundary",
+        "historical_weather_lead_rule",
+        "utc_gauge_quality_and_availability",
+        "weather_conditioning"
+      ],
+      "claims": [
+        "source_by_origin_register_complete",
+        "original_older_NLDAS_editions_recovered",
+        "source_specific_publication_evidence_bound",
+        "current_reconstructions_not_substituted"
+      ]
+    },
+    "versioned_input_release": {
+      "scope": "versioned_input_release",
+      "all9": true,
+      "policies": [
+        "historical_edition_policy",
+        "weather_recipe_support_and_boundary",
+        "historical_weather_lead_rule",
+        "utc_gauge_quality_and_availability",
+        "weather_conditioning"
+      ],
+      "claims": [
+        "full_calendar_through_T",
+        "finite_weather_features",
+        "source_specific_observation_masks",
+        "qualified_complete_prior_cycle_paths",
+        "source_editions_and_assumptions_explicit",
+        "protected_originals_preserved"
+      ]
+    },
+    "all9_observation_mask_preparation": {
+      "scope": "bounded_algorithm_preparation",
+      "all9": true,
+      "policies": [
+        "historical_edition_policy",
+        "weather_recipe_support_and_boundary",
+        "historical_weather_lead_rule",
+        "utc_gauge_quality_and_availability",
+        "weather_conditioning"
+      ],
+      "claims": [
+        "source_specific_likelihood_counts",
+        "daily_state_evolution_preserved",
+        "all_missing_and_ragged_sources_checked",
+        "T_and_day8_day9_boundaries_checked",
+        "direct_transfer_joint_covariance_checked",
+        "complete_input_parity_checked"
+      ]
+    },
+    "all9_compact_preparation": {
+      "scope": "bounded_compact_preparation",
+      "all9": true,
+      "policies": [
+        "historical_edition_policy",
+        "weather_recipe_support_and_boundary",
+        "historical_weather_lead_rule",
+        "utc_gauge_quality_and_availability",
+        "weather_conditioning"
+      ],
+      "claims": [
+        "actual_fit_to_export_reload_score_checked",
+        "seven_quantile_constituents_checked",
+        "scientific_and_numerical_summaries_truthful",
+        "no_inference_change_from_retention"
+      ]
+    },
+    "final_production_method": {
+      "scope": "production_method_qualification",
+      "all9": true,
+      "policies": [
+        "historical_edition_policy",
+        "weather_recipe_support_and_boundary",
+        "historical_weather_lead_rule",
+        "utc_gauge_quality_and_availability",
+        "weather_conditioning",
+        "numerical_method_and_controls",
+        "statistical_selection_and_assessment"
+      ],
+      "claims": [
+        "selected_methods_qualified_after_user_decision",
+        "requested_effective_controls_checked",
+        "selected_scale_skewness_support_qualified",
+        "complete_compact_producer_qualified",
+        "input_release_identity_checked"
+      ]
+    },
+    "pilot_measurements": {
+      "scope": "approved_full_history_pilot_measurements",
+      "all9": false,
+      "policies": [
+        "numerical_method_and_controls",
+        "statistical_selection_and_assessment",
+        "named_pilot_approval"
+      ],
+      "claims": [
+        "named_plan_only",
+        "timing_memory_scratch_and_retention_measured",
+        "numerical_outcomes_explicit"
+      ]
+    },
+    "calibration_selection_freeze": {
+      "scope": "calibration_selection_freeze",
+      "all9": true,
+      "policies": [
+        "numerical_method_and_controls",
+        "statistical_selection_and_assessment",
+        "named_calibration_approval"
+      ],
+      "claims": [
+        "common_origin_comparisons",
+        "full_quantile_synthesis_checked",
+        "selection_frozen_before_assessment",
+        "failures_and_deviations_retained"
+      ]
+    },
+    "assessment_results": {
+      "scope": "frozen_assessment_results",
+      "all9": true,
+      "policies": [
+        "numerical_method_and_controls",
+        "statistical_selection_and_assessment",
+        "named_assessment_approval"
+      ],
+      "claims": [
+        "frozen_selection_used",
+        "all_approved_variants_accounted_for",
+        "paired_results_and_failures_retained",
+        "reference_replacement_not_implied"
+      ]
+    },
+    "reference_replacement_record": {
+      "scope": "approved_reference_replacement",
+      "all9": true,
+      "policies": [
+        "reference_replacement_approval"
+      ],
+      "claims": [
+        "approved_manifest_only",
+        "article_and_appendix_outputs_consistent",
+        "original_fits_preserved"
+      ]
+    }
+  },
+  "decisions": {
+    "bounded_comparison_scope": {
+      "status": "approved",
+      "receipt": {
+        "root": "runtime",
+        "path": "daily_weather_readiness_20261207_r01/bounded_comparison_scope.decision.json",
+        "bytes": 1115,
+        "sha256": "dc6b9b9e1b6e5920231c296d56f643455df509ea4f88ecfac810948eed9985e1"
+      }
+    },
+    "historical_edition_policy": {
+      "status": "approved",
+      "receipt": {
+        "root": "runtime",
+        "path": "daily_weather_readiness_20261207_r01/historical_edition_policy.decision.json",
+        "bytes": 924,
+        "sha256": "551fd9dbbbac714cdc355821b3781dd768fd72d6c10cb6b6fd6b19c81744f17e"
+      }
+    },
+    "weather_recipe_support_and_boundary": {
+      "status": "pending",
+      "receipt": null
+    },
+    "historical_weather_lead_rule": {
+      "status": "pending",
+      "receipt": null
+    },
+    "utc_gauge_quality_and_availability": {
+      "status": "pending",
+      "receipt": null
+    },
+    "weather_conditioning": {
+      "status": "pending",
+      "receipt": null
+    },
+    "numerical_method_and_controls": {
+      "status": "pending",
+      "receipt": null
+    },
+    "statistical_selection_and_assessment": {
+      "status": "pending",
+      "receipt": null
+    },
+    "named_pilot_approval": {
+      "status": "pending",
+      "receipt": null
+    },
+    "named_calibration_approval": {
+      "status": "pending",
+      "receipt": null
+    },
+    "named_assessment_approval": {
+      "status": "pending",
+      "receipt": null
+    },
+    "reference_replacement_approval": {
+      "status": "pending",
+      "receipt": null
+    }
+  },
+  "qualifications": {
+    "reference_preservation_snapshot": {
+      "status": "qualified",
+      "receipt": {
+        "root": "runtime",
+        "path": "daily_weather_readiness_20261207_r01/reference_preservation_snapshot.qualification.json",
+        "bytes": 1552,
+        "sha256": "0a5a1dec9d798fe2855292b823293aa87bf30817f1f0523dffeff54eca244a88"
+      }
+    },
+    "daily_weather_comparison": {
+      "status": "qualified",
+      "receipt": {
+        "root": "runtime",
+        "path": "daily_weather_readiness_20261207_r01/daily_weather_comparison.qualification.json",
+        "bytes": 2525,
+        "sha256": "5446a9611ed49990adca58656efa1f5d7bb38c3dda06a0953df3f858c74ef1f5"
+      }
+    },
+    "source_edition_availability": {
+      "status": "pending",
+      "receipt": null
+    },
+    "versioned_input_release": {
+      "status": "pending",
+      "receipt": null
+    },
+    "all9_observation_mask_preparation": {
+      "status": "pending",
+      "receipt": null
+    },
+    "all9_compact_preparation": {
+      "status": "pending",
+      "receipt": null
+    },
+    "final_production_method": {
+      "status": "pending",
+      "receipt": null
+    },
+    "pilot_measurements": {
+      "status": "pending",
+      "receipt": null
+    },
+    "calibration_selection_freeze": {
+      "status": "pending",
+      "receipt": null
+    },
+    "assessment_results": {
+      "status": "pending",
+      "receipt": null
+    },
+    "reference_replacement_record": {
+      "status": "pending",
+      "receipt": null
+    }
+  },
+  "existing_evidence": {
+    "previous_day_source_fixture": {
+      "scope": "source_fixture_only",
+      "receipt": {
+        "root": "repository",
+        "path": "docs/model_audit/source_readiness_next_stage_20261207.json",
+        "bytes": 16463,
+        "sha256": "99ec36d94a0ecaa456ad6f7b05e6f1bb2a210f7c1ffc8293b18a22f869149d24"
+      },
+      "assertions": [
+        {
+          "path": [
+            "accepted_decisions",
+            "history_start"
+          ],
+          "equals": "1993-01-01"
+        },
+        {
+          "path": [
+            "accepted_decisions",
+            "information_cutoff"
+          ],
+          "equals": "T23:59:00Z"
+        },
+        {
+          "path": [
+            "scope_status",
+            "all31_real_data_means_qualified_from_sparse_probes"
+          ],
+          "equals": false
+        }
+      ]
+    },
+    "historical_source_fixture": {
+      "scope": "source_fixture_only",
+      "receipt": {
+        "root": "repository",
+        "path": "docs/model_audit/historical_input_qualification_20261207.json",
+        "bytes": 21804,
+        "sha256": "2c522598473b8753c914b0f5e0c8338233d726b50fc34dfd4b421434d428fc04"
+      },
+      "assertions": [
+        {
+          "path": [
+            "usgs_utc_candidate",
+            "distinct_target_days"
+          ],
+          "equals": 15
+        },
+        {
+          "path": [
+            "usgs_utc_candidate",
+            "days_meeting_strict_quadrature_rule"
+          ],
+          "equals": 12
+        },
+        {
+          "path": [
+            "scope_status",
+            "new_UTC_gauge_series_adopted"
+          ],
+          "equals": false
+        }
+      ]
+    },
+    "nldas_native_fixture": {
+      "scope": "source_fixture_only",
+      "receipt": {
+        "root": "repository",
+        "path": "docs/model_audit/nldas_authenticated_access_20261207.json",
+        "bytes": 18707,
+        "sha256": "fc0d5eb05c62b341158f8877a6445730d7ccd6c7ddeb6a221070d893a03cb80e"
+      },
+      "assertions": [
+        {
+          "path": [
+            "scope_status",
+            "native_metadata_samples_qualified"
+          ],
+          "equals": 4
+        },
+        {
+          "path": [
+            "scope_status",
+            "native_netcdf_point_neighborhoods_qualified"
+          ],
+          "equals": 4
+        },
+        {
+          "path": [
+            "scope_status",
+            "source_recipe_adopted"
+          ],
+          "equals": false
+        },
+        {
+          "path": [
+            "scope_status",
+            "complete_daily_NLDAS_GEFS_comparison_done"
+          ],
+          "equals": false
+        }
+      ]
+    },
+    "direct_model_bounded": {
+      "scope": "bounded_algorithm_only",
+      "receipt": {
+        "root": "repository",
+        "path": "docs/model_audit/direct_regression_execution/validation_summary.json",
+        "bytes": 36278,
+        "sha256": "d73be82582ed7402fd997c68ec7cde879e8e24e087a163190e24d3f7f8154d70"
+      },
+      "assertions": [
+        {
+          "path": [
+            "scope"
+          ],
+          "equals": "opt_in_direct_plus_transfer_across_nine_active_variants"
+        },
+        {
+          "path": [
+            "status"
+          ],
+          "equals": "passed_bounded_pre_fit_qualification"
+        },
+        {
+          "path": [
+            "real_data_fits"
+          ],
+          "equals": 0
+        }
+      ]
+    },
+    "compact_and_input_preparation": {
+      "scope": "preparation_only",
+      "receipt": {
+        "root": "repository",
+        "path": "docs/model_audit/calibration_preparation_release.json",
+        "bytes": 5766,
+        "sha256": "5cbbc6d93403ea07989c5d812a9e45459045a283d4c7e567d04732a56d68843a"
+      },
+      "assertions": [
+        {
+          "path": [
+            "common_history_start"
+          ],
+          "equals": "1993-01-01"
+        },
+        {
+          "path": [
+            "origins"
+          ],
+          "equals": 51
+        },
+        {
+          "path": [
+            "capabilities",
+            "complete_new_fit_to_forecast_qualified"
+          ],
+          "equals": false
+        },
+        {
+          "path": [
+            "capabilities",
+            "automatic_compact_model_saving_qualified"
+          ],
+          "equals": false
+        }
+      ]
+    }
+  },
+  "receipt_contract": {
+    "decision_kind": "weather_to_refit_user_decision",
+    "qualification_kind": "weather_to_refit_qualification",
+    "identity_keys": [
+      "root",
+      "path",
+      "bytes",
+      "sha256"
+    ],
+    "allowed_roots": [
+      "repository",
+      "runtime"
+    ],
+    "root_paths_supplied_by_caller_not_stored_in_contract": true,
+    "decision_fields": [
+      "schema_version",
+      "kind",
+      "contract_id",
+      "requirement_id",
+      "study_invariants_sha256",
+      "status",
+      "policy_id",
+      "decided_at_utc",
+      "choice",
+      "approval_basis"
+    ],
+    "approval_basis_fields": [
+      "authority=user",
+      "message_reference",
+      "quote"
+    ],
+    "qualification_fields": [
+      "schema_version",
+      "kind",
+      "contract_id",
+      "requirement_id",
+      "study_invariants_sha256",
+      "qualified_at_utc",
+      "status",
+      "scope",
+      "models_when_all9",
+      "policy_bindings",
+      "claims",
+      "evidence"
+    ],
+    "production_qualification_requires_matching_current_code_and_post_decision_timestamp": true,
+    "named_fit_approval_choice_fields": [
+      "authorized=true",
+      "run_plan=immutable_identity"
+    ],
+    "checker_is_not_a_launcher_or_proof_of_user_identity": true,
+    "source_register_scope": "finite selected release origins only; no automatic all51 or optional-illustration requirement",
+    "preservation": "explicit hashed snapshot with actual checked identities; baseline summaries alone do not complete preservation",
+    "qualified_named_inputs": "versioned_input_release.origin_manifests and final_production_method.qualified_model_specifications must match each named run exactly"
+  }
+}
