@@ -1,6 +1,7 @@
 """Offline gate fixtures are synthetic and never establish source eligibility."""
 import copy
 import hashlib
+import importlib.util
 import json
 from pathlib import Path
 import socket
@@ -153,3 +154,157 @@ def test_CLI_writes_immutable_explicitly_blocked_receipt_with_zero_actions(tmp_p
     assert output.read_bytes() == before
     with pytest.raises(ValueError, match='separate_runtime'):
         mod.main(['--draft', str(draft), '--probe-gate', str(gate), '--output', str(tmp_path / 'not_runtime.json')])
+
+
+def fixed_fixture(tmp_path,monkeypatch,masked=False):
+    draft_path,gate_path=fixture(tmp_path,monkeypatch)
+    path=Path(__file__).with_name('test_inspect_gdex_cfs_probe_outputs.py')
+    spec=importlib.util.spec_from_file_location('day_gate_fixed_recipe_fixture',path)
+    helper=importlib.util.module_from_spec(spec);spec.loader.exec_module(helper)
+    recipe=helper.synthetic_spatial_recipe();fixed=mod.inspector.fixed_spatial_module()
+    # This fixture tests adapter wiring, with explicitly synthetic bitmap
+    # claims. Separate native-generated tests exercise the real raw rebuild.
+    monkeypatch.setattr(fixed,'verify_recipe_evidence',lambda value:value,raising=False)
+    draft,gate=mod.access.read_json(draft_path),mod.access.read_json(gate_path)
+    digest=fixed.recipe_digest(recipe)
+    draft.update(spatial_recipe=recipe,spatial_recipe_sha256=digest)
+    for job in draft['jobs']:
+        helper.bind_spatial(job,recipe)
+        report=next(row for row in gate['reports'] if row['job_id']==job['id'])
+        selection=job['spatial_selection']
+        report.update(spatial_selection=selection,spatial_recipe_sha256=digest)
+        for retained in report['observations']:
+            obs=retained['observation'];obs['spatial_selection']=copy.deepcopy(selection)
+            obs['point'].update(latitude=selection['latitude'],normalized_longitude=selection['longitude'])
+            if masked and job['dataset']=='d093001' and job['variable']=='soil':
+                obs['point'].update(masked=True,value=None)
+            checks,exact=mod.inspector._checks(job,obs,retained['native_subset_geometry'],recipe)
+            retained.update(checks=checks,exact_target_time=exact,numeric_checks_passed=all(checks.values()))
+        report['selected_target_qualified']=all(row['numeric_checks_passed'] for row in report['observations'])
+    write(draft_path,draft)
+    gate.update(original_draft=mod.access.identity(draft_path),spatial_recipe=recipe,spatial_recipe_sha256=digest,
+        all_numeric_targets_qualified=all(row['selected_target_qualified'] for row in gate['reports']),
+        execution_sources=[mod.access.identity(module.__file__) for module in
+            (mod.inspector,mod.inspector.native,fixed,fixed.original)])
+    write(gate_path,gate)
+    return draft_path,gate_path
+
+
+def test_bound_fixed_recipe_gate_produces_review_only_daily_plan(tmp_path,monkeypatch):
+    draft_path,gate_path=fixed_fixture(tmp_path,monkeypatch)
+    report=mod.build(draft_path,gate_path)
+    assert report['status']=='READY_FOR_REVIEW' and report['runnable_plan_prepared']
+    assert report['execution_authorized'] is False and report['jobs_submitted']==0
+    assert report['spatial_recipe_sha256']==mod.inspector.fixed_spatial_module().recipe_digest(report['spatial_recipe'])
+    assert all(job['spatial_recipe_sha256']==report['spatial_recipe_sha256']
+               and job['daily_control_gate_passed'] and not job['diagnostic_subset_submission_ready']
+               and not job['execution_authorized'] for job in report['jobs'])
+    assert all('selected_fixed_cell_masked' in outcome for outcome in report['probe_outcomes'])
+    assert report['source_adopted'] is False
+
+
+def test_masked_fixed_cell_blocks_new_gate_without_relaxing_old_gate(tmp_path,monkeypatch):
+    draft_path,gate_path=fixed_fixture(tmp_path,monkeypatch,masked=True)
+    report=mod.build(draft_path,gate_path)
+    assert report['status']=='BLOCKED' and report['blocked_reasons'][0]['reason']=='fixed_native_cell_masked'
+    assert all(not job['daily_control_gate_passed'] for job in report['jobs'])
+    gate=mod.access.read_json(gate_path);gate['all_numeric_targets_qualified']=True
+    write(gate_path,gate)
+    with pytest.raises(ValueError,match='aggregate_probe_gate_flag_changed'):mod.build(draft_path,gate_path)
+
+
+@pytest.mark.parametrize('fault',['recipe_hash','recipe_body','job_selection','observation_selection','missing_dependency'])
+def test_fixed_recipe_gates_refuse_unbound_cells_hashes_and_sources(tmp_path,monkeypatch,fault):
+    draft_path,gate_path=fixed_fixture(tmp_path,monkeypatch)
+    draft,gate=mod.access.read_json(draft_path),mod.access.read_json(gate_path)
+    if fault=='recipe_hash':gate['spatial_recipe_sha256']='0'*64
+    if fault=='recipe_body':gate['spatial_recipe']['radius_km']=30.
+    if fault=='job_selection':
+        draft['jobs'][0]['spatial_selection']['global_column']+=1
+        write(draft_path,draft);gate['original_draft']=mod.access.identity(draft_path)
+    if fault=='observation_selection':gate['reports'][0]['observations'][0]['observation']['spatial_selection']['recipe_sha256']='0'*64
+    if fault=='missing_dependency':gate['execution_sources'].pop()
+    write(gate_path,gate)
+    with pytest.raises((ValueError,mod.access.SafeMetadataError)):mod.build(draft_path,gate_path)
+
+
+def native_fixed_gate(tmp_path):
+    codes=pytest.importorskip('eccodes')
+    path=Path(__file__).with_name('test_inspect_gdex_cfs_probe_outputs.py')
+    spec=importlib.util.spec_from_file_location('native_fixed_gate_fixture',path)
+    helper=importlib.util.module_from_spec(spec);spec.loader.exec_module(helper)
+    fixed=mod.inspector.fixed_spatial_module();jobs=[];captures=[];inputs=[]
+    for dataset in mod.DAYS:
+        for variable in ('precipitation','soil'):
+            job=helper.job(dataset,variable)
+            job['scientific_target']['expected_operator']='instantaneous' if variable=='soil' else 'mean_rate'
+            job['control'].update(dataset=mod.LEGACY[dataset],griddef='native_fixture_grid',
+                date=mod.DAYS[dataset].replace('-','')+'0000/to/'+mod.DAYS[dataset].replace('-','')+'0600')
+            base=helper.generated_grib(job);parts=[]
+            nearest=mod.inspector._observe_bounded_message(base)['point']['index']
+            for end_hour in (0,6):
+                reference=mod.inspector._stamp(mod.DAYS[dataset]+'T00:00:00Z')+mod.inspector.timedelta(hours=end_hour-6)
+                handle=codes.codes_new_from_message(base)
+                try:
+                    codes.codes_set(handle,'dataDate',int(reference.strftime('%Y%m%d')))
+                    codes.codes_set(handle,'dataTime',reference.hour*100)
+                    if variable=='precipitation':
+                        codes.codes_set(handle,'startStep',0);codes.codes_set(handle,'endStep',6)
+                    else:codes.codes_set(handle,'forecastTime',6)
+                    values=[.2]*codes.codes_get_long(handle,'numberOfPoints')
+                    if dataset=='d093001' and variable=='soil':
+                        values[nearest]=9999.;codes.codes_set(handle,'missingValue',9999.)
+                        codes.codes_set(handle,'bitmapPresent',1)
+                    codes.codes_set_values(handle,values);parts.append(codes.codes_get_message(handle))
+                finally:codes.codes_release(handle)
+            raw=b''.join(parts);output=tmp_path/(job['id']+'.grb2');output.write_bytes(raw)
+            jobs.append(job);inputs.append((job,raw))
+            captures.append({'job':job['id'],'filename':output.name,'body':mod.access.identity(output)})
+    source=write(tmp_path/'source_fixture.json',{'scope':'synthetic native fixture'})
+    original={'kind':'gdex_cfs_four_diagnostic_subset_drafts','jobs':jobs,'source_adopted':False,
+        'model_fits_started':0,'metadata_sources':{'fixture':mod.access.identity(source)}}
+    original_path=write(tmp_path/'original_native_draft.json',original)
+    capture_path=write(tmp_path/'native_capture.json',{'kind':'gdex_four_job_native_capture',
+        'complete':True,'records':captures,'source_adopted':False,'model_fits_started':0})
+    recipe=fixed.build_recipe(original_path,capture_path)
+    draft=copy.deepcopy(original)
+    for job in draft['jobs']:helper.bind_spatial(job,recipe)
+    draft.update(spatial_recipe=recipe,spatial_recipe_sha256=fixed.recipe_digest(recipe))
+    draft_path=write(tmp_path/'new_fixed_native_draft.json',draft)
+    by_id={job['id']:job for job in draft['jobs']}
+    gate=mod.inspector.inspect_collection([(by_id[job['id']],raw) for job,raw in inputs],spatial_recipe=recipe)
+    for report in gate['reports']:
+        report['source_files']=[item['body'] for item in captures if item['job']==report['job_id']]
+    gate.update(original_draft=mod.access.identity(draft_path),native_capture_receipt=mod.access.identity(capture_path),
+        execution_sources=[mod.access.identity(module.__file__) for module in
+            (mod.inspector,mod.inspector.native,fixed,fixed.original)])
+    return draft_path,write(tmp_path/'native_fixed_gate.json',gate)
+
+
+def test_actual_native_recipe_rebuild_precedes_review_gate(tmp_path):
+    draft_path,gate_path=native_fixed_gate(tmp_path)
+    report=mod.build(draft_path,gate_path)
+    assert report['status']=='READY_FOR_REVIEW' and not report['execution_authorized']
+    assert report['spatial_recipe']['geographic_suitability_approved'] is False
+    assert report['source_adopted'] is False
+
+
+def test_consistently_forged_bitmaps_selection_and_hash_cannot_pass_raw_recipe_gate(tmp_path,monkeypatch):
+    draft_path,gate_path=native_fixed_gate(tmp_path)
+    draft,gate=mod.access.read_json(draft_path),mod.access.read_json(gate_path)
+    fixed=mod.inspector.fixed_spatial_module();recipe=gate['spatial_recipe']
+    cohort=recipe['cohorts']['d093001'];nearest=cohort['radius_candidates'][0]
+    assert not nearest['soil_supported']
+    nearest['soil_supported']=True
+    for sample in nearest['soil_samples']:sample['bitmap']=1
+    cohort['selections']['soil']=fixed._descriptor('d093001','soil',nearest)
+    fixed.validate_recipe(recipe)  # Semantic consistency alone is insufficient.
+    digest=fixed.recipe_digest(recipe)
+    draft.update(spatial_recipe=recipe,spatial_recipe_sha256=digest)
+    for job in draft['jobs']:
+        job.update(spatial_recipe_sha256=digest,spatial_selection=fixed.selection_for(recipe,job['dataset'],job['variable']))
+    write(draft_path,draft)
+    gate.update(spatial_recipe=recipe,spatial_recipe_sha256=digest,original_draft=mod.access.identity(draft_path))
+    write(gate_path,gate)
+    monkeypatch.setattr(mod.inspector,'_checks',lambda *a,**k:pytest.fail('Unverified recipe reached numeric flag checks'))
+    with pytest.raises(ValueError):mod.build(draft_path,gate_path)

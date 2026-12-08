@@ -42,6 +42,21 @@ def validate_gate(draft_path, gate_path):
         and draft.get('source_adopted') is False and draft.get('model_fits_started') == 0,
         'unqualified_original_probe_draft')
     jobs = draft.get('jobs')
+    spatial_recipe = draft.get('spatial_recipe')
+    if spatial_recipe is not None:
+        module = inspector.fixed_spatial_module()
+        module.validate_recipe(spatial_recipe)
+        digest = module.recipe_digest(spatial_recipe)
+        require(draft.get('spatial_recipe_sha256') == digest
+                and gate.get('spatial_recipe_sha256') == digest
+                and gate.get('spatial_recipe') == spatial_recipe,
+                'fixed_spatial_recipe_gate_binding_mismatch')
+        # Semantic bitmap consistency is insufficient: reproduce the proposal
+        # from the bound original records once before accepting numeric flags.
+        module.verify_recipe_evidence(spatial_recipe)
+    else:
+        require(not any(key in draft or key in gate for key in ('spatial_recipe_sha256', 'spatial_recipe')),
+                'fixed_spatial_recipe_cannot_be_omitted')
     require(isinstance(jobs, list) and len(jobs) == 4
         and {(j['dataset'], j['variable']) for j in jobs}
             == {(d, v) for d in DAYS for v in ('precipitation', 'soil')}
@@ -68,12 +83,16 @@ def validate_gate(draft_path, gate_path):
         files[row['job']].append(row['body'])
     require(set(files) == {j['id'] for j in jobs}, 'captured_probe_roles_incomplete')
     sources = gate.get('execution_sources')
-    require(isinstance(sources, list) and len(sources) == 2
-        and {Path(item['path']).name for item in sources}
-            == {'inspect_gdex_cfs_probe_outputs.py', 'cfs_native_weather.py'},
+    modules = [inspector, inspector.native]
+    if spatial_recipe is not None:
+        fixed = inspector.fixed_spatial_module()
+        modules.extend((fixed, fixed.original))
+    expected_sources = {Path(module.__file__).name for module in modules}
+    require(isinstance(sources, list) and len(sources) == len(modules)
+        and {Path(item['path']).name for item in sources} == expected_sources,
         'numeric_inspector_source_bindings_required')
     current = {Path(module.__file__).name: access.identity(module.__file__)
-               for module in (inspector, inspector.native)}
+               for module in modules}
     for item in sources:
         _bound(item)
         actual = current[Path(item['path']).name]
@@ -86,6 +105,7 @@ def validate_gate(draft_path, gate_path):
     outcomes, total_messages = [], 0
     for job in jobs:
         inspector._job(job)
+        selection = inspector.spatial_binding(job, spatial_recipe)
         require(set(job['control']) == CONTROL_KEYS
             and all(isinstance(x, str) for x in job['control'].values())
             and job['control']['dataset'] == LEGACY[job['dataset']], 'probe_control_scope_changed')
@@ -94,6 +114,10 @@ def validate_gate(draft_path, gate_path):
             and (report['dataset'], report['variable']) == (job['dataset'], job['variable'])
             and report.get('source_adopted') is False and report.get('model_fits_started') == 0,
             'probe_report_identity_or_scope_mismatch')
+        if selection is not None:
+            require(report.get('spatial_selection') == selection
+                    and report.get('spatial_recipe_sha256') == selection['recipe_sha256'],
+                    'probe_fixed_spatial_selection_changed')
         report_files = report.get('source_files')
         require(isinstance(report_files, list) and report_files
             and sorted((x['path'], x['bytes'], x['sha256']) for x in report_files)
@@ -116,7 +140,9 @@ def validate_gate(draft_path, gate_path):
                 and retained.get('message_sha256') == digest
                 and isinstance(observed, dict) and observed.get('message_bytes') == len(message)
                 and observed.get('message_sha256') == digest, 'native_message_observation_binding_mismatch')
-            checks, target = inspector._checks(job, observed, retained['native_subset_geometry'])
+            checks, target = (inspector._checks(job, observed, retained['native_subset_geometry'], spatial_recipe)
+                             if spatial_recipe is not None else
+                             inspector._checks(job, observed, retained['native_subset_geometry']))
             passed = all(checks.values())
             require(retained.get('checks') == checks
                 and retained.get('exact_target_time') is target
@@ -134,10 +160,11 @@ def validate_gate(draft_path, gate_path):
             and report.get('selected_target_qualified') is qualified, 'selected_probe_target_flag_changed')
         masked = (selected is not None
             and observations[selected]['observation']['point'].get('masked') is True)
-        outcomes.append({'job': job['id'], 'dataset': job['dataset'], 'variable': job['variable'],
+        outcome = {'job': job['id'], 'dataset': job['dataset'], 'variable': job['variable'],
             'qualified': qualified, 'selected_message_index': selected,
-            'selected_native_nearest_cell_masked': masked, 'selected_failed_checks': failed_checks,
-            'source_files': report_files})
+            'selected_failed_checks': failed_checks, 'source_files': report_files}
+        outcome['selected_native_nearest_cell_masked' if selection is None else 'selected_fixed_cell_masked'] = masked
+        outcomes.append(outcome)
         total_messages += len(messages)
     qualified = all(row['qualified'] for row in outcomes)
     require(gate['all_numeric_targets_qualified'] is qualified and type(gate.get('total_messages')) is int
@@ -166,11 +193,12 @@ def build(draft_path, gate_path):
             'date_control_semantics': 'select_full_day_supports_from_actual_native_intervals',
             'scope': 'proposed_UTC_day_extract_not_yet_executed_or_qualified'}
         jobs.append(job)
-    blocked = [{'job': row['job'], 'reason': 'native_nearest_cell_masked'
-        if row['selected_native_nearest_cell_masked'] else 'numeric_probe_target_not_qualified',
+    blocked = [{'job': row['job'], 'reason': ('fixed_native_cell_masked'
+        if row.get('selected_fixed_cell_masked') else 'native_nearest_cell_masked'
+        if row.get('selected_native_nearest_cell_masked') else 'numeric_probe_target_not_qualified'),
         'failed_checks': row['selected_failed_checks']} for row in outcomes if not row['qualified']]
     ready = not blocked
-    return {'kind': 'gdex_cfs_two_day_preparation_gate', 'schema_version': 1,
+    report = {'kind': 'gdex_cfs_two_day_preparation_gate', 'schema_version': 1,
         'status': 'READY_FOR_REVIEW' if ready else 'BLOCKED',
         'runnable_plan_prepared': ready, 'execution_authorized': False,
         'blocked_reasons': blocked, 'probe_outcomes': outcomes, 'jobs': jobs,
@@ -182,6 +210,9 @@ def build(draft_path, gate_path):
         'proposed_execution': 'four_new_jobs_only_after_all_four_probes_and_separate_review',
         'network_requests': 0, 'credentials_read': False, 'jobs_submitted': 0,
         'source_adopted': False, 'complete_UTC_days_qualified': 0, 'model_fits_started': 0}
+    if 'spatial_recipe' in draft:
+        report.update(spatial_recipe=draft['spatial_recipe'], spatial_recipe_sha256=draft['spatial_recipe_sha256'])
+    return report
 
 
 def main(argv=None):
