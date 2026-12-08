@@ -17,6 +17,14 @@ import gdex_authenticated_metadata as mod
 import cfs_bounded_capture as public
 
 FAKE = 'OFFLINE_FIXTURE_TOKEN_12345_NOT_A_CREDENTIAL'
+CURRENT_SUMMARY = (b'{"status": "ok", "http_response": 200, "error_messages": [], '
+    b'"data": {"subsetting_available": true, "data": [{"request_type": "T", "group_index": 0}]}, '
+    b'"contact": "datahelp@ucar.edu"}')
+CURRENT_LEGACY_ID_TEMPLATE = (b'{"status": "ok", "http_response": 200, "error_messages": [], '
+    b'"data": {"template": "dataset=ds093.1\\ndate=198001010000/to/198001101200\\nparam=SPF H/TMP\\n'
+    b'level=ISBL:700/500\\n#oformat=netCDF\\n#nlat=60\\n#slat=-25\\n#wlon=-170\\n#elon=-30\\n'
+    b'#product=Analysis\\ngridproj=latLon\\ngriddef=144:73:90N:0E:90S:357.5E:2.5:2.5\\n'
+    b'targetdir=/glade/scratch\\n"}, "contact": "datahelp@ucar.edu"}')
 
 
 class Response(io.BytesIO):
@@ -795,3 +803,248 @@ def test_safe_json_type_mismatch_is_transport_evidence_not_metadata_success(tmp_
     assert Path(row['body']['path']).read_bytes() == raw
     assert result['new_requests'] == 1 and not result['all_metadata_complete']
     assert result['wire_accounting']['last_response_schema']['top_level_type'] == type(payload).__name__
+
+
+def current_response(request, timeout):
+    legacy = json.loads(continuation_success_response(request, timeout).getvalue())
+    return Response(json.dumps({'status': 'ok', 'http_response': 200,
+        'error_messages': [], 'data': legacy['data']}).encode())
+
+
+def test_retained_183_byte_current_summary_and_template_have_explicit_success():
+    assert len(CURRENT_SUMMARY) == 183
+    summary = mod.summarize_metadata(CURRENT_SUMMARY, mod.URLS[0])
+    assert summary['response_schema'] == 'current_status_ok_http_response_200_empty_errors_data'
+    assert summary['groups'] == [{'group_index': 0, 'request_type': 'T'}]
+    template = current_response(Request(mod.URLS[1]), 30).getvalue()
+    assert mod.summarize_metadata(template, mod.URLS[1])['usable_control_template'] is True
+    assert summary['source_adopted'] is False and summary['historical_availability'] == 'UNKNOWN'
+
+
+@pytest.mark.parametrize('change', ['missing_status', 'missing_code', 'missing_errors', 'wrong_status',
+    'string_code', 'bool_code', 'nonempty_errors', 'null_errors', 'mixed_code', 'mixed_result',
+    'mixed_messages', 'list_wrapper'])
+def test_current_success_requires_unambiguous_complete_envelope(change):
+    payload = json.loads(CURRENT_SUMMARY)
+    if change == 'missing_status': del payload['status']
+    if change == 'missing_code': del payload['http_response']
+    if change == 'missing_errors': del payload['error_messages']
+    if change == 'wrong_status': payload['status'] = 'error'
+    if change == 'string_code': payload['http_response'] = '200'
+    if change == 'bool_code': payload['http_response'] = True
+    if change == 'nonempty_errors': payload['error_messages'] = ['failed']
+    if change == 'null_errors': payload['error_messages'] = None
+    if change == 'mixed_code': payload['https_response'] = 200
+    if change == 'mixed_result': payload['result'] = payload['data']
+    if change == 'mixed_messages': payload['messages'] = ['error']
+    if change == 'list_wrapper': payload['data'] = [payload['data']]
+    with pytest.raises(mod.SafeMetadataError):
+        mod.qualify_metadata_payload(payload, mod.URLS[0])
+
+
+@pytest.mark.parametrize('code', [401, 403, 429])
+def test_current_application_failure_stops_and_429_closes_host(tmp_path, code):
+    parent, _ = parent_capture(tmp_path)
+    output = new_runtime(tmp_path)
+    payload = {'status': 'error', 'http_response': code, 'error_messages': ['unavailable'], 'data': {}}
+    calls = []
+    def wire(*a, **k): calls.append(1); return Response(json.dumps(payload).encode())
+    result = mod.execute(output, plan(parent), FAKE, wire_opener=wire)
+    assert len(calls) == result['new_requests'] == 1
+    assert result['wire_accounting']['application_stop_code'] == code
+    assert result['records'][0]['transport_complete'] and not result['all_metadata_complete']
+    assert result['authenticated_request_sent'] is True and result['authenticated_access_established'] is False
+    if code == 429:
+        assert result['cumulative_resources']['hosts']['gdex.ucar.edu']['blocked'] is True
+    assert_no_fake_secrets(output)
+
+
+def test_mixed_error_envelope_still_prioritizes_429_service_closure(tmp_path):
+    parent, _ = parent_capture(tmp_path)
+    output = new_runtime(tmp_path)
+    payload = {'status': 'error', 'https_response': 401, 'http_response': 429,
+        'error_messages': ['unavailable'], 'data': {}}
+    result = mod.execute(output, plan(parent), FAKE,
+        wire_opener=lambda *a, **k: Response(json.dumps(payload).encode()))
+    assert result['new_requests'] == 1 and not result['all_metadata_complete']
+    assert result['wire_accounting']['application_stop_code'] == 429
+    assert result['cumulative_resources']['hosts']['gdex.ucar.edu']['blocked'] is True
+
+
+def cache_continuation(tmp_path, prefix_length=1, legacy_template=False):
+    from unittest.mock import patch
+    _, private, initial = private_continuation(tmp_path)
+    original = mod.qualify_metadata_payload
+    count = 0
+    def wire(request, timeout):
+        nonlocal count
+        count += 1
+        if legacy_template:
+            return Response(CURRENT_LEGACY_ID_TEMPLATE) if count == prefix_length else current_response(request, timeout)
+        return current_response(request, timeout) if count == prefix_length else continuation_success_response(request, timeout)
+    def old_qualifier(payload, url):
+        if legacy_template:
+            result = payload.get('data', {})
+            if result.get('template', '').startswith('dataset=ds093.1\n'):
+                raise mod.SafeMetadataError('control_template_dataset_mismatch')
+            return original(payload, url)
+        if 'http_response' in payload:
+            raise mod.SafeMetadataError('metadata_application_success_not_established')
+        return original(payload, url)
+    with patch.object(mod, 'qualify_metadata_payload', old_qualifier):
+        refusal = mod.execute(private, initial, FAKE, wire_opener=wire)
+    assert len(refusal['records']) == prefix_length and not refusal['all_metadata_complete']
+    output = tmp_path / 'cache_runtime' / 'continuation'
+    output.mkdir(parents=True)
+    value = dict(initial, schema_version=4, source_parent_runtime=str(private))
+    value.pop('authenticated_continuation')
+    value['cache_requalification_continuation'] = {
+        'kind': 'private_token_after_bound_safe_metadata_schema_mismatch',
+        'private_receipt': mod.identity(private / 'metadata_receipt.json'),
+        'parent_state': mod.identity(private / 'capture/state.json'),
+        'parent_journal': mod.identity(private / 'capture/journal.jsonl'),
+        'output_runtime': str(output),
+        'cached_prefix': [{'url': row['url'], 'body': row['body']} for row in refusal['records']],
+        'maximum_additional_requests': len(mod.URLS) - prefix_length, 'new_logical_keys': 0}
+    return private, output, value
+
+
+@pytest.mark.parametrize('prefix_length', [1, 2, 4])
+def test_v4_requalifies_all_cached_prefix_without_repeating_any_get(tmp_path, prefix_length):
+    parent, output, value = cache_continuation(tmp_path, prefix_length)
+    before = mod.read_json(parent / 'capture/state.json')
+    assert mod.validate_plan(write(tmp_path / 'v4.json', value)) == value
+    calls = []
+    def wire(request, timeout):
+        calls.append(request.full_url.split('?')[0]); return current_response(request, timeout)
+    result = mod.execute(output, value, FAKE, wire_opener=wire)
+    after = mod.read_json(output / 'capture/state.json')
+    assert calls == list(mod.URLS[prefix_length:])
+    assert result['new_requests'] == 4 - prefix_length and result['all_metadata_complete']
+    assert result['both_datasets_report_usable_subset_metadata']
+    assert all(row['previous_success_reused_without_request'] for row in result['records'][:prefix_length])
+    assert [after['requests'][public.transport_key(task)]['lifetime_attempts'] for task in mod.tasks()] == [2, 1, 1, 1]
+    assert before['packages']['A']['logical_keys'] == after['packages']['A']['logical_keys']
+    assert after['attempts'] == before['attempts'] + 4 - prefix_length
+    assert after['hosts']['tds.gdex.ucar.edu'] == before['hosts']['tds.gdex.ucar.edu']
+    assert mod.read_json(parent / 'capture/state.json') == before
+    assert result['authenticated_request_sent'] is bool(calls)
+    assert_no_fake_secrets(output)
+
+
+@pytest.mark.parametrize('change', ['body_hash', 'receipt_hash', 'state_hash', 'new_keys', 'maximum', 'prefix_order', 'public'])
+def test_v4_bound_cache_and_scope_fail_before_token_read(tmp_path, monkeypatch, change):
+    parent, output, value = cache_continuation(tmp_path)
+    c = value['cache_requalification_continuation']
+    if change == 'body_hash': c['cached_prefix'][0]['body']['sha256'] = '0' * 64
+    if change == 'receipt_hash': c['private_receipt']['sha256'] = '0' * 64
+    if change == 'state_hash': c['parent_state']['sha256'] = '0' * 64
+    if change == 'new_keys': c['new_logical_keys'] = 1
+    if change == 'maximum': c['maximum_additional_requests'] = 4
+    if change == 'prefix_order': c['cached_prefix'][0]['url'] = mod.URLS[1]
+    if change == 'public': value['authentication_modes'] = ['anonymous_public_metadata']
+    monkeypatch.setattr(mod, 'read_private_token', lambda *a: pytest.fail('Invalid cache read a private token'))
+    with pytest.raises(mod.SafeMetadataError):
+        mod.main(['--plan', str(write(tmp_path / 'v4.json', value)), '--runtime', str(output),
+            '--execute', '--token-file', str(tmp_path / 'not_opened')])
+    assert not (output / 'capture').exists()
+
+
+def test_v4_cache_application_failure_is_refused_before_token_or_network(tmp_path, monkeypatch):
+    parent, output, value = cache_continuation(tmp_path)
+    body = value['cache_requalification_continuation']['cached_prefix'][0]['body']
+    parsed = mod.read_json(body['path']); parsed.update(status='error', http_response=429)
+    Path(body['path']).write_bytes(public.canonical(parsed))
+    updated = mod.identity(body['path'])
+    state = mod.read_json(parent / 'capture/state.json')
+    row = state['requests'][public.transport_key(mod.tasks()[0])]
+    for item in (row['cache'], row['attempt_records'][-1]):
+        item.update(updated, charged_bytes=updated['bytes'], observed_bytes=updated['bytes'])
+    # Rebind a self-consistent but scientifically negative fixture, proving
+    # application qualification, rather than a stale checksum, owns refusal.
+    delta = updated['bytes'] - body['bytes']
+    for account in (state, state['packages']['A']):
+        account['charged_bytes'] += delta; account['observed_bytes'] += delta
+    write(parent / 'capture/state.json', state)
+    write(parent / 'capture/journal.jsonl', {'state': state, 'state_sha256': public.sha(public.canonical(state))})
+    receipt = mod.read_json(parent / 'metadata_receipt.json')
+    receipt['records'][0]['body'] = updated; receipt['cumulative_resources'] = copy.deepcopy(state)
+    write(parent / 'metadata_receipt.json', receipt)
+    c = value['cache_requalification_continuation']; c['cached_prefix'][0]['body'] = updated
+    for key, relative in [('private_receipt', 'metadata_receipt.json'), ('parent_state', 'capture/state.json'),
+                          ('parent_journal', 'capture/journal.jsonl')]:
+        c[key] = mod.identity(parent / relative)
+    monkeypatch.setattr(mod, 'read_private_token', lambda *a: pytest.fail('Negative cached schema read a token'))
+    with pytest.raises(mod.SafeMetadataError, match='application_success_not_established'):
+        mod.main(['--plan', str(write(tmp_path / 'v4.json', value)), '--runtime', str(output), '--execute'])
+    assert not (output / 'capture').exists()
+
+
+def test_v4_used_remaining_endpoint_cannot_be_reset_or_retried(tmp_path):
+    _, output, value = cache_continuation(tmp_path)
+    result = mod.execute(output, value, FAKE, wire_opener=lambda *a, **k: Response(status=403))
+    assert result['new_requests'] == 1 and result['records'][0]['complete']
+    assert result['records'][1]['complete'] is False
+    (output / 'metadata_receipt.json').unlink()
+    resumed = mod.execute(output, value, FAKE, wire_opener=lambda *a, **k: pytest.fail('Used endpoint retried'))
+    assert resumed['wire_accounting']['wire_requests'] == 0
+    assert resumed['stop_reason'] == 'metadata_endpoint_attempt_already_used'
+
+
+@pytest.mark.parametrize('dataset,alias,summary_url,template_url', [
+    ('d093001', 'ds093.1', mod.URLS[0], mod.URLS[1]),
+    ('d094001', 'ds094.1', mod.URLS[2], mod.URLS[3]),
+])
+@pytest.mark.parametrize('field', ['dataset', 'dsid'])
+def test_only_registered_canonical_and_legacy_identifiers_are_equivalent(dataset, alias, summary_url, template_url, field):
+    payload = json.loads(CURRENT_SUMMARY)
+    payload['data'][field] = alias
+    assert mod.qualify_metadata_payload(payload, summary_url)['dataset'] == dataset
+    payload['data'] = {'dataset': dataset, 'dsid': alias, 'template':
+        'dataset=' + alias + '\ndate=199301010000/to/199301020000\nparam=PRATE\n'}
+    report = mod.qualify_metadata_payload(payload, template_url)
+    assert report['dataset'] == dataset and report['usable_control_template'] is True
+    assert report['source_adopted'] is False
+
+
+@pytest.mark.parametrize('wrong', ['ds093.0', 'd093000', 'ds094.1', 'DS093.1', '093.1', None, ['ds093.1']])
+def test_similar_or_other_collection_identifiers_remain_refused(wrong):
+    payload = json.loads(CURRENT_SUMMARY)
+    payload['data']['dsid'] = wrong
+    with pytest.raises(mod.SafeMetadataError, match='dataset_identity_mismatch'):
+        mod.qualify_metadata_payload(payload, mod.URLS[0])
+    if isinstance(wrong, str):
+        payload['data'] = {'template': 'dataset=' + wrong + '\ndate=x\nparam=PRATE\n'}
+        with pytest.raises(mod.SafeMetadataError, match='control_template_dataset_mismatch'):
+            mod.qualify_metadata_payload(payload, mod.URLS[1])
+
+
+def test_actual_372_byte_legacy_identifier_template_requalifies_without_editing_bytes():
+    assert len(CURRENT_LEGACY_ID_TEMPLATE) == 372
+    body = CURRENT_LEGACY_ID_TEMPLATE
+    report = mod.summarize_metadata(body, mod.URLS[1])
+    assert report['dataset'] == 'd093001' and report['usable_control_template']
+    assert body == CURRENT_LEGACY_ID_TEMPLATE and b'dataset=ds093.1' in body
+    with pytest.raises(mod.SafeMetadataError, match='control_template_dataset_mismatch'):
+        mod.summarize_metadata(body, mod.URLS[3])
+
+
+def test_v4_alias_template_prefix_reuses_both_caches_and_only_fetches_remaining_dataset(tmp_path):
+    parent, output, value = cache_continuation(tmp_path, prefix_length=2, legacy_template=True)
+    prior = mod.read_json(parent / 'metadata_receipt.json')
+    assert prior['records'][-1]['safe_failure_code'] == 'control_template_dataset_mismatch'
+    assert prior['records'][-1]['body']['bytes'] == 372
+    assert mod.validate_plan(write(tmp_path / 'v4_alias.json', value)) == value
+    before = mod.read_json(parent / 'capture/state.json')
+    calls = []
+    def wire(request, timeout):
+        calls.append(request.full_url.split('?')[0]); return current_response(request, timeout)
+    result = mod.execute(output, value, FAKE, wire_opener=wire)
+    after = mod.read_json(output / 'capture/state.json')
+    assert calls == list(mod.URLS[2:]) and result['new_requests'] == 2
+    assert result['all_metadata_complete'] and result['both_datasets_report_usable_subset_metadata']
+    assert all(row['previous_success_reused_without_request'] for row in result['records'][:2])
+    assert before['packages']['A']['logical_keys'] == after['packages']['A']['logical_keys']
+    assert [after['requests'][public.transport_key(task)]['lifetime_attempts'] for task in mod.tasks()] == [2, 1, 1, 1]
+    assert mod.read_json(parent / 'capture/state.json') == before
+    assert_no_fake_secrets(output)

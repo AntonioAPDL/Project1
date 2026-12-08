@@ -56,6 +56,10 @@ import cfs_bounded_capture as capture
 BODY_CAP = 262144
 TOTAL_CAP = 4 * BODY_CAP
 DATASETS = ('d093001', 'd094001')
+# Explicit identifiers for these two registered collections only. Canonical
+# GDEX endpoints retain the corresponding RDA identifier in control templates.
+DATASET_IDENTIFIERS = {'d093001': 'd093001', 'ds093.1': 'd093001',
+                       'd094001': 'd094001', 'ds094.1': 'd094001'}
 URLS = tuple('https://gdex.ucar.edu/api/' + operation + '/' + dataset + '/'
              for dataset in DATASETS for operation in ('summary', 'control_file_template'))
 ENDPOINTS = {url: (dataset, operation) for url, (dataset, operation) in zip(URLS,
@@ -110,7 +114,7 @@ def immutable_json(path, value):
 def validate_plan(path):
     value = read_json(path)
     if (value.get('kind') != 'gdex_authenticated_metadata_preparation_plan'
-            or type(value.get('schema_version')) is not int or value['schema_version'] not in (2, 3)
+            or type(value.get('schema_version')) is not int or value['schema_version'] not in (2, 3, 4)
             or value.get('new_limits') != LIMITS
             or value.get('tasks') != [{'method': 'GET', 'url': url} for url in URLS]
             or value.get('tds_recovery_authorized') is not False
@@ -121,6 +125,9 @@ def validate_plan(path):
         raise SafeMetadataError('finite_metadata_plan_mismatch')
     if value['schema_version'] == 3:
         validate_authenticated_continuation(value)
+        return value
+    if value['schema_version'] == 4:
+        validate_cache_requalification_continuation(value)
         return value
     verify(value['redirect_evidence'])
     receipt = read_json(value['redirect_evidence']['path'])
@@ -226,6 +233,100 @@ def tasks():
              'headers': {'Accept': 'application/json', 'Accept-Encoding': 'identity'}} for url in URLS]
 
 
+def validate_cache_requalification_continuation(plan):
+    """Requalify a sealed private prefix offline; never refresh its GETs."""
+    continuation = plan.get('cache_requalification_continuation', {})
+    required = {'kind', 'private_receipt', 'parent_state', 'parent_journal', 'output_runtime',
+                'cached_prefix', 'maximum_additional_requests', 'new_logical_keys'}
+    prefix = continuation.get('cached_prefix')
+    if (set(continuation) != required
+            or continuation.get('kind') != 'private_token_after_bound_safe_metadata_schema_mismatch'
+            or plan.get('authentication_modes') != ['private_token']
+            or not isinstance(prefix, list) or not 1 <= len(prefix) <= len(URLS)
+            or type(continuation.get('maximum_additional_requests')) is not int
+            or continuation['maximum_additional_requests'] != len(URLS) - len(prefix)
+            or type(continuation.get('new_logical_keys')) is not int or continuation['new_logical_keys'] != 0):
+        raise SafeMetadataError('cache_continuation_scope_mismatch')
+    parent = Path(plan['source_parent_runtime']).resolve()
+    output = Path(continuation['output_runtime'])
+    if not output.is_absolute() or output.resolve() == parent or parent in output.resolve().parents:
+        raise SafeMetadataError('cache_continuation_output_namespace_invalid')
+    for name, relative in (('private_receipt', 'metadata_receipt.json'),
+                           ('parent_state', 'capture/state.json'),
+                           ('parent_journal', 'capture/journal.jsonl')):
+        item = continuation[name]
+        if Path(item['path']).resolve() != parent / relative:
+            raise SafeMetadataError('cache_continuation_parent_binding_mismatch')
+        verify(item)
+    receipt = read_json(continuation['private_receipt']['path'])
+    state = read_json(continuation['parent_state']['path'])
+    records = receipt.get('records', [])
+    if (receipt.get('kind') != 'gdex_bounded_metadata_execution'
+            or receipt.get('authentication_mode') != 'private_token'
+            or receipt.get('credential_file_read') is not True
+            or receipt.get('all_metadata_complete') is not False
+            or receipt.get('stop_reason') != 'metadata_application_unqualified_stop'
+            or receipt.get('limits') != LIMITS or len(records) != len(prefix)
+            or receipt.get('model_fits_started') != 0 or receipt.get('source_adopted') is not False
+            or receipt.get('subset_submitted') is not False or receipt.get('native_downloaded') is not False
+            or records[-1].get('complete') is not False
+            or not (records[-1].get('safe_failure_code') == 'metadata_application_success_not_established'
+                or (records[-1].get('safe_failure_code') == 'control_template_dataset_mismatch'
+                    and records[-1].get('url') in URLS[1::2]))):
+        raise SafeMetadataError('private_cached_schema_refusal_not_qualified')
+    if state != _last_state(Path(continuation['parent_journal']['path'])):
+        raise SafeMetadataError('cache_continuation_parent_journal_mismatch')
+    verify_parent_accounting(state)
+    for key in ('attempts', 'charged_bytes', 'observed_bytes', 'active', 'reserved_bytes', 'hosts', 'packages'):
+        if receipt.get('cumulative_resources', {}).get(key) != state.get(key):
+            raise SafeMetadataError('private_receipt_parent_accounting_mismatch')
+    if state.get('active') or state.get('reserved_bytes'):
+        raise SafeMetadataError('cache_continuation_parent_not_closed')
+    if state['hosts'].get('gdex.ucar.edu', {}).get('blocked'):
+        raise SafeMetadataError('gdex_host_is_closed')
+    tds = state['hosts'].get('tds.gdex.ucar.edu', {})
+    if not tds.get('blocked') or tds.get('recovery', {}).get('used') != 1:
+        raise SafeMetadataError('expected_preserved_tds_closure_missing')
+    manifest = state.get('manifests', {}).get(PHASE, {})
+    if (manifest.get('tasks') != tasks() or manifest.get('package') != 'A'
+            or not all(capture.transport_key(task) in state['packages']['A']['logical_keys'] for task in tasks())):
+        raise SafeMetadataError('canonical_keys_not_previously_registered')
+    for index, task in enumerate(tasks()):
+        row = state['requests'].get(capture.transport_key(task), {})
+        if index >= len(prefix):
+            if row.get('lifetime_attempts', 0) or row.get('cache') or row.get('attempt_records'):
+                raise SafeMetadataError('remaining_canonical_endpoint_already_attempted')
+            continue
+        entry, record = prefix[index], records[index]
+        if (set(entry) != {'url', 'body'} or entry['url'] != task['url']
+                or record.get('url') != task['url'] or record.get('transport_complete') is not True
+                or record.get('body') != entry['body']
+                or (index < len(prefix) - 1 and record.get('complete') is not True)):
+            raise SafeMetadataError('cache_prefix_record_mismatch')
+        cache, attempts = row.get('cache') or {}, row.get('attempt_records', [])
+        expected = 2 if index == 0 else 1
+        if (row.get('lifetime_attempts') != expected or row.get('prior_attempts') != 0
+                or len(attempts) != expected or not cache or cache.get('http_status') != 200
+                or attempts[-1].get('status') != 'complete' or attempts[-1].get('task') != task
+                or attempts[-1].get('http_status') != 200
+                or any(cache.get(key) != entry['body'].get(key) for key in ('path', 'bytes', 'sha256'))
+                or any(attempts[-1].get(key) != cache.get(key) for key in ('path', 'bytes', 'sha256'))):
+            raise SafeMetadataError('cached_canonical_attempt_identity_mismatch')
+        if index == 0 and (attempts[0].get('status') != 'failed'
+                or attempts[0].get('charged_bytes') != BODY_CAP
+                or (attempts[0].get('error') or {}).get('message') != 'metadata_application_success_not_established'):
+            raise SafeMetadataError('cached_summary_original_attempt_mismatch')
+        body = entry['body']
+        if (Path(body['path']).resolve().parent != parent / 'capture/responses'
+                or type(body.get('bytes')) is not int or not 0 < body['bytes'] <= BODY_CAP):
+            raise SafeMetadataError('cache_prefix_body_namespace_or_size_mismatch')
+        verify(body)
+        # This gate intentionally precedes every credential read and network
+        # opener. A safe negative/error envelope cannot authorize later GETs.
+        qualify_metadata_payload(SecretGuard(None).json_body(Path(body['path']).read_bytes()), task['url'])
+    return state
+
+
 def read_private_token(path):
     """Read only an explicitly named, owned 600 file in an owned 700 directory."""
     if path is None:
@@ -327,7 +428,16 @@ def qualify_metadata_payload(parsed, logical_url):
     """
     if not isinstance(parsed, dict):
         raise SafeMetadataError('metadata_json_object_required')
-    if type(parsed.get('https_response')) is not int or parsed['https_response'] != 200:
+    current = 'http_response' in parsed or 'error_messages' in parsed
+    if current:
+        if ('https_response' in parsed or 'result' in parsed or 'messages' in parsed
+                or parsed.get('status') != 'ok'
+                or type(parsed.get('http_response')) is not int or parsed['http_response'] != 200
+                or parsed.get('error_messages') != []):
+            raise SafeMetadataError('metadata_application_success_not_established')
+    elif (type(parsed.get('https_response')) is not int or parsed['https_response'] != 200
+            or ('status' in parsed and parsed['status'] != 'ok')
+            or ('messages' in parsed and parsed['messages'] not in ([], None))):
         raise SafeMetadataError('metadata_application_success_not_established')
     wrappers = [name for name in ('result', 'data') if name in parsed]
     if len(wrappers) != 1 or not isinstance(parsed[wrappers[0]], dict):
@@ -337,11 +447,13 @@ def qualify_metadata_payload(parsed, logical_url):
         raise SafeMetadataError('metadata_operation_not_registered')
     dataset, operation = ENDPOINTS[logical_url]
     for key in ('dataset', 'dsid'):
-        if key in result and result[key] != dataset:
+        if key in result and (not isinstance(result[key], str)
+                or DATASET_IDENTIFIERS.get(result[key]) != dataset):
             raise SafeMetadataError('metadata_dataset_identity_mismatch')
     output = {'dataset': dataset, 'operation': operation, 'api_response': 200,
-        'response_schema': ('documented_legacy_result' if wrappers[0] == 'result' else 'current_client_data')
-            + '_explicit_https_response_200',
+        'response_schema': ('current_status_ok_http_response_200_empty_errors_data' if current else
+            ('documented_legacy_result' if wrappers[0] == 'result' else 'current_client_data')
+            + '_explicit_https_response_200'),
         'subsetting_available': 'UNKNOWN', 'template_fields': [], 'usable_control_template': False,
         'operation_status': 'validated_metadata', 'groups': [],
         'numerical_edition': 'UNKNOWN', 'historical_availability': 'UNKNOWN', 'source_adopted': False}
@@ -390,7 +502,7 @@ def qualify_metadata_payload(parsed, logical_url):
             raise SafeMetadataError('control_template_duplicate_or_invalid_field')
         active[key] = value
         fields.add(key)
-    if active.get('dataset') != dataset:
+    if DATASET_IDENTIFIERS.get(active.get('dataset')) != dataset:
         raise SafeMetadataError('control_template_dataset_mismatch')
     if not active.get('date') or 'param' not in active:
         raise SafeMetadataError('control_template_required_fields_missing')
@@ -465,13 +577,16 @@ class SafeResponse:
                 raw = b''.join(chunks)
                 parsed = self.guard.json_body(raw)
                 fields = parsed if isinstance(parsed, dict) else {}
-                code = fields.get('https_response')
+                codes = [fields[name] for name in ('https_response', 'http_response')
+                         if type(fields.get(name)) is int]
+                code = next((value for value in (429, 403, 401) if value in codes),
+                            codes[0] if len(codes) == 1 else None)
                 self.accounting['last_response_schema'] = {'logical_url': self.logical_url,
                     'explicit_application_code': code if type(code) is int else None,
                     'top_level_type': type(parsed).__name__,
                     'wrapper_fields': [name for name in ('result', 'data') if name in fields],
                     'recognized_top_level_fields': sorted(set(fields) &
-                        {'https_response', 'status', 'result', 'data', 'messages'}),
+                        {'https_response', 'http_response', 'status', 'result', 'data', 'messages', 'error_messages'}),
                     'wrapper_value_types': {name: type(fields[name]).__name__
                         for name in ('result', 'data') if name in fields}}
                 if code in (401, 403, 429):
@@ -659,11 +774,14 @@ def summarize_metadata(body, logical_url):
 def execute(runtime, plan, token=None, *, wire_opener=None, public_metadata=False):
     runtime = Path(runtime).resolve()
     continuation = plan.get('schema_version') == 3
-    if continuation:
+    cached_continuation = plan.get('schema_version') == 4
+    if continuation or cached_continuation:
         if public_metadata or not isinstance(token, str) or not token:
             raise SafeMetadataError('authenticated_continuation_requires_private_token')
-        validate_authenticated_continuation(plan)
-        if runtime != Path(plan['authenticated_continuation']['output_runtime']).resolve():
+        validator = validate_authenticated_continuation if continuation else validate_cache_requalification_continuation
+        validator(plan)
+        continuation_key = 'authenticated_continuation' if continuation else 'cache_requalification_continuation'
+        if runtime != Path(plan[continuation_key]['output_runtime']).resolve():
             raise SafeMetadataError('authenticated_continuation_output_namespace_mismatch')
     receipt_path = runtime / 'metadata_receipt.json'
     if receipt_path.exists():
@@ -677,11 +795,14 @@ def execute(runtime, plan, token=None, *, wire_opener=None, public_metadata=Fals
     receipt = {'kind': 'gdex_bounded_metadata_execution', 'started_at_utc': capture.now(),
         'authentication_mode': 'anonymous_public_metadata' if public_metadata else 'private_token',
         'credential_file_read': not public_metadata, 'authenticated_access_established': False,
+        'authenticated_request_sent': False,
         'limits': LIMITS, 'records': [], 'model_fits_started': 0, 'source_adopted': False,
         'subset_submitted': False, 'native_downloaded': False, 'credentials_recorded': False,
         'fork_identity': identity(runtime / 'capture_fork.json')}
     if continuation:
         receipt['authenticated_continuation'] = plan['authenticated_continuation']
+    if cached_continuation:
+        receipt['cache_requalification_continuation'] = plan['cache_requalification_continuation']
     if (runtime / 'frozen/source_freeze.json').exists():
         receipt['execution_source_freeze'] = identity(runtime / 'frozen/source_freeze.json')
     stop = None
@@ -731,7 +852,10 @@ def execute(runtime, plan, token=None, *, wire_opener=None, public_metadata=Fals
     final = collector.summary()
     new_requests = final['attempts'] - fork['baseline_attempts']
     charged = final['charged_bytes'] - fork['baseline_charged_bytes']
-    if not 0 <= new_requests <= 4 or not 0 <= charged <= TOTAL_CAP or final['active'] or final['reserved_bytes']:
+    request_limit = (plan['cache_requalification_continuation']['maximum_additional_requests']
+                     if cached_continuation else 4)
+    if (not 0 <= new_requests <= request_limit or not 0 <= charged <= request_limit * BODY_CAP
+            or final['active'] or final['reserved_bytes']):
         raise SafeMetadataError('metadata_package_accounting_mismatch')
     if final['hosts'].get('tds.gdex.ucar.edu') != fork['host_states_preserved']['tds.gdex.ucar.edu']:
         raise SafeMetadataError('tds_service_stop_changed')
@@ -741,6 +865,7 @@ def execute(runtime, plan, token=None, *, wire_opener=None, public_metadata=Fals
         and all(row['complete'] for row in receipt['records']), stop_reason=stop,
         new_requests=new_requests, new_charged_bytes=charged,
         new_observed_bytes=final['observed_bytes'] - fork['baseline_observed_bytes'],
+        authenticated_request_sent=not public_metadata and opener.accounting['wire_requests'] > 0,
         wire_accounting=opener.accounting, cumulative_resources=final,
         public_collector=identity(capture.__file__), prior_runtime_unchanged=True)
     receipt['both_datasets_report_usable_subset_metadata'] = (receipt['all_metadata_complete']
@@ -805,10 +930,12 @@ def main(argv=None):
     if args.public_metadata and args.token_file is not None:
         raise SafeMetadataError('anonymous_mode_cannot_take_a_token_file')
     plan = validate_plan(args.plan)
-    if plan['schema_version'] == 3 and args.public_metadata:
+    if plan['schema_version'] in (3, 4) and args.public_metadata:
         raise SafeMetadataError('authenticated_continuation_requires_private_token')
-    if (plan['schema_version'] == 3 and args.runtime.resolve() !=
-            Path(plan['authenticated_continuation']['output_runtime']).resolve()):
+    continuation_key = ('authenticated_continuation' if plan['schema_version'] == 3
+                        else 'cache_requalification_continuation')
+    if (plan['schema_version'] in (3, 4) and args.runtime.resolve() !=
+            Path(plan[continuation_key]['output_runtime']).resolve()):
         raise SafeMetadataError('authenticated_continuation_output_namespace_mismatch')
     if not args.execute:
         print(json.dumps({'kind': 'gdex_four_get_offline_plan', 'network_requests': 0,

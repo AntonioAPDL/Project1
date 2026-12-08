@@ -6,6 +6,11 @@ algorithm checks. It selects no statistical calibration protocol and launches
 no full-history model fit. The existing article and reference results remain
 preserved.
 
+Subsequent token setup and successful current-format GDEX metadata checks are
+recorded in the [GDEX execution update](gdex_api_schema_execution_20261208.md).
+The pending-token statements below describe the earlier execution snapshot;
+they do not override that later evidence.
+
 ## Audit and justified changes
 
 | Finding | Implementation decision | Required evidence |
