@@ -288,7 +288,16 @@ class SecretGuard:
             text = raw.decode('utf-8')
             if self.contains(text) or re.search(r'[?&]token=', text, re.I):
                 raise SafeMetadataError('credential_bearing_response_refused')
-            parsed = json.loads(text)
+            def unique_pairs(items):
+                result = {}
+                for key, value in items:
+                    if key in result:
+                        raise SafeMetadataError('duplicate_metadata_json_key')
+                    result[key] = value
+                return result
+            def invalid_constant(_):
+                raise SafeMetadataError('metadata_json_invalid')
+            parsed = json.loads(text, object_pairs_hook=unique_pairs, parse_constant=invalid_constant)
             stack = [parsed]
             while stack:
                 value = stack.pop()
@@ -302,8 +311,6 @@ class SecretGuard:
                     stack.extend(value)
                 elif isinstance(value, str) and (self.contains(value) or re.search(r'[?&]token=', value, re.I)):
                     raise SafeMetadataError('credential_bearing_response_refused')
-            if not isinstance(parsed, dict):
-                raise SafeMetadataError('metadata_json_object_required')
             return parsed
         except SafeMetadataError:
             raise
@@ -318,6 +325,8 @@ def qualify_metadata_payload(parsed, logical_url):
     data. Neither wrapper alone establishes application success. An absent or
     unfamiliar success declaration remains unqualified instead of being guessed.
     """
+    if not isinstance(parsed, dict):
+        raise SafeMetadataError('metadata_json_object_required')
     if type(parsed.get('https_response')) is not int or parsed['https_response'] != 200:
         raise SafeMetadataError('metadata_application_success_not_established')
     wrappers = [name for name in ('result', 'data') if name in parsed]
@@ -455,18 +464,21 @@ class SafeResponse:
                     raise SafeMetadataError('metadata_truncated_or_cap_limited')
                 raw = b''.join(chunks)
                 parsed = self.guard.json_body(raw)
-                code = parsed.get('https_response')
+                fields = parsed if isinstance(parsed, dict) else {}
+                code = fields.get('https_response')
                 self.accounting['last_response_schema'] = {'logical_url': self.logical_url,
                     'explicit_application_code': code if type(code) is int else None,
-                    'wrapper_fields': [name for name in ('result', 'data') if name in parsed],
-                    'recognized_top_level_fields': sorted(set(parsed) &
+                    'top_level_type': type(parsed).__name__,
+                    'wrapper_fields': [name for name in ('result', 'data') if name in fields],
+                    'recognized_top_level_fields': sorted(set(fields) &
                         {'https_response', 'status', 'result', 'data', 'messages'}),
-                    'wrapper_value_types': {name: type(parsed[name]).__name__
-                        for name in ('result', 'data') if name in parsed}}
+                    'wrapper_value_types': {name: type(fields[name]).__name__
+                        for name in ('result', 'data') if name in fields}}
                 if code in (401, 403, 429):
                     self.accounting['application_stop_code'] = code
-                    raise SafeMetadataError('gdex_metadata_application_stop_' + str(code))
-                qualify_metadata_payload(parsed, self.logical_url)
+                # Safe complete JSON is transport evidence even if it reports
+                # an application error or an unfamiliar response schema. The
+                # execution layer qualifies it separately and stops on refusal.
                 self.buffer = io.BytesIO(raw)
             except SafeMetadataError:
                 raise
@@ -674,7 +686,7 @@ def execute(runtime, plan, token=None, *, wire_opener=None, public_metadata=Fals
         receipt['execution_source_freeze'] = identity(runtime / 'frozen/source_freeze.json')
     stop = None
     for task in tasks():
-        row = {'id': task['id'], 'url': task['url'], 'complete': False}
+        row = {'id': task['id'], 'url': task['url'], 'complete': False, 'transport_complete': False}
         current = collector.snapshot()['requests'].get(capture.transport_key(task), {})
         row['previous_success_reused_without_request'] = bool(current.get('cache'))
         allowed_second = (continuation and task['url'] == URLS[0]
@@ -689,11 +701,16 @@ def execute(runtime, plan, token=None, *, wire_opener=None, public_metadata=Fals
             break
         try:
             body, headers = collector.fetch(task)
-            row.update(complete=True, body=identity(collector.response_path(task)),
-                       metadata=summarize_metadata(body, task['url']))
+            row.update(transport_complete=True, body=identity(collector.response_path(task)))
+            row.update(complete=True, metadata=summarize_metadata(body, task['url']))
         except (KeyboardInterrupt, SystemExit):
             stop = 'metadata_execution_interrupted'
             row['reason'] = stop
+        except SafeMetadataError as error:
+            stop = 'metadata_application_unqualified_stop'
+            row.update(reason=stop, http_status=200,
+                safe_failure_code=str(error) if re.fullmatch(r'[a-z0-9_]+', str(error))
+                    else 'metadata_application_unqualified')
         except Exception:
             # The collector already retains sanitized fixed reason codes.
             stop = 'metadata_request_failed_or_bounded_stop'

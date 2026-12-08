@@ -43,6 +43,11 @@
       "bytes": 7661,
       "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gdex_canonical_metadata_20261208_r01/metadata_receipt.json",
       "sha256": "293a444ca6a482bb29b66117f573b32f2595868a20ba0480b238de41f00f8335"
+    },
+    {
+      "bytes": 4157,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/precalibration_20261208_r01/gdex_private_continuation_r01/qualification_safe_retention_r02.json",
+      "sha256": "dd5f47b2e5cc5b9b3d7ab005cfa6eab83fbaf625f420f2980d86bfdaab057288"
     }
   ],
   "forecast_campaign_snapshot": {
@@ -78,6 +83,7 @@
     "collector": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_remaining_origins_20261208_r01/progress.json",
     "controller": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/precalibration_20261208_r01/gefs_campaign_controller_r01/status.json"
   },
+  "metadata_retention_amendment": "safe response transport evidence retained independently of application success; prior 183-byte episode preserved",
   "new_hydrological_model_fits_started": 0,
   "preservation": {
     "all_selected_files_unchanged": true,
@@ -107,7 +113,7 @@
     "GEFS_controller_Python_cases": 14,
     "R_assertions": 928,
     "failures_in_final_checks": 0,
-    "final_GDEX_Python_cases": 95,
+    "final_GDEX_Python_cases": 101,
     "final_GEFS_collector_Python_cases": 36
   }
 }

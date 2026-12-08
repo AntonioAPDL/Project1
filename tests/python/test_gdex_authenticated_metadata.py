@@ -321,7 +321,9 @@ def test_application_429_is_stopped_and_persists_host_closure(tmp_path):
     output = new_runtime(tmp_path)
     result = mod.execute(output, plan(parent), FAKE,
         wire_opener=lambda *a, **k: Response(b'{"https_response":429,"result":{}}'))
-    assert result['new_requests'] == 1 and result['new_charged_bytes'] == mod.BODY_CAP
+    assert result['new_requests'] == 1 and result['new_charged_bytes'] == len(b'{"https_response":429,"result":{}}')
+    assert not result['records'][0]['complete'] and result['records'][0]['transport_complete']
+    assert Path(result['records'][0]['body']['path']).read_bytes() == b'{"https_response":429,"result":{}}'
     assert result['cumulative_resources']['hosts']['gdex.ucar.edu']['blocked']
     assert_no_fake_secrets(output)
 
@@ -411,8 +413,10 @@ def test_http200_cannot_qualify_errors_or_missing_summary_schema(tmp_path, paylo
     assert result['all_metadata_complete'] is False
     assert result['both_datasets_report_usable_subset_metadata'] is False
     assert result['new_requests'] == 1
-    assert result['new_charged_bytes'] == mod.BODY_CAP
+    assert result['new_charged_bytes'] == len(json.dumps(payload).encode())
     assert result['records'][0]['complete'] is False
+    assert result['records'][0]['transport_complete'] is True
+    assert Path(result['records'][0]['body']['path']).read_bytes() == json.dumps(payload).encode()
     assert result['records'][0]['safe_failure_code'].startswith(('metadata_', 'summary_'))
     assert_no_fake_secrets(output)
 
@@ -570,8 +574,19 @@ def private_continuation(tmp_path):
     parent, _ = parent_capture(tmp_path)
     anonymous = tmp_path / 'anonymous_runtime' / 'metadata'
     anonymous.mkdir(parents=True)
-    refusal = mod.execute(anonymous, plan(parent), public_metadata=True,
-        wire_opener=lambda *a, **k: Response(b'{"data":{"message":"fixture needs authentication"}}'))
+    # Reproduce the retained pre-separation refusal: its guard rejected an
+    # application mismatch before releasing safe bytes to the public collector.
+    # The real v3 authorization remains bound to that historical failed read.
+    from unittest.mock import patch
+    safe_read = mod.SafeResponse.read
+    def legacy_application_guard(response, requested):
+        raw = safe_read(response, requested)
+        if raw:
+            mod.qualify_metadata_payload(response.guard.json_body(raw), response.logical_url)
+        return raw
+    with patch.object(mod.SafeResponse, 'read', legacy_application_guard):
+        refusal = mod.execute(anonymous, plan(parent), public_metadata=True,
+            wire_opener=lambda *a, **k: Response(b'{"data":{"message":"fixture needs authentication"}}'))
     assert refusal['records'][0]['safe_failure_code'] == 'metadata_application_success_not_established'
     output = tmp_path / 'private_runtime' / 'continuation'
     output.mkdir(parents=True)
@@ -690,7 +705,8 @@ def test_v3_success_gate_is_not_weakened_by_authenticated_continuation(tmp_path)
     evidence = result['wire_accounting']['last_response_schema']
     assert evidence['recognized_top_level_fields'] == ['data']
     assert evidence['wrapper_value_types'] == {'data': 'dict'}
-    assert result['new_charged_bytes'] == mod.BODY_CAP
+    assert result['new_charged_bytes'] == len(b'{"data":{"subsetting_available":true}}')
+    assert result['records'][0]['transport_complete'] and 'body' in result['records'][0]
     assert_no_fake_secrets(output)
 
 
@@ -714,3 +730,68 @@ def test_v3_cli_namespace_mismatch_precedes_private_token_read(tmp_path, monkeyp
     with pytest.raises(mod.SafeMetadataError, match='output_namespace_mismatch'):
         mod.main(['--plan', str(manifest), '--runtime', str(output.parent / 'different'),
             '--execute', '--token-file', str(tmp_path / 'not_read')])
+
+
+def test_safe_application_mismatch_is_retained_without_completing_or_continuing(tmp_path):
+    parent, _ = parent_capture(tmp_path)
+    output = new_runtime(tmp_path)
+    raw = b'{"status":"error","data":{"message":"fixture authentication required"}}'
+    calls = []
+    def wire(*a, **k): calls.append(1);return Response(raw)
+    result = mod.execute(output, plan(parent), FAKE, wire_opener=wire)
+    row = result['records'][0]
+    assert calls == [1] and result['all_metadata_complete'] is False
+    assert row['transport_complete'] is True and row['complete'] is False
+    assert row['safe_failure_code'] == 'metadata_application_success_not_established'
+    assert result['stop_reason'] == 'metadata_application_unqualified_stop'
+    assert Path(row['body']['path']).read_bytes() == raw
+    assert mod.identity(row['body']['path']) == row['body']
+    assert result['new_charged_bytes'] == result['new_observed_bytes'] == len(raw)
+    state = mod.read_json(output / 'capture/state.json')
+    request = state['requests'][public.transport_key(mod.tasks()[0])]
+    assert request['attempt_records'][-1]['status'] == 'complete' and request['cache']
+    with pytest.raises(mod.SafeMetadataError, match='already_closed'):
+        mod.execute(output, plan(parent), FAKE, wire_opener=lambda *a, **k: pytest.fail('Implicit retry'))
+    assert_no_fake_secrets(output)
+
+
+@pytest.mark.parametrize('raw', [
+    ('{"data":{"message":"' + FAKE + '"}}').encode(),
+    ('{"status":"error","data":{"authorization":"' + FAKE + '"}}').encode(),
+])
+def test_application_mismatch_does_not_make_secret_bodies_retainable(tmp_path, raw):
+    parent, _ = parent_capture(tmp_path)
+    output = new_runtime(tmp_path)
+    result = mod.execute(output, plan(parent), FAKE, wire_opener=lambda *a, **k: Response(raw))
+    row = result['records'][0]
+    assert not row['transport_complete'] and not row['complete'] and 'body' not in row
+    assert result['new_charged_bytes'] == mod.BODY_CAP
+    assert result['new_observed_bytes'] == 0
+    assert all(p.stat().st_size == 0 for p in (output / 'capture/responses').glob('*.response')
+        if not p.name.startswith('inherited_'))
+    assert_no_fake_secrets(output)
+
+
+def test_duplicate_json_cannot_hide_an_escaped_secret_before_retention(tmp_path):
+    parent, _ = parent_capture(tmp_path)
+    output = new_runtime(tmp_path)
+    escaped = ''.join('\\u%04x' % ord(char) for char in FAKE)
+    raw = ('{"ignored":"' + escaped + '","ignored":"redacted","data":{}}').encode()
+    result = mod.execute(output, plan(parent), FAKE, wire_opener=lambda *a, **k: Response(raw))
+    assert result['records'][0]['safe_failure_code'] == 'duplicate_metadata_json_key'
+    assert not result['records'][0]['transport_complete'] and result['new_observed_bytes'] == 0
+    assert_no_fake_secrets(output)
+
+
+@pytest.mark.parametrize('payload', [[], 'safe but unfamiliar JSON schema'])
+def test_safe_json_type_mismatch_is_transport_evidence_not_metadata_success(tmp_path, payload):
+    parent, _ = parent_capture(tmp_path)
+    output = new_runtime(tmp_path)
+    raw = json.dumps(payload).encode()
+    result = mod.execute(output, plan(parent), FAKE, wire_opener=lambda *a, **k: Response(raw))
+    row = result['records'][0]
+    assert row['transport_complete'] and not row['complete']
+    assert row['safe_failure_code'] == 'metadata_json_object_required'
+    assert Path(row['body']['path']).read_bytes() == raw
+    assert result['new_requests'] == 1 and not result['all_metadata_complete']
+    assert result['wire_accounting']['last_response_schema']['top_level_type'] == type(payload).__name__

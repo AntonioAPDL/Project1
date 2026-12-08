@@ -206,7 +206,7 @@ they are not declarations that all four stages have finished.
 | Gaussian U masks | `gaussian_masks_r01/kernel_check_receipt_final_r01.json`: 279 new assertions and 40 existing recursion assertions pass | Prediction-only missing days are checked in R and C++; complete-data results are exactly equal to both frozen original kernels. Loader/source qualification remains separate. |
 | Gaussian M masks | `gaussian_m_masks_r01/kernel_check_receipt_final_r01.json`: 158 assertions pass | Existing kernels correctly select observed rows and count their source-specific likelihood contributions, including both forecast-transfer choices and NWM's day-eight boundary. No multivariate kernel rewrite was needed. |
 | Common product arrays | `shared_arrays_r01/receipt.json`: 55 connected cases, 451 assertions pass | New product preparation agrees with the existing v2 feature/mask contracts. No qualified source resolver or automatic production driver is claimed. |
-| GDEX metadata adapter | `gdex_metadata_offline_r01/receipt.json`: 77 earlier tests; final `gdex_private_continuation_r01/qualification_final_r01.json`: 95 tests pass | Anonymous/private separation, bounded transport, application-success checks, inherited accounting and the tightly scoped private continuation are tested with fixtures. Actual provider access is a separate result below. |
+| GDEX metadata adapter | `gdex_metadata_offline_r01/receipt.json`: 77 earlier tests; `gdex_private_continuation_r01/qualification_safe_retention_r02.json`: 101 final tests pass | Anonymous/private separation, bounded transport, application-success checks, negative-response evidence, inherited accounting and the tightly scoped private continuation are tested with fixtures. Actual provider access is a separate result below. |
 | GEFS collector | `gefs_remaining_offline_r01/qualification.json`: 96 connected checks; `gefs_remaining_offline_r02/qualification.json`: 36 final focused checks | The later three distinct regressions additionally refuse missing-CSV replay and a lost lifetime ledger. Earlier source snapshots remain retained rather than being relabelled as the final execution. |
 | GEFS live startup | `gefs_first20_receipt.json`: 20 indexes, 117,432 observed/charged bytes, zero uncertain bytes | Index identities and selected ranges were reproduced locally without another request. The intentional diagnostic pause is resumable under the same ledger. It is not a completed origin or a downloaded native field. |
 
@@ -220,6 +220,16 @@ guess about its content. This result establishes neither successful dataset
 access nor a specific authentication error. A private token is still absent
 from the configured local credential file; the owner has been asked to configure
 one at the hidden terminal prompt.
+
+The final adapter separates transport evidence from application success. A
+complete JSON response that passes credential, header, size and JSON-integrity
+checks is now retained even if its application status or schema is unfamiliar.
+The receipt records its body identity with `transport_complete=true`, keeps
+application `complete=false`, and stops before another GET. Unsafe responses
+remain withheld and conservatively charged. The original anonymous episode
+predates this correction and retains its actual failure and cost record; its
+missing body has not been fabricated or recovered. No further live request was
+made to test the correction.
 
 The capture now contains 40 registered package-A keys and 32 cumulative new
 attempts. A subsequent private-token attempt must bind this exact closed
