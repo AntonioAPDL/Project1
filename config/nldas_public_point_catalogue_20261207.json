@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "kind": "historical_source_metadata_only",
+  "max_body_bytes": 2097152,
+  "total_body_bytes_cap": 2097152,
+  "timeout_seconds": 15,
+  "scope": "One public point-service variable catalogue only; no account, point-value query, model fitting or adoption",
+  "sources": [
+    {
+      "name": "giovanni_configured_variables",
+      "url": "https://api.giovanni.earthdata.nasa.gov/configured-variables"
+    }
+  ]
+}

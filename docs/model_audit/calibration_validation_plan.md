@@ -1,8 +1,11 @@
 Latest input qualification (7 December 2026): see the
-[current execution record](historical_input_qualification_execution_20261207.md).
-UTC gauge reconstruction is approved for bounded qualification, and private
-Earthdata setup precedes authenticated NLDAS access checks. Source adoption,
-historical editions and unavailable-observation inference remain open.
+[authenticated NLDAS execution record](nldas_authenticated_access_execution_20261207.md).
+Owner authorization resolved the agreement-related access rejection; four
+native metadata responses and four tiny point neighborhoods now qualify for
+their declared extraction checks. Source adoption, historical editions,
+complete daily comparisons and unavailable-observation inference remain open.
+The preceding [UTC gauge and source qualification](historical_input_qualification_execution_20261207.md)
+retains its separate bounded evidence.
 The preceding input/output preparation is documented in the
 [earlier execution record](calibration_next_stage_execution_20261207.md).
 The user accepted qualification of the previous day's 00 UTC GEFS issue,
