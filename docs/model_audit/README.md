@@ -1,5 +1,11 @@
 # Model theory and implementation audit
 
+The [point 1 execution plan](cfs_point1_execution_plan_20261208.md) continues the
+historical-weather investigation through the authenticated GDEX subset service.
+Its [execution report](cfs_point1_execution_20261208.md) is the current source
+qualification record. The earlier CFS access-stop report below is a preserved
+snapshot; it does not describe the later successful metadata and native probes.
+
 The [CFS qualification execution and assessment](cfs_native_qualification_execution_20261208.md)
 records the implemented [plan](cfs_native_edition_qualification_plan_20261208.md),
 644 passing offline tests across the connected and final targeted suites, complete early/modern catalogues and four

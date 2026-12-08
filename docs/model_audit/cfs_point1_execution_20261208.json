@@ -1,0 +1,161 @@
+{
+  "kind": "cfs_point1_execution_closeout",
+  "schema_version": 1,
+  "baseline_main": "7dbb9596eaea2f80129aa03dedfa1c0ee4d6a21c",
+  "runtime": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_point1_20261208_r01",
+  "decision": "Do not launch the two-day expansion under the masked nearest-cell early-soil recipe",
+  "implemented_and_executed": {
+    "selector_GETs": 2,
+    "accepted_and_completed_subset_jobs": 4,
+    "retrieved_native_files": 6,
+    "native_bytes": 2926,
+    "inspected_native_messages": 8,
+    "numeric_targets_passed": 3,
+    "numeric_targets_failed_masked": 1,
+    "complete_UTC_days_qualified": 0,
+    "metadata_offline_replay_complete": true,
+    "native_offline_replay_complete": true
+  },
+  "new_controlled_source_attempts": 22,
+  "new_charged_body_bytes": 675827,
+  "cumulative_capture": {
+    "attempts": 58,
+    "charged_bytes": 4964242,
+    "observed_bytes": 4702098,
+    "reserved_bytes": 0,
+    "active": 0
+  },
+  "packages": {
+    "A": {
+      "attempts": 36,
+      "charged_bytes": 4288415,
+      "observed_bytes": 4026271,
+      "active": 0,
+      "reserved_bytes": 0
+    },
+    "B": {
+      "attempts": 7,
+      "charged_bytes": 3301,
+      "observed_bytes": 3301,
+      "active": 0,
+      "reserved_bytes": 0
+    },
+    "C": {
+      "attempts": 15,
+      "charged_bytes": 672526,
+      "observed_bytes": 672526,
+      "active": 0,
+      "reserved_bytes": 0
+    }
+  },
+  "TDS_closed_and_recovery_preserved": true,
+  "current_source_status": {
+    "source_adopted": false,
+    "historical_numerical_editions": "UNKNOWN",
+    "historical_publication": "UNKNOWN",
+    "exact_total_water_export_phase": "UNKNOWN",
+    "parent_subset_lineage": "UNKNOWN",
+    "alternative_retained_cell_is_only_a_candidate": true
+  },
+  "daily_acquisition_launched": false,
+  "winter_transition_full_history_launched": false,
+  "model_fits_started": 0,
+  "article_modified": false,
+  "reference_results_replaced": false,
+  "verification": {
+    "tests": 618,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "frozen_files_checked": 333
+  },
+  "evidence": {
+    "selector_receipt": {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_point1_20261208_r01/selector_receipt.json",
+      "bytes": 80506,
+      "sha256": "aecb3ec461a40d79ef7a50febeabdccfbef504d86da7361213bb16d7c14f6c3e"
+    },
+    "selector_replay": {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_point1_20261208_r01/selector_offline_replay.json",
+      "bytes": 3721,
+      "sha256": "c9c4876368cc66ee954e3fef9db2422346050e2302aaae00b67598f722ada864"
+    },
+    "submissions": {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_point1_20261208_r01/submission_campaign_receipt.json",
+      "bytes": 8045,
+      "sha256": "790fedfcce91ebff89f9ba98e7bd8fba7072a398c58731c9971c2022669c8c2b"
+    },
+    "filelists": {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_point1_20261208_r01/job_filelists_r03_receipt.json",
+      "bytes": 16079,
+      "sha256": "de49fb3d4f3340be5cf492fa91d3cab342704275c76fcae0b84c87fc32e2561f"
+    },
+    "native_capture": {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_point1_20261208_r01/native_probe_capture_receipt.r02.json",
+      "bytes": 10277,
+      "sha256": "244bad824d04badec434ca738a9c68bc885c6a1df4b70967130f86faecd1ffa5"
+    },
+    "native_inspection": {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_point1_20261208_r01/native_probe_inspection.r02.json",
+      "bytes": 56163,
+      "sha256": "0fac127a45e70c21f1adba3ef2c0ee2b10b5a432aa3828f1eb8e8fe7da0859c6"
+    },
+    "native_replay": {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_point1_20261208_r01/native_probe_offline_replay.json",
+      "bytes": 3780,
+      "sha256": "3e724b40a2328df57dc3f365f4939722b442c6dc618443a3363ce0859d7d2f8b"
+    },
+    "nearby_cell_audit": {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_point1_20261208_r01/retained_nearby_cell_mask_inspection.r01.json",
+      "bytes": 6635,
+      "sha256": "ce3161d736c912615149025d960a06ec5fcd438dd586274e5b65a3ee61a1296c"
+    },
+    "daily_blocked_gate": {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_daily_gate_qualification_20261208_r01/actual_daily_gate.r01.json",
+      "bytes": 19750,
+      "sha256": "60d5aceac99764a3da4f038449f23ffabce7f8a1a3b7015dfdd16f797f0fa75c"
+    },
+    "final_test_qualification": {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_point1_20261208_r01/final_qualification_r02/qualification.json",
+      "bytes": 1649,
+      "sha256": "b22645eb81b1502f4f80b50c05f0614efe3e533c44331f35fae229894603b6d7"
+    },
+    "preservation": {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_point1_20261208_r01/preservation_current.json",
+      "bytes": 242,
+      "sha256": "f1604939e307ed03c4d3195e23125ed7218e45effae1748e191124a68987022a"
+    },
+    "legacy_preservation": {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_point1_20261208_r01/legacy_preservation_verification.json",
+      "bytes": 1382,
+      "sha256": "f9d52956fe3730948dc0564cf1e88c40c2491a08f883c6b2233f9e45d077829d"
+    },
+    "GEFS_health": {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_point1_20261208_r01/gefs_health_closeout.json",
+      "bytes": 1047,
+      "sha256": "73b7f97789fdd96b843b51f7f052d189cebd3331c89bbddc70c6e69e0ef803d6"
+    },
+    "capture_state": {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_point1_20261208_r01/capture/state.json",
+      "bytes": 227435,
+      "sha256": "6cf527ee4bec001e6efa5415427def5fb2706d3d144ef0e9c1e25eaa85ebe918"
+    },
+    "capture_journal": {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_point1_20261208_r01/capture/journal.jsonl",
+      "bytes": 11001429,
+      "sha256": "c662b8975c7e44d0fd149c1c57e825c6315be83d8f1f5a2b6185083a7bb6c342"
+    },
+    "initial_test_qualification": {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_point1_20261208_r01/final_qualification_r01/qualification.json",
+      "bytes": 1462,
+      "sha256": "24fd07af8ee8dde81b67b95e08e46b6fd2dd36c1fc107fa81fa88b3fa496d8a0"
+    }
+  },
+  "review_correction": {
+    "first_reviewed_commit": "684b6f8380cbee4cf3a5bccb89615ea823495ffd",
+    "fix_commit": "5c127aed118bf9d464673972fae781892f3440f8",
+    "finding": "EOF reservation at maximum native payload could exceed collector response bound",
+    "fixed_and_regression_verified": true,
+    "actual_scientific_outcome_unchanged": true
+  }
+}
