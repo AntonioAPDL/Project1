@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "kind": "historical_source_metadata_only",
+  "max_body_bytes": 524288,
+  "total_body_bytes_cap": 4194304,
+  "timeout_seconds": 15,
+  "scope": "Advertised OPeNDAP granule metadata, site clocks and archive listings; no observations, credentials, fitting or source adoption",
+  "sources": [
+    {
+      "name": "nldas_fora_advertised_dmr_19930101",
+      "url": "https://opendap.earthdata.nasa.gov/collections/C2033151148-GES_DISC/granules/NLDAS_FORA0125_H.2.0%3ANLDAS_FORA0125_H.A19930101.0000.020.nc.dmr.xml"
+    },
+    {
+      "name": "nldas_fora_advertised_dmr_20210119",
+      "url": "https://opendap.earthdata.nasa.gov/collections/C2033151148-GES_DISC/granules/NLDAS_FORA0125_H.2.0%3ANLDAS_FORA0125_H.A20210119.0000.020.nc.dmr.xml"
+    },
+    {
+      "name": "nldas_noah_advertised_dmr_19930101",
+      "url": "https://opendap.earthdata.nasa.gov/collections/C2069246977-GES_DISC/granules/NLDAS_NOAH0125_H.2.0%3ANLDAS_NOAH0125_H.A19930101.0000.020.nc.dmr.xml"
+    },
+    {
+      "name": "nldas_noah_advertised_dmr_20210119",
+      "url": "https://opendap.earthdata.nasa.gov/collections/C2069246977-GES_DISC/granules/NLDAS_NOAH0125_H.2.0%3ANLDAS_NOAH0125_H.A20210119.0000.020.nc.dmr.xml"
+    },
+    {
+      "name": "usgs_site_timezone_metadata",
+      "url": "https://waterservices.usgs.gov/nwis/site/?format=rdb&sites=11160500&siteOutput=expanded&siteStatus=all"
+    },
+    {
+      "name": "usgs_daily_clock_documentation",
+      "url": "https://waterservices.usgs.gov/docs/dv-service/daily-values-service-details/"
+    },
+    {
+      "name": "nwm21_zarr_metadata_listing",
+      "url": "https://noaa-nwm-retrospective-2-1-zarr-pds.s3.amazonaws.com/?list-type=2&prefix=chrtout.zarr%2F.zmetadata&max-keys=2"
+    },
+    {
+      "name": "nwm21_netcdf_archive_listing",
+      "url": "https://noaa-nwm-retrospective-2-1-pds.s3.amazonaws.com/?list-type=2&max-keys=2"
+    },
+    {
+      "name": "nldas_current_nomads_listing",
+      "url": "https://nomads.ncep.noaa.gov/pub/data/nccf/com/nldas/prod/"
+    }
+  ]
+}

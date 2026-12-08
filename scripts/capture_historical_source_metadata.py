@@ -104,7 +104,7 @@ def capture(spec_path, output_root, opener=open_metadata):
                 with response:
                     record.update(status=response.status, final_url=response.url)
                     record["response_headers"] = {key: response.headers.get(key) for key in
-                        ("Content-Type", "Content-Length", "Date", "ETag", "Last-Modified")}
+                        ("Content-Type", "Content-Length", "Date", "ETag", "Last-Modified", "Location")}
                     kind = response.headers.get("Content-Type", "").lower()
                     if not any(token in kind for token in ("text/", "json", "xml", "application/pdf")):
                         raise ValueError("Rejected non-document/listing content type: " + kind)

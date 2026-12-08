@@ -106,12 +106,13 @@ def test_bounded_error_document_is_retained_without_qualifying_source(tmp_path, 
     body = b"service moved or retired"
     def open_response(request, **kwargs):
         raise HTTPError(request.full_url, status, "fixture status",
-                        {"Content-Type": "text/html"}, io.BytesIO(body))
+                        {"Content-Type": "text/html", "Location": "https://example.org/login"}, io.BytesIO(body))
     result = mod.capture(config(tmp_path), tmp_path / "capture", open_response)
     row = result["sources"][0]
     assert result["captured"] == 0 and result["requested"] == 1
     assert result["response_bytes_read"] == len(body)
     assert row["status"] == status and row["outcome"] == "unresolved"
+    assert row["response_headers"]["Location"] == "https://example.org/login"
     assert Path(row["identity"]["path"]).read_bytes() == body
 
 

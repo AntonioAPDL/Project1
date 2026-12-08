@@ -2,6 +2,11 @@
 
 Date: 7 December 2026, America/Los_Angeles.
 
+Follow-up: the [historical-input qualification record](historical_input_qualification_execution_20261207.md)
+contains the later source-access investigation, improved NWM documentation,
+approved UTC gauge feasibility checks and recent-history inference requirements.
+The counts and receipts below describe this preceding stage.
+
 This continues the [direct-plus-transfer implementation](direct_regression_transfer_execution.md)
 and [calibration study plan](calibration_validation_plan.md). The current work
 qualifies inputs and compact forecast records before selecting settings or
@@ -88,12 +93,13 @@ FORA `C2033151148-GES_DISC` and NOAH `C2069246977-GES_DISC`, version `2.0`.
 Exact eligible granules, hourly point access and any recent-history bridge
 remain unqualified.
 
-The [local inventory](source_qualification_local_inventory_20261207.md) also
-identifies an independent NWM issue: June/October histories use v2.1, while
-the recovered dated registry documentation is from November 2021. That is a
-documentation bound, not proof that the retrospective was unavailable earlier.
-Earlier evidence is still required. Replacing weather alone would not resolve
-gauge and discharge publication or interval questions.
+The [local inventory](source_qualification_local_inventory_20261207.md) initially
+identified a NWM v2.1 documentation gap for June/October histories. The later
+[discharge source audit](historical_discharge_clock_qualification_20261207.md)
+locates October 19 public-access instructions before the October origin and an
+actual streamflow object timestamped in May 2021. The latter does not prove
+June public access or unchanged editions. Replacing weather alone would not
+resolve gauge and discharge publication or interval questions.
 
 ## Reproducibility and bounded retrieval
 

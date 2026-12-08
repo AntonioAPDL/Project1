@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "kind": "historical_source_metadata_only",
+  "max_body_bytes": 3145728,
+  "total_body_bytes_cap": 4194304,
+  "timeout_seconds": 15,
+  "scope": "USGS instantaneous-series coverage metadata and NASA documented format conversion; no observation values or source adoption",
+  "sources": [
+    {
+      "name": "usgs_iv_series_catalog_metadata",
+      "url": "https://waterservices.usgs.gov/nwis/site/?format=rdb&sites=11160500&seriesCatalogOutput=true&outputDataTypeCd=iv&siteStatus=all"
+    },
+    {
+      "name": "nldas_documented_format_conversion_2022",
+      "url": "https://ntrs.nasa.gov/api/citations/20220018556/downloads/AGU2022_HDISC.pdf"
+    }
+  ]
+}
