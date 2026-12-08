@@ -2,7 +2,7 @@
 
 The [CFS qualification execution and assessment](cfs_native_qualification_execution_20261208.md)
 records the implemented [plan](cfs_native_edition_qualification_plan_20261208.md),
-641 passing connected offline tests, complete early/modern catalogues and four
+644 passing offline tests across the connected and final targeted suites, complete early/modern catalogues and four
 advertised variable/subset routes. Numerical access returned HTTP429 before
 any native field or daily value was qualified. Historical editions remain
 unresolved; no source was adopted and no hydrological fit was launched.

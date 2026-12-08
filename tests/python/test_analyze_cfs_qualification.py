@@ -264,6 +264,42 @@ def test_retained_prior_registry_cannot_be_substituted(sample):
         module.analyze(root, prior)
 
 
+def test_identical_published_prior_record_in_new_checkout_is_allowed(sample, monkeypatch):
+    root, prior, _, _ = sample
+    original_loader = module.load_retained_evidence
+    def bound(path):
+        return dict(original_loader(path), execution_identity=module.identity(path))
+    monkeypatch.setattr(module, 'load_retained_evidence', bound)
+    registry = root / 'retained_sources_bound.json'
+    save(registry, bound(prior))
+    original_registry = registry.read_bytes()
+    published = prior.parent / 'published_checkout/prior_execution.json'
+    published.parent.mkdir()
+    published.write_bytes(prior.read_bytes())
+    report = module.analyze(root, published)
+    assert report['integrity']['nine_pre_stage_identities_preserved'] is True
+    assert report['evidence_bindings'][0] == module.identity(published)
+    assert registry.read_bytes() == original_registry
+
+
+def test_changed_prior_record_at_new_location_is_rejected(sample, monkeypatch):
+    root, prior, _, _ = sample
+    original_loader = module.load_retained_evidence
+    def bound(path):
+        return dict(original_loader(path), execution_identity=module.identity(path))
+    monkeypatch.setattr(module, 'load_retained_evidence', bound)
+    registry = root / 'retained_sources_bound.json'
+    save(registry, bound(prior))
+    original_registry = registry.read_bytes()
+    changed = prior.parent / 'published_checkout/prior_execution.json'
+    changed.parent.mkdir()
+    # Even a semantically identical JSON document has different source bytes.
+    changed.write_bytes(prior.read_bytes() + b'\n')
+    with pytest.raises(ValueError, match='prior source registry differs'):
+        module.analyze(root, changed)
+    assert registry.read_bytes() == original_registry
+
+
 def test_registered_but_unattempted_scope_is_reported_separately(sample):
     root, prior, collector, task = sample
     second = dict(task, id='unattempted', url=task['url'] + 'unattempted/')

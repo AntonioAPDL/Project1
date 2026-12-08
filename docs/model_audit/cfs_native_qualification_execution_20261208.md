@@ -124,8 +124,12 @@ The implementation adds:
 
 The connected qualification passed **641 tests** in 87.96 seconds, with zero
 failures, errors or skips and no source changes during execution. This includes
-241 new CFS checks and 400 connected existing checks. The actual sources,
-test files and invocation were retained before execution. The result and exact command are recorded in the
+241 new CFS checks and 400 connected existing checks. Final publication checks
+added two checkout-portability regressions and one Gaussian-grid fixture,
+bringing the distinct passing total to **644**. The changed analyzer's 31 tests
+passed; the independent Gaussian fixture also passed. Original sources and
+qualification receipts were preserved. The actual sources, test files and
+invocations are retained. Results and commands are recorded in the
 [machine-readable closeout](cfs_native_qualification_execution_20261208.json).
 The native decoder tests use generated GRIB1/GRIB2 fixtures, including known
 rate/amount calculations, different grid origins, total/liquid mismatches,
@@ -158,8 +162,15 @@ native probes and numerical package were not launched.
 Peer review also strengthened future execution: cached responses recheck the
 parent total and conditional guards; recovery is bound to its registered
 metadata probe; a separately supplied manifest cannot bypass its frozen copy;
-and KeyboardInterrupt/SystemExit propagate after settlement. Original frozen
-executions are retained. Later source amendments do not rewrite them.
+and KeyboardInterrupt/SystemExit propagate after settlement. A final publication
+check also corrected an overly strict checkout-path comparison: an identical
+prior execution record may move between checkouts only when its byte count and
+SHA-256 remain identical and every other registry entry still matches. Two
+regressions verify that relocation succeeds and altered bytes fail. The new
+Gaussian fixture derives latitude independently from Legendre roots and checks
+the site's native cell/value using spherical distance. These are synthetic
+checks, not real CFS values. Original frozen executions are retained; later
+amendments do not rewrite them.
 
 ## Reproduction and next work
 

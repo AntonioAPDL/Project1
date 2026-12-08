@@ -1,6 +1,6 @@
 {
   "kind": "cfs_native_qualification_execution",
-  "recorded_at_utc": "2026-12-08T18:27:58.295251+00:00",
+  "recorded_at_utc": "2026-12-08T18:34:44.978425+00:00",
   "repository_baseline": "1c776fcd0bf43089c7c3e3324dc1fadee3954ee7",
   "runtime_root": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_native_qualification_20261208_r01",
   "status": "finite_investigation_closed_native_access_blocked",
@@ -143,22 +143,31 @@
     "prior_execution_evidence_identities_verified": 15
   },
   "validation": {
-    "tests_passed": 641,
+    "tests_passed": 644,
     "failures": 0,
     "errors": 0,
     "skipped": 0,
     "seconds": 87.95526177808642,
     "exit_code": 0,
-    "new_cfs_tests": 241,
+    "new_cfs_tests": 244,
     "existing_connected_tests": 400,
-    "test_files": 20,
+    "test_files": 21,
     "frozen_code_and_test_files": 325,
     "changed_sources": [],
     "network_requests": 0,
-    "model_fits_started": 0
+    "model_fits_started": 0,
+    "connected_tests_passed": 641,
+    "additional_distinct_tests_after_connected_suite": 3,
+    "post_connected_targeted_suites": {
+      "analysis_tests_passed": 31,
+      "analysis_additional_distinct_tests": 2,
+      "gaussian_additional_distinct_tests": 1
+    },
+    "connected_test_files": 20,
+    "seconds_measurement": "Connected suite only; targeted follow-up timings are in their bound receipts"
   },
-  "retained_bytes_measured_at_closeout": 17943298,
-  "free_bytes_measured_at_closeout": 91688570880,
+  "retained_bytes_measured_at_closeout": 18207234,
+  "free_bytes_measured_at_closeout": 91687952384,
   "next_action": "Establish legitimate provider access or a specifically authorized later recovery, preserving cumulative service history; then complete native probes, daily samples, independent replay and separate edition qualification before full-history costing.",
   "remaining_real_data_requirements": [
     "Four complete native GRIB field probes",
@@ -243,6 +252,41 @@
       "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_native_qualification_20261208_r01/environment.json",
       "bytes": 434,
       "sha256": "633beda80b11df2f2de4e367f04c604dd6d355e8665d834556ccae5e4ce887dd"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_native_qualification_20261208_r01/publication_portability_r01/qualification.json",
+      "bytes": 635,
+      "sha256": "7ad6d1aed6a1921b38081b12e3591c2a56b4602f46f21954df58e1a5ed901f5a"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_native_qualification_20261208_r01/publication_portability_r01/pytest.log",
+      "bytes": 253,
+      "sha256": "35abf3b555f1153373d892573d3cfea9dcef286553f9ab20178c9cf920af1ce2"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_native_qualification_20261208_r01/publication_portability_r01/source_freeze.json",
+      "bytes": 1701,
+      "sha256": "50405923de0c0b6762f4a275fefc786d65dc9e30ec4d72c6430fcfb182701adf"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_native_qualification_20261208_r01/prepublication_analysis.json",
+      "bytes": 26846,
+      "sha256": "15f3204a9f21af8e5a2eaf827ad46c191616f111723fe805d08432b84cca2c8b"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_native_qualification_20261208_r01/prepublication_analysis_execution.json",
+      "bytes": 1060,
+      "sha256": "4136d4df3fd9447f67eac9bba6bcbab4ce04bb2b1b8d43759dc9c8ff7db5d891"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_native_qualification_20261208_r01/cfs_gaussian_fixture_r01/qualification.json",
+      "bytes": 2571,
+      "sha256": "5ce1093c1f0ce94572ed0b122c3d514d93dc062378c8d35f70fb43b47a3681cb"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_native_qualification_20261208_r01/cfs_gaussian_fixture_r01/pytest.log",
+      "bytes": 98,
+      "sha256": "ad53ab05d354fd1d9cc8ec829a12b33f0faaa880da385e693f5830972392f9f5"
     }
   ]
 }
