@@ -190,6 +190,10 @@ Rcpp::List ndlm_univar_filter_step_cpp(
     const double cov_eig_floor = 1e-8,
     const double cov_eig_cap = 1e8,
     const double cov_diag_jitter = 1e-10) {
+  const bool observed = !R_IsNA(y_t);
+  if (observed && !std::isfinite(y_t)) {
+    Rcpp::stop("ndlm_univar_filter_step_cpp: y_t must be finite or NA");
+  }
   const int p = static_cast<int>(m_prev.n_elem);
   if (p <= 0) {
     Rcpp::stop("ndlm_univar_filter_step_cpp: state dimension p must be positive");
@@ -244,20 +248,27 @@ Rcpp::List ndlm_univar_filter_step_cpp(
   double Q_t_star = 1.0 + arma::as_scalar(F_t.t() * R_t_star * F_t);
   if (!std::isfinite(Q_t_star) || Q_t_star < 1e-10) Q_t_star = 1e-10;
 
-  const double e_t = y_t - f_t;
-  arma::vec A_t = (R_t_star * F_t) / Q_t_star;
-  arma::vec m_t = a_t + A_t * e_t;
-  arma::mat C_t_star = stabilize_covariance(
-    R_t_star - (A_t * A_t.t()) * Q_t_star,
-    cov_eig_floor,
-    cov_eig_cap,
-    cov_diag_jitter,
-    &stats
-  );
-
-  const double n_t = n_prev + 1.0;
-  double S_t = (n_prev * S_prev + (e_t * e_t) / Q_t_star) / n_t;
-  if (!std::isfinite(S_t) || S_t <= 0) S_t = S_prev;
+  double e_t = NA_REAL;
+  arma::vec A_t(p, arma::fill::zeros);
+  arma::vec m_t = a_t;
+  arma::mat C_t_star = R_t_star;
+  double n_t = n_prev;
+  double S_t = S_prev;
+  if (observed) {
+    e_t = y_t - f_t;
+    A_t = (R_t_star * F_t) / Q_t_star;
+    m_t = a_t + A_t * e_t;
+    C_t_star = stabilize_covariance(
+      R_t_star - (A_t * A_t.t()) * Q_t_star,
+      cov_eig_floor,
+      cov_eig_cap,
+      cov_diag_jitter,
+      &stats
+    );
+    n_t = n_prev + 1.0;
+    S_t = (n_prev * S_prev + (e_t * e_t) / Q_t_star) / n_t;
+    if (!std::isfinite(S_t) || S_t <= 0) S_t = S_prev;
+  }
 
   arma::mat R_t_scale = S_prev * R_t_star;
   arma::mat C_t_scale = S_t * C_t_star;
@@ -312,6 +323,11 @@ Rcpp::List ndlm_univar_filter_forward_cpp(
   const int Tn = static_cast<int>(y.n_elem);
   if (Tn <= 0) {
     Rcpp::stop("ndlm_univar_filter_forward_cpp: y must be non-empty");
+  }
+  for (arma::uword t = 0; t < y.n_elem; ++t) {
+    if (!R_IsNA(y[t]) && !std::isfinite(y[t])) {
+      Rcpp::stop("ndlm_univar_filter_forward_cpp: y must contain finite observations or NA");
+    }
   }
   if (F_mat.n_rows != static_cast<arma::uword>(Tn)) {
     Rcpp::stop("ndlm_univar_filter_forward_cpp: F_mat must have T rows");
@@ -421,21 +437,27 @@ Rcpp::List ndlm_univar_filter_forward_cpp(
     double Q_t_star = 1.0 + arma::as_scalar(F_t.t() * R_t_star * F_t);
     if (!std::isfinite(Q_t_star) || Q_t_star < 1e-10) Q_t_star = 1e-10;
 
-    const double e_t = y[static_cast<arma::uword>(t)] - f_t;
-    arma::vec A_t = (R_t_star * F_t) / Q_t_star;
-    arma::vec m_t = a_t + A_t * e_t;
-
-    arma::mat C_t_star = stabilize_covariance(
-      R_t_star - (A_t * A_t.t()) * Q_t_star,
-      cov_eig_floor,
-      cov_eig_cap,
-      cov_diag_jitter,
-      &stats
-    );
-
-    double n_t = n_prev + 1.0;
-    double S_t = (n_prev * S_prev + (e_t * e_t) / Q_t_star) / n_t;
-    if (!std::isfinite(S_t) || S_t <= 0) S_t = S_prev;
+    double e_t = NA_REAL;
+    arma::vec A_t(p, arma::fill::zeros);
+    arma::vec m_t = a_t;
+    arma::mat C_t_star = R_t_star;
+    double n_t = n_prev;
+    double S_t = S_prev;
+    if (!R_IsNA(y[static_cast<arma::uword>(t)])) {
+      e_t = y[static_cast<arma::uword>(t)] - f_t;
+      A_t = (R_t_star * F_t) / Q_t_star;
+      m_t = a_t + A_t * e_t;
+      C_t_star = stabilize_covariance(
+        R_t_star - (A_t * A_t.t()) * Q_t_star,
+        cov_eig_floor,
+        cov_eig_cap,
+        cov_diag_jitter,
+        &stats
+      );
+      n_t = n_prev + 1.0;
+      S_t = (n_prev * S_prev + (e_t * e_t) / Q_t_star) / n_t;
+      if (!std::isfinite(S_t) || S_t <= 0) S_t = S_prev;
+    }
 
     const double Q_scale = S_prev * Q_t_star;
     const double pred_var_actual = (n_prev > 2.0) ? (n_prev / (n_prev - 2.0)) * Q_scale : arma::datum::nan;

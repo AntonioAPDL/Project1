@@ -1,0 +1,113 @@
+{
+  "all_four_stages_complete": false,
+  "article_modified": false,
+  "baseline_commit": "acd139f4805fbd6307978c308d962221e70b08d0",
+  "calibration_searches_started": 0,
+  "evidence": [
+    {
+      "bytes": 3889,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/precalibration_20261208_r01/gaussian_masks_r01/kernel_check_receipt_final_r01.json",
+      "sha256": "7f1d2a5f291bb8abf5a84fd2b52e44faa99f4cc0503b915c9368eb57de6b46ee"
+    },
+    {
+      "bytes": 4537,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/precalibration_20261208_r01/gaussian_m_masks_r01/kernel_check_receipt_final_r01.json",
+      "sha256": "6bc408f5594602bd3ad0c218c6f5aed61ef379612409da06548133999ccd17aa"
+    },
+    {
+      "bytes": 257,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/precalibration_20261208_r01/shared_arrays_r01/receipt.json",
+      "sha256": "190cc7ddb776a539cda94db3ca1784f6d4c52319698050ef7207bc3354aa7086"
+    },
+    {
+      "bytes": 2948,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/precalibration_20261208_r01/gdex_private_continuation_r01/qualification_final_r01.json",
+      "sha256": "989af681e592eb5d1ba6c62352c55e931e24f233b7149f747d36ac4dbf0b9e09"
+    },
+    {
+      "bytes": 4926,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/precalibration_20261208_r01/gefs_remaining_offline_r02/qualification.json",
+      "sha256": "fb4e17f7ee2674e34bb2e75c62c39fd0fff10570bcb549f7c98435874f704b7d"
+    },
+    {
+      "bytes": 2905,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/precalibration_20261208_r01/gefs_controller_offline_r01/qualification.json",
+      "sha256": "487e46086cf30bdb66fd2030c751d896a786b165ec7fe8f9055ea009361b85c3"
+    },
+    {
+      "bytes": 16186,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/precalibration_20261208_r01/gefs_first20_receipt.json",
+      "sha256": "3136efbf8dcf7c8db931a00ee32def9e7711560f017a0c22cdb6617b4f66c872"
+    },
+    {
+      "bytes": 7661,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gdex_canonical_metadata_20261208_r01/metadata_receipt.json",
+      "sha256": "293a444ca6a482bb29b66117f573b32f2595868a20ba0480b238de41f00f8335"
+    }
+  ],
+  "forecast_campaign_snapshot": {
+    "child_pid": 442469,
+    "controller_pid": 442459,
+    "controller_status": "running",
+    "phase": "indices",
+    "progress": {
+      "attempts": 256,
+      "completed_origins": 0,
+      "completed_tasks": 256,
+      "current_origin": "2021-02-07",
+      "elapsed_seconds": 167.232838,
+      "estimated_seconds_remaining": 122833.93673844067,
+      "eta_basis": "at least 20 fresh HTTP requests; invocation throughput includes cache replay and excludes prior interruptions",
+      "index_bytes_charged": 1401250,
+      "kind": "gefs_remaining_origins_progress",
+      "model_fits_started": 0,
+      "observed_bytes": 1401250,
+      "phase": "indices",
+      "retained_bytes_conservative_upper": 2092510,
+      "source_body_bytes_charged": 1401250,
+      "source_eligibility": "UNKNOWN",
+      "source_recipe_adopted": false,
+      "status": "running",
+      "total_tasks": 173600,
+      "uncertain_bytes": 0,
+      "updated_at_utc": "2026-12-08T20:05:51.505301+00:00"
+    }
+  },
+  "kind": "precalibration_preparation_execution_snapshot",
+  "live_status_paths": {
+    "collector": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_remaining_origins_20261208_r01/progress.json",
+    "controller": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/precalibration_20261208_r01/gefs_campaign_controller_r01/status.json"
+  },
+  "new_hydrological_model_fits_started": 0,
+  "preservation": {
+    "all_selected_files_unchanged": true,
+    "article_clean": true,
+    "article_head": "3ca87006fd8b31b4f98fa03fbd5794e46537c99d",
+    "selected_files_checked": 10
+  },
+  "recorded_at_utc": "2026-12-08T20:06:06.327026+00:00",
+  "reference_results_replaced": false,
+  "remaining": {
+    "GDEX_private_token_setup": "pending",
+    "actual_all9_compact_producer_qualification": "pending",
+    "authoritative_common_51_origin_release": "pending",
+    "complete_UTC_gauge_and_product_release_evidence": "unresolved",
+    "eligible_historical_weather_source_release": "unresolved",
+    "quantile_historical_mask_implementation": "file-level audit and staged test plan prepared; implementation pending"
+  },
+  "schema_version": 1,
+  "scope": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "source_recipe_adopted": false,
+  "test_counts": {
+    "GEFS_controller_Python_cases": 14,
+    "R_assertions": 928,
+    "failures_in_final_checks": 0,
+    "final_GDEX_Python_cases": 95,
+    "final_GEFS_collector_Python_cases": 36
+  }
+}
