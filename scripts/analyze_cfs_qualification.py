@@ -295,7 +295,16 @@ def analyze(runtime, prior_execution):
     if retained_binding.exists():
         retained = read(retained_binding)
         if retained != bound:
-            raise ValueError('Retained prior source registry differs from published evidence')
+            # Publication can place the exact same execution record in another
+            # checkout. Only that location may differ; source bodies, reviews,
+            # and the execution record's actual bytes remain strictly bound.
+            original = retained.get('execution_identity', {})
+            current = identity(prior_path)
+            normalized = dict(retained)
+            normalized['execution_identity'] = dict(original, path=current['path'])
+            if (any(original.get(key) != current[key] for key in ('bytes', 'sha256'))
+                    or normalized != bound):
+                raise ValueError('Retained prior source registry differs from published evidence')
         retained_bindings = [identity(retained_binding)]
     prior = read(prior_path)
     if prior.get('model_fits_started') != 0 or prior.get('source_recipe_adopted') is not False:
