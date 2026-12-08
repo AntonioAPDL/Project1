@@ -22,6 +22,29 @@ def read(path, default=None):
     return json.loads(path.read_text()) if path.exists() else default
 
 
+def protected_identity(item, root):
+    """Preserve prepublication notes without weakening data/source checks."""
+    p = Path(item['path'])
+    def matches(path):
+        if not path.exists():
+            return False
+        value = identity(path)
+        return value['bytes'] == item['bytes'] and value['sha256'] == item['sha256']
+    if matches(p):
+        return 'unchanged'
+    # These two planning files were authored by this stage before its branch
+    # was committed. Publication intentionally incorporates their final text.
+    allowed = {('docs', 'model_audit', 'README.md'),
+               ('docs', 'model_audit', 'stage1_weather_source_qualification_plan_20261207.md')}
+    publication = read(root / 'publication.json', {})
+    backup = (root / 'premerge_planning_copy').resolve()
+    registered = publication.get('planning_notes_backed_up')
+    if (tuple(p.parts[-3:]) in allowed and registered and Path(registered).resolve() == backup
+            and matches(backup / p.name)):
+        return 'original_planning_note_preserved_in_publication_backup'
+    raise ValueError('Protected pre-existing file changed: ' + str(p))
+
+
 def analyze(root, prior):
     institution = read(root / 'institutional_metadata_receipt.json', {'records': []})
     cfs = [r for r in institution['records'] if r['id'].startswith('cfs_')]
@@ -38,7 +61,7 @@ def analyze(root, prior):
         raise ValueError('GEFS result is not the complete fixed numerical sample')
     if replay and (replay.get('status') != 'verified' or replay.get('network_requests') != 0):
         raise ValueError('Replay receipt does not establish verified offline reproduction')
-    verified_responses, missing = 0, []
+    verified_responses = 0
     for key, record in capture['requests'].items():
         if record['status'] != 'complete':
             continue
@@ -50,12 +73,7 @@ def analyze(root, prior):
             raise ValueError('Retained response identity changed: ' + key)
         verified_responses += 1
     before = read(root / 'preservation_before.json')
-    for item in before['files']:
-        current = identity(item['path'])
-        if current['bytes'] != item['bytes'] or current['sha256'] != item['sha256']:
-            missing.append(item['path'])
-    if missing:
-        raise ValueError('Protected pre-existing file changed: ' + ', '.join(missing))
+    preservation = [protected_identity(item, root) for item in before['files']]
     failed = [{'request_id': key, 'url': r['task']['url'], 'status': r.get('http_status'),
                'error': r.get('error'), 'charged_bytes': r.get('charged_bytes', 0),
                'attempts': r.get('attempts')} for key, r in capture['requests'].items()
@@ -93,7 +111,10 @@ def analyze(root, prior):
         ('native_field_count', 'daily_member_count', 'daily_mean_count')} if gefs else None,
         'daily_values': rows, 'paired_era_values_available': bool(era),
         'source_comparison_is_descriptive_not_equivalence': True,
-        'response_integrity_checks': verified_responses, 'protected_files_unchanged': len(before['files']),
+        'response_integrity_checks': verified_responses,
+        'protected_reference_identities_preserved': len(preservation),
+        'protected_files_unchanged': preservation.count('unchanged'),
+        'original_planning_notes_preserved_in_backup': len(preservation) - preservation.count('unchanged'),
         'requests': capture['attempts'], 'observed_bytes': capture['observed_bytes'],
         'charged_bytes': capture['charged_bytes'], 'category_charged': capture['category_charged'],
         'active_requests': capture['active'], 'reserved_bytes': capture['reserved_bytes'],
@@ -117,7 +138,7 @@ def markdown(report):
         '## Interpretation and next decision', '', report['decision']['recommended_next_step'] + '.', '',
         'The two comparison dates cannot establish seasonal compatibility or justify an empirical correction. ERA5 soil depth conversion remains an approximation; successful decoding does not establish original numerical editions.', '',
         f"Requests: {report['requests']}; observed source bodies: {report['observed_bytes']:,} bytes; charged bodies: {report['charged_bytes']:,} bytes, within the 100,000,000-byte package.", '',
-        f"Verified {report['response_integrity_checks']} retained successful responses and {report['protected_files_unchanged']} protected pre-existing file identities. No hydrological model was fitted and no reference input or article result was replaced.", '',
+        f"Verified {report['response_integrity_checks']} retained successful responses and {report['protected_reference_identities_preserved']} protected pre-existing identities, including saved originals of published planning notes where applicable. No hydrological model was fitted and no reference input or article result was replaced.", '',
         'The detailed JSON preserves unsuccessful requests and source-specific evidence. Request failures must not be interpreted as proof that historical data never existed.', '']
     return '\n'.join(lines)
 

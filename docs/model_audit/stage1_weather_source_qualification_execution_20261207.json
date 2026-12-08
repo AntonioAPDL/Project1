@@ -54,7 +54,9 @@
     "exit_code": 0,
     "seconds": 57.7,
     "log_sha256": "8ffca81b10c5c651536a414d49ef2d41236d6503191de20795e89318d52de205",
-    "additional_cli_tests_passed": 3
+    "additional_cli_tests_passed": 3,
+    "postpublication_tests_passed": 7,
+    "distinct_tests_passed_across_suites": 400
   },
   "resources": {
     "requests": 769,
@@ -162,6 +164,12 @@
       "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/stage1_weather_qualification_20261207_r01/final_cli_validation.json",
       "bytes": 758,
       "sha256": "2b338ae3e553d5cd3569438ea9694eecd52fd0c57f92a8abbd1913b5f966da9a"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/stage1_weather_qualification_20261207_r01/postpublication_analysis_replay.json",
+      "bytes": 1476,
+      "sha256": "9f11c77d3b3cb2e921b90bcdfc7451f2c6229723e22490d5881f3f42e4d81183"
     }
-  ]
+  ],
+  "postpublication_verified_at_utc": "2026-12-08T08:00:59.350355+00:00"
 }
