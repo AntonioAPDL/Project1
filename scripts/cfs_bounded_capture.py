@@ -30,8 +30,13 @@ POLICY = {
           'retained_bytes': 512 * 1024**2},
 }
 POLICIES = POLICY
+PACKAGE_C_POLICY = {'bytes': 8 * 1024**2, 'logical_requests': 24, 'attempts': 32,
+                    'workers': 1, 'retained_bytes': 64 * 1024**2}
 HOSTS = {'www.ncei.noaa.gov', 'gdex.ucar.edu', 'tds.gdex.ucar.edu',
-         'www.nco.ncep.noaa.gov', 'www.cpc.ncep.noaa.gov', 'nomads.ncep.noaa.gov'}
+         'www.nco.ncep.noaa.gov', 'www.cpc.ncep.noaa.gov', 'nomads.ncep.noaa.gov',
+         # Actual authenticated GDEX job-file list, December8 2026. This is
+         # the returned subset-output host, not a substitute THREDDS route.
+         'request.gdex.ucar.edu'}
 MAXIMUM_RESPONSE_BYTES = 4 * 1024**2
 MINIMUM_FREE_BYTES = 20 * 1024**3
 REPRESENTATION_HEADERS = {'accept', 'accept-encoding', 'content-type', 'range',
@@ -74,6 +79,32 @@ def _atomic(path, raw):
 
 class CaptureError(RuntimeError):
     pass
+
+
+def validate_policy(policy=None):
+    """Allow the original policy or its one explicitly bounded C extension."""
+    value = POLICY if policy is None else policy
+    expected = dict(POLICY, C=PACKAGE_C_POLICY) if isinstance(value, dict) and 'C' in value else POLICY
+    if (not isinstance(value, dict) or set(value) != set(expected)
+            or any(not isinstance(value[name], dict) or set(value[name]) != set(expected[name])
+                or any(type(value[name][key]) is not int or value[name][key] != limit
+                       for key, limit in expected[name].items()) for name in expected)):
+        raise ValueError('Only the fixed A/B policy and explicit bounded C extension are supported')
+    return json.loads(json.dumps(value))
+
+
+def _verify_evidence_identity(item):
+    if (not isinstance(item, dict) or set(item) != {'path', 'bytes', 'sha256'}
+            or type(item['bytes']) is not int or item['bytes'] < 0
+            or not isinstance(item['sha256'], str) or not re.fullmatch('[0-9a-f]{64}', item['sha256'])):
+        raise CaptureError('Invalid policy-amendment evidence identity')
+    path = Path(item['path'])
+    if not path.is_absolute() or path.is_symlink():
+        raise CaptureError('Policy-amendment evidence requires an absolute regular path')
+    raw = path.read_bytes()
+    if len(raw) != item['bytes'] or sha(raw) != item['sha256']:
+        raise CaptureError('Policy-amendment evidence identity changed')
+    return path.resolve()
 
 
 class NoRedirect(HTTPRedirectHandler):
@@ -159,12 +190,15 @@ def _validate_response_headers(task, status, headers):
 
 
 class BoundedCapture:
-    def __init__(self, root, *, prior_capture=None, opener=None, pace_seconds=1.0):
+    def __init__(self, root, *, prior_capture=None, opener=None, pace_seconds=1.0, policy=None):
         self.root = Path(root).resolve()
+        self.policy = validate_policy(policy)
         if not any(part.endswith('_runtime') for part in self.root.parts[:-1]):
             raise ValueError('Capture requires a separate runtime directory')
         if not 0 <= pace_seconds <= 60:
             raise ValueError('Invalid finite source pacing')
+        if 'C' in self.policy and not (self.root/'journal.jsonl').exists():
+            raise CaptureError('The C extension requires an amended preserved fork')
         self.root.mkdir(parents=True, exist_ok=True)
         (self.root/'responses').mkdir(exist_ok=True)
         (self.root/'host_locks').mkdir(exist_ok=True)
@@ -173,14 +207,16 @@ class BoundedCapture:
         self.pace_seconds = pace_seconds
         with self._state() as state:
             if not state:
-                state.update(schema_version=1, kind='cfs_manifest_bounded_capture', policy=POLICY,
+                state.update(schema_version=1, kind='cfs_manifest_bounded_capture', policy=self.policy,
                     started_at_utc=now(), revision=0, manifests={}, registered={}, requests={}, hosts={},
                     attempts=0, charged_bytes=0, observed_bytes=0, reserved_bytes=0, active=0,
                     packages={p: {'attempts': 0, 'charged_bytes': 0, 'observed_bytes': 0,
-                        'reserved_bytes': 0, 'active': 0, 'logical_keys': []} for p in POLICY},
+                        'reserved_bytes': 0, 'active': 0, 'logical_keys': []} for p in self.policy},
                     imported=None)
-            if state['policy'] != POLICY:
+            if state['policy'] != self.policy:
                 raise CaptureError('Frozen CFS policy changed')
+            if 'C' in self.policy and not state.get('policy_amendments'):
+                raise CaptureError('The C extension lacks its preserved-fork amendment')
             if prior_capture is not None:
                 self._import_prior(state, Path(prior_capture).resolve())
 
@@ -220,6 +256,8 @@ class BoundedCapture:
         with self.local, (self.root/'state.lock').open('a+') as lock:
             fcntl.flock(lock, fcntl.LOCK_EX)
             state = self._last_snapshot()
+            if state and state.get('policy') != self.policy:
+                raise CaptureError('Frozen CFS policy changed')
             before = canonical(state)
             yield state
             raw = canonical(state)
@@ -315,15 +353,15 @@ class BoundedCapture:
         if not re.fullmatch(r'[a-zA-Z0-9_]{1,80}', phase):
             raise ValueError('Invalid immutable phase name')
         package = policy if isinstance(policy, str) else policy.get('package')
-        if package not in POLICY:
+        if package not in self.policy:
             raise ValueError('Unknown CFS package policy')
         tasks = [_validate_task(task) for task in tasks]
         keys = [transport_key(task) for task in tasks]
         if not tasks or len(set(keys)) != len(keys):
             raise ValueError('Manifest must contain unique logical transport requests')
-        if package == 'A' and any(task.get('category', 'metadata') != 'metadata'
+        if package in ('A', 'C') and any(task.get('category', 'metadata') != 'metadata'
                 or task.get('metadata_only') is False for task in tasks):
-            raise ValueError('Package A is metadata/access only')
+            raise ValueError('Package A/C is metadata/access only')
         record = {'package': package, 'tasks': tasks, 'policy': policy}
         with self._state() as state:
             if phase in state['manifests']:
@@ -331,7 +369,7 @@ class BoundedCapture:
                     raise CaptureError('Registered immutable manifest changed')
                 return
             logical = set(state['packages'][package]['logical_keys']) | set(keys)
-            if len(logical) > POLICY[package]['logical_requests']:
+            if len(logical) > self.policy[package]['logical_requests']:
                 raise CaptureError('Package planned-logical-request ceiling reached')
             state['packages'][package]['logical_keys'] = sorted(logical)
             state['manifests'][phase] = record
@@ -341,6 +379,54 @@ class BoundedCapture:
                 if old and old['package'] != package:
                     raise CaptureError('A registered descriptor cannot change package allocation')
                 state['registered'][descriptor] = {'package': package, 'phase': phase, 'key': key, 'task': task}
+
+    def amend_policy(self, new_policy, *, expected_state, expected_journal, parent, reason):
+        """Add C to one closed, identity-bound fork without resetting history."""
+        policy = validate_policy(new_policy)
+        if self.policy != POLICY or policy != dict(POLICY, C=PACKAGE_C_POLICY):
+            raise CaptureError('Only the first preserved A/B-to-C extension is supported')
+        if not isinstance(reason, str) or not reason.strip() or len(reason) > 2000:
+            raise ValueError('A finite explicit policy-amendment reason is required')
+        with (self.root/'operation.lock').open('a+') as operation:
+            try:
+                fcntl.flock(operation, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                raise CaptureError('Policy amendment requires a closed capture with no active writer') from None
+            with self._state() as state:
+                for item, path in ((expected_state, self.root/'state.json'),
+                                   (expected_journal, self.root/'journal.jsonl'),
+                                   (parent, self.root.parent/'capture_fork.json')):
+                    if _verify_evidence_identity(item) != path:
+                        raise CaptureError('Policy amendment evidence is outside the bound fork')
+                fork = json.loads(Path(parent['path']).read_bytes())
+                if (fork.get('kind') != 'gdex_metadata_capture_fork'
+                        or fork.get('fork_initial_state') != expected_state
+                        or fork.get('prior_runtime_unchanged') is not True
+                        or fork.get('lifetime_attempts_and_cumulative_costs_preserved') is not True
+                        or state.get('policy') != POLICY or state.get('policy_amendments')
+                        or state.get('active') or state.get('reserved_bytes')
+                        or any(row.get('active') or row.get('reserved_bytes') for row in state['packages'].values())
+                        or any(row.get('status') == 'inflight' for request in state['requests'].values()
+                               for row in request['attempt_records'])):
+                    raise CaptureError('Policy amendment requires the unchanged closed fork baseline')
+                for key in ('parent_state', 'parent_journal'):
+                    _verify_evidence_identity(fork[key])
+                if (state.get('attempts') != fork.get('baseline_attempts')
+                        or state.get('charged_bytes') != fork.get('baseline_charged_bytes')
+                        or state.get('observed_bytes') != fork.get('baseline_observed_bytes')
+                        or state.get('packages') != fork.get('baseline_packages')
+                        or state.get('hosts') != fork.get('host_states_preserved')):
+                    raise CaptureError('Policy amendment cannot reset preserved counters or service states')
+                amendment = {'kind': 'cfs_capture_package_C_policy_amendment', 'at_utc': now(),
+                    'reason': reason, 'parent': parent, 'baseline_state': expected_state,
+                    'baseline_journal': expected_journal, 'prior_policy': state['policy'],
+                    'new_policy': policy, 'network_requests': 0}
+                state['policy'] = policy
+                state['packages']['C'] = {'attempts': 0, 'charged_bytes': 0, 'observed_bytes': 0,
+                    'reserved_bytes': 0, 'active': 0, 'logical_keys': []}
+                state['policy_amendments'] = [amendment]
+            self.policy = policy
+        return amendment
 
     def snapshot(self):
         with self._state() as state:
@@ -468,18 +554,18 @@ class BoundedCapture:
         if shutil.disk_usage(self.root).free < MINIMUM_FREE_BYTES:
             raise CaptureError('20GiB free-space reserve reached')
         active_packages = {r['package'] for r in self.snapshot()['manifests'].values()}
-        retained_limit = sum(POLICY[p]['retained_bytes'] for p in active_packages)
+        retained_limit = sum(self.policy[p]['retained_bytes'] for p in active_packages)
         retained = sum(p.stat().st_size for p in self.root.parent.rglob('*') if p.is_file())
         maximum = task['max_body_bytes']
         if retained + maximum > retained_limit:
             raise CaptureError('Retained-output allowance reached')
         with self._state() as state:
             p = state['packages'][package]
-            if state['active'] >= 2 or p['active'] >= POLICY[package]['workers']:
+            if state['active'] >= 2 or p['active'] >= self.policy[package]['workers']:
                 raise CaptureError('Global/package worker ceiling reached')
-            if p['attempts'] >= POLICY[package]['attempts']:
+            if p['attempts'] >= self.policy[package]['attempts']:
                 raise CaptureError('Package total-attempt ceiling reached')
-            if p['charged_bytes'] + p['reserved_bytes'] + maximum > POLICY[package]['bytes']:
+            if p['charged_bytes'] + p['reserved_bytes'] + maximum > self.policy[package]['bytes']:
                 raise CaptureError('Package source-body allowance reached')
             row = state['requests'].setdefault(key, {'identity': transport_identity(task),
                 'lifetime_attempts': 0, 'prior_attempts': 0, 'attempt_records': [], 'cache': None})
