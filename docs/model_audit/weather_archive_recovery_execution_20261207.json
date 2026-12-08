@@ -1,0 +1,224 @@
+{
+  "configuration": {
+    "bytes": 3976,
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/weather_archive_closeout_20261207/config/weather_archive_report_20261207.json",
+    "sha256": "ddee402bd0da24a2234bb15c1775a5d00f5422a70cd4fe242556e4fdf8110663"
+  },
+  "created_at_utc": "2026-12-08T06:50:49.459234+00:00",
+  "evidence": {
+    "approval": {
+      "bytes": 1173,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/weather_archive_recovery_20261207_r01/preparation_package_approval.json",
+      "sha256": "d7f0ed2cff27b60359b035cf9eb6df3b01422bae9e05082b2588751a04f957ab"
+    },
+    "approved_scope": {
+      "bytes": 4213,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/weather_archive_recovery_20261207_r01/request_scope.json",
+      "sha256": "08301bc0d414b932574d296cf1d98cf0f8437330b9b1571592c2c847f172fff2"
+    },
+    "era5_inventory": {
+      "bytes": 1486047,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/weather_archive_recovery_20261207_r01/era5_inventory/analysis_final_r01/inventory.json",
+      "sha256": "25a2e0c71965243f7b8222e4e4ed33f9143d7f9c24d75173ee8619aaeff93a1f"
+    },
+    "gefs_inventory": {
+      "bytes": 27595,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_prior_cycle_preparation_20261207_r01/inventory/receipt.json",
+      "sha256": "529127e4e6624ff70613925580e6cf102b51a5396f291844915441e45eb30f03"
+    },
+    "gefs_pilot": {
+      "bytes": 2368,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_prior_cycle_preparation_20261207_r01/pilot/receipt.json",
+      "sha256": "761397f8efcba7142340b2f1ab9e3422fc02799126056fe06407fe2ec16fe02e"
+    },
+    "gefs_replay": {
+      "bytes": 2692,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/weather_archive_recovery_20261207_r01/gefs_offline_replay.json",
+      "sha256": "95c6cc00a51f80ba999b79b7f8bedc49a92be0ccb1468ac0794bab7251124570"
+    },
+    "nldas_report": {
+      "bytes": 24382,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/weather_archive_recovery_20261207_r01/nldas_recovery/report.json",
+      "sha256": "640141fd5800b50fbfc378c0ac34822e0632c500209572bbbd7b590ccf994d18"
+    },
+    "production_readiness": {
+      "bytes": 7130,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/weather_archive_recovery_20261207_r01/readiness_after.json",
+      "sha256": "a7fc75d5a87b8fa91545b5a6ee274c86af89721f605ad57c02512f1193f19303"
+    }
+  },
+  "kind": "weather_archive_preparation_summary",
+  "remaining_decisions": [
+    "historical source and numerical edition",
+    "spatial and soil-depth definitions",
+    "historical source boundary and recent-history rule",
+    "gauge availability and quality policy",
+    "weather conditioning",
+    "remaining forecast retrieval budget",
+    "statistical selection protocol and numerical settings",
+    "named full-history fitting approval"
+  ],
+  "resources": {
+    "accounting_receipts": [
+      {
+        "charged_bytes": 3579808,
+        "observed_bytes": 3579808,
+        "receipt": {
+          "bytes": 16423,
+          "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/weather_archive_recovery_20261207_r01/nldas_recovery/receipt.json",
+          "sha256": "e16d982b4da562d88cff8564e528617ca9dec06083c4810f2f17297ea84b4e1e"
+        }
+      },
+      {
+        "charged_bytes": 5000000,
+        "observed_bytes": 5000000,
+        "receipt": {
+          "bytes": 4996,
+          "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/weather_archive_recovery_20261207_r01/era5_discovery/capture_r01/receipt.json",
+          "sha256": "fee4a4efb488b7b4845f7d8b4f4321be8f6348a8dbc7fe7c2a76081b81f2cf37"
+        }
+      },
+      {
+        "charged_bytes": 65536,
+        "observed_bytes": 65536,
+        "receipt": {
+          "bytes": 449,
+          "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/weather_archive_recovery_20261207_r01/era5_discovery/html_prefix_r01/receipt.json",
+          "sha256": "2bfaab7f58d57bac068f99312521506d3b9521ec57ff15d58bd26062854be600"
+        }
+      },
+      {
+        "charged_bytes": 16384,
+        "observed_bytes": 16384,
+        "receipt": {
+          "bytes": 428,
+          "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/weather_archive_recovery_20261207_r01/era5_discovery/filter_form_r01/receipt.json",
+          "sha256": "ff0e5e2e563cdd8e8a1478707378f2251f080da02a68ded9d1546701e80be1d1"
+        }
+      },
+      {
+        "charged_bytes": 74432,
+        "observed_bytes": 74432,
+        "receipt": {
+          "bytes": 3455,
+          "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/weather_archive_recovery_20261207_r01/era5_discovery/filtered_probe_r01/receipt.json",
+          "sha256": "bc1aa6137a66361a709aa9e6303c4389999b577800bece5c7d11265c37651d31"
+        }
+      },
+      {
+        "charged_bytes": 184613,
+        "observed_bytes": 184613,
+        "receipt": {
+          "bytes": 4935,
+          "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/weather_archive_recovery_20261207_r01/era5_discovery/filter_syntax_r01/receipt.json",
+          "sha256": "4156c78c2c98a67b8c3eb9e8ac30968804323a162f04b6e43c285fcd3b6f31de"
+        }
+      },
+      {
+        "charged_bytes": 300710,
+        "observed_bytes": 300710,
+        "receipt": {
+          "bytes": 4418,
+          "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/weather_archive_recovery_20261207_r01/era5_discovery/filtered_probe_r02/receipt.json",
+          "sha256": "9b8e03f95bc6d3ebb71bb25fb5ae2d68eac9978c47d8854363dbd3fe6b12b0d4"
+        }
+      },
+      {
+        "charged_bytes": 118617,
+        "observed_bytes": 118617,
+        "receipt": {
+          "bytes": 2807,
+          "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/weather_archive_recovery_20261207_r01/era5_discovery/mtpr_probe_r01/receipt.json",
+          "sha256": "130d87069497cc5584856053420d33b92287c65dcf1d8560221e0930f486d869"
+        }
+      },
+      {
+        "charged_bytes": 38089,
+        "observed_bytes": 38089,
+        "receipt": {
+          "bytes": 9926,
+          "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/weather_archive_recovery_20261207_r01/era5_discovery/native_metadata_access_r01/receipt.json",
+          "sha256": "4f7beebc6ba5c9ab42179255aeb782dc9eaf96dee1b8fbd8a8bfd84c9988d62d"
+        }
+      },
+      {
+        "charged_bytes": 9734886,
+        "observed_bytes": 9734886,
+        "receipt": {
+          "bytes": 53502,
+          "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/weather_archive_recovery_20261207_r01/era5_inventory/capture/receipt.json",
+          "sha256": "66b33669d04310768909bf3776e863cd15eaed7112ab2a986d4e03e04d481149"
+        }
+      },
+      {
+        "charged_bytes": 148845677,
+        "observed_bytes": 148845677,
+        "receipt": {
+          "bytes": 27595,
+          "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_prior_cycle_preparation_20261207_r01/inventory/receipt.json",
+          "sha256": "529127e4e6624ff70613925580e6cf102b51a5396f291844915441e45eb30f03"
+        }
+      },
+      {
+        "charged_bytes": 661934700,
+        "observed_bytes": 661934700,
+        "receipt": {
+          "bytes": 2368,
+          "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_prior_cycle_preparation_20261207_r01/pilot/receipt.json",
+          "sha256": "761397f8efcba7142340b2f1ab9e3422fc02799126056fe06407fe2ec16fe02e"
+        }
+      }
+    ],
+    "body_accounting_complete": true,
+    "charged_source_body_bytes": 829893452,
+    "exclusions": [
+      "public research tools",
+      "authentication",
+      "HTTP and TLS transport overhead"
+    ],
+    "free_bytes_at_report": 91984027648,
+    "limits": {
+      "minimum_free_bytes": 21474836480,
+      "retained_bytes": 2147483648,
+      "total_source_response_bytes": 1500000000
+    },
+    "minimum_free_reserve_met": true,
+    "missing_accounting_receipts": [],
+    "observed_source_body_bytes": 829893452,
+    "required_accounting_receipts": [
+      "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_prior_cycle_preparation_20261207_r01/inventory/receipt.json",
+      "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_prior_cycle_preparation_20261207_r01/pilot/receipt.json",
+      "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/weather_archive_recovery_20261207_r01/era5_discovery/capture_r01/receipt.json",
+      "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/weather_archive_recovery_20261207_r01/era5_discovery/filter_form_r01/receipt.json",
+      "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/weather_archive_recovery_20261207_r01/era5_discovery/filter_syntax_r01/receipt.json",
+      "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/weather_archive_recovery_20261207_r01/era5_discovery/filtered_probe_r01/receipt.json",
+      "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/weather_archive_recovery_20261207_r01/era5_discovery/filtered_probe_r02/receipt.json",
+      "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/weather_archive_recovery_20261207_r01/era5_discovery/html_prefix_r01/receipt.json",
+      "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/weather_archive_recovery_20261207_r01/era5_discovery/mtpr_probe_r01/receipt.json",
+      "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/weather_archive_recovery_20261207_r01/era5_discovery/native_metadata_access_r01/receipt.json",
+      "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/weather_archive_recovery_20261207_r01/era5_inventory/capture/receipt.json",
+      "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/weather_archive_recovery_20261207_r01/nldas_recovery/receipt.json"
+    ],
+    "retained_bytes": 958676966
+  },
+  "schema_version": 1,
+  "status": {
+    "complete_original_historical_pair_recovered": false,
+    "era5_dated_listing_coverage_complete": true,
+    "era5_listed_files": 1345,
+    "era5_original_edition_identity_proven": false,
+    "gefs_complete_28_day_paths": 1,
+    "gefs_completed_pilot_tasks": 3472,
+    "gefs_inventory_complete": true,
+    "gefs_offline_replay_verified": true,
+    "gefs_origins_inventoried": 51,
+    "gefs_paths_remaining_for_all51": 50,
+    "gefs_total_pilot_tasks": 3472,
+    "hydrological_fits_started": 0,
+    "new_model_input_release_complete": false,
+    "original_fora_samples_recovered": 2,
+    "original_noah_samples_recovered": 0,
+    "production_ready": false,
+    "source_recipe_adopted": false
+  }
+}

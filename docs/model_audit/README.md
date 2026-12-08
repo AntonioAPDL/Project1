@@ -1,7 +1,13 @@
 # Model theory and implementation audit
 
+The [historical weather recovery and forecast preparation plan](weather_archive_recovery_plan_20261207.md)
+organizes the current parallel NLDAS recovery, archived ERA5 investigation and
+revised GEFS preparation. Its [execution report](weather_archive_recovery_execution_20261207.md)
+separates archived-file inventories, complete numerical paths and pending source
+decisions. NASA's outstanding request does not prevent these preparation tasks.
+
 The [weather comparison through refitting plan](weather_comparison_to_refit_plan_20261207.md)
-gives the current sequence. The [daily execution record](daily_weather_execution_20261207.md)
+gives the broader sequence. The [daily execution record](daily_weather_execution_20261207.md)
 reports the completed bounded source checks, compact interface preparation and
 remaining decisions. The user requires recovered original NLDAS editions;
 the [recovery review](original_nldas_recovery_20261207.md) records that constraint

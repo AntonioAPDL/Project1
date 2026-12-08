@@ -18,8 +18,13 @@ numerical editions or a separately agreed source.
 | NSF NCAR d607000 | The [catalogue](https://gdex.ucar.edu/datasets/d607000/) describes a different Noah hydrological reanalysis covering 1948–1998. | Its Noah files are not recovered NLDAS-2 history through 2020; do not substitute by model name. |
 | Current NLDAS NetCDF | Native point access succeeds; NASA documents conversion from earlier GRIB data. | Successful access and matching physical quantities do not meet the user's original-edition requirement without the missing archival provenance. |
 
-This review establishes unresolved recovery, not worldwide absence of every
-original copy. No third-party dataset was downloaded or adopted. Public web
+This initial review establishes unresolved recovery, not worldwide absence of
+every original copy. No third-party dataset was downloaded or adopted during
+that initial review. The later
+[bounded recovery package](weather_archive_recovery_execution_20261207.md)
+recovered two original FORA forcing samples from a 2017 Boise State repository
+commit. Both match their NASA metadata sizes and POSIX checksums. No original
+Noah sample or complete historical pair was recovered. Public web
 searches and pages are distinct from the capped direct source-data requests
 in the daily-comparison receipts.
 
