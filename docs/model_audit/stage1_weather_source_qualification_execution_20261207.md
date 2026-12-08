@@ -16,7 +16,7 @@ qualification.
 | Work | Result | Remaining qualification |
 |---|---|---|
 | Source specification and preservation | Complete; 60 prior reference identities and 13 additional protected identities checked | No reference replacement |
-| Connected Python validation | 390 tests passed in 57.70 seconds; three additional CLI-status checks passed | This is implementation evidence, not complete historical coverage |
+| Connected Python validation | 390 tests passed in 57.70 seconds; three additional CLI-status and seven postpublication checks passed | This is implementation evidence, not complete historical coverage |
 | GEFS native extraction | 248/248 objects; 496 fields; 62 member-days; two all-member means | Two dry dates do not establish seasonal compatibility |
 | GEFS offline replay | Passed in 9.31 seconds; all 744 responses and all numerical outputs reproduced | Zero network requests; captured sources and results unchanged |
 | ERA5 algorithms | 75 focused decoder/preparation tests passed; retained real metadata parsed | Four real daily aggregates, actual coordinate selection and native positive rates remain unexecuted |
@@ -170,6 +170,13 @@ receipts. The complete analysis, source manifests and request ledger preserve
 all unsuccessful and diagnostic-only results. Cache reuse verifies retained
 hashes and preserves cumulative allowances. A hard-killed inflight request
 requires explicit reconciliation; automatic recovery is not claimed.
+
+The closeout can be recomputed after publication. Its preservation check
+verifies the saved original versions of this stage's two planning documents
+when publication deliberately updates them. Only those two named documents
+have this exception; data, source and other reference identities remain strict.
+The actual postpublication replay reproduced the numerical and source-decision
+fields, verified all 13 protected identities and made zero network requests.
 
 ## Next work and stopping conditions
 
