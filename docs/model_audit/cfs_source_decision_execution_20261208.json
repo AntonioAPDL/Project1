@@ -1,0 +1,269 @@
+{
+  "GEFS_forecast_health": {
+    "automatic_retries": 0,
+    "completed_index_origin_sets": 7,
+    "completed_index_tasks": 24736,
+    "heartbeat_at_utc": "2026-12-09T02:23:31.928205+00:00",
+    "lifetime_attempts": 24739,
+    "new_manual_invocations": 1,
+    "status": "failed",
+    "total_index_tasks": 173600,
+    "uncertain_bytes": 0
+  },
+  "article_changed": false,
+  "at_utc": "2026-12-09T02:31:40.237111+00:00",
+  "bounded_stage_completed": true,
+  "evidence": {
+    "combined_readiness.r01.json": {
+      "bytes": 7103,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_source_decision_20261208_r01/combined_readiness.r01.json",
+      "sha256": "dcf33f9c805d0b05aae5f80ad7a47dc92d365aced32afa0353d353deac81a51b"
+    },
+    "combined_readiness_request.r01.json": {
+      "bytes": 1406,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_source_decision_20261208_r01/combined_readiness_request.r01.json",
+      "sha256": "b349ca802734188757685f492aa238a62d25a21ffd712945700d8d999aa3e770"
+    },
+    "edition_publication/assessment.r03.json": {
+      "bytes": 23042,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_source_decision_20261208_r01/edition_publication/assessment.r03.json",
+      "sha256": "40574cfb348f4503c975f5e53313dda34ef0b9818a27ec837391d3fdb25f75ee"
+    },
+    "edition_publication/evidence_manifest.r01.json": {
+      "bytes": 32243,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_source_decision_20261208_r01/edition_publication/evidence_manifest.r01.json",
+      "sha256": "13ad0ca8087e5a02fcf3e8c586e42e5283018eb2775d5014614daf757cce963a"
+    },
+    "edition_publication/ledger.json": {
+      "bytes": 14937,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_source_decision_20261208_r01/edition_publication/ledger.json",
+      "sha256": "0546740020d83ea811a1245383fe9b2dae0c9773005a1927de42c6e83d9d9785"
+    },
+    "final_analysis_source_binding.r01.json": {
+      "bytes": 15333,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_source_decision_20261208_r01/final_analysis_source_binding.r01.json",
+      "sha256": "377fa7dc4f1428d7d63486311fd0d74e1522751a8d0baa0cbce5a2ec16880d00"
+    },
+    "final_replay_verification.r01.json": {
+      "bytes": 300,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_source_decision_20261208_r01/final_replay_verification.r01.json",
+      "sha256": "ec6f95b68f4809f7066244b46a924b23924ff1d1c5a96df03a3937e130b26bbb"
+    },
+    "four_point_elevation_capture.r01/receipt.json": {
+      "bytes": 6031,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_source_decision_20261208_r01/four_point_elevation_capture.r01/receipt.json",
+      "sha256": "f9edf076cec2e6bef133f4ffb3bafe657d4fdc52638b35d19970e6295a56aabc"
+    },
+    "gefs_final_health.r01.json": {
+      "bytes": 2541,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_source_decision_20261208_r01/gefs_final_health.r01.json",
+      "sha256": "596859f7ccbdef1e3526b2e34b8a026ddb7f43df211b1e8160c6fe7df9f1fbe8"
+    },
+    "gefs_manual_launch.json": {
+      "bytes": 286,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_source_decision_20261208_r01/gefs_manual_launch.json",
+      "sha256": "b1cc52efe313498c20578209a1f72900d8b8e52e0c919c825b57e532288ca204"
+    },
+    "gefs_manual_resume_decision.json": {
+      "bytes": 1412,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_source_decision_20261208_r01/gefs_manual_resume_decision.json",
+      "sha256": "5ca62a94826910e9209ad91d210275fe2abf43fea61083e0a0fbf0a7f127453c"
+    },
+    "history_bridge_r03/qualification.json": {
+      "bytes": 22683,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_source_decision_20261208_r01/history_bridge_r03/qualification.json",
+      "sha256": "fcadb811e9396d8389c4cb52164ad2a5ab3309341a0fcb62b7524bc02f9752ec"
+    },
+    "preservation_baseline.json": {
+      "bytes": 2551,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_source_decision_20261208_r01/preservation_baseline.json",
+      "sha256": "030d722df1e354688e9c3ed8719a1e003923527eb77a94bfe192c4725b6440a1"
+    },
+    "qualification_decisions.r01.json": {
+      "bytes": 1784,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_source_decision_20261208_r01/qualification_decisions.r01.json",
+      "sha256": "14812986e307cad409ec8c3c0ce12532b88b3da918af269c4c99a5f349ffc5f2"
+    },
+    "qualification_tests.r01.xml": {
+      "bytes": 252206,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_source_decision_20261208_r01/qualification_tests.r01.xml",
+      "sha256": "d2fed1eae8d89649b33d330871b00e30790bec95400405d31f6b0a86155a82b0"
+    },
+    "readiness_tests.r01.xml": {
+      "bytes": 3270,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_source_decision_20261208_r01/readiness_tests.r01.xml",
+      "sha256": "50ca3b766d33f5f789cfab836f12b5adb804efafda2a9735ce5771da230585e3"
+    },
+    "regional_selected_point_day_replay.r01.json": {
+      "bytes": 7465,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_source_decision_20261208_r01/regional_selected_point_day_replay.r01.json",
+      "sha256": "1e6840471c5190453c309ee3d34c6c5407b5ab04748ceb7ac081fcfff4e7f6ca"
+    },
+    "regional_soil_assessment.r05.json": {
+      "bytes": 11902,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_source_decision_20261208_r01/regional_soil_assessment.r05.json",
+      "sha256": "5b99f275e15a33245156fa753b63b1e3caac7e9031745ac6e62e9b0b5b473eec"
+    },
+    "regional_soil_assessment_request.r05.json": {
+      "bytes": 1980,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_source_decision_20261208_r01/regional_soil_assessment_request.r05.json",
+      "sha256": "8face8c69b733cc4732133fe64ae92e5d39013f17f38f48ce5b8f1743f7244e0"
+    },
+    "static_metadata/receipt.json": {
+      "bytes": 23629,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_source_decision_20261208_r01/static_metadata/receipt.json",
+      "sha256": "333c7d63f5bc73c2c9857decadc2b0b25bfe3f5390614829273e1946307a9fc3"
+    },
+    "static_metadata_r02/receipt.json": {
+      "bytes": 23852,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_source_decision_20261208_r01/static_metadata_r02/receipt.json",
+      "sha256": "4465b29285e6139d586aa24e93e313d67829666fcd175a01ab24df2fd3858a36"
+    },
+    "static_metadata_size_amendment.json": {
+      "bytes": 585,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_source_decision_20261208_r01/static_metadata_size_amendment.json",
+      "sha256": "431296c0078186ec4ddc0e6502a99f4f14f4c676f6667453be7f705ce088c07a"
+    }
+  },
+  "full_history_preparation_launched": false,
+  "gates": {
+    "documentary_integrity": {
+      "basis": "Bound primary-source documentary anchors",
+      "scope": "retained_documentary_evidence",
+      "status": "PASS"
+    },
+    "fixed_regional_representativeness": {
+      "basis": "Fix the pre-existing nearest soil-supported native point within 25 km for each cohort: early (169,762) and modern (258,1163). Soil support is independently redecoded. Independent USGS terrain at 188 m for the early point and 255 m for the modern point, versus 683 m for the more distant alternative, supports a lower/middle coastal-mountain regional interpretation. These are descriptive observations, not numerical acceptance thresholds. Preserve the known grid change and UNKNOWN native LAND/HGT. This is a regional covariate rather than a gauge-basin average; no source is adopted and no forecast scores or soil magnitude rankings choose it.",
+      "scope": "fixed_regional_covariate_not_basin_mean",
+      "status": "PASS"
+    },
+    "full_history_edition_and_availability_coverage": {
+      "basis": "Current sampled-parent evidence cannot certify complete history; separate comprehensive CFS/GEFS source eligibility is required for every consumed day, origin role and information deadline",
+      "scope": "complete_period_source_edition_and_publication_eligibility",
+      "status": "UNKNOWN"
+    },
+    "historical_lead_rule": {
+      "basis": "Freeze d\u22122 00 UTC f54/f60/f66/f72 and all 31-member physical means as the bounded historical candidate: it matches the first-target representation of the future T\u22121 issue rule. Each historical day has its own issue. Source eligibility, transition compatibility and complete coverage remain required before production adoption.",
+      "scope": "historical_predictor_definition",
+      "status": "PASS"
+    },
+    "historical_numerical_editions": {
+      "basis": "Candidate-bound numerical editions are distinct from a named collection or current parent modification date",
+      "scope": "required_historical_editions",
+      "status": "UNKNOWN"
+    },
+    "historical_publication_bounds": {
+      "basis": "Applicable edition must have been available before each study information cutoff",
+      "scope": "historical_availability",
+      "status": "UNKNOWN"
+    },
+    "multi_day_source_compatibility": {
+      "basis": "A single observed CFS\u2013GEFS soil discrepancy does not establish multi-day compatibility",
+      "scope": "fixed_splice_multiday_compatibility",
+      "status": "UNKNOWN"
+    },
+    "native_field_semantics": {
+      "basis": "Sampled PRATE/SOILW units, depth and temporal operators; not an exact full-history vintage or frozen-water-phase proof",
+      "scope": "actual_samples_only",
+      "status": "PASS"
+    },
+    "rolling_history_native_coverage": {
+      "basis": "5/821 rolling days fully native-qualified; unknown coverage is not demonstrated archive absence",
+      "scope": "complete_GEFS_rolling_history",
+      "status": "UNKNOWN"
+    },
+    "selected_CFS_full_history_support": {
+      "basis": "All required historical dates at the fixed point need explicit support qualification",
+      "scope": "complete_CFS_fixed_point_history",
+      "status": "UNKNOWN"
+    },
+    "selected_point_daily_operator": {
+      "basis": "Both selected points have full four-endpoint UTC-day proofs",
+      "scope": "selected_points_numeric_UTC_day_not_complete_history",
+      "status": "PASS"
+    }
+  },
+  "history_native_days": {
+    "qualified": 5,
+    "remaining": 816,
+    "required": 821
+  },
+  "kind": "cfs_source_decision_execution_assessment",
+  "model_fits_started": 0,
+  "new_static_jobs": 0,
+  "new_temporal_jobs": 0,
+  "preservation": {
+    "GEFS_freeze_sha256": "51e34cc87f7af45bd4b815f7a4ac1a5b96d242ae363bd42b8d52bb6916c0b86c",
+    "analysis_modules_frozen": 26,
+    "article_revision": "b4a0b1f073dfb8658160ca4d98b8d29644b5c701",
+    "initial_identities": 9,
+    "original_user_tree_preserved": true
+  },
+  "production_inputs_qualified": false,
+  "resources": {
+    "GDEX_lifetime_attempts": 107,
+    "GDEX_lifetime_charged_bytes": 9469896,
+    "GDEX_retained_body_observed_bytes": 4751304,
+    "GDEX_withheld_wire_body_observed_bytes": 2097152,
+    "free_bytes": 89884717056,
+    "minimum_free_bytes": 32212254720,
+    "new_body_bytes_charged": 5042932,
+    "new_source_requests": 17,
+    "new_wire_body_observed_bytes": 2945780,
+    "retained_stage_bytes": 125206317
+  },
+  "schema_version": 1,
+  "selected_soil_nodes": {
+    "d093001": [
+      169,
+      762
+    ],
+    "d094001": [
+      258,
+      1163
+    ]
+  },
+  "source_adopted": false,
+  "stages": {
+    "complete_input_release": {
+      "disposition": "HOLD",
+      "launch_authorized_by_this_evaluator": false,
+      "status": "UNKNOWN",
+      "unmet_gates": [
+        "historical_numerical_editions",
+        "historical_publication_bounds",
+        "multi_day_source_compatibility",
+        "rolling_history_native_coverage",
+        "selected_CFS_full_history_support",
+        "full_history_edition_and_availability_coverage"
+      ]
+    },
+    "full_history_preparation": {
+      "disposition": "HOLD",
+      "launch_authorized_by_this_evaluator": false,
+      "status": "UNKNOWN",
+      "unmet_gates": [
+        "historical_numerical_editions",
+        "historical_publication_bounds",
+        "multi_day_source_compatibility"
+      ]
+    },
+    "new_temporal_pilot": {
+      "disposition": "HOLD",
+      "launch_authorized_by_this_evaluator": false,
+      "status": "UNKNOWN",
+      "unmet_gates": [
+        "historical_numerical_editions",
+        "historical_publication_bounds"
+      ]
+    }
+  },
+  "tests": {
+    "connected_suite_network_disabled": true,
+    "errors": 0,
+    "failed": 0,
+    "passed_unique": 1565,
+    "skipped": 0
+  },
+  "verified_evidence_identities": 148
+}

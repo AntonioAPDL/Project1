@@ -1,5 +1,15 @@
 # Model theory and implementation audit
 
+The [historical source decision plan](cfs_source_decision_plan_20261208.md) and
+[combined execution assessment](cfs_source_decision_execution_20261208.md) are
+the latest bounded source review. They combine the [regional soil assessment](cfs_regional_soil_assessment_20261208.md),
+[historical edition/publication assessment](cfs_historical_edition_assessment_20261208.md)
+and [rolling historical GEFS inventory](weather_history_bridge_qualification_20261208.md).
+The fixed regional candidate and finite daily arithmetic are supported;
+historical numerical-edition/publication evidence and transition compatibility
+remain unresolved. These reports preserve the earlier snapshots below and do
+not authorize calibration, full-history acquisition or article-result replacement.
+
 The [upstream soil qualification plan](cfs_upstream_plan_20261208.md) and
 [execution assessment](cfs_upstream_execution_20261208.md) continue the spatial
 investigation using a complete catchment-based candidate domain, fixed bitmap
