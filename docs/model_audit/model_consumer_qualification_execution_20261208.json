@@ -1,0 +1,67 @@
+{
+  "kind": "model_consumer_qualification_execution_manifest",
+  "schema_version": 1,
+  "bounded_checks": "PASS",
+  "authoritative_input_release": "HOLD",
+  "full_history_storage": "HOLD",
+  "qualifying_model_fit_executions": 70,
+  "main_forecast_constituents": 45,
+  "full_history_fits": 0,
+  "article_and_reference_results_replaced": false,
+  "R_expectations_passed": 769,
+  "R_test_blocks": 43,
+  "python_cases_passed": 155,
+  "baseline_revision": "988113f00530cdb7e00d99f3c91b01ac2cc61739",
+  "evidence": {
+    "assessment": {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/model_consumer_20261208_r01/execution_assessment.r01.json",
+      "bytes": 9366,
+      "sha256": "e55ff1aa8219565fec9d489f0c1808163809e45ef5f5b28ebb57e9d8f276d7fc"
+    },
+    "preservation_baseline": {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/model_consumer_20261208_r01/preservation_baseline.json",
+      "bytes": 4697,
+      "sha256": "ab2ebd73cb40d7c9f911ec4b03fe1740038e9667044027314c9569fcca0291fa"
+    },
+    "health_closeout": {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/model_consumer_20261208_r01/health_closeout.r01.json",
+      "bytes": 1950,
+      "sha256": "ba28839b3385f11b42998691e93ff2797d8b5830fff6f4f4f099e6774f68252a"
+    },
+    "source_assessment": {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/model_consumer_20261208_r01/source_parent_recovery/assessment.r01.json",
+      "bytes": 13073,
+      "sha256": "f9ac2a9d2b2fa85791c5fab63198f7c9155b05a3db2cf5f8798d44cdd1c37f20"
+    },
+    "quantile_guard_inventory": {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/model_consumer_20261208_r01/quantile/guard_inventory.r01.json",
+      "bytes": 91614,
+      "sha256": "040a64a89b6e4af641d6bdb3b378c1cc599239fe0a2fd19bd28bb783e0412313"
+    },
+    "quantile_campaign_resources": {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/model_consumer_20261208_r01/quantile_campaign.r01.resource.txt",
+      "bytes": 871,
+      "sha256": "75b3d677654c92b542fb5b9d042eb74b710e53704f94e51969c1a8eb2320c864"
+    },
+    "compact_resources": {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/model_consumer_20261208_r01/compact_all9_resources.r03.txt",
+      "bytes": 1240,
+      "sha256": "a56f06c7a136dbbdad75b3ee46f008a126c7af8ccf43cb6e97c64bd2d4806691"
+    },
+    "independent_compact_preflight": {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/model_consumer_20261208_r01/compact_binding_controls_independent_review.r01.json",
+      "bytes": 624,
+      "sha256": "6c65cc3ec30f51e8220c9744fa8028bbd37147a3c6005d4cee64f3410caa428e"
+    },
+    "RNG_presence_review": {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/model_consumer_20261208_r01/rng_snapshot_independent_review.r02.json",
+      "bytes": 508,
+      "sha256": "f60eb667f3efd91666d99018ac93b3f893f4e934f79921cb1b846148f4675228"
+    },
+    "independent_closeout_review": {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/model_consumer_20261208_r01/closeout_verifier_independent_review.r03.json",
+      "bytes": 1624,
+      "sha256": "1651ec7398fb7753517853d1592148890a787d42148c137d9f2aeb41cdb8b8fd"
+    }
+  }
+}

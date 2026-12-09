@@ -63,11 +63,12 @@ def fork_preserved(parent, runtime, preserved_policy=None):
     """Fork a closed capture without resetting policy or lifetime history.
 
     Existing callers retain the exact A/B/C40 contract. A future collector may
-    explicitly preserve the named, evidence-bound two-document A42 amendment;
+    explicitly preserve the named evidence-bound A42 or A43 amendments;
     selecting it never applies an amendment to an older parent automatically.
     """
     selected = capture.validate_policy(POLICY if preserved_policy is None else preserved_policy)
-    require(selected in (POLICY, capture.SOURCE_EVIDENCE_POLICY), 'unsupported_preserved_policy')
+    require(selected in (POLICY, capture.SOURCE_EVIDENCE_POLICY, capture.ORIGINAL_PARENT_POLICY),
+            'unsupported_preserved_policy')
     parent, runtime = Path(parent).resolve(), Path(runtime).resolve()
     source, target = parent/'capture', runtime/'capture'
     require(parent != runtime and parent not in runtime.parents and not target.exists(), 'fresh_runtime_required')
@@ -80,18 +81,11 @@ def fork_preserved(parent, runtime, preserved_policy=None):
         state = access.read_json(source/'state.json')
         require(state == access._last_state(source/'journal.jsonl') and state['policy'] == selected
             and state.get('policy_amendments'), 'closed_amended_parent_required')
-        if selected == capture.SOURCE_EVIDENCE_POLICY:
+        if selected in (capture.SOURCE_EVIDENCE_POLICY, capture.ORIGINAL_PARENT_POLICY):
             # Same exact amendment checks as BoundedCapture.__init__, while
             # retaining these already-held locks and never rewriting a parent
             # cache. The shared scope validator verifies both bound files.
-            amendment = state['policy_amendments'][-1]
-            require(amendment.get('kind') == 'cfs_source_evidence_policy_amendment'
-                and amendment.get('prior_policy') == POLICY
-                and amendment.get('new_policy') == capture.SOURCE_EVIDENCE_POLICY
-                and len(set(amendment.get('prior_A_logical_keys', []))) == 40
-                and set(amendment['prior_A_logical_keys']) <= set(state['packages']['A']['logical_keys']),
-                'exact_source_evidence_amendment_required')
-            capture.BoundedCapture._source_evidence_scope(amendment['authorization'], amendment['manifest'])
+            capture.BoundedCapture.validate_preserved_source_lineage(state, selected)
         require(not state['active'] and not state['reserved_bytes']
             and all(not v['active'] and not v['reserved_bytes'] for v in state['packages'].values()),
             'active_parent_refused')

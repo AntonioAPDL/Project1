@@ -36,6 +36,9 @@ PACKAGE_C_POLICY = {'bytes': 8 * 1024**2, 'logical_requests': 24, 'attempts': 32
 # identities. Existing byte, attempt, worker and retention ceilings stay fixed.
 SOURCE_EVIDENCE_POLICY = dict(POLICY, C=PACKAGE_C_POLICY,
     A=dict(POLICY['A'], logical_requests=42))
+ORIGINAL_PARENT_POLICY = dict(SOURCE_EVIDENCE_POLICY,
+    A=dict(POLICY['A'], logical_requests=43))
+ORIGINAL_PARENT_URL = 'https://www.ncei.noaa.gov/data/climate-forecast-system/access/reanalysis/'
 HOSTS = {'www.ncei.noaa.gov', 'gdex.ucar.edu', 'tds.gdex.ucar.edu',
          'www.nco.ncep.noaa.gov', 'www.cpc.ncep.noaa.gov', 'nomads.ncep.noaa.gov',
          # Actual authenticated GDEX job-file list, December8 2026. This is
@@ -86,16 +89,18 @@ class CaptureError(RuntimeError):
 
 
 def validate_policy(policy=None):
-    """Allow the fixed policies and the named two-document preserved extension."""
+    """Allow fixed policies and the named A42/A43 documentary extensions."""
     value = POLICY if policy is None else policy
-    expected = (SOURCE_EVIDENCE_POLICY if isinstance(value, dict) and
+    expected = (ORIGINAL_PARENT_POLICY if isinstance(value, dict) and
+                isinstance(value.get('A'), dict) and value['A'].get('logical_requests') == 43 else
+                SOURCE_EVIDENCE_POLICY if isinstance(value, dict) and
                 isinstance(value.get('A'), dict) and value['A'].get('logical_requests') == 42 else
                 dict(POLICY, C=PACKAGE_C_POLICY) if isinstance(value, dict) and 'C' in value else POLICY)
     if (not isinstance(value, dict) or set(value) != set(expected)
             or any(not isinstance(value[name], dict) or set(value[name]) != set(expected[name])
                 or any(type(value[name][key]) is not int or value[name][key] != limit
                        for key, limit in expected[name].items()) for name in expected)):
-        raise ValueError('Only the fixed A/B policy, bounded C extension and named documentary extension are supported')
+        raise ValueError('Only fixed A/B, bounded C and the named A42/A43 documentary extensions are supported')
     return json.loads(json.dumps(value))
 
 
@@ -223,15 +228,8 @@ class BoundedCapture:
                 raise CaptureError('Frozen CFS policy changed')
             if 'C' in self.policy and not state.get('policy_amendments'):
                 raise CaptureError('The C extension lacks its preserved-fork amendment')
-            if self.policy == SOURCE_EVIDENCE_POLICY:
-                amendments = state.get('policy_amendments', [])
-                if (not amendments or amendments[-1].get('kind') != 'cfs_source_evidence_policy_amendment'
-                        or amendments[-1].get('prior_policy') != dict(POLICY, C=PACKAGE_C_POLICY)
-                        or amendments[-1].get('new_policy') != SOURCE_EVIDENCE_POLICY
-                        or len(set(amendments[-1].get('prior_A_logical_keys', []))) != 40
-                        or not set(amendments[-1]['prior_A_logical_keys']) <= set(state['packages']['A']['logical_keys'])):
-                    raise CaptureError('Documentary extension lacks its exact preserved-fork amendment')
-                self._source_evidence_scope(amendments[-1]['authorization'], amendments[-1]['manifest'])
+            if self.policy in (SOURCE_EVIDENCE_POLICY, ORIGINAL_PARENT_POLICY):
+                self.validate_preserved_source_lineage(state, self.policy)
             if prior_capture is not None:
                 self._import_prior(state, Path(prior_capture).resolve())
 
@@ -379,10 +377,14 @@ class BoundedCapture:
             raise ValueError('Package A/C is metadata/access only')
         record = {'package': package, 'tasks': tasks, 'policy': policy}
         with self._state() as state:
-            if self.policy == SOURCE_EVIDENCE_POLICY and package == 'A':
+            if self.policy in (SOURCE_EVIDENCE_POLICY, ORIGINAL_PARENT_POLICY) and package == 'A':
                 amendment = state['policy_amendments'][-1]
-                _, scope = self._source_evidence_scope(amendment['authorization'], amendment['manifest'])
+                documentary = state['policy_amendments'][-2] if self.policy == ORIGINAL_PARENT_POLICY else amendment
+                _, scope = self._source_evidence_scope(documentary['authorization'], documentary['manifest'])
                 allowed = {transport_key(task): task for task in scope['tasks']}
+                if self.policy == ORIGINAL_PARENT_POLICY:
+                    _, original = self._original_parent_scope(amendment['authorization'], amendment['manifest'])
+                    allowed.update({transport_key(task): task for task in original['tasks']})
                 prior_keys = set(amendment['prior_A_logical_keys'])
                 if any((key in allowed and task != allowed[key]) or
                        (key not in allowed and key not in prior_keys) for task, key in zip(tasks, keys)):
@@ -532,6 +534,125 @@ class BoundedCapture:
             self.policy = validate_policy(SOURCE_EVIDENCE_POLICY)
         return amendment
 
+    @staticmethod
+    def _original_parent_scope(authorization, manifest):
+        """The one literal archive link, not a general new documentary budget."""
+        auth = json.loads(_verify_evidence_identity(authorization).read_bytes())
+        plan = json.loads(_verify_evidence_identity(manifest).read_bytes())
+        tasks = plan.get('tasks', [])
+        if (auth.get('kind') != 'cfs_original_parent_capture_authorization'
+                or auth.get('scope_urls') != [ORIGINAL_PARENT_URL]
+                or type(auth.get('maximum_new_requests')) is not int or auth['maximum_new_requests'] != 1
+                or auth.get('maximum_new_body_bytes') != 256 * 1024
+                or auth.get('old_A_logical_requests') != 42 or auth.get('new_A_logical_requests') != 43
+                or auth.get('source_adopted') is not False
+                or type(auth.get('model_fits_started')) is not int or auth['model_fits_started'] != 0
+                or plan.get('kind') != 'cfs_original_parent_recovery_manifest'
+                or not isinstance(tasks, list) or len(tasks) != 1
+                or type(plan.get('maximum_new_requests')) is not int or plan['maximum_new_requests'] != 1
+                or plan.get('maximum_new_body_bytes') != 256 * 1024
+                or plan.get('automatic_retries') != 0
+                or plan.get('redirects_followed') is not False
+                or plan.get('automatic_child_requests') is not False
+                or plan.get('source_adopted') is not False or plan.get('historical_eligibility') != 'UNKNOWN'
+                or type(plan.get('model_fits_started')) is not int or plan['model_fits_started'] != 0):
+            raise CaptureError('Exact one-record original-parent authorization and manifest required')
+        task = _validate_task(tasks[0])
+        if (task.get('url') != ORIGINAL_PARENT_URL or task.get('method') != 'GET'
+                or task.get('category') != 'metadata' or task.get('metadata_only') is not True
+                or task.get('expected_status') != 200 or task.get('automatic_retries') != 0
+                or type(task.get('timeout_seconds')) is not int or task['timeout_seconds'] != 30
+                or task['max_body_bytes'] != 256 * 1024
+                or any(str(key).lower() == 'range' for key in task.get('headers', {}))):
+            raise CaptureError('Original-parent extension permits only the bounded literal archive-index GET')
+        evidence = plan.get('route_evidence', {})
+        body = _verify_evidence_identity(evidence['source_body']).read_bytes()
+        links = json.loads(_verify_evidence_identity(evidence['explicit_link_extraction']).read_bytes())
+        receipt = json.loads(_verify_evidence_identity(evidence['capture_receipt']).read_bytes())
+        if (b'C00765' not in body or ORIGINAL_PARENT_URL.encode() not in body
+                or not any(row.get('href') == ORIGINAL_PARENT_URL for row in links)
+                or receipt.get('kind') != 'cfs_targeted_source_evidence_capture'
+                or receipt.get('complete') is not True
+                or not any(row.get('url') == 'https://www.ncei.noaa.gov/access/metadata/landing-page/bin/iso?id=gov.noaa.ncdc%3AC00765'
+                           and row.get('complete') is True and row.get('body') == evidence['source_body']
+                           for row in receipt.get('records', []))):
+            raise CaptureError('Original archive route must remain bound to the actual captured C00765 link')
+        return auth, plan
+
+    @staticmethod
+    def validate_preserved_source_lineage(state, policy):
+        """Check the two named amendment chains when reopening or forking."""
+        amendments = state.get('policy_amendments', [])
+        offset = 2 if policy == ORIGINAL_PARENT_POLICY else 1
+        if len(amendments) < offset:
+            raise CaptureError('Documentary extension lacks its exact preserved-fork amendment')
+        documentary = amendments[-offset]
+        if (documentary.get('kind') != 'cfs_source_evidence_policy_amendment'
+                or documentary.get('prior_policy') != dict(POLICY, C=PACKAGE_C_POLICY)
+                or documentary.get('new_policy') != SOURCE_EVIDENCE_POLICY
+                or len(set(documentary.get('prior_A_logical_keys', []))) != 40
+                or not set(documentary['prior_A_logical_keys']) <= set(state['packages']['A']['logical_keys'])):
+            raise CaptureError('Documentary extension lacks its exact preserved-fork amendment')
+        _, prior_scope = BoundedCapture._source_evidence_scope(documentary['authorization'], documentary['manifest'])
+        if policy == ORIGINAL_PARENT_POLICY:
+            last = amendments[-1]
+            if (last.get('kind') != 'cfs_original_parent_policy_amendment'
+                    or last.get('prior_policy') != SOURCE_EVIDENCE_POLICY
+                    or last.get('new_policy') != ORIGINAL_PARENT_POLICY
+                    or len(set(last.get('prior_A_logical_keys', []))) != 42
+                    or not set(last['prior_A_logical_keys']) <= set(state['packages']['A']['logical_keys'])
+                    or set(last['prior_A_logical_keys']) - set(documentary['prior_A_logical_keys'])
+                       != {transport_key(task) for task in prior_scope['tasks']}):
+                raise CaptureError('Original-parent extension lacks its exact chained amendment')
+            BoundedCapture._original_parent_scope(last['authorization'], last['manifest'])
+
+    def amend_original_parent_policy(self, *, expected_state, expected_journal,
+                                    parent, authorization, manifest, reason):
+        """Preserve the closed A42 lineage and add its single named archive GET."""
+        if self.policy != SOURCE_EVIDENCE_POLICY:
+            raise CaptureError('Original-parent amendment requires the closed named A42 policy')
+        if not isinstance(reason, str) or not reason.strip() or len(reason) > 2000:
+            raise ValueError('An explicit original-parent evidence purpose is required')
+        _, plan = self._original_parent_scope(authorization, manifest)
+        with (self.root/'operation.lock').open('a+') as operation:
+            try:
+                fcntl.flock(operation, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                raise CaptureError('Original-parent amendment requires no active writer') from None
+            with self._state() as state:
+                for ref, path in ((expected_state, self.root/'state.json'),
+                                  (expected_journal, self.root/'journal.jsonl'),
+                                  (parent, self.root.parent/'capture_fork.json')):
+                    if _verify_evidence_identity(ref) != path:
+                        raise CaptureError('Original-parent amendment evidence is outside the preserved fork')
+                self.validate_preserved_source_lineage(state, SOURCE_EVIDENCE_POLICY)
+                fork = json.loads(Path(parent['path']).read_bytes())
+                if (fork.get('kind') != 'cfs_closed_ABC_capture_fork'
+                        or fork.get('preserved_policy') != SOURCE_EVIDENCE_POLICY
+                        or fork.get('lifetime_and_service_history_preserved') is not True
+                        or fork.get('parent') != [plan.get('parent_state'), plan.get('parent_journal')]
+                        or state.get('active') or state.get('reserved_bytes')
+                        or any(v.get('active') or v.get('reserved_bytes') for v in state['packages'].values())
+                        or any(a.get('status') == 'inflight' for row in state['requests'].values()
+                               for a in row['attempt_records'])
+                        or any(state.get(key) != fork.get('baseline_' + key)
+                               for key in ('attempts', 'charged_bytes', 'observed_bytes'))
+                        or state.get('packages') != fork.get('baseline_packages')
+                        or state.get('hosts') != fork.get('host_states_preserved')
+                        or len(state['packages']['A']['logical_keys']) != 42):
+                    raise CaptureError('Original-parent amendment cannot reset or replace its latest closed parent')
+                for ref in fork['parent']:
+                    _verify_evidence_identity(ref)
+                amendment = dict(kind='cfs_original_parent_policy_amendment', at_utc=now(),
+                    reason=reason, parent=parent, baseline_state=expected_state, baseline_journal=expected_journal,
+                    prior_policy=SOURCE_EVIDENCE_POLICY, new_policy=validate_policy(ORIGINAL_PARENT_POLICY),
+                    authorization=authorization, manifest=manifest, network_requests=0,
+                    prior_A_logical_keys=list(state['packages']['A']['logical_keys']))
+                state['policy'] = validate_policy(ORIGINAL_PARENT_POLICY)
+                state['policy_amendments'].append(amendment)
+            self.policy = validate_policy(ORIGINAL_PARENT_POLICY)
+        return amendment
+
     def snapshot(self):
         with self._state() as state:
             return json.loads(json.dumps(state))
@@ -639,6 +760,11 @@ class BoundedCapture:
             row = state['requests'].get(key)
             if row and row.get('cache'):
                 return self._cache(task, row)[:2]
+            if self.policy == ORIGINAL_PARENT_POLICY and row and row['lifetime_attempts'] >= 1:
+                amendment = state['policy_amendments'][-1]
+                _, scope = self._original_parent_scope(amendment['authorization'], amendment['manifest'])
+                if key == transport_key(scope['tasks'][0]):
+                    raise CaptureError('Original-parent single-request authorization exhausted')
             if row and any(a.get('status') == 'inflight' for a in row['attempt_records']):
                 raise CaptureError('Inflight request requires explicit offline reconciliation')
             if row and row['lifetime_attempts'] >= 2:

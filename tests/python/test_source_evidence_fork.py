@@ -144,7 +144,7 @@ def test_selecting_A42_never_amends_an_old_parent(tmp_path):
 
 def test_arbitrary_policy_refused_before_new_runtime_created(tmp_path):
     p = copy.deepcopy(capture.SOURCE_EVIDENCE_POLICY)
-    p["A"]["logical_requests"] = 43
+    p["A"]["logical_requests"] = 44
     with pytest.raises(ValueError):
         base.fork_preserved(tmp_path / "absent", target(tmp_path), preserved_policy=p)
     assert not target(tmp_path).exists()
