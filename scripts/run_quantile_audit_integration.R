@@ -59,7 +59,35 @@ e <- new.env(parent=globalenv())
 # this isolated script environment, while preserving explicitly local sourcing.
 e$source <- function(file,local=FALSE,...) {
   target <- if(is.environment(local)) local else if(isTRUE(local)) parent.frame() else e
-  base::source(file,local=target,...)
+  ans <- base::source(file,local=target,...)
+  if(nzchar(shared_input_path) && basename(file)=="quantile_driver_hooks.R") {
+    e$.shared_original_qfe_update <- e$qfe_update
+    e$.shared_original_qsc_as_legacy <- e$qsc_as_legacy
+    e$qsc_as_legacy <- function(factor,allow_inconclusive=FALSE) {
+      if(!isTRUE(factor$converged))saveRDS(factor,file.path(out,"unconverged_factor_diagnostic.rds"),compress="xz")
+      e$.shared_original_qsc_as_legacy(factor,allow_inconclusive)
+    }
+    e$qfe_update <- function(...) {
+      args<-list(...)
+      if(is.null(args$orders))args$orders<-shared_factor_orders
+      if(is.null(args$tolerance))args$tolerance<-shared_factor_tolerance
+      summary<-args[intersect(names(args),c("nn","p0","bounds","prior_bounds","family","source_id","iteration","orders","tolerance","Climate_Center"))]
+      cat(jsonlite::toJSON(summary,auto_unbox=TRUE,digits=17,null="null"),"\n",file=file.path(out,"factor_coordinate_calls.jsonl"),append=TRUE)
+      tryCatch(do.call(e$.shared_original_qfe_update,args),error=function(err) {
+        saveRDS(args,file.path(out,"failed_factor_coordinate_arguments.rds"),compress="xz")
+        stop(err)
+      })
+    }
+  }
+  if(isTRUE(shared_mask_mode) && basename(file)=="quantile_driver_hooks.R") {
+    e$.shared_original_qph_update <- e$qph_update_from_driver
+    e$.shared_original_qph_initialize <- e$qph_initialize_bundle
+    e$qph_update_from_driver <- function(frame,route,p0,bounds,prior_bounds=bounds)
+      e$shared_quantile_mask_factor_update(frame,route,p0,bounds,prior_bounds)
+    e$qph_initialize_bundle <- function(bundle,frame,route)
+      e$shared_quantile_mask_initialize(bundle,frame,route)
+  }
+  ans
 }
 substitutions[[length(substitutions)+1L]] <- list(path="helper_source_owner",kind="isolated_equivalent_of_script_global_environment")
 e$.audit_phase <- "initialization"; e$.audit_scale_factors <- list()
@@ -70,6 +98,32 @@ e$.audit_record_factor <- function(factor,source,iteration) {
   invisible(NULL)
 }
 e$commandArgs <- function(trailingOnly=FALSE) if(trailingOnly) c(as.character(p0),"20261206") else base::commandArgs(FALSE)
+shared_input_path <- Sys.getenv("SHARED_QUANTILE_INPUT_RDS", "")
+shared_mask_mode <- identical(Sys.getenv("SHARED_QUANTILE_MASK_MODE", "disabled"),"exact_observed")
+stopifnot(!shared_mask_mode || nzchar(shared_input_path))
+shared_input_calls <- 0L
+shared_factor_orders <- as.integer(strsplit(Sys.getenv("SHARED_QUANTILE_FACTOR_ORDERS","8,16,32,64,128"),",",fixed=TRUE)[[1L]])
+shared_factor_tolerance <- as.numeric(Sys.getenv("SHARED_QUANTILE_FACTOR_TOLERANCE","1e-7"))
+stopifnot(length(shared_factor_orders)>=2L,!anyNA(shared_factor_orders),
+  all(shared_factor_orders>=2L),all(diff(shared_factor_orders)>0L),max(shared_factor_orders)<=256L,
+  length(shared_factor_tolerance)==1L,is.finite(shared_factor_tolerance),shared_factor_tolerance>0)
+if (nzchar(shared_input_path)) {
+  # The opt-in adapter changes only the already separate data-loading call.
+  # Its object must be part of the same hash-checked synthetic fixture.
+  shared_input_path <- normalizePath(shared_input_path, mustWork=TRUE)
+  fixture_spec <- jsonlite::read_json(file.path(fixture,"fixture_manifest.json"), simplifyVector=TRUE)
+  stopifnot(identical(dirname(shared_input_path), fixture),
+    basename(shared_input_path) %in% names(fixture_spec$files),
+    identical(sha(shared_input_path), unname(fixture_spec$files[[basename(shared_input_path)]])))
+  shared_input <- readRDS(shared_input_path)
+  stopifnot(identical(shared_input$kind,"shared_quantile_synthetic_input"),
+    is.list(shared_input$legacy_frame), identical(shared_input$synthetic_fixture,TRUE))
+  e$.audit_shared_inputs <- function(...) list(legacy_frame=shared_input$legacy_frame)
+  Sys.setenv(CALIBRATION_INPUT_SPEC=shared_input_path)
+  substitutions[[length(substitutions)+1L]]<-list(kind="explicit_shared_factor_quadrature_refinement",
+    orders=shared_factor_orders,tolerance=shared_factor_tolerance,unconverged_factor_override=FALSE)
+  if(shared_mask_mode)base::source(file.path(root,"R/calibration/shared_quantile_consumer.R"),local=e)
+}
 e$.audit_cpp <- function(original_path) {
   pinned <- file.path(root,basename(original_path)); stopifnot(file.exists(pinned))
   abi <- Sys.getenv("MODEL_AUDIT_NATIVE_BUILD_KEY", "")
@@ -77,6 +131,15 @@ e$.audit_cpp <- function(original_path) {
   cache <- file.path(dirname(out),"native_cache",paste0(basename(pinned),"_",sha(pinned),if(nzchar(abi))paste0("_",abi)else""))
   dir.create(cache,recursive=TRUE,showWarnings=FALSE)
   Rcpp::sourceCpp(pinned,env=e,cacheDir=cache,rebuild=FALSE)
+  if(shared_mask_mode)for(name in c("update_theta_cpp","DISC_update_theta_synth_cpp_W"))
+    if(exists(name,e,inherits=FALSE)) {
+      original_fn <- get(name,e,inherits=FALSE)
+      if(!isTRUE(attr(original_fn,"shared_mask_wrapped"))) {
+        wrapped <- e$shared_quantile_wrap_native(original_fn)
+        attr(wrapped,"shared_mask_wrapped") <- TRUE
+        assign(name,wrapped,e)
+      }
+    }
 }
 e$.audit_local_nwis <- function(...) {
   x <- read.csv(file.path(fixture,"usgs.csv")); x$Date <- as.Date(x$Date)
@@ -120,6 +183,14 @@ rewrite <- function(x,path="top") {
   if(!is.call(x) && !is.expression(x)) return(x)
   if(is.call(x)) {
     head <- paste(deparse(x[[1]],width.cutoff=500),collapse="")
+    if (nzchar(shared_input_path) && head==".calibration_input_env$calibration_quantile_load_opt_in") {
+      shared_input_calls <<- shared_input_calls+1L
+      substitutions[[length(substitutions)+1L]] <<- list(path=path,
+        kind="hash_checked_synthetic_shared_input_frame", input_sha256=sha(shared_input_path))
+      return(quote(.audit_shared_inputs()))
+    }
+    if(shared_mask_mode && head=="colMeans" && length(x)==2L && identical(x[[2]],as.name("y")))
+      return(quote(shared_quantile_observed_col_means(y)))
     if(head=="Rcpp::sourceCpp") {
       count_cpp <<- count_cpp+1L
       substitutions[[length(substitutions)+1L]] <<- list(path=path,kind="pinned_native_path_and_cache",original=paste(deparse(x),collapse=" "))
@@ -140,6 +211,16 @@ rewrite <- function(x,path="top") {
     }
     if(head=="function") return(x) # Preserve closure bodies until their exact owner is selected below.
   }
+  if(shared_mask_mode && is.call(x) && length(x)==3L &&
+      is.symbol(x[[1]]) && as.character(x[[1]])%in%c("<-","=") &&
+      is.symbol(x[[2]]) && is.call(x[[3]]) && identical(x[[3]][[1]],as.name("function"))) {
+    name<-as.character(x[[2]])
+    if(name%in%c("update_sts","update_uts"))return(as.call(list(as.name("{"),x,
+      substitute(NAME<-shared_quantile_wrap_latent(NAME,LABEL),list(NAME=as.name(name),LABEL=name)))))
+    if(name=="dlm_df")return(as.call(list(as.name("{"),x,quote(dlm_df<-shared_quantile_wrap_initial_filter(dlm_df)))))
+    if(name=="disc_w_check_pseudodata_guard")return(as.call(list(as.name("{"),x,
+      quote(disc_w_check_pseudodata_guard<-shared_quantile_wrap_pseudodata_guard(disc_w_check_pseudodata_guard)))))
+  }
   for(i in seq_along(x)) if((i>1L || is.expression(x)) && (is.call(x[[i]]) || is.expression(x[[i]]))) {
     x[[i]] <- rewrite(x[[i]],paste0(path,"/",i))
   }
@@ -158,6 +239,19 @@ adapt_body <- function(body) {
     x <- rewrite(x,paste0("objective/",i))
     main <- is.call(x) && identical(x[[1]],as.name("while")) && grepl("FLAG",paste(deparse(x[[2]]),collapse=""),fixed=TRUE)
     if(main) {
+      if(shared_mask_mode) {
+        statements<-as.list(x[[3]])[-1L]
+        assignment<-function(v) is.call(v)&&length(v)==3L&&is.symbol(v[[1]])&&as.character(v[[1]])%in%c("<-","=")&&identical(v[[2]],as.name("elbo"))
+        start<-which(vapply(statements,function(v)assignment(v)&&identical(v[[3]],0),FALSE))
+        end<-which(vapply(statements,function(v)assignment(v)&&is.call(v[[3]])&&identical(v[[3]][[1]],as.name("/")),FALSE))
+        stopifnot(length(start)==1L,length(end)==1L,end>start)
+        original_objective<-as.call(c(list(as.name("{")),statements[start:end]))
+        replacement<-substitute(if(all(is.finite(y))) ORIGINAL else elbo<-shared_quantile_observed_objective(environment(),ROUTE),
+          list(ORIGINAL=original_objective,ROUTE=route))
+        statements<-c(statements[seq_len(start-1L)],list(replacement),statements[seq.int(end+1L,length(statements))])
+        x[[3]]<-as.call(c(list(as.name("{")),statements))
+        substitutions[[length(substitutions)+1L]]<-list(kind="explicit_observed_objective_missing_only",route=route)
+      }
       main_loops <<- main_loops+1L
       outbody <- c(outbody,list(quote(.audit_capture("initialization",environment())),quote(.audit_set_phase("loop"))))
       if(phase=="dispatch") {outbody <- c(outbody,list(quote(return(invisible(NULL))))); break}
@@ -185,6 +279,7 @@ for(i in seq_along(adapted)) {
   } else adapted[[i]] <- rewrite(x,paste0("top/",i))
 }
 stopifnot(count_cpp==3L,main_loops==1L,count_nwis==if(route=="U")0L else 1L)
+if (nzchar(shared_input_path)) stopifnot(shared_input_calls==1L)
 execpath <- file.path(out,"executed_adapter.R"); writeLines(vapply(adapted,function(x)paste(deparse(x,width.cutoff=500),collapse="\n"),""),execpath)
 jsonlite::write_json(list(original=script,original_sha256=sha(script),executed_sha256=sha(execpath),substitutions=substitutions,
                          captures=c("initialization","loop_exit","after_sampling"),fixture_sha256=sha(file.path(fixture,"fixture_manifest.json"))),

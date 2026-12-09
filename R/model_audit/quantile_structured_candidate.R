@@ -270,8 +270,13 @@ qsc_gig_logmass <- function(nu, chi, psi, rel.tol = 1e-9) {
     numerical_error = fallback$numerical_error, integration = fallback)
 }
 
-qsc_gig <- function(nu, chi, psi, rel.tol = 1e-9) {
+qsc_gig <- function(nu, chi, psi, rel.tol = 1e-9,
+                    absolute_crosscheck_tolerance = NULL) {
   qsc_gig_validate(nu, chi, psi)
+  if (!is.null(absolute_crosscheck_tolerance) &&
+      (!is.numeric(absolute_crosscheck_tolerance) || length(absolute_crosscheck_tolerance) != 1L ||
+       !is.finite(absolute_crosscheck_tolerance) || absolute_crosscheck_tolerance <= 0))
+    stop("The absolute log-mass crosscheck tolerance must be one positive finite number.", call. = FALSE)
   if (psi == 0) {
     shape <- -nu; beta <- chi / 2
     moment <- function(r) qsc_inverse_gamma_power(shape, beta, r)
@@ -308,9 +313,17 @@ qsc_gig <- function(nu, chi, psi, rel.tol = 1e-9) {
   original_crosscheck_error <- if (finite_bessel_mass) abs(bessel_logmass - ints$log_mass) else NA_real_
   crosscheck_tolerance <- max(10 * rel.tol, 64 * .Machine$double.eps *
     max(1, abs(ints$log_mass), if (finite_bessel_mass) abs(bessel_logmass) else 0))
-  if (fast && original_crosscheck_error > crosscheck_tolerance) {
+  # The outer gamma quadrature can require stricter absolute agreement than
+  # the relative roundoff allowance for an extremely large log mass. Select
+  # the existing centered conditional law when either check fails; do not
+  # relax the outer gate, discard tail nodes, or change the GIG distribution.
+  # With no explicit absolute budget, retain the previous public behavior.
+  exceeds_absolute_budget <- !is.null(absolute_crosscheck_tolerance) &&
+    original_crosscheck_error > absolute_crosscheck_tolerance
+  if (fast && (original_crosscheck_error > crosscheck_tolerance || exceeds_absolute_budget)) {
     fast <- FALSE
-    fallback_reason <- "bessel_centered_logmass_disagreement"
+    fallback_reason <- if (exceeds_absolute_budget && original_crosscheck_error <= crosscheck_tolerance)
+      "bessel_centered_absolute_logmass_budget" else "bessel_centered_logmass_disagreement"
   }
   if (fast) {
     logs <- c(-1, 1, 2) * (log(chi) - log(psi)) / 2 + log(scaled[-1L]) - log(scaled[1L])
@@ -479,7 +492,8 @@ qsc_update <- function(stats, p0, a_sigma, b_sigma, log_prior_gamma,
       gamma <- (a + b) / 2 + (b - a) * rule$nodes / 2
       weight <- (b - a) * rule$weights / 2
       for (k in seq_along(gamma)) {
-        t <- term_at(gamma[k]); gig <- qsc_gig(t$nu, t$chi, t$psi, rel.tol = inner_tol)
+        t <- term_at(gamma[k]); gig <- qsc_gig(t$nu, t$chi, t$psi, rel.tol = inner_tol,
+          absolute_crosscheck_tolerance = tolerance)
         if (use_columns) {
           row_index <- row_index + 1L
           columns$gamma[row_index] <- gamma[k]

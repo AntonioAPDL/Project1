@@ -79,12 +79,12 @@ def test_exact_extension_preserves_every_counter_and_service_stop(tmp_path):
     with pytest.raises(m.CaptureError):c.amend_source_evidence_policy(**args)
 
 
-@pytest.mark.parametrize('mutation',['A_bytes','A_attempts','A_keys43','B_worker','C_bytes','noC','bool'])
+@pytest.mark.parametrize('mutation',['A_bytes','A_attempts','A_keys44','B_worker','C_bytes','noC','bool'])
 def test_named_extension_does_not_accept_other_policy_changes(mutation):
     p=copy.deepcopy(m.SOURCE_EVIDENCE_POLICY)
     if mutation=='A_bytes':p['A']['bytes']+=1
     if mutation=='A_attempts':p['A']['attempts']+=1
-    if mutation=='A_keys43':p['A']['logical_requests']=43
+    if mutation=='A_keys44':p['A']['logical_requests']=44
     if mutation=='B_worker':p['B']['workers']=1
     if mutation=='C_bytes':p['C']['bytes']+=1
     if mutation=='noC':p.pop('C')

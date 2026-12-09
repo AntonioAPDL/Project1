@@ -1,7 +1,19 @@
 # Model theory and implementation audit
 
+The [actual model-consumer plan](model_consumer_qualification_plan_20261208.md)
+and [execution record](model_consumer_qualification_execution_20261208.md)
+continue preparation through the actual Gaussian and AL/exAL algorithms,
+explicit missing-response handling, predictive synthesis and compact exports.
+The [GIG numerical correction](quantile_gig_crosscheck_budget_20261208.md)
+records the targeted strict-budget fix. The [storage assessment](model_consumer_storage_20261208.md)
+and [finite original-parent investigation](source_parent_recovery_20261208.md)
+retain independent full-history and source-eligibility gates. Synthetic
+implementation evidence does not promote an authoritative input collection or
+replace the article's forecasts. The existing readiness contract remains
+unchanged until its scientific source and numerical decisions are settled.
+
 The [weather-source evidence and shared-input plan](weather_source_handoff_plan_20261208.md)
-and [execution record](weather_source_handoff_execution_20261208.md) are the latest
+and [execution record](weather_source_handoff_execution_20261208.md) record the preceding
 bounded preparation stage. Two targeted NOAA records were recovered, with the
 complete prior download history preserved; neither closes the original-edition
 gate. The [comparison eligibility matrix](weather_pilot_eligibility_20261208.md)
