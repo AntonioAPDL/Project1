@@ -130,6 +130,14 @@ native payload/receipt chain, reconstructs daily arithmetic independently,
 checks the conditional rule, and verifies all identities again before closing.
 The actual complete January conversion is a separate integration check.
 
+That actual integration now passes: **56 / 56 daily physical values match
+the January analysis exactly**, with maximum difference zero. Independent
+conversions to separate output directories produce identical complete typed
+R objects and identical RDS bytes. Each compact weather RDS is **21,752 B**;
+all 448 native references remain bound. Evidence is
+`shared_mean_weather/january_integration_verification.r01.json`, SHA-256
+`22293e2718b97542cd83c378fb8d47c70dc6806b4a086a97893f52544c2ae684`.
+
 The optional typed R reader accepts 28 daily scalar summaries with all 448
 native references and conditional precision identities. It does not invent
 31 member rows. The common history/feature core serves both readers; 12
@@ -244,3 +252,16 @@ Final acquisition status belongs to `future_mean/receipt.json`; final replay
 and conversion status to `future_controller/outer_receipt.json`. They need not
 exist while the job is running. Prepared compact outputs will be under
 `shared_mean_weather/future_summaries/origin=YYYY-MM-DD/`.
+
+The postlaunch preservation check at 14:10:15–17 Pacific passes all **50
+protected identities**, the fixed original accounting prefix, clean article
+HEAD `b4a0b1f073dfb8658160ca4d98b8d29644b5c701` and the user's six local-edit
+files. Both controllers have fresh heartbeats; charged bytes equal observed
+bytes and uncertain charges remain zero. All observed caps and the joint
+capacity calculation pass. The immutable receipt is
+`health/preservation_health.r02.json`, SHA-256
+`54be1e1539adc44cb62f52f804d8481d4a25cf4c0323a21a06e6484c9fd2012c`.
+Keep the qualified source worktrees in place until collection, replay and
+conversion close: frozen manifests deliberately reverify their original
+source paths as well as the frozen copies. A Git commit/merge preserves
+identical source bytes; removing those worktrees would stop later waves.
