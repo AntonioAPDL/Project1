@@ -1,5 +1,19 @@
 # Model theory and implementation audit
 
+The [9 December GEFS parent/index recovery plan](gefs_parent_recovery_plan_20261209.md)
+and [execution record](gefs_parent_recovery_execution_20261209.md)
+continue preparation after the prior controller's structural stop. The
+[exact-parent diagnostic](gefs_exact_parent_diagnostic_20261209.md) preserves
+the inconsistent public index and distinguishes metadata from native-content
+evidence. The [dated storage preflight](weather_storage_preflight_20261209.md)
+and [historical-input decision handoff](weather_input_decision_handoff_20261209.md)
+retain the source and joint-capacity gates. Earlier descriptions below of a
+continuing GEFS controller describe their dated snapshots. This new stage
+does not adopt historical inputs, launch calibration or replace article results.
+The [partial index inventory guide](gefs_partial_index_inventory_20261209.md)
+documents the separate continuation with one proven truncated object and
+hard exclusion of native extraction and complete-release promotion.
+
 The [actual model-consumer plan](model_consumer_qualification_plan_20261208.md)
 and [execution record](model_consumer_qualification_execution_20261208.md)
 continue preparation through the actual Gaussian and AL/exAL algorithms,
