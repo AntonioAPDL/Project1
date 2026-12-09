@@ -1,0 +1,547 @@
+{
+  "candidate_records": [
+    {
+      "collection": "d093001",
+      "documented_collection_cohort": {
+        "cohort": "CFSR_selected_hourly_pre2011",
+        "status": "PASS"
+      },
+      "edition_qualification": "UNKNOWN",
+      "historical_availability": {
+        "accepted_release_evidence": [],
+        "numerical_edition": "UNKNOWN",
+        "parent_modification_precedes_cutoff": true,
+        "publication_bound": "UNKNOWN",
+        "reason": "No candidate-bound historical edition/release evidence"
+      },
+      "id": "early_prate_199301",
+      "native_field": {
+        "correction_semantics_verified_at_sample_only": true,
+        "meaning": "interval-average precipitation rate",
+        "status": "PASS"
+      },
+      "variable": "prate"
+    },
+    {
+      "collection": "d094001",
+      "documented_collection_cohort": {
+        "cohort": "CFSv2_operational_continuation",
+        "status": "PASS"
+      },
+      "edition_qualification": "UNKNOWN",
+      "historical_availability": {
+        "accepted_release_evidence": [],
+        "numerical_edition": "UNKNOWN",
+        "parent_modification_precedes_cutoff": true,
+        "publication_bound": "UNKNOWN",
+        "reason": "No candidate-bound historical edition/release evidence"
+      },
+      "id": "modern_prate_202009",
+      "native_field": {
+        "correction_semantics_verified_at_sample_only": true,
+        "meaning": "interval-average precipitation rate",
+        "status": "PASS"
+      },
+      "variable": "prate"
+    },
+    {
+      "collection": "d093001",
+      "documented_collection_cohort": {
+        "cohort": "CFSR_selected_hourly_pre2011",
+        "status": "PASS"
+      },
+      "edition_qualification": "UNKNOWN",
+      "historical_availability": {
+        "accepted_release_evidence": [],
+        "numerical_edition": "UNKNOWN",
+        "parent_modification_precedes_cutoff": true,
+        "publication_bound": "UNKNOWN",
+        "reason": "No candidate-bound historical edition/release evidence"
+      },
+      "id": "early_soilm1_199301",
+      "native_field": {
+        "meaning": "volumetric soil water, 0\u20130.1 m, instantaneous",
+        "process_identifier": 82,
+        "process_identifier_is_unique_software_version": false,
+        "status": "PASS"
+      },
+      "variable": "soilm1"
+    },
+    {
+      "collection": "d094001",
+      "documented_collection_cohort": {
+        "cohort": "CFSv2_operational_continuation",
+        "status": "PASS"
+      },
+      "edition_qualification": "UNKNOWN",
+      "historical_availability": {
+        "accepted_release_evidence": [],
+        "numerical_edition": "UNKNOWN",
+        "parent_modification_precedes_cutoff": true,
+        "publication_bound": "UNKNOWN",
+        "reason": "No candidate-bound historical edition/release evidence"
+      },
+      "id": "modern_soilm1_202009",
+      "native_field": {
+        "meaning": "volumetric soil water, 0\u20130.1 m, instantaneous",
+        "process_identifier": 197,
+        "process_identifier_is_unique_software_version": false,
+        "status": "PASS"
+      },
+      "variable": "soilm1"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "NOAA producer defines PRATE as averaged and SOILM1 as instantaneous; first-step f00 is spin-up.",
+      "id": "early_product_temporal_definition",
+      "scope": "product_documentation",
+      "selections": [
+        {
+          "anchor": "4. PRATE (precipitation rate) : averaged",
+          "source_id": "ncep_hourly_timeseries"
+        },
+        {
+          "anchor": "18. SOILM1 (Soil Moisture Level 1) : instantaneous",
+          "source_id": "ncep_hourly_timeseries"
+        },
+        {
+          "anchor": "IT IS NOT THE ANALYSIS.",
+          "source_id": "ncep_hourly_timeseries"
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "claim": "NCAR filters f00 for all parameters and f06 for analyzed parameters.",
+      "id": "early_archive_filter",
+      "scope": "archive_processing_description",
+      "selections": [
+        {
+          "anchor": "the RDA decided to filter out the f00 grids for all parameters and the f06 grids for analyzed parameters",
+          "source_id": "ncar_hourly_faq"
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "claim": "NCAR documents the corresponding modern selected-series filter.",
+      "id": "modern_archive_filter",
+      "scope": "archive_processing_description",
+      "selections": [
+        {
+          "anchor": "The RDA filters out the f00 grids for all parameters and the f06 grids for analyzed parameters",
+          "source_id": "ncar_modern_hourly_faq"
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "claim": "The selected-hourly continuation begins January 1, 2011.",
+      "id": "archive_transition_date",
+      "scope": "documented_collection_boundary",
+      "selections": [
+        {
+          "anchor": "Beginning with January 1, 2011",
+          "source_id": "ncar_d094001_page"
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "claim": "NWS states the operational implementation began March 30, 2011 at 12 UTC.",
+      "id": "operational_handoff_date",
+      "scope": "operational_release",
+      "selections": [
+        {
+          "anchor": "Effective Wednesday, March 30, 2011, beginning with the 1200 Coordinated Universal Time (UTC)",
+          "source_id": "nws_tin1055"
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "claim": "NWS reports a consistent parallel public feed since late December 2010.",
+      "id": "preoperational_public_feed",
+      "scope": "public_product_feed_not_specific_parent_edition",
+      "selections": [
+        {
+          "anchor": "A consistent parallel feed of data has been available on the NCEP server since late December 2010",
+          "source_id": "nws_tin1055"
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "claim": "Monthly selected-series data appear only in the next month.",
+      "id": "monthly_delay",
+      "scope": "release_cadence_not_hard_upper_bound",
+      "selections": [
+        {
+          "anchor": "not available until a few days into the subsequent month",
+          "source_id": "ncar_d094001_page"
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "claim": "The 2010 notice describes incorrect non-instantaneous metadata, not invalid numerical values; PRATE is listed.",
+      "id": "metadata_correction",
+      "scope": "known_correction_notice_not_candidate_cohort_proof",
+      "selections": [
+        {
+          "anchor": "February 18 2010, NCDC will begin bringing corrected versions of these files online.",
+          "source_id": "ncei_known_issues2011"
+        },
+        {
+          "anchor": "the data itself is valid.",
+          "source_id": "ncei_known_issues2011"
+        },
+        {
+          "anchor": "ocnvv55 prate runoff",
+          "source_id": "ncei_known_issues2011"
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "claim": "The February 1, 2010 release omitted some required records; original data were restored February 8.",
+      "id": "f00_distribution_correction",
+      "scope": "known_distribution_notice_not_candidate_cohort_proof",
+      "selections": [
+        {
+          "anchor": "February 01, 2010 distribution",
+          "source_id": "ncei_known_issues2011"
+        },
+        {
+          "anchor": "February 08, 2010, this dataset has been replaced with the original unmodified dataset sent by NCEP.",
+          "source_id": "ncei_known_issues2011"
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "claim": "LAND and surface HGT are documented static fields in full 6-hourly collections.",
+      "id": "land_and_orography_definition",
+      "scope": "native_static_field_definition",
+      "selections": [
+        {
+          "anchor": "The orography field is stored",
+          "source_id": "ncar_cfsv2_main_faq"
+        },
+        {
+          "anchor": "Values of '1' indicate land",
+          "source_id": "ncar_cfsv2_main_faq"
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "claim": "Provider confirms the high-resolution grid changes and no modern native 0.3-degree copy is supplied.",
+      "id": "modern_grid_change",
+      "scope": "spatial_product_definition",
+      "selections": [
+        {
+          "anchor": "they are not able to provide high-resolution CFSv2 data on the 0.3-degree grid",
+          "source_id": "ncar_cfsv2_main_faq"
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "claim": "DataCite issuer record identifies collection publication year 2010.",
+      "id": "early_collection_issued2010",
+      "scope": "collection_publication_only",
+      "selections": [
+        {
+          "anchor": "\"publicationYear\":2010",
+          "source_id": "datacite_early"
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "claim": "DataCite issuer record identifies collection publication year 2011.",
+      "id": "modern_collection_issued2011",
+      "scope": "collection_publication_only",
+      "selections": [
+        {
+          "anchor": "\"publicationYear\":2011",
+          "source_id": "datacite_modern"
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "claim": "Pinned CDAS export contains separate SMC and SLC outputs.",
+      "id": "soil_water_and_liquid_differ",
+      "scope": "pinned_source_not_deployed_binary_proof",
+      "selections": [
+        {
+          "anchor": "smc",
+          "source_id": "cdas_wrtsfc_20200903"
+        },
+        {
+          "anchor": "slc",
+          "source_id": "cdas_wrtsfc_20200903"
+        }
+      ],
+      "status": "PASS"
+    }
+  ],
+  "earliest_cutoff_utc": "2021-01-23T23:59:00Z",
+  "edition_scope_status": "UNKNOWN",
+  "evaluator": {
+    "bytes": 16407,
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/cfs_source_decision_20261208/scripts/cfs_historical_edition_assessment.py",
+    "sha256": "f8588f7a7533419eb39e1ededfb3a50cebdf5f7b9b8325440ac15a5858f827bf"
+  },
+  "full_history_preparation_launched": false,
+  "gates": {
+    "documentary_anchor_integrity": "PASS",
+    "documented_collection_cohorts": "PASS",
+    "historical_candidate_editions": "UNKNOWN",
+    "historical_candidate_publication_bounds": "UNKNOWN",
+    "native_field_semantics": "PASS"
+  },
+  "kind": "cfs_historical_edition_assessment",
+  "limitations": [
+    "Documentary anchors verify retained statements, not their historical immutability",
+    "Native samples do not establish every month or the 2011 transition",
+    "Spatial representativeness is assessed separately",
+    "Collection issuance and parent modification do not identify an as-of numerical edition"
+  ],
+  "manifest": {
+    "bytes": 32243,
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_source_decision_20261208_r01/edition_publication/evidence_manifest.r01.json",
+    "sha256": "13ad0ca8087e5a02fcf3e8c586e42e5283018eb2775d5014614daf757cce963a"
+  },
+  "model_fits_started": 0,
+  "network_requests": 0,
+  "public_document_capture": {
+    "attempts": 11,
+    "automatic_retries": 0,
+    "charged_bytes": 847742,
+    "complete": 11,
+    "ledger": {
+      "bytes": 14937,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_source_decision_20261208_r01/edition_publication/ledger.json",
+      "sha256": "0546740020d83ea811a1245383fe9b2dae0c9773005a1927de42c6e83d9d9785"
+    },
+    "native_data_requests": 0,
+    "observed_bytes": 847742,
+    "workers": 1
+  },
+  "schema_version": 1,
+  "source_recipe_adopted": false,
+  "sources": [
+    {
+      "bytes": 33195,
+      "derivative_command": [
+        "pdftotext",
+        "-layout",
+        "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_source_decision_20261208_r01/edition_publication/ncep_hourly_timeseries.response",
+        "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_source_decision_20261208_r01/edition_publication/ncep_hourly_timeseries.txt"
+      ],
+      "format": "pdf",
+      "id": "ncep_hourly_timeseries",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_source_decision_20261208_r01/edition_publication/ncep_hourly_timeseries.response",
+      "sha256": "9ad741b38ff568d271b6fe83f0a8c85e95f9dd35e095853bf017d14eaaafd522",
+      "text_derivative": {
+        "bytes": 14439,
+        "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_source_decision_20261208_r01/edition_publication/ncep_hourly_timeseries.txt",
+        "sha256": "63a912d9db6089d17de4e5197474466d356285a3b289f428765c477fe3630a18"
+      },
+      "url": "https://osdata.gdex.ucar.edu/web/datasets/d093001/docs/CFSR-Hourly-Timeseries.pdf"
+    },
+    {
+      "bytes": 2555,
+      "format": "html",
+      "id": "ncar_hourly_faq",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_source_decision_20261208_r01/edition_publication/ncar_hourly_faq.response",
+      "sha256": "14be5efd406256f3c50f71dd005d871e972f7bcc11df9e243f3543474114dbfb",
+      "url": "https://osdata.gdex.ucar.edu/web/datasets/d093001/docs/FAQs_hrly_timeseries.html"
+    },
+    {
+      "bytes": 78125,
+      "derivative_command": [
+        "pdftotext",
+        "-layout",
+        "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_source_decision_20261208_r01/edition_publication/nws_tin1055.response",
+        "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_source_decision_20261208_r01/edition_publication/nws_tin1055.txt"
+      ],
+      "format": "pdf",
+      "id": "nws_tin1055",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_source_decision_20261208_r01/edition_publication/nws_tin1055.response",
+      "sha256": "f1638a64d7ebdf68ffaf45bcc2d3f76a37aa9947217d1c706a27db7754b8babf",
+      "text_derivative": {
+        "bytes": 6721,
+        "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_source_decision_20261208_r01/edition_publication/nws_tin1055.txt",
+        "sha256": "a85ecb1ef1a4c299f8784d006edb8a6d179b9aa05d4cbcf25da48c812bb2b6ad"
+      },
+      "url": "https://www.weather.gov/media/notification/tins/tin10-55cfs_aad.pdf"
+    },
+    {
+      "bytes": 213023,
+      "derivative_command": [
+        "pdftotext",
+        "-layout",
+        "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_source_decision_20261208_r01/edition_publication/ncei_known_issues2011.response",
+        "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_source_decision_20261208_r01/edition_publication/ncei_known_issues2011.txt"
+      ],
+      "format": "pdf",
+      "id": "ncei_known_issues2011",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_source_decision_20261208_r01/edition_publication/ncei_known_issues2011.response",
+      "sha256": "c168f35046f615f88305fe7bac7ca6a301c5c083d37483a0e7f809e686cc316d",
+      "text_derivative": {
+        "bytes": 12759,
+        "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_source_decision_20261208_r01/edition_publication/ncei_known_issues2011.txt",
+        "sha256": "dfee1c7b5aabde23bc3cc477c915d80d9c8902f523ee5788848fa6460645669c"
+      },
+      "url": "https://www.ncei.noaa.gov/sites/default/files/2023-10/CFSRR-Known-Issues-Technical-Document-August-2011%20(2).pdf"
+    },
+    {
+      "bytes": 78550,
+      "format": "json",
+      "id": "datacite_early",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_source_decision_20261208_r01/edition_publication/datacite_early.response",
+      "sha256": "efca1c92150ae8d8223365f9b796ed7b36a47ce5f07525a0074de41388df37b9",
+      "url": "https://api.datacite.org/dois/10.5065/D6513W89"
+    },
+    {
+      "bytes": 63348,
+      "format": "json",
+      "id": "datacite_modern",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_source_decision_20261208_r01/edition_publication/datacite_modern.response",
+      "sha256": "9e60aba5830031f96da24444f88a9775082a60eef7e73e1e82b44c0847f99865",
+      "url": "https://api.datacite.org/dois/10.5065/D6N877VB"
+    },
+    {
+      "bytes": 62699,
+      "format": "html",
+      "id": "ncar_early_document_list",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_source_decision_20261208_r01/edition_publication/ncar_early_document_list.response",
+      "sha256": "57c01dc0138ba83ce354f3f8187378160d4b0b820911fb529138a33297d51429",
+      "url": "https://gdex.ucar.edu/datasets/d093001/documentation/"
+    },
+    {
+      "bytes": 56047,
+      "format": "html",
+      "id": "ncar_modern_document_list",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_source_decision_20261208_r01/edition_publication/ncar_modern_document_list.response",
+      "sha256": "ed709b63eda66c699457f6c912be0108342edcbafe880ecdeb2127183494f130",
+      "url": "https://gdex.ucar.edu/datasets/d094001/documentation/"
+    },
+    {
+      "bytes": 228774,
+      "format": "html",
+      "id": "ncep_parameter_table",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_source_decision_20261208_r01/edition_publication/ncep_parameter_table.response",
+      "sha256": "cd556a4eed0b2657a0857a44faf88a0fc9ef75de8ca153db9a6435b22839e35d",
+      "url": "https://www.nco.ncep.noaa.gov/pmb/docs/on388/table2.html"
+    },
+    {
+      "bytes": 2712,
+      "format": "html",
+      "id": "ncar_modern_hourly_faq",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_source_decision_20261208_r01/edition_publication/ncar_modern_hourly_faq.response",
+      "sha256": "614f5c3fa3a2199ad74bd2641fed26464ed68a60d5c6ad6f8821d78edd1f6774",
+      "url": "https://gdex.ucar.edu/datasets/d094001/metadata/docs/FAQs_hrly_timeseries.html"
+    },
+    {
+      "bytes": 28714,
+      "format": "html",
+      "id": "ncar_cfsv2_main_faq",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_source_decision_20261208_r01/edition_publication/ncar_cfsv2_main_faq.response",
+      "sha256": "e7efd66778ed3966b981c4682eec2f5e182365ab556a418b61b8ee894789fa7d",
+      "url": "https://gdex.ucar.edu/media/documents/cfsv2_main_FAQ.html"
+    },
+    {
+      "bytes": 75522,
+      "format": "html",
+      "id": "ncar_d093001_page",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_upstream_20261208_r01/soil_export_evidence/ncar_d093001_page.response",
+      "sha256": "b1f80313e0d3a614607a8ec9ebd1ceb4ae965e7ad1eb835db9375f940a1064b1",
+      "url": "https://gdex.ucar.edu/datasets/d093001/"
+    },
+    {
+      "bytes": 68564,
+      "format": "html",
+      "id": "ncar_d094001_page",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_upstream_20261208_r01/soil_export_evidence/ncar_d094001_page.response",
+      "sha256": "e59ed992ae504ee06973dad8aa3447ee24d9862fecf85484dece990e876fe784",
+      "url": "https://gdex.ucar.edu/datasets/d094001/"
+    },
+    {
+      "bytes": 86247,
+      "format": "html",
+      "id": "ncei_cfs_product_page",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_upstream_20261208_r01/soil_export_evidence/ncei_cfs_product_page.response",
+      "sha256": "b2b601482f763e8a89403d8ac44c0f1abfc228398a557c7d013dd59db98ba459",
+      "url": "https://www.ncei.noaa.gov/products/weather-climate-models/climate-forecast-system"
+    },
+    {
+      "bytes": 78338,
+      "format": "text",
+      "id": "cdas_wrtsfc_20200903",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_upstream_20261208_r01/soil_export_evidence/cdas_wrtsfc_20200903.response",
+      "sha256": "5cdc562b768c7391501a5fe16f5857198099d97116a7b4c6cd862dcf78bc5c34",
+      "url": "https://raw.githubusercontent.com/NOAA-EMC/CFSv2/a61d2c1f9736511f5ff810e184fd7557fe56dfe8/sorc/cfs_cdas_atmos_fcst.fd/wrtsfc.f"
+    },
+    {
+      "bytes": 55048,
+      "format": "text",
+      "id": "cgrib2_params_20200903",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_upstream_20261208_r01/soil_export_evidence/cgrib2_params_20200903.response",
+      "sha256": "a8df574ed86b943819e3768bd0de9965712bd406165304f1e53446f26ad27467",
+      "url": "https://raw.githubusercontent.com/NOAA-EMC/CFSv2/a61d2c1f9736511f5ff810e184fd7557fe56dfe8/sorc/cfs_cgrib2.fd/params.f"
+    },
+    {
+      "bytes": 13486,
+      "format": "text",
+      "id": "cdas_tser_anl_20200903",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_upstream_20261208_r01/soil_export_evidence/cdas_tser_anl_20200903.response",
+      "sha256": "9d9e2007ea2d739cbad4e4961e138d30db3a499a0de724a86f54b9bc4a116d94",
+      "url": "https://raw.githubusercontent.com/NOAA-EMC/CFSv2/a61d2c1f9736511f5ff810e184fd7557fe56dfe8/ush/cfs_cdas_tser_anl.sh"
+    },
+    {
+      "bytes": 86967,
+      "format": "json",
+      "id": "upstream_two_day_observations",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_upstream_20261208_r01/upstream_two_day_qualification.r01.json",
+      "sha256": "beefa325e42d3239cc1fdfdfb17c882bd708c0a4c9463f92f513b6dca7a498ef"
+    },
+    {
+      "bytes": 14544,
+      "format": "html",
+      "id": "cfs_modern_prate_file_metadata",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_native_qualification_20261208_r01/capture/responses/262813c9103a8e2e8e58a9f4d1a3744b48080b5389a9d9fc075c6c11c82ea16c.attempt0001.response",
+      "sha256": "58c08ca1e7f89bba86b36d474d90f21bca6befd1c2f8ceac175d3a25f43b8e60",
+      "url": "https://tds.gdex.ucar.edu/thredds/catalog/files/d094001/2020/catalog.html?dataset=files/d094001/2020/prate.cdas1.202009.grb2"
+    },
+    {
+      "bytes": 14557,
+      "format": "html",
+      "id": "cfs_modern_soilm1_file_metadata",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_native_qualification_20261208_r01/capture/responses/2482e0d046ac3553026ce14d81ccf63158005209b99c9b03f327ee215437c384.attempt0001.response",
+      "sha256": "a53ca4a420c7ae83ec41195db335f0446cd4165c0c9045f01a5d6f9ddade7df8",
+      "url": "https://tds.gdex.ucar.edu/thredds/catalog/files/d094001/2020/catalog.html?dataset=files/d094001/2020/soilm1.cdas1.202009.grb2"
+    },
+    {
+      "bytes": 14558,
+      "format": "html",
+      "id": "cfs_early_prate_file_metadata",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_native_qualification_20261208_r01/capture/responses/19ee3f8d954e8b054f18492f22b1e9060b85563e05afdfc7991f6954a4940a93.attempt0001.response",
+      "sha256": "a2acfb1c20861e1827c470b66c043a88a57d6673c04d80686701271b62971898",
+      "url": "https://tds.gdex.ucar.edu/thredds/catalog/files/d093001/1993/catalog.html?dataset=files/d093001/1993/prate.gdas.199301.grb2"
+    },
+    {
+      "bytes": 14571,
+      "format": "html",
+      "id": "cfs_early_soilm1_file_metadata",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_native_qualification_20261208_r01/capture/responses/04f9892e62eed46e7e88b9a5420089995e24366847b137c629eb6e4782461e04.attempt0001.response",
+      "sha256": "80e49855cbca052bc679cecf6c1fa36e27126115aa23b4e0f010beda8f04a6db",
+      "url": "https://tds.gdex.ucar.edu/thredds/catalog/files/d093001/1993/catalog.html?dataset=files/d093001/1993/soilm1.gdas.199301.grb2"
+    }
+  ]
+}
