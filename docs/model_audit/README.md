@@ -1,5 +1,14 @@
 # Model theory and implementation audit
 
+The [source-evidence and GEFS recovery plan](gefs_recovery_source_plan_20261208.md)
+and [execution record](gefs_recovery_source_execution_20261208.md) continue the
+bounded qualification work. They preserve the original scientific producers
+and download ledger while qualifying explicit transient-GET recovery. The
+[cohort evidence matrix and time contract](cfs_cohort_evidence_plan_20261208.md)
+record the authorized NCAR request, retained-source replays and the distinction
+between initialization, valid endpoint and parent provenance. Historical source
+eligibility remains separate from transport and numerical completion.
+
 The [historical source decision plan](cfs_source_decision_plan_20261208.md) and
 [combined execution assessment](cfs_source_decision_execution_20261208.md) are
 the latest bounded source review. They combine the [regional soil assessment](cfs_regional_soil_assessment_20261208.md),
