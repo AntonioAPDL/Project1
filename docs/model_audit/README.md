@@ -1,5 +1,13 @@
 # Model theory and implementation audit
 
+The [upstream soil qualification plan](cfs_upstream_plan_20261208.md) and
+[execution assessment](cfs_upstream_execution_20261208.md) continue the spatial
+investigation using a complete catchment-based candidate domain, fixed bitmap
+selection, boundary sensitivity and retained native-data replay. The
+[soil export and edition review](cfs_soil_export_eligibility_20261208.md)
+separates the strengthened physical interpretation from unresolved historical
+source eligibility. Earlier reports below remain preserved snapshots.
+
 The [fixed soil support and two-day plan](cfs_fixed_soil_plan_20261208.md)
 continues the spatial investigation after the nearest-cell failure. It preserves
 the original failed result and distinguishes regional-proxy diagnostics from
@@ -9,8 +17,8 @@ records four passing probes, two independently reproduced complete UTC days,
 
 The [point 1 execution plan](cfs_point1_execution_plan_20261208.md) continues the
 historical-weather investigation through the authenticated GDEX subset service.
-Its [execution report](cfs_point1_execution_20261208.md) is the current source
-qualification record. The earlier CFS access-stop report below is a preserved
+Its [execution report](cfs_point1_execution_20261208.md) records that stage's source
+qualification. The earlier CFS access-stop report below is a preserved
 snapshot; it does not describe the later successful metadata and native probes.
 
 The [CFS qualification execution and assessment](cfs_native_qualification_execution_20261208.md)
