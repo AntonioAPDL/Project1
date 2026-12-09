@@ -32,6 +32,10 @@ POLICY = {
 POLICIES = POLICY
 PACKAGE_C_POLICY = {'bytes': 8 * 1024**2, 'logical_requests': 24, 'attempts': 32,
                     'workers': 1, 'retained_bytes': 64 * 1024**2}
+# A separate, identity-bound amendment permits exactly two further documentary
+# identities. Existing byte, attempt, worker and retention ceilings stay fixed.
+SOURCE_EVIDENCE_POLICY = dict(POLICY, C=PACKAGE_C_POLICY,
+    A=dict(POLICY['A'], logical_requests=42))
 HOSTS = {'www.ncei.noaa.gov', 'gdex.ucar.edu', 'tds.gdex.ucar.edu',
          'www.nco.ncep.noaa.gov', 'www.cpc.ncep.noaa.gov', 'nomads.ncep.noaa.gov',
          # Actual authenticated GDEX job-file list, December8 2026. This is
@@ -82,14 +86,16 @@ class CaptureError(RuntimeError):
 
 
 def validate_policy(policy=None):
-    """Allow the original policy or its one explicitly bounded C extension."""
+    """Allow the fixed policies and the named two-document preserved extension."""
     value = POLICY if policy is None else policy
-    expected = dict(POLICY, C=PACKAGE_C_POLICY) if isinstance(value, dict) and 'C' in value else POLICY
+    expected = (SOURCE_EVIDENCE_POLICY if isinstance(value, dict) and
+                isinstance(value.get('A'), dict) and value['A'].get('logical_requests') == 42 else
+                dict(POLICY, C=PACKAGE_C_POLICY) if isinstance(value, dict) and 'C' in value else POLICY)
     if (not isinstance(value, dict) or set(value) != set(expected)
             or any(not isinstance(value[name], dict) or set(value[name]) != set(expected[name])
                 or any(type(value[name][key]) is not int or value[name][key] != limit
                        for key, limit in expected[name].items()) for name in expected)):
-        raise ValueError('Only the fixed A/B policy and explicit bounded C extension are supported')
+        raise ValueError('Only the fixed A/B policy, bounded C extension and named documentary extension are supported')
     return json.loads(json.dumps(value))
 
 
@@ -217,6 +223,15 @@ class BoundedCapture:
                 raise CaptureError('Frozen CFS policy changed')
             if 'C' in self.policy and not state.get('policy_amendments'):
                 raise CaptureError('The C extension lacks its preserved-fork amendment')
+            if self.policy == SOURCE_EVIDENCE_POLICY:
+                amendments = state.get('policy_amendments', [])
+                if (not amendments or amendments[-1].get('kind') != 'cfs_source_evidence_policy_amendment'
+                        or amendments[-1].get('prior_policy') != dict(POLICY, C=PACKAGE_C_POLICY)
+                        or amendments[-1].get('new_policy') != SOURCE_EVIDENCE_POLICY
+                        or len(set(amendments[-1].get('prior_A_logical_keys', []))) != 40
+                        or not set(amendments[-1]['prior_A_logical_keys']) <= set(state['packages']['A']['logical_keys'])):
+                    raise CaptureError('Documentary extension lacks its exact preserved-fork amendment')
+                self._source_evidence_scope(amendments[-1]['authorization'], amendments[-1]['manifest'])
             if prior_capture is not None:
                 self._import_prior(state, Path(prior_capture).resolve())
 
@@ -364,6 +379,14 @@ class BoundedCapture:
             raise ValueError('Package A/C is metadata/access only')
         record = {'package': package, 'tasks': tasks, 'policy': policy}
         with self._state() as state:
+            if self.policy == SOURCE_EVIDENCE_POLICY and package == 'A':
+                amendment = state['policy_amendments'][-1]
+                _, scope = self._source_evidence_scope(amendment['authorization'], amendment['manifest'])
+                allowed = {transport_key(task): task for task in scope['tasks']}
+                prior_keys = set(amendment['prior_A_logical_keys'])
+                if any((key in allowed and task != allowed[key]) or
+                       (key not in allowed and key not in prior_keys) for task, key in zip(tasks, keys)):
+                    raise CaptureError('Documentary extension cannot register unrelated requests or altered task limits')
             if phase in state['manifests']:
                 if state['manifests'][phase] != record:
                     raise CaptureError('Registered immutable manifest changed')
@@ -426,6 +449,87 @@ class BoundedCapture:
                     'reserved_bytes': 0, 'active': 0, 'logical_keys': []}
                 state['policy_amendments'] = [amendment]
             self.policy = policy
+        return amendment
+
+    @staticmethod
+    def _source_evidence_scope(authorization, manifest):
+        auth = json.loads(_verify_evidence_identity(authorization).read_bytes())
+        plan = json.loads(_verify_evidence_identity(manifest).read_bytes())
+        tasks = plan.get('tasks', [])
+        if (auth.get('kind') != 'cfs_source_evidence_capture_authorization'
+                or auth.get('maximum_new_requests') != 2
+                or auth.get('maximum_new_body_bytes') != 2 * 1024**2
+                or auth.get('old_A_logical_requests') != 40
+                or auth.get('new_A_logical_requests') != 42
+                or auth.get('source_adopted') is not False
+                or type(auth.get('model_fits_started')) is not int or auth['model_fits_started'] != 0
+                or plan.get('kind') != 'cfs_targeted_source_evidence_manifest'
+                or not isinstance(tasks, list) or len(tasks) != 2
+                or len({task.get('id') for task in tasks}) != 2
+                or len({task.get('url') for task in tasks}) != 2
+                or sorted(auth.get('scope_urls', [])) != sorted(task.get('url') for task in tasks)):
+            raise CaptureError('Exact two-document authorization and manifest required')
+        for task in tasks:
+            _validate_task(task)
+            parsed = urlparse(task['url'])
+            if (parsed.hostname != 'www.ncei.noaa.gov' or parsed.fragment
+                    or task.get('method', 'GET') != 'GET'
+                    or task.get('category') != 'metadata' or task.get('metadata_only') is not True
+                    or task.get('expected_status') != 200 or task.get('automatic_retries') != 0
+                    or type(task.get('timeout_seconds')) is not int or task['timeout_seconds'] != 30
+                    or task['max_body_bytes'] > 1024**2 or task.get('headers', {}).get('Range') is not None):
+                raise CaptureError('Documentary extension permits only two bounded NCEI metadata GETs')
+        return auth, plan
+
+    def amend_source_evidence_policy(self, *, expected_state, expected_journal,
+                                     parent, authorization, manifest, reason):
+        """Add two documentary identities to an unchanged closed A/B/C fork.
+
+        No counters, responses, service states or other ceilings are changed.
+        The exact authorization and two-task manifest remain bound on reopening.
+        """
+        prior = dict(POLICY, C=PACKAGE_C_POLICY)
+        if self.policy != prior:
+            raise CaptureError('Documentary amendment requires the original closed A/B/C policy')
+        if not isinstance(reason, str) or not reason.strip() or len(reason) > 2000:
+            raise ValueError('A specific finite documentary purpose is required')
+        self._source_evidence_scope(authorization, manifest)
+        with (self.root/'operation.lock').open('a+') as operation:
+            try:
+                fcntl.flock(operation, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                raise CaptureError('Documentary amendment requires no active writer') from None
+            with self._state() as state:
+                for ref, path in ((expected_state, self.root/'state.json'),
+                                  (expected_journal, self.root/'journal.jsonl'),
+                                  (parent, self.root.parent/'capture_fork.json')):
+                    if _verify_evidence_identity(ref) != path:
+                        raise CaptureError('Documentary amendment evidence is outside the preserved fork')
+                fork = json.loads(Path(parent['path']).read_bytes())
+                if (fork.get('kind') != 'cfs_closed_ABC_capture_fork'
+                        or fork.get('lifetime_and_service_history_preserved') is not True
+                        or state.get('active') or state.get('reserved_bytes')
+                        or any(v.get('active') or v.get('reserved_bytes') for v in state['packages'].values())
+                        or any(a.get('status') == 'inflight' for row in state['requests'].values()
+                               for a in row['attempt_records'])
+                        or state.get('attempts') != fork.get('baseline_attempts')
+                        or state.get('charged_bytes') != fork.get('baseline_charged_bytes')
+                        or state.get('observed_bytes') != fork.get('baseline_observed_bytes')
+                        or state.get('packages') != fork.get('baseline_packages')
+                        or state.get('hosts') != fork.get('host_states_preserved')
+                        or len(state['packages']['A']['logical_keys']) != 40):
+                    raise CaptureError('Documentary amendment cannot reset or alter the closed parent history')
+                for ref in fork['parent']:
+                    _verify_evidence_identity(ref)
+                amendment = dict(kind='cfs_source_evidence_policy_amendment', at_utc=now(),
+                    reason=reason, parent=parent, baseline_state=expected_state,
+                    baseline_journal=expected_journal, prior_policy=prior,
+                    new_policy=validate_policy(SOURCE_EVIDENCE_POLICY),
+                    authorization=authorization, manifest=manifest, network_requests=0)
+                amendment['prior_A_logical_keys'] = list(state['packages']['A']['logical_keys'])
+                state['policy'] = validate_policy(SOURCE_EVIDENCE_POLICY)
+                state['policy_amendments'].append(amendment)
+            self.policy = validate_policy(SOURCE_EVIDENCE_POLICY)
         return amendment
 
     def snapshot(self):

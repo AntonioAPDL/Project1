@@ -59,8 +59,15 @@ def require(ok, reason):
         raise ValueError(reason)
 
 
-def fork_preserved(parent, runtime):
-    """Fork an already-amended closed capture, retaining its entire journal."""
+def fork_preserved(parent, runtime, preserved_policy=None):
+    """Fork a closed capture without resetting policy or lifetime history.
+
+    Existing callers retain the exact A/B/C40 contract. A future collector may
+    explicitly preserve the named, evidence-bound two-document A42 amendment;
+    selecting it never applies an amendment to an older parent automatically.
+    """
+    selected = capture.validate_policy(POLICY if preserved_policy is None else preserved_policy)
+    require(selected in (POLICY, capture.SOURCE_EVIDENCE_POLICY), 'unsupported_preserved_policy')
     parent, runtime = Path(parent).resolve(), Path(runtime).resolve()
     source, target = parent/'capture', runtime/'capture'
     require(parent != runtime and parent not in runtime.parents and not target.exists(), 'fresh_runtime_required')
@@ -71,8 +78,20 @@ def fork_preserved(parent, runtime):
         fcntl.flock(lock, fcntl.LOCK_SH)
         before = [access.identity(source/name) for name in ('state.json', 'journal.jsonl')]
         state = access.read_json(source/'state.json')
-        require(state == access._last_state(source/'journal.jsonl') and state['policy'] == POLICY
+        require(state == access._last_state(source/'journal.jsonl') and state['policy'] == selected
             and state.get('policy_amendments'), 'closed_amended_parent_required')
+        if selected == capture.SOURCE_EVIDENCE_POLICY:
+            # Same exact amendment checks as BoundedCapture.__init__, while
+            # retaining these already-held locks and never rewriting a parent
+            # cache. The shared scope validator verifies both bound files.
+            amendment = state['policy_amendments'][-1]
+            require(amendment.get('kind') == 'cfs_source_evidence_policy_amendment'
+                and amendment.get('prior_policy') == POLICY
+                and amendment.get('new_policy') == capture.SOURCE_EVIDENCE_POLICY
+                and len(set(amendment.get('prior_A_logical_keys', []))) == 40
+                and set(amendment['prior_A_logical_keys']) <= set(state['packages']['A']['logical_keys']),
+                'exact_source_evidence_amendment_required')
+            capture.BoundedCapture._source_evidence_scope(amendment['authorization'], amendment['manifest'])
         require(not state['active'] and not state['reserved_bytes']
             and all(not v['active'] and not v['reserved_bytes'] for v in state['packages'].values()),
             'active_parent_refused')
@@ -106,6 +125,7 @@ def fork_preserved(parent, runtime):
         access.immutable_json(target/'state.json', rebound)
         for item in before: access.verify(item)
         result = {'kind':'cfs_closed_ABC_capture_fork', 'parent':before,
+            'preserved_policy':selected,
             'baseline_attempts':state['attempts'], 'baseline_charged_bytes':state['charged_bytes'],
             'baseline_observed_bytes':state['observed_bytes'], 'baseline_packages':state['packages'],
             'host_states_preserved':state['hosts'], 'path_rebindings':mapping,

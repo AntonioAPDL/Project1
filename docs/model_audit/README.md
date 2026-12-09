@@ -1,7 +1,19 @@
 # Model theory and implementation audit
 
+The [weather-source evidence and shared-input plan](weather_source_handoff_plan_20261208.md)
+and [execution record](weather_source_handoff_execution_20261208.md) are the latest
+bounded preparation stage. Two targeted NOAA records were recovered, with the
+complete prior download history preserved; neither closes the original-edition
+gate. The [comparison eligibility matrix](weather_pilot_eligibility_20261208.md)
+separates older-prefix evidence from later dates and identifies three
+collection-specific monthly-release conflicts. The [input/storage handoff](weather_input_release_handoff_20261208.md)
+distinguishes existing design readbacks from actual nine-model qualification
+and specifies the next bounded checks. Historical source eligibility and an
+authoritative common input release remain HOLD. The article and reference fits
+are unchanged; the independent GEFS forecast controller continues.
+
 The [historical transition stage plan](cfs_transition_stage_plan_20261208.md)
-defines the current bounded investigation: actual 2011 native observations,
+records the preceding bounded investigation: actual 2011 native observations,
 separate numerical-edition/publication review, and a reproducible finite
 CFS–GEFS diagnostic. Its [execution record](cfs_transition_stage_execution_20261208.md)
 reports observed outcomes and remaining source gates. The earlier readiness
