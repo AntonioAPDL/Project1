@@ -1,5 +1,14 @@
 # Model theory and implementation audit
 
+The [historical transition stage plan](cfs_transition_stage_plan_20261208.md)
+defines the current bounded investigation: actual 2011 native observations,
+separate numerical-edition/publication review, and a reproducible finite
+CFS–GEFS diagnostic. Its [execution record](cfs_transition_stage_execution_20261208.md)
+reports observed outcomes and remaining source gates. The earlier readiness
+HOLD is preserved; a recorded diagnostic exception permits small structural
+observations without adopting historical inputs or authorizing full-history
+acquisition. GEFS forecast preparation continues under its existing controller.
+
 The [source-evidence and GEFS recovery plan](gefs_recovery_source_plan_20261208.md)
 and [execution record](gefs_recovery_source_execution_20261208.md) continue the
 bounded qualification work. They preserve the original scientific producers
