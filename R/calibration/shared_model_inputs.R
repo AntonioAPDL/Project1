@@ -14,6 +14,23 @@ shared_model_inputs <- function(view, products, variant, direct_settings,
     variant %in% names(view$routes), "Unknown shared model variant")
   need(identical(view$fit_inputs_ready, FALSE) && identical(view$fitting_authorized, FALSE),
     "This mapping must not relabel preparation as production readiness")
+  weather_identity <- NULL
+  scalar_weather <- !is.null(view$weather_representation) || !is.null(view$weather_representation_identity_sha256) ||
+    !is.null(view$source_contract$weather_representation_identity_sha256) ||
+    !is.null(view$physical$weather_daily_summary) ||
+    isTRUE(grepl("^gefs_point_daily_mean_control_", view$source_contract$weather_time_contract))
+  if (scalar_weather) {
+    # A serialized legacy view must still work when only this mapper is
+    # sourced. Load the new validator privately only for the scalar route.
+    validator_path <- file.path(repo_root, "R/calibration/shared_inputs_v2.R")
+    need(file.exists(validator_path), "Scalar weather requires its typed validator in repo_root")
+    validator <- new.env(parent = baseenv())
+    sys.source(validator_path, envir = validator)
+    weather_identity <- validator$shared_inputs_mean_identity_v3(view)
+    need(identical(products$weather_representation_identity_sha256, weather_identity) &&
+      identical(products$scales$weather_mean_order, view$source_contract$weather_mean_order),
+      "Products must preserve the scalar weather representation identity and physical mean order")
+  }
   sources <- c("gauge", "nwm", "glofas")
   raw <- view$observations$raw_cms
   transformed <- view$observations$log1p_cms
@@ -99,6 +116,7 @@ shared_model_inputs <- function(view, products, variant, direct_settings,
     historical_observation_counts = colSums(mask), state_dates = as.character(dates),
     forecast_dates = as.character(future), historical_availability_qualified = FALSE,
     source_editions_qualified = FALSE, production_fitting_authorized = FALSE)
+  if (!is.null(weather_identity)) binding$weather_representation_identity_sha256 <- weather_identity
   direct_history <- X[, settings$feature_names, drop = FALSE]
   direct_future <- Xf[, settings$feature_names, drop = FALSE]
   common <- list(y = as.numeric(transformed[, "gauge"]), X = X, X_hist = X, X_future = Xf,

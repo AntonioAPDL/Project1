@@ -38,6 +38,7 @@ shared_inputs_attach_products_v2 <- function(prepared, nwm_members, glofas_membe
     identical(prepared$fitting_authorized, FALSE) &&
     identical(prepared$likelihood_mask_support_qualified, FALSE),
     "Require an explicitly unqualified v2 shared preparation object")
+  weather_identity <- shared_inputs_mean_identity_v3(prepared)
   origin <- shared_inputs_v2_dates(prepared$origin, "origin")
   shared_inputs_v2_require(length(origin) == 1L, "Require one preparation origin")
   days <- as.character(origin + seq_len(28L))
@@ -79,5 +80,9 @@ shared_inputs_attach_products_v2 <- function(prepared, nwm_members, glofas_membe
   result$physical_array_identity_sha256 <- digest::digest(list(origin = result$origin,
     dates = days, nwm = nwm$physical_members_cms, glofas = glofas$physical_members_cms),
     algo = "sha256", serialize = TRUE, serializeVersion = 2L)
+  if (!is.null(weather_identity)) {
+    result$weather_representation_identity_sha256 <- weather_identity
+    result$scales$weather_mean_order <- prepared$source_contract$weather_mean_order
+  }
   c(result, shared_inputs_v2_flags())
 }

@@ -1,5 +1,16 @@
 # Model theory and implementation audit
 
+The [input-completion plan](weather_input_completion_plan_20261209.md) and
+[execution record](weather_input_completion_execution_20261209.md) document
+the complete 28-day GEFS assessment, 18 feature specifications and an explicit
+mean-plus-control definition for bounded future-candidate preparation. Native
+bodies for the January issue fall by 93.41248%; this is not a predictive
+equivalence claim. The [typed shared reader](shared_mean_weather_20261209.md)
+preserves the member route and supports all nine model mappings. The
+[source disposition](weather_input_source_disposition_20261209.md) and
+[finite campaign controls](weather_mean_campaign_preflight_20261209.md) retain
+historical/source and fitting holds; see runtime health for collection progress.
+
 The [bounded GEFS mean/control plan](gefs_mean_control_plan_20261209.md)
 and [observed results](gefs_mean_control_execution_20261209.md) qualify a
 candidate ensemble-mean representation using retained individual forecasts.
