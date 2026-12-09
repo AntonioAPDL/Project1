@@ -1,0 +1,464 @@
+{
+  "additional_bound_evidence": [
+    {
+      "bytes": 4567,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_upstream_20261208_r01/soil_export_evidence/github_commit_before_modern_sample.json",
+      "sha256": "783212790d23fb97d42223fd63ddf9c4332eb1fd250a84ae2d0e4ea10ca640fa"
+    },
+    {
+      "bytes": 2408,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_upstream_20261208_r01/soil_export_evidence/documentation_capture_reconciliation.r01.json",
+      "sha256": "05fd2d9d04e37da74c8a7f664437a2b6b43120d067f61d6b44263579eee956b6"
+    },
+    {
+      "bytes": 3553,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_upstream_20261208_r01/soil_export_evidence/ledger.pre_reconciliation.r01.json",
+      "sha256": "6c6783eb6d8730a585683c7128a7d9885cd54029dffa625323633deace35fdef"
+    },
+    {
+      "bytes": 408,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_upstream_20261208_r01/soil_export_evidence/cdas_sfc_drv.returned_receipt.r01.json",
+      "sha256": "fcbad6dfe3c1c19df419ee28bbf8e4eb9b3d08fb5564f46694df53b89627df57"
+    },
+    {
+      "bytes": 4527,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_upstream_20261208_r01/soil_export_evidence/capture_public_document.py",
+      "sha256": "40e88011c8207447054b9f03c73efd680c31340c87e93611a4197cd4e3a256a3"
+    },
+    {
+      "bytes": 4755,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_upstream_20261208_r01/soil_export_evidence/capture_public_document.r02.py",
+      "sha256": "8d72b08803b31d179c2df43c9b3316e2518dc6d0e2dbfb2e35a6847a8e9e8cba"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "The pre-2020-sample CFSv2 CDAS driver distinguishes total SMC from unfrozen SLC; wrtsfc exports SMC layer1 at 0\u201310cm as GRIB1 table2 parameter144 and exports SLC separately as table130 parameter160.",
+      "evidence_ids": [
+        "cdas_sfc_drv_20200903",
+        "cdas_wrtsfc_20200903"
+      ],
+      "id": "C1",
+      "status": "VERIFIED_IN_PINNED_SOURCE"
+    },
+    {
+      "claim": "The CFS converter maps table2 parameter144 to GRIB2 discipline2/category0/parameter192 (SOILW), and table130 parameter160 to discipline2/category3/parameter192 (SOILL).",
+      "evidence_ids": [
+        "cgrib2_params_20200903",
+        "cfs_cnvgrib_bigfix_20200903"
+      ],
+      "id": "C2",
+      "status": "VERIFIED_IN_PINNED_SOURCE"
+    },
+    {
+      "claim": "The CDAS selected-series wrapper names soilm1 and selects GRIB1 parameter144, depth type112/value10; CDAS POST defaults generating process197.",
+      "evidence_ids": [
+        "cdas_tser_anl_20200903",
+        "cdas_post_job_20200903"
+      ],
+      "id": "C3",
+      "status": "VERIFIED_IN_PINNED_SOURCE"
+    },
+    {
+      "claim": "The retained 2020 parent diagnostic has the total-water source-code mapping and process197 expected from that code. Exact deployed source/configuration and NCAR conversion ancestry are not bound by those matches.",
+      "evidence_ids": [
+        "retained_native_headers",
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "id": "C4",
+      "status": "CORROBORATED_NOT_EXACT_PARENT_PROOF"
+    },
+    {
+      "claim": "The exact 2010-created CFSR parent executable/export/conversion lineage is not established by a CFSv2 repository snapshot from 2020. Early process82 identifies GDAS, not a unique source version.",
+      "evidence_ids": [
+        "retained_native_headers",
+        "ncep_on388_model_table",
+        "retained_parent_catalogues"
+      ],
+      "id": "C5",
+      "status": "UNKNOWN"
+    },
+    {
+      "claim": "The d094001 selected-hourly archive is grouped by month and is not available until a few days into the following month. This rule does not certify an exact release instant or unchanged numerical edition.",
+      "evidence_ids": [
+        "ncar_d094001_page"
+      ],
+      "id": "C6",
+      "status": "DOCUMENTED_RELEASE_RULE"
+    },
+    {
+      "claim": "The NCEI notice concerns copies obtained before 2010-02-18T22:00Z with incorrect non-instantaneous time metadata. Its affected list includes prate and does not include soilm1. Corrected versions began being posted at that instant; no automatic metadata repair or universal unchanged-values assumption is authorized.",
+      "evidence_ids": [
+        "ncei_cfs_product_page"
+      ],
+      "id": "C7",
+      "status": "DOCUMENTED_CORRECTION_NOTICE"
+    },
+    {
+      "claim": "The current catalogues report January1993 parents modified in July2010 and September2020 parents in October2020. These precede the earliest study origin but are not historical immutable checksum evidence for present parent/subset bytes.",
+      "evidence_ids": [
+        "retained_parent_catalogues"
+      ],
+      "id": "C8",
+      "status": "PRE_CUTOFF_COHORT_SUPPORT_ONLY"
+    }
+  ],
+  "credentials_read": false,
+  "direct_document_capture_accounting": {
+    "active_attempts": 0,
+    "attempts": 11,
+    "charged_byte_limit": 3145728,
+    "conservatively_charged_body_bytes": 506860,
+    "execution_deviation": "Two initial public documentation requests briefly overlapped. The affected ledger row was reconciled offline using the successful returned receipt and verified body; its full 80000-byte reservation remains charged. Original records and the reconciliation are preserved. Subsequent captures used the locked serial helper.",
+    "ledger": {
+      "bytes": 15604,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_upstream_20261208_r01/soil_export_evidence/ledger.json",
+      "sha256": "50e0bc3afb87555609b6029fc3f1796041a0000fd00c47df33475744de2f7c43"
+    },
+    "observed_body_bytes": 443894,
+    "request_limit": 12,
+    "scope_note": "Counts describe bounded direct documentation captures only; official web/GitHub search and browsing discovery are separate, not native-data transfers."
+  },
+  "direct_document_evidence": [
+    {
+      "bytes": 78338,
+      "id": "cdas_wrtsfc_20200903",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_upstream_20261208_r01/soil_export_evidence/cdas_wrtsfc_20200903.response",
+      "sha256": "5cdc562b768c7391501a5fe16f5857198099d97116a7b4c6cd862dcf78bc5c34",
+      "url": "https://raw.githubusercontent.com/NOAA-EMC/CFSv2/a61d2c1f9736511f5ff810e184fd7557fe56dfe8/sorc/cfs_cdas_atmos_fcst.fd/wrtsfc.f"
+    },
+    {
+      "bytes": 17034,
+      "id": "cdas_sfc_drv_20200903",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_upstream_20261208_r01/soil_export_evidence/cdas_sfc_drv_20200903.response",
+      "sha256": "71f374e9d9ee6b3fa1604928c8d8b3de183d8065db95c1cb743a43c59a9ff800",
+      "url": "https://raw.githubusercontent.com/NOAA-EMC/CFSv2/a61d2c1f9736511f5ff810e184fd7557fe56dfe8/sorc/cfs_cdas_atmos_fcst.fd/sfc_drv.f"
+    },
+    {
+      "bytes": 55048,
+      "id": "cgrib2_params_20200903",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_upstream_20261208_r01/soil_export_evidence/cgrib2_params_20200903.response",
+      "sha256": "a8df574ed86b943819e3768bd0de9965712bd406165304f1e53446f26ad27467",
+      "url": "https://raw.githubusercontent.com/NOAA-EMC/CFSv2/a61d2c1f9736511f5ff810e184fd7557fe56dfe8/sorc/cfs_cgrib2.fd/params.f"
+    },
+    {
+      "bytes": 13345,
+      "id": "cdas_nceppost_20200903",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_upstream_20261208_r01/soil_export_evidence/cdas_nceppost_20200903.response",
+      "sha256": "d3fd20a95dd44310ec882d4bf38cef8ad0772df2f1a4e78c8f3e8d54c89628ae",
+      "url": "https://raw.githubusercontent.com/NOAA-EMC/CFSv2/a61d2c1f9736511f5ff810e184fd7557fe56dfe8/ush/cfs_cdas_nceppost.sh"
+    },
+    {
+      "bytes": 5217,
+      "id": "cdas_post_job_20200903",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_upstream_20261208_r01/soil_export_evidence/cdas_post_job_20200903.response",
+      "sha256": "61ef551c95748f4541348552ad5bda9ec3c29bdfc33b8f96c468258fb377c04e",
+      "url": "https://raw.githubusercontent.com/NOAA-EMC/CFSv2/a61d2c1f9736511f5ff810e184fd7557fe56dfe8/jobs/JCFS_CDAS_POST"
+    },
+    {
+      "bytes": 13486,
+      "id": "cdas_tser_anl_20200903",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_upstream_20261208_r01/soil_export_evidence/cdas_tser_anl_20200903.response",
+      "sha256": "9d9e2007ea2d739cbad4e4961e138d30db3a499a0de724a86f54b9bc4a116d94",
+      "url": "https://raw.githubusercontent.com/NOAA-EMC/CFSv2/a61d2c1f9736511f5ff810e184fd7557fe56dfe8/ush/cfs_cdas_tser_anl.sh"
+    },
+    {
+      "bytes": 86247,
+      "id": "ncei_cfs_product_page",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_upstream_20261208_r01/soil_export_evidence/ncei_cfs_product_page.response",
+      "sha256": "b2b601482f763e8a89403d8ac44c0f1abfc228398a557c7d013dd59db98ba459",
+      "url": "https://www.ncei.noaa.gov/products/weather-climate-models/climate-forecast-system"
+    },
+    {
+      "bytes": 68564,
+      "id": "ncar_d094001_page",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_upstream_20261208_r01/soil_export_evidence/ncar_d094001_page.response",
+      "sha256": "e59ed992ae504ee06973dad8aa3447ee24d9862fecf85484dece990e876fe784",
+      "url": "https://gdex.ucar.edu/datasets/d094001/"
+    },
+    {
+      "bytes": 75522,
+      "id": "ncar_d093001_page",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_upstream_20261208_r01/soil_export_evidence/ncar_d093001_page.response",
+      "sha256": "b1f80313e0d3a614607a8ec9ebd1ceb4ae965e7ad1eb835db9375f940a1064b1",
+      "url": "https://gdex.ucar.edu/datasets/d093001/"
+    },
+    {
+      "bytes": 27633,
+      "id": "ncep_on388_model_table",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_upstream_20261208_r01/soil_export_evidence/ncep_on388_model_table.response",
+      "sha256": "3d591c5fe1b91080456fb7078d88321c8188f33fde0fe42227a8c87dd795edf7",
+      "url": "https://www.nco.ncep.noaa.gov/pmb/docs/on388/tablea.html"
+    },
+    {
+      "bytes": 3460,
+      "id": "cfs_cnvgrib_bigfix_20200903",
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_upstream_20261208_r01/soil_export_evidence/cfs_cnvgrib_bigfix_20200903.response",
+      "sha256": "bc1ff04f5b1b1ec8ac14f60e94e4fca7648dc0960940ea9d76556d59f7f710db",
+      "url": "https://raw.githubusercontent.com/NOAA-EMC/CFSv2/a61d2c1f9736511f5ff810e184fd7557fe56dfe8/ush/cfs_cnvgrib_bigfix.sh"
+    }
+  ],
+  "final_gates": {
+    "export_phase_exact_parent_d093001": "UNKNOWN",
+    "export_phase_exact_parent_d094001": "UNKNOWN",
+    "historical_numerical_edition_asof_cutoffs": "UNKNOWN",
+    "historical_publication_exact_time": "UNKNOWN",
+    "source_code_total_vs_liquid_distinction": "VERIFIED_IN_PINNED_SOURCE"
+  },
+  "kind": "cfs_soil_export_and_historical_eligibility_review",
+  "model_fits_started": 0,
+  "new_native_data_requests": 0,
+  "repository_commit": "a61d2c1f9736511f5ff810e184fd7557fe56dfe8",
+  "repository_commit_date_utc": "2020-09-03T10:48:57Z",
+  "retained_native_headers": {
+    "inspection": {
+      "bytes": 53539,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_fixed_soil_20261208_r01/fixed_probe_inspection.json",
+      "sha256": "e41c6a1fcad46d23f7a9fd33543eb891be7fdb09b88a8da9d64fde0330b75a4d"
+    },
+    "selected_soil_messages": [
+      {
+        "dataset": "d093001",
+        "headers": {
+          "bottomLevel": 0.1,
+          "centre": 7,
+          "decimalScaleFactor": 4,
+          "discipline": 2,
+          "edition": 2,
+          "endStep": 6.0,
+          "generatingProcessIdentifier": 82,
+          "localTablesVersion": 1,
+          "parameterCategory": 0,
+          "parameterNumber": 192,
+          "startStep": 6.0,
+          "stepType": "instant",
+          "subCentre": 0,
+          "tablesVersion": 2,
+          "topLevel": 0.0,
+          "units": "Proportion"
+        },
+        "message_sha256": "be235af56ee5de6da223e116ca6e5d5b16f5367b02de0bbb219937d185b377fe",
+        "valid_time": "1993-01-01T06:00:00+00:00"
+      },
+      {
+        "dataset": "d094001",
+        "headers": {
+          "bottomLevel": 0.1,
+          "centre": 7,
+          "decimalScaleFactor": 4,
+          "discipline": 2,
+          "edition": 2,
+          "endStep": 6.0,
+          "generatingProcessIdentifier": 197,
+          "localTablesVersion": 1,
+          "parameterCategory": 0,
+          "parameterNumber": 192,
+          "startStep": 6.0,
+          "stepType": "instant",
+          "subCentre": 0,
+          "tablesVersion": 2,
+          "topLevel": 0.0,
+          "units": "Proportion"
+        },
+        "message_sha256": "554b4d251cfc68916d933aaf569b31622e55e34ab71d76f816c71b7b98387bb6",
+        "valid_time": "2020-09-30T06:00:00+00:00"
+      }
+    ]
+  },
+  "retained_parent_catalogues": {
+    "receipt": {
+      "bytes": 13050,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_native_qualification_20261208_r01/tds_variable_parents_receipt.json",
+      "sha256": "7062d78ea3bb99f6c1ed8cc86fa8bf0e508cb6ad04a225bca37d93ba286d77b4"
+    },
+    "records": [
+      {
+        "body": {
+          "bytes": 14544,
+          "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_native_qualification_20261208_r01/capture/responses/262813c9103a8e2e8e58a9f4d1a3744b48080b5389a9d9fc075c6c11c82ea16c.attempt0001.response",
+          "sha256": "58c08ca1e7f89bba86b36d474d90f21bca6befd1c2f8ceac175d3a25f43b8e60"
+        },
+        "evidence_limit": "Current catalogue assertion, not an immutable historical checksum or publication log.",
+        "id": "cfs_modern_prate_file_metadata",
+        "reported_parent_modification_utc": "2020-10-02T08:37:31.377Z",
+        "url": "https://tds.gdex.ucar.edu/thredds/catalog/files/d094001/2020/catalog.html?dataset=files/d094001/2020/prate.cdas1.202009.grb2"
+      },
+      {
+        "body": {
+          "bytes": 14557,
+          "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_native_qualification_20261208_r01/capture/responses/2482e0d046ac3553026ce14d81ccf63158005209b99c9b03f327ee215437c384.attempt0001.response",
+          "sha256": "a53ca4a420c7ae83ec41195db335f0446cd4165c0c9045f01a5d6f9ddade7df8"
+        },
+        "evidence_limit": "Current catalogue assertion, not an immutable historical checksum or publication log.",
+        "id": "cfs_modern_soilm1_file_metadata",
+        "reported_parent_modification_utc": "2020-10-02T09:00:26.715Z",
+        "url": "https://tds.gdex.ucar.edu/thredds/catalog/files/d094001/2020/catalog.html?dataset=files/d094001/2020/soilm1.cdas1.202009.grb2"
+      },
+      {
+        "body": {
+          "bytes": 14558,
+          "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_native_qualification_20261208_r01/capture/responses/19ee3f8d954e8b054f18492f22b1e9060b85563e05afdfc7991f6954a4940a93.attempt0001.response",
+          "sha256": "a2acfb1c20861e1827c470b66c043a88a57d6673c04d80686701271b62971898"
+        },
+        "evidence_limit": "Current catalogue assertion, not an immutable historical checksum or publication log.",
+        "id": "cfs_early_prate_file_metadata",
+        "reported_parent_modification_utc": "2010-07-04T13:05:47Z",
+        "url": "https://tds.gdex.ucar.edu/thredds/catalog/files/d093001/1993/catalog.html?dataset=files/d093001/1993/prate.gdas.199301.grb2"
+      },
+      {
+        "body": {
+          "bytes": 14571,
+          "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/cfs_native_qualification_20261208_r01/capture/responses/04f9892e62eed46e7e88b9a5420089995e24366847b137c629eb6e4782461e04.attempt0001.response",
+          "sha256": "80e49855cbca052bc679cecf6c1fa36e27126115aa23b4e0f010beda8f04a6db"
+        },
+        "evidence_limit": "Current catalogue assertion, not an immutable historical checksum or publication log.",
+        "id": "cfs_early_soilm1_file_metadata",
+        "reported_parent_modification_utc": "2010-07-04T11:16:43Z",
+        "url": "https://tds.gdex.ucar.edu/thredds/catalog/files/d093001/1993/catalog.html?dataset=files/d093001/1993/soilm1.gdas.199301.grb2"
+      }
+    ]
+  },
+  "reviewed_at_utc": "2026-12-09T00:49:51.762542+00:00",
+  "schema_version": 1,
+  "source_anchors": {
+    "cdas_post_job_20200903": [
+      {
+        "lines": [
+          103
+        ],
+        "selector": "IGEN_ANL=${IGEN_ANL:-197}"
+      },
+      {
+        "lines": [
+          104
+        ],
+        "selector": "IGEN_FCST=${IGEN_FCST:-197}"
+      }
+    ],
+    "cdas_sfc_drv_20200903": [
+      {
+        "lines": [
+          269
+        ],
+        "selector": "TOTAL SOIL MOISTURE CONTENT"
+      },
+      {
+        "lines": [
+          270
+        ],
+        "selector": "UNFROZEN SOIL MOISTURE CONTENT"
+      },
+      {
+        "lines": [
+          281
+        ],
+        "selector": "SMSOIL(K) = SMC(I,K)"
+      },
+      {
+        "lines": [
+          282
+        ],
+        "selector": "SLSOIL(K) = SLC(I,K)"
+      }
+    ],
+    "cdas_tser_anl_20200903": [
+      {
+        "lines": [
+          53
+        ],
+        "selector": "flxvlst_37="
+      },
+      {
+        "lines": [
+          55
+        ],
+        "selector": ":kpds5=144:kpds6=112:kpds7=10:"
+      }
+    ],
+    "cdas_wrtsfc_20200903": [
+      {
+        "lines": [
+          63
+        ],
+        "selector": "ISOILM=144"
+      },
+      {
+        "lines": [
+          303
+        ],
+        "selector": "sfc_fld%SMC(1,:,:)"
+      },
+      {
+        "lines": [
+          310
+        ],
+        "selector": "1,ISOILM,I2DBLS,0,10"
+      },
+      {
+        "lines": [
+          1110
+        ],
+        "selector": "sfc_fld%SLC(1,:,:)"
+      },
+      {
+        "lines": [
+          1116,
+          1132,
+          1139,
+          1156,
+          1171,
+          1275,
+          1341,
+          1592,
+          1677
+        ],
+        "selector": "ILPDS,130,ICEN,IGEN"
+      },
+      {
+        "lines": [
+          1117
+        ],
+        "selector": "1,ISLC,I2DBLS,0,10"
+      }
+    ],
+    "cfs_cnvgrib_bigfix_20200903": [
+      {
+        "lines": [
+          21
+        ],
+        "selector": "This MUST use the cfscgrib2"
+      },
+      {
+        "lines": [
+          22
+        ],
+        "selector": "cfscgrib2=${cfscgrib2:-$EXECcfs/cfs_cgrib2}"
+      }
+    ],
+    "cgrib2_params_20200903": [
+      {
+        "lines": [
+          215
+        ],
+        "selector": "gribparam(2,144,2,0,192,'SOILW')"
+      },
+      {
+        "lines": [
+          230
+        ],
+        "selector": "gribparam(130,160,2,3,192,'SOILL   ')"
+      }
+    ]
+  },
+  "source_recipe_adopted": false,
+  "verification": {
+    "all_11_direct_bodies_verified": true,
+    "all_four_parent_catalogue_bodies_verified": true,
+    "all_present_capture_source_identities_verified": true,
+    "native_selected_header_identities_verified": true,
+    "offline_only": true,
+    "source_anchor_presence_verified": true
+  }
+}
