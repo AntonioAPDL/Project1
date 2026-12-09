@@ -1,5 +1,15 @@
 # Model theory and implementation audit
 
+The [bounded GEFS mean/control plan](gefs_mean_control_plan_20261209.md)
+and [observed results](gefs_mean_control_execution_20261209.md) qualify a
+candidate ensemble-mean representation using retained individual forecasts.
+All 48 endpoint and 12 daily comparisons pass the declared conditional bounds;
+the same six-day native-body cost falls by 93.284%. The values are not exactly
+equal. The [source interpretation](gefs_mean_control_source_review_20261209.md)
+and [reference/storage audit](gefs_mean_control_storage_20261209.md) retain the
+separate historical, coverage and representation decisions. The existing
+31-member contract, source-adoption gates, article and fits remain unchanged.
+
 The [9 December GEFS parent/index recovery plan](gefs_parent_recovery_plan_20261209.md)
 and [execution record](gefs_parent_recovery_execution_20261209.md)
 continue preparation after the prior controller's structural stop. The
