@@ -1,0 +1,66 @@
+{
+  "kind": "EMOS_NWM_multimodel_execution_record",
+  "schema": 1,
+  "runtime": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/emos_nwm_multimodel_20261208_r01",
+  "workflow_base_commit": "f72a6645f728e1b241599689b6c089d7bbb727b5",
+  "article_base_commit": "3ca87006fd8b31b4f98fa03fbd5794e46537c99d",
+  "fits": 80,
+  "Bayesian_refits": 0,
+  "original_GloFAS_EMOS_refits": 0,
+  "input_policy": "explicit_owner_choice_match_article_and_document_preprocessing",
+  "evidence": {
+    "input_alignment_decision.r01.json": {
+      "sha256": "6245b0dc8a5bc7af3165c6a2b81e3caa2651c9bec42a1713761da3aad47974a4",
+      "bytes": 1098
+    },
+    "nwm_input_parity.json": {
+      "sha256": "443fc8c1fb7df32f9b6c63eb3227d5879d366c63040f91b3540b4afaaafc73e6",
+      "bytes": 3908
+    },
+    "inputs/nwm_features_r01/manifest.json": {
+      "sha256": "212249256ddc6e167b6e468bad2ac3b6aacaa81a3f1fdec97e01993c2497bcf7",
+      "bytes": 3543
+    },
+    "fit_launch_r01.json": {
+      "sha256": "af0ca1dc5ce6468f95b4d83fd54e072c7ddb2269efb69f021229a0f4c4cfcd9c",
+      "bytes": 2486
+    },
+    "fits_r01/acceptance.json": {
+      "sha256": "7d27cd8aa5eb7744d02de099f215e69a193b3b8ddf8cb6e108a69b905fa95833",
+      "bytes": 1867
+    },
+    "portable_fit_replay_r01/manifest.json": {
+      "sha256": "164e6427490f5ddd25bad1b1c8e61633615b98c615f3b611f1353414688c9046",
+      "bytes": 2114
+    },
+    "independent_emos_review_portable_r02.json": {
+      "sha256": "5273c4f3b0797e0e4ab747eef06dd19b8b53bc0fa0aa46ba971331fa99941131",
+      "bytes": 6575
+    },
+    "independent_emos_review_relocation_r02.json": {
+      "sha256": "d3e0fcb92a4af64c7024a7d7c62abe31c6f008f58296d13e61d5b5acff0b6229",
+      "bytes": 6604
+    }
+  },
+  "verification": {
+    "python_extraction_and_existing_NWM_tests": 46,
+    "new_R_expectations": 81,
+    "existing_EMOS_R_expectations": 39,
+    "portable_R_preflight_eligible_fits": 80,
+    "portable_R_preflight_input_hashes": 21,
+    "independent_exported_training_rows": 23594,
+    "full_article_pages": 34,
+    "parent_article_pages": 31,
+    "stable_auxiliary_labels": true,
+    "unresolved_references_or_citations": 0,
+    "bibtex_warnings": 0,
+    "new_overfull_boxes": 0,
+    "visual_pages_reviewed": [
+      1,
+      9,
+      11,
+      17,
+      20
+    ]
+  }
+}
