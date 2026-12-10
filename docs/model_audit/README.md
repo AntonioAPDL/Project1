@@ -1,5 +1,16 @@
 # Model theory and implementation audit
 
+The [December 10 source-qualification plan](source_qualification_next_plan_20261210.md)
+and [execution record](source_qualification_execution_20261210.md) document the
+qualified [modern gauge overlap](usgs_modern_overlap_20261210.md),
+[NWM production-metadata discovery](nwm_versioned_reach_metadata_20261210.md),
+[initial GloFAS identity hold](glofas_native_routing_20261210.md) and explicitly
+revised [coherent native capture](glofas_coherent_response_20261210.md).
+The source-bound capacity queue and read-only observer are finite. The 22-group
+cohort table preserves all 408 criteria and 51 origin roles. Source acceptance,
+full-history readiness, calibration and replacement fitting remain separate;
+the article and reference fits are unchanged.
+
 The [source-correspondence plan](source_correspondence_plan_20261209.md) and
 [execution record](source_correspondence_execution_20261209.md) extend independent
 preparation with version-scoped [NWM reach checks](nwm_reach_correspondence_20261209.md),
