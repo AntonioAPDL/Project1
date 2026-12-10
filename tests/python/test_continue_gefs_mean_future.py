@@ -1,165 +1,245 @@
-"""Continuation invariants with real durable Budget, exact caches and no HTTP."""
+"""Versioned continuation boundaries; fixtures cannot open real HTTP."""
+from datetime import datetime,timedelta,timezone
+import hashlib
 import json
 from pathlib import Path
+import socket
 import sys
 from types import SimpleNamespace
-
 import pytest
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]/'scripts'))
+sys.path.insert(0,str(Path(__file__).resolve().parents[2]/'scripts'))
 import continue_gefs_mean_future as m
-from test_gefs_mean_control_transport import environment, Response, INDEX
+from test_gefs_mean_control_transport import environment,Response,INDEX
 from test_prepare_weather_mean_campaign import cache
 
 
-def test_closed_failed_ancestor_restores_exact_prefix_once(tmp_path):
-    ancestor=m.failed_ancestor(); raw=m.checked(ancestor['ledger']).read_bytes()
-    (tmp_path/'requests.jsonl').write_bytes(raw)
-    store=m.future.original.Storage(tmp_path,m.LIMITS)
-    budget=m.Budget(tmp_path,m.LIMITS,store,'native',settle_abandoned=False)
-    assert m.future.counters(budget)==ancestor['counters']
-    assert budget.request_attempts==1322 and budget.bytes==85252980
-    assert budget.uncertain_bytes==0 and not budget.pending
-    assert all(count==1 for count in budget.attempts.values())
+def put(path,value):
+    path.parent.mkdir(parents=True,exist_ok=True);path.write_text(json.dumps(value));return m.identity(path)
 
 
-def test_probe_wire_boundary_is_pre_reservation(tmp_path):
-    budget=m.Budget(tmp_path,m.LIMITS,m.future.original.Storage(tmp_path,m.LIMITS),'native',probe=True)
-    budget.new_requests=25
-    with pytest.raises(m.ProbeBoundary,match='wire-attempt'):
-        budget.before_request('https://example.test/file',0,9)
-    assert budget.request_attempts==0 and not budget.pending and not budget.reservations
+def empty_state():
+    return dict(recovery_check_pending=False,recovery_checks_failed=0,recovery_request_class=None,recovery_classes={},
+        family_not_before_utc=None,deferred_requests={},request_holds=[],origin_holds={})
 
 
-def test_probe_body_exact_boundary(tmp_path):
-    budget=m.Budget(tmp_path,m.LIMITS,m.future.original.Storage(tmp_path,m.LIMITS),'native',probe=True)
-    budget.bytes=16*1024**2-10
-    budget.before_request('https://example.test/file',0,9)
+def error(key='native',*,exhausted=False,seconds=900):
+    now=datetime(2026,12,10,tzinfo=timezone.utc)
+    return SimpleNamespace(url='https://example.test/data'+('.idx' if key=='index' else ''),key=key,
+        service_not_before_utc=(now+timedelta(seconds=seconds)).isoformat(),
+        not_before_utc=None if exhausted else (now+timedelta(seconds=seconds)).isoformat(),exhausted=exhausted)
+
+
+def test_latest_actual_chain_restores_all1500_requests_once():
+    chain=m.ancestry(m.DEFAULT_PARENT)
+    assert len(chain)==2 and chain[-1]['counters']==dict(bytes=102076900,index_bytes=2446784,
+        observed_bytes=102076900,request_attempts=1500,uncertain_bytes=0)
+    assert chain[0]['counters']['request_attempts']==1322
+    assert m.checked(chain[-1]['ledger']).read_bytes().startswith(m.checked(chain[0]['ledger']).read_bytes())
+
+
+def test_reference_oracle_is_the_frozen_v1_not_the_working_canonical():
+    assert m.identity(m.REFERENCE)['sha256']=='fd22ebaa988fae36d806f73ad72c3f7dcf4a1774883a9ba1847bd633e5804d40'
+    assert m.REFERENCE.resolve()!=Path(m.__file__).resolve()
+
+
+def test_initial_source_limits_and_native_gate_are_nested():
+    assert m.LIMITS['maximum_total_attempts']==68634 and m.LIMITS['maximum_attempts_per_request']==2
+    assert 112*2*128*1024<=m.WINDOWS['index_probe']['body_bytes']
+    assert m.WINDOWS['pilot']==dict(attempts=896,body_bytes=128*1024**2)
+    assert m.WINDOWS['native_probe']==dict(attempts=25,body_bytes=16*1024**2)
+
+
+@pytest.mark.parametrize('value',['2026-12-09T12:00:00',5,None])
+def test_utc_requires_aware_explicit_timestamps(value):
+    if value is None:assert m.utc().tzinfo is not None
+    else:
+        with pytest.raises((ValueError,TypeError)):m.utc(value)
+
+
+def test_utc_converts_offset_to_same_instant():
+    assert m.utc('2026-12-09T16:00:00-08:00')==datetime(2026,12,10,tzinfo=timezone.utc)
+
+
+def test_prefix_proof_survives_append_but_detects_edit(tmp_path):
+    ledger=tmp_path/'requests.jsonl';ledger.write_bytes(b'{"event":"marker"}\n');ref=m.identity(ledger)
+    with ledger.open('ab') as stream:stream.write(b'{"event":"later"}\n')
+    assert m.prefix_checked(ref)==ledger
+    ledger.write_bytes(b'changed\n')
+    with pytest.raises(ValueError):m.prefix_checked(ref)
+
+
+def test_same_body_zero_request_generations_have_distinct_claim_tokens():
+    root={'sha256':'a'};parent={'sha256':'b'}
+    first=dict(root_manifest=root,parent_manifest=parent,parent_receipt={'sha256':'c'},parent_ledger={'sha256':'same'})
+    second=dict(first,parent_receipt={'sha256':'d'})
+    assert m.claim_token(first)!=m.claim_token(second)
+
+
+def test_family_tip_refuses_sibling_but_accepts_closed_child_parent(tmp_path,monkeypatch):
+    monkeypatch.setattr(m,'FAMILY',tmp_path/'family')
+    root={'sha256':'root'};parent={'sha256':'parent'};receipt={'sha256':'receipt'}
+    first=m.Context(tmp_path/'first');first.runtime.mkdir();put(first.runtime/'manifest.json',{'first':True})
+    manifest=dict(root_manifest=root,parent_manifest=parent,parent_receipt=receipt,parent_ledger={'sha256':'same'},ancestry=[])
+    m.claim_child(first,manifest)
+    sibling=m.Context(tmp_path/'sibling');sibling.runtime.mkdir();put(sibling.runtime/'manifest.json',{'sibling':True})
+    with pytest.raises(ValueError,match='Stale parent'):m.claim_child(sibling,manifest)
+    child=m.Context(tmp_path/'child');child.runtime.mkdir();put(child.runtime/'manifest.json',{'child':True})
+    newer=dict(manifest,parent_manifest=m.identity(first.runtime/'manifest.json'),parent_receipt={'sha256':'different'})
+    m.claim_child(child,newer)
+    assert m.read(m.FAMILY/'tip_v2.json')['child_manifest']==m.identity(child.runtime/'manifest.json')
+
+
+def test_native_probe_attempt_boundary_precedes_reservation(environment):
+    e=environment;ctx=m.Context(e['root']);base=dict(bytes=0,request_attempts=0)
+    budget=m.Budget(ctx,{},e['budget'].storage,'native_probe',base);budget.request_attempts=25
+    with pytest.raises(m.WindowBoundary,match='attempt'):budget.before_request(e['task']['url'],0,9)
+    assert not budget.pending and not budget.reservations and not e['calls']
+
+
+def test_native_phase_body_boundary_is_exact(environment):
+    e=environment;budget=m.Budget(m.Context(e['root']),{},e['budget'].storage,'native_probe',dict(bytes=0,request_attempts=0))
+    budget.bytes=16*1024**2-10;budget.before_request(e['task']['url'],0,9)
     budget.bytes+=1
-    with pytest.raises(m.ProbeBoundary,match='additional-body'):
-        budget.before_request('https://example.test/file',0,9)
-    assert not budget.pending and not budget.reservations
+    with pytest.raises(m.WindowBoundary,match='body'):budget.before_request(e['task']['url'],0,9)
 
 
-def test_second_failure_cannot_reset_lifetime_allowance(environment):
-    env=environment; budget=env['budget']; url=env['task']['url']
-    budget.attempts[budget.key(url,0,9)]=2
-    with pytest.raises(ValueError,match='lifetime attempt'):
-        budget.before_request(url,0,9)
-    assert not env['calls']
+def test_pilot_reuses_probe_baseline_not_another896_allowance(environment):
+    e=environment;budget=m.Budget(m.Context(e['root']),{},e['budget'].storage,'pilot',dict(bytes=0,request_attempts=0))
+    budget.request_attempts=896
+    with pytest.raises(m.WindowBoundary):budget.before_request(e['task']['url'],0,9)
 
 
-def test_family_child_claim_is_idempotent_but_sibling_refused(tmp_path,monkeypatch):
-    child=tmp_path/'child';child.mkdir(); (child/'manifest.json').write_text('{}')
-    monkeypatch.setattr(m,'RUNTIME',child);monkeypatch.setattr(m,'FAMILY',tmp_path/'family')
-    manifest={'ancestor':{'ledger':{'path':'old','sha256':'f'*64,'bytes':1}}}
-    first=m.claim_child(manifest);assert m.claim_child(manifest)==first
-    sibling=tmp_path/'sibling';sibling.mkdir();(sibling/'manifest.json').write_text('{}')
-    monkeypatch.setattr(m,'RUNTIME',sibling)
-    with pytest.raises(ValueError,match='Another child'):
-        m.claim_child(manifest)
+def test_deadline_survives_window_identifiers(tmp_path):
+    ctx=m.Context(tmp_path);store=m.future.original.Storage(tmp_path,m.LIMITS)
+    first=m.execution_clock(ctx,store);second=m.execution_clock(ctx,store)
+    assert first==second
+    assert (m.utc(first['deadline_utc'])-m.utc(first['started_utc'])).total_seconds()<=86400.01
 
 
-def test_family_lock_excludes_competing_worker(tmp_path,monkeypatch):
-    import fcntl
-    child=tmp_path/'child';child.mkdir(); (child/'manifest.json').write_text('{}')
-    family=tmp_path/'family';family.mkdir()
-    claim=family/'claim.json';claim.write_text(json.dumps({'child_manifest':m.identity(child/'manifest.json')}))
-    monkeypatch.setattr(m,'RUNTIME',child);monkeypatch.setattr(m,'FAMILY',family)
-    manifest={'family_claim':{'path':str(claim)}}
-    with (family/'.owner.lock').open('a') as handle:
-        fcntl.flock(handle,fcntl.LOCK_EX|fcntl.LOCK_NB)
-        with pytest.raises(BlockingIOError):
-            with m.family_lock(manifest):pytest.fail('competing family owner acquired')
+def test_stop_checked_before_any_wire_request(tmp_path):
+    ctx=m.Context(tmp_path);(tmp_path/'STOP_AFTER_SETTLED_REQUEST').touch()
+    with pytest.raises(m.WindowBoundary):m.before_get(ctx,dict(deadline_utc='2099-01-01T00:00:00Z'))
 
 
-def test_partial_parent_reuses_first_field_and_stops_without_overwrite(environment,monkeypatch,tmp_path):
-    env=environment;task=env['task'];objects=env['objects'][task['origin']]['objects']
-    monkeypatch.setattr(m.future,'RUNTIME',env['root'])
-    own=m.future.directory(task,create=True)
-    cache(own,task['url']+'.idx',objects[task['key']+'.idx'],INDEX)
-    cache(own,task['url'],objects[task['key']],b'A'*10,start=0,end=9)
-    prior=m.future.preflight.cached_payload(own,task['url'],objects[task['key']],start=0,end=9)[1]
-    sentinel=RuntimeError('second field interrupted')
-    def payload(url,*args,**kwargs):
-        assert kwargs['start']==10
-        raise sentinel
-    def decode(raw,**kwargs):return {'value':len(raw)}
-    monkeypatch.setattr(m.future.arithmetic,'decode_grib_field',decode)
-    plan={'task':task,'ranges':[{'short_name':'SOILW','start':0,'end':9},{'short_name':'APCP','start':10,'end':19}]}
-    with pytest.raises(RuntimeError,match='second field'):
-        m.process_parent(plan,env['objects'],{'cache_roots':[]},env['budget'].storage,env['budget'],payload)
-    assert m.checked(prior['payload']).read_bytes()==b'A'*10
-    assert not (own/'parent_completion.json').exists()
-    assert not env['calls']
+def test_index_success_does_not_clear_native_outage(monkeypatch):
+    now=datetime(2026,12,10,tzinfo=timezone.utc);real=m.utc
+    monkeypatch.setattr(m,'utc',lambda value=None:now if value is None else real(value))
+    state=empty_state();m.service_failure(state,error());m.service_success(state,'index')
+    assert state['recovery_check_pending'] and state['recovery_classes']['native']['pending']
+    m.service_success(state,'native');assert not state['recovery_check_pending']
 
 
-def test_immutable_daily_export_replay_never_overwrites(tmp_path):
-    store=m.future.original.Storage(tmp_path,m.LIMITS);path=tmp_path/'daily.csv';rows=[dict(date='2021-01-24',ppt_mm=2)]
-    m.immutable_table(path,rows,store);before=m.identity(path);m.immutable_table(path,rows,store)
-    assert m.identity(path)==before
-    with pytest.raises(ValueError,match='Immutable daily'):
-        m.immutable_table(path,[dict(date='2021-01-24',ppt_mm=3)],store)
+def test_recovery_class_failures_remain_independent(monkeypatch):
+    now=datetime(2026,12,10,tzinfo=timezone.utc);real=m.utc
+    monkeypatch.setattr(m,'utc',lambda value=None:now if value is None else real(value))
+    state=empty_state();m.service_failure(state,error());m.service_failure(state,error('index'));m.service_success(state,'index')
+    assert state['recovery_classes']['native']['pending'] and not state['recovery_classes']['index']['pending']
 
 
-def test_aggregate_counts_old_runtime_as_candidate_not_ancillary(tmp_path,monkeypatch):
-    mean=tmp_path/'mean';stage=tmp_path/'old';new=tmp_path/'new'
-    for root,size in [(mean,7),(stage,80*1024**2),(new,11)]:
-        root.mkdir();(root/'data').write_bytes(b'X'*size)
-    monkeypatch.setattr(m.future.preflight,'MEAN',mean);monkeypatch.setattr(m.future,'STAGE',stage)
-    monkeypatch.setattr(m,'RUNTIME',new/'future_mean')
-    result=m.aggregate_usage();assert result['logical_bytes']==80*1024**2+18
-    assert result['limit_bytes']==4*m.future.GIB
+def test_consecutive_failed_checks_have15_30_60_backoff(monkeypatch):
+    now=datetime(2026,12,10,tzinfo=timezone.utc);real=m.utc
+    monkeypatch.setattr(m,'utc',lambda value=None:now if value is None else real(value))
+    state=empty_state()
+    for count,seconds in [(0,900),(1,1800),(2,3600),(3,3600)]:
+        m.service_failure(state,error())
+        assert state['recovery_checks_failed']==count
+        assert m.utc(state['family_not_before_utc'])==now+timedelta(seconds=seconds)
 
 
-def test_aggregate_cap_one_byte_boundary(tmp_path,monkeypatch):
-    monkeypatch.setattr(m,'RUNTIME',tmp_path)
-    monkeypatch.setattr(m,'aggregate_usage',lambda:dict(logical_bytes=4*m.future.GIB-65536,limit_bytes=4*m.future.GIB))
-    monkeypatch.setattr(m.shutil,'disk_usage',lambda root:SimpleNamespace(free=100*m.future.GIB))
-    assert m.aggregate_guard()['logical_bytes']==4*m.future.GIB-65536
-    with pytest.raises(ValueError,match='Aggregate'):
-        m.aggregate_guard(1)
+def test_exhausted503_honors_long_server_family_deadline(monkeypatch):
+    now=datetime(2026,12,10,tzinfo=timezone.utc);real=m.utc
+    monkeypatch.setattr(m,'utc',lambda value=None:now if value is None else real(value))
+    state=empty_state();m.service_failure(state,error(exhausted=True,seconds=7200))
+    assert m.utc(state['family_not_before_utc'])==now+timedelta(hours=2)
+    assert state['deferred_requests']['native']['not_before_utc'] is None
 
 
-def test_probe_source_and_lifetime_limits_stay_inherited():
-    for name in ('source_body_bytes','index_body_bytes','workers','maximum_attempts_per_request','maximum_total_attempts'):
-        assert m.LIMITS[name]==m.future.LIMITS[name]
-    assert m.LIMITS['maximum_total_attempts']==68634
-    assert m.PROBE==dict(maximum_new_requests=25,maximum_new_body_bytes=16*1024**2)
+def test_valid_external_cache_at_attempt_cap_is_reused_without_get(environment,tmp_path):
+    e=environment;ctx=m.Context(e['root']/'new');ctx.runtime.mkdir();external=tmp_path/'external'
+    expected=e['objects'][e['task']['origin']]['objects'][e['task']['key']+'.idx']
+    cache(external,e['task']['url']+'.idx',expected,INDEX)
+    e['budget'].attempts[e['budget'].key(e['task']['url']+'.idx')]=2
+    manifest={'cache_roots':[dict(name='external',root=str(external),layout='flat')]}
+    raw,ref=m.reuse_or_fetch(ctx,manifest,e['task'],expected,e['budget'],lambda *a,**k:pytest.fail('GET'))
+    assert raw==INDEX and m.checked(ref['receipt']).parent.parent==ctx.directory(e['task'])
+    assert not e['calls'] and not e['budget'].request_attempts
 
 
-def test_concurrent_child_creation_grants_one_allowance_owner(tmp_path,monkeypatch):
-    import multiprocessing as mp
-    context=mp.get_context('fork');barrier=context.Barrier(2);queue=context.Queue()
-    family=tmp_path/'family';family.mkdir();(family/'claims').mkdir()
-    monkeypatch.setattr(m,'FAMILY',family)
-    manifest={'ancestor':{'ledger':{'path':'old','sha256':'d'*64,'bytes':1}}}
-    children=[]
-    for name in ('a','b'):
-        child=tmp_path/name;child.mkdir();(child/'manifest.json').write_text('{}')
-        children.append(child)
-    def worker(child):
-        m.RUNTIME=child;barrier.wait()
-        try:m.claim_child(manifest);queue.put('owned')
-        except ValueError:queue.put('refused')
-    processes=[context.Process(target=worker,args=(child,)) for child in children]
-    for process in processes:process.start()
-    for process in processes:process.join(timeout=10);assert process.exitcode==0
-    assert sorted([queue.get(timeout=2),queue.get(timeout=2)])==['owned','refused']
+def test_corrupt_external_cache_never_falls_back(environment,tmp_path):
+    e=environment;ctx=m.Context(e['root']/'new');ctx.runtime.mkdir();external=tmp_path/'external'
+    expected=e['objects'][e['task']['origin']]['objects'][e['task']['key']+'.idx']
+    _,body=cache(external,e['task']['url']+'.idx',expected,INDEX);body.write_bytes(b'changed')
+    with pytest.raises(ValueError):m.reuse_or_fetch(ctx,{'cache_roots':[dict(name='bad',root=str(external),layout='flat')]},e['task'],expected,e['budget'],lambda *a,**k:pytest.fail('GET'))
 
 
-def test_requested_checkpoint_is_seen_between_native_fields(environment,monkeypatch):
-    env=environment;task=env['task'];objects=env['objects'][task['origin']]['objects']
-    monkeypatch.setattr(m.future,'RUNTIME',env['root'])
-    own=m.future.directory(task,create=True)
-    cache(own,task['url'],objects[task['key']],b'A'*10,start=0,end=9)
-    checks=iter([False,True]);monkeypatch.setattr(m,'stop_requested',lambda:next(checks))
-    monkeypatch.setattr(m.future.arithmetic,'decode_grib_field',lambda raw,**kwargs:{'value':len(raw)})
-    plan={'task':task,'ranges':[{'short_name':'SOILW','start':0,'end':9},{'short_name':'APCP','start':10,'end':19}]}
-    with pytest.raises(m.ProbeBoundary,match='settled-request'):
-        m.process_parent(plan,env['objects'],{'cache_roots':[]},env['budget'].storage,env['budget'],
-            lambda *a,**k:pytest.fail('Checkpoint opened second native GET'))
-    field=own/'field=SOILW_completion.json';assert field.is_file()
-    assert not (own/'parent_completion.json').exists()
-    monkeypatch.setattr(m,'RUNTIME',env['root'])
-    assert m.retained_field_count({})==1
+def test_partial_native_survives_second_field_checkpoint(environment,monkeypatch):
+    e=environment;ctx=m.Context(e['root']/'new');ctx.runtime.mkdir();store=e['budget'].storage
+    put(ctx.runtime/'execution_clock.json',dict(deadline_utc='2099-01-01T00:00:00Z'))
+    task=e['task'];expected=e['objects'][task['origin']]['objects'][task['key']]
+    own=ctx.directory(task,True);cache(own,task['url'],expected,b'S'*10,start=0,end=9)
+    monkeypatch.setattr(m,'decode_field',lambda task,field,raw,evidence:dict(variable=field['short_name'],range=field,evidence=evidence,decoded=dict(value=len(raw))))
+    def boundary(*args,**kwargs):raise m.WindowBoundary('second field cap')
+    plan=dict(task=task,ranges=[dict(short_name='SOILW',start=0,end=9),dict(short_name='APCP',start=10,end=19)])
+    with pytest.raises(m.WindowBoundary):m.process_parent(ctx,{'cache_roots':[]},plan,e['objects'],store,e['budget'],boundary)
+    assert (own/'field=SOILW_completion.json').is_file() and not (own/'parent_completion.json').exists()
+    assert m.retained_field_count(ctx,{})==1
+
+
+def test_offline_replay_refuses_network_and_restores_socket():
+    before=socket.create_connection
+    with m.offline_network():
+        with pytest.raises(RuntimeError,match='refuses network'):socket.create_connection(('example.invalid',80))
+    assert socket.create_connection is before
+
+
+def test_native_success_keys_deduplicate_retries_and_ignore_indexes(tmp_path):
+    ledger=tmp_path/'requests.jsonl';events=[dict(event='request',request_id='i',url='x.idx'),dict(event='request_complete',request_id='i'),
+        dict(event='request',request_id='n',url='x',byte_start=0,byte_end=9),dict(event='request_error',request_id='n'),
+        dict(event='request',request_id='n',url='x',byte_start=0,byte_end=9),dict(event='request_complete',request_id='n')]
+    ledger.write_text('\n'.join(json.dumps(x) for x in events)+'\n')
+    assert len(m.native_success_keys(ledger,0))==1
+
+
+def test_qualified_profile_requires_code_specific_schema(tmp_path):
+    source=tmp_path/'source.py';source.write_text('tested source');ref=m.identity(source);root={'sha256':'root'}
+    q=dict(kind='gefs_weather_producer_qualification',schema_version=1,status='qualified',root_review_approved=True,root_manifest=root,
+        numerical_engine_sha256='60285e03a66ed118dfa3eeb92bb39bf04b8f562631ee345e85c0f52814db3feb',producer_sources=[ref],
+        supported_schemas=[dict(manifest_kind='gefs_future_mean_continuation_campaign',manifest_schema_version=2,
+            completion_kind='gefs_future_mean_origin_candidate',completion_schema_version=2,producer_sha256=ref['sha256'])])
+    assert m.qualified_profile(q,ref,root)==[ref]
+    q['supported_schemas'][0]['producer_sha256']='wrong'
+    with pytest.raises(ValueError,match='schema qualification'):m.qualified_profile(q,ref,root)
+
+
+def test_actual635_retained_parent_records_match_their_native_evidence(tmp_path):
+    chain=m.ancestry(m.DEFAULT_PARENT);root=m.read(m.checked(chain[0]['manifest']));parent=m.read(m.checked(chain[-1]['manifest']))
+    manifest=dict(ancestry=chain,tasks=root['tasks'],cache_roots=parent['cache_roots'])
+    inv=m.future.inventories(m.read(m.checked(root['catalogue'])))
+    records,refs=m.known_records(m.Context(tmp_path),manifest,inv,decode=False)
+    assert len(records)==len(refs)==635
+    assert sum(record['task']['origin']=='2022-12-25' for record in records.values())==187
+    assert all(len(record['fields'])==2 for record in records.values())
+
+
+def test_actual_control720_is_complete_cache_only_salvage_candidate(tmp_path):
+    import subprocess
+    executable=Path('/data/muscat_data/jaguir26/antonio-aguirre.github.io/_sandbox/gefs_point_pipeline/.venv/bin/python')
+    assert executable.is_file()
+    script='''import sys,json
+from pathlib import Path
+sys.path.insert(0,sys.argv[1])
+import continue_gefs_mean_future as m
+chain=m.ancestry(m.DEFAULT_PARENT)
+root=m.read(m.checked(chain[0]['manifest']));parent=m.read(m.checked(chain[-1]['manifest']))
+manifest=dict(cache_roots=parent['cache_roots'])
+ctx=m.Context(sys.argv[2]);inv=m.future.inventories(m.read(m.checked(root['catalogue'])))
+task=next(t for t in root['tasks'] if t['origin']=='2022-12-25' and t['role']=='control' and t['lead']==720)
+index=m.cache_find(ctx,manifest,task,inv[task['origin']]['objects'][task['key']+'.idx'])
+plan=m.future.index_record(task,*index,inv[task['origin']])
+with m.offline_network():
+ fields=[m.field_from_cache(ctx,manifest,task,field,inv) for field in plan['ranges']]
+assert len(fields)==2 and all(fields)
+print(json.dumps(dict(variables=[f['variable'] for f in fields],values=[f['decoded']['value'] for f in fields])))
+'''
+    result=subprocess.run([str(executable),'-B','-c',script,str(Path(m.__file__).parent),str(tmp_path)],capture_output=True,text=True,timeout=60,check=True)
+    value=json.loads(result.stdout);assert set(value['variables'])=={'APCP','SOILW'} and all(x>=0 for x in value['values'])

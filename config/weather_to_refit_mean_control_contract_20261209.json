@@ -444,8 +444,13 @@
       "receipt": null
     },
     "historical_edition_policy": {
-      "status": "pending",
-      "receipt": null
+      "status": "approved",
+      "receipt": {
+        "bytes": 1116,
+        "path": "docs/model_audit/original_nldas_policy_record_20261209.json",
+        "root": "repository",
+        "sha256": "4a972e212f7df9d423436ab47f17da586d164e4b1cffd822666cbb61e4445b6c"
+      }
     },
     "weather_recipe_support_and_boundary": {
       "status": "pending",

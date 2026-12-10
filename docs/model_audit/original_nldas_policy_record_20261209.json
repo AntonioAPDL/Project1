@@ -1,0 +1,26 @@
+{
+  "approval_basis": {
+    "authority": "user",
+    "message_reference": "conversation:original-NLDAS-policy-answer",
+    "quote": "Require recovered original editions"
+  },
+  "choice": {
+    "accepted_policy": "recovered_original_editions_only",
+    "alternative_source_eligibility_must_be_qualified_separately": true,
+    "scope": "older_NLDAS_if_consumed"
+  },
+  "contract_id": "weather_to_refit_20261209_mean_control_v2",
+  "decided_at_utc": "2026-12-10T02:22:37.395081+00:00",
+  "decision_type": "formal_record_of_existing_user_instruction",
+  "fitting_authorized": false,
+  "full_data_replacement_approved": false,
+  "input_release_accepted": false,
+  "kind": "weather_to_refit_user_decision",
+  "policy_id": "original_nldas_editions_required_20261209_v1",
+  "requirement_id": "historical_edition_policy",
+  "schema_version": 1,
+  "scope": "Records the existing edition requirement; does not establish recovery, publication eligibility or source acceptance.",
+  "source_adopted": false,
+  "status": "approved",
+  "study_invariants_sha256": "7fe324054e5e3fb67b27f6b28d86caaf52101826cfbefae6c1c7d942fb5e3557"
+}
