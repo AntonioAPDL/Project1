@@ -1,5 +1,14 @@
 # Model theory and implementation audit
 
+The [common-input release plan](common_input_release_next_plan_20261209.md) and
+[preparation execution record](common_input_release_execution_20261209.md)
+cover terminal acceptance of the running collection and parallel work toward
+one source-qualified calibration-origin bundle. The explicit mean/control
+assessor and first-origin evidence packet preserve the source, resource and
+all-nine mapping requirements. The terminal auditor waits for the existing
+collector to stop; it cannot restart collection or launch fitting. Source
+acceptance remains conditional on the recorded evidence.
+
 The [service-recovery implementation and execution record](gefs_service_recovery_execution_20261209.md)
 implements the [staged plan](gefs_service_recovery_plan_20261209.md), cumulative
 accounting, deferred service recovery and per-origin compact export. The
