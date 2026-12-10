@@ -1,10 +1,25 @@
 # Model theory and implementation audit
 
+The [physical-input preparation specification](physical_correspondence_and_input_readiness_plan_20261210.md)
+and [execution record](physical_input_readiness_execution_20261210.md) integrate
+the NASA response, retained river correspondence, contrasting UTC gauge months
+and a bounded final-origin GEFS supplement.
+GEFS numerical coverage now includes all 51 origins; the verification-only
+gauge tables cover 729 dates, with 721 numerically usable days and explicit
+missing/quality masks. The owner's explicit
+[NLDAS policy amendment](nldas_provider_response_assessment_20261210.md#policy-update-following-the-explicit-owner-answer)
+permits assessing provider-supported conversion equivalence for the fixed older
+prefix; physical definitions, historical editions and publication remain
+separate requirements. Old authorities, evidence and source holds are preserved.
+No article change, calibration or replacement fit is included. The execution
+record and bound runtime receipts distinguish completed work from live jobs.
+
 The [terminal reconciliation plan](terminal_reconciliation_plan_20261210.md) and
 [execution record](terminal_reconciliation_execution_20261210.md) resolve an
 order-sensitive closure defect with a new offline audit and a narrowly scoped
 [acceptance bridge](terminal_acceptance_bridge_20261210.md). The native replay
-passed for 50 origins; the 51st remains held. Bounded follow-ons cover the
+passed for 50 origins; the 51st remained held at that reconciliation snapshot.
+Bounded follow-ons cover the
 [GloFAS LDD evidence](glofas_ldd_completion_20261210.md),
 [current weather-reader diagnostic](current_weather_reader_20261210.md) and
 [post-settlement metadata continuation](qualified_metadata_continuation_20261210.md).
