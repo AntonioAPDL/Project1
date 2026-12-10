@@ -1,5 +1,15 @@
 # Model theory and implementation audit
 
+The [overnight preparation plan](overnight_source_preparation_plan_20261210.md)
+and [implementation record](overnight_source_preparation_execution_20261210.md)
+add finite, source-bound follow-ons while preserving the active collectors:
+combined [resource supervision](overnight_source_resource_supervision_20261210.md),
+two [NWM archive HEADs](nwm_parameter_archive_headers_20261210.md), a bounded
+[UTC gauge month and full-calendar proposal](usgs_utc_history_pilot_20261210.md),
+and a small post-settlement historical metadata cost sample. Their admission
+requires actual dependency closure and storage fit; source acceptance and all
+replacement fits remain separate. Runtime status supersedes dated progress.
+
 The [December 10 source-qualification plan](source_qualification_next_plan_20261210.md)
 and [execution record](source_qualification_execution_20261210.md) document the
 qualified [modern gauge overlap](usgs_modern_overlap_20261210.md),
