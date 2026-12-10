@@ -237,6 +237,37 @@ def ancestry_proof(manifest,ledger_raw):
     require(manifest['parent_ledger']==rows[-1]['ledger'],'Latest closed ancestor differs')
     return rows
 
+def completed_origin_scope_proof(window_origins,generation_origins):
+    """Compare checked origin identities; serialization order is not scope.
+
+    Every reference is still hash-checked and its completion identifies its
+    origin. Duplicate, missing, changed and relabelled references remain errors.
+    This proof does not substitute for native replay or compact validation.
+    """
+    require(isinstance(window_origins,dict) and isinstance(generation_origins,list),
+        'Window completion map and generation completion list required')
+    window={};generation={}
+    for label,items,result in (
+            ('Window',window_origins.items(),window),
+            ('Generation',((None,ref) for ref in generation_origins),generation)):
+        for claimed,ref in items:
+            require(isinstance(ref,dict) and set(ref)=={'path','bytes','sha256'},
+                label+' completion reference shape differs')
+            completion=read(checked(ref));origin=completion.get('origin')
+            require(isinstance(origin,str) and re.fullmatch(r'\d{4}-\d{2}-\d{2}',origin) is not None
+                and completion.get('status')=='complete','Referenced complete origin identity missing')
+            try:datetime.strptime(origin,'%Y-%m-%d')
+            except ValueError:raise Hold('Referenced origin date invalid')
+            require(claimed is None or claimed==origin,'Window key and referenced origin differ')
+            require(origin not in result,label+' duplicates a completed origin')
+            result[origin]=ref
+    require(window==generation,'Window and generation origin identities differ')
+    digest=hashlib.sha256(json.dumps(window,sort_keys=True,separators=(',',':')).encode()).hexdigest()
+    return dict(kind='checked_origin_identity_equivalence_v1',origin_count=len(window),
+        origins=sorted(window),identity_map_sha256=digest,
+        serialized_order_differed=generation_origins!=list(window_origins.values()),
+        numerical_validation_performed=False)
+
 def terminal_receipts(auth,manifest_ref,ledger_ref,counts):
     runtime=Path(auth['runtime']);window=runtime/'windows'/auth['active_window_id'];path=window/'receipt.json'
     require(path.is_file(),'Missing core terminal receipt; preserve monitor failure and diagnose startup accounting')
@@ -254,9 +285,10 @@ def terminal_receipts(auth,manifest_ref,ledger_ref,counts):
         record=read(generation);require(read(closed)['receipt']==identity(generation) and record['ledger']==ledger_ref
             and record['manifest']==manifest_ref and record['closed'] is True and record['status']==value['status'],
             'Closed-generation receipt differs')
-        require(all(record.get(k)==v for k,v in value.items() if k not in ('kind','completed_origins'))
-            and record['completed_origins']==list(value['completed_origins'].values()),'Window and generation scopes differ')
-        records.update(generation=identity(generation),generation_closed=identity(closed))
+        require(all(record.get(k)==v for k,v in value.items() if k not in ('kind','completed_origins')),
+            'Window and generation scopes differ')
+        proof=completed_origin_scope_proof(value['completed_origins'],record['completed_origins'])
+        records.update(generation=identity(generation),generation_closed=identity(closed),completion_scope_proof=proof)
     elif value['status']!='checkpoint':raise Hold('Non-checkpoint collection lacks its closed-generation receipt')
     monitor=window/'monitor/receipt.json';failure=window/'monitor/failure.json'
     require(monitor.is_file() or failure.is_file(),'Stopped monitor has no terminal evidence')

@@ -1,5 +1,16 @@
 # Model theory and implementation audit
 
+The [terminal reconciliation plan](terminal_reconciliation_plan_20261210.md) and
+[execution record](terminal_reconciliation_execution_20261210.md) resolve an
+order-sensitive closure defect with a new offline audit and a narrowly scoped
+[acceptance bridge](terminal_acceptance_bridge_20261210.md). The native replay
+passed for 50 origins; the 51st remains held. Bounded follow-ons cover the
+[GloFAS LDD evidence](glofas_ldd_completion_20261210.md),
+[current weather-reader diagnostic](current_weather_reader_20261210.md) and
+[post-settlement metadata continuation](qualified_metadata_continuation_20261210.md).
+Original authorities and request histories remain intact. Scientific input
+acceptance, calibration and replacement fitting remain separate gates.
+
 The [overnight preparation plan](overnight_source_preparation_plan_20261210.md)
 and [implementation record](overnight_source_preparation_execution_20261210.md)
 add finite, source-bound follow-ons while preserving the active collectors:
