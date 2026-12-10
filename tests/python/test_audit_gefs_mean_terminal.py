@@ -233,6 +233,85 @@ def test_closed_partial_generation_and_window_must_agree(tmp_path):
         m.terminal_receipts(auth,auth['manifest'],value['ledger_prefix'],value['counters'])
 
 
+def origin_reference(tmp_path,origin,*,name=None,status='complete'):
+    return save(tmp_path/(name or origin)/'completion.json',dict(origin=origin,status=status))
+
+
+def test_inherited_insertion_order_and_sorted_json_have_identical_scope(tmp_path):
+    refs={day:origin_reference(tmp_path,day) for day in ('2021-01-23','2021-10-05','2021-02-07')}
+    window=json.loads(json.dumps(refs,sort_keys=True));generation=list(refs.values())
+    result=m.completed_origin_scope_proof(window,generation)
+    assert result['origin_count']==3 and result['serialized_order_differed'] is True
+    assert result['numerical_validation_performed'] is False
+    assert result['origins']==sorted(refs)
+    assert result['identity_map_sha256']==m.completed_origin_scope_proof(window,list(reversed(generation)))['identity_map_sha256']
+
+
+def test_empty_partial_scope_is_not_full_registered_scope():
+    proof=m.completed_origin_scope_proof({},[])
+    assert proof['origin_count']==0 and proof['numerical_validation_performed'] is False
+
+
+@pytest.mark.parametrize('window,generation',[(None,[]),({},{}),([],[])])
+def test_completion_scope_containers_are_typed(window,generation):
+    with pytest.raises(m.Hold,match='map and generation'):m.completed_origin_scope_proof(window,generation)
+
+
+def test_duplicate_generation_origin_is_not_hidden_by_set_equality(tmp_path):
+    ref=origin_reference(tmp_path,'2021-01-23')
+    with pytest.raises(m.Hold,match='duplicates'):m.completed_origin_scope_proof({'2021-01-23':ref},[ref,ref])
+
+
+def test_two_distinct_references_for_one_origin_remain_duplicates(tmp_path):
+    a=origin_reference(tmp_path,'2021-01-23',name='one');b=origin_reference(tmp_path,'2021-01-23',name='two')
+    with pytest.raises(m.Hold,match='duplicates'):m.completed_origin_scope_proof({'2021-01-23':a},[a,b])
+
+
+def test_reference_relocation_does_not_count_as_identical_lineage(tmp_path):
+    a=origin_reference(tmp_path,'2021-01-23',name='one');b=origin_reference(tmp_path,'2021-01-23',name='two')
+    assert a['sha256']==b['sha256']
+    with pytest.raises(m.Hold,match='identities differ'):m.completed_origin_scope_proof({'2021-01-23':a},[b])
+
+
+@pytest.mark.parametrize('missing_side',['window','generation'])
+def test_missing_or_added_origin_rejected(tmp_path,missing_side):
+    a=origin_reference(tmp_path,'2021-01-23');b=origin_reference(tmp_path,'2021-02-07')
+    window={'2021-01-23':a,'2021-02-07':b};generation=[a,b]
+    if missing_side=='window':window.pop('2021-02-07')
+    else:generation.pop()
+    with pytest.raises(m.Hold,match='identities differ'):m.completed_origin_scope_proof(window,generation)
+
+
+def test_mislabelled_window_origin_rejected(tmp_path):
+    ref=origin_reference(tmp_path,'2021-01-23')
+    with pytest.raises(m.Hold,match='key and referenced'):m.completed_origin_scope_proof({'2021-02-07':ref},[ref])
+
+
+@pytest.mark.parametrize('origin,status',[('bad','complete'),('2021-02-30','complete'),('2021-01-23','partial')])
+def test_referenced_completion_must_identify_actual_complete_origin(tmp_path,origin,status):
+    ref=origin_reference(tmp_path,origin,status=status)
+    with pytest.raises(m.Hold,match='identity missing|date invalid'):
+        m.completed_origin_scope_proof({origin:ref},[ref])
+
+
+def test_changed_completion_content_rejected(tmp_path):
+    ref=origin_reference(tmp_path,'2021-01-23');Path(ref['path']).write_text('{}')
+    with pytest.raises(m.Hold,match='changed'):m.completed_origin_scope_proof({'2021-01-23':ref},[ref])
+
+
+def test_terminal_closed_generation_accepts_reordering_but_retains_other_checks(tmp_path):
+    auth,value,_=terminal_fixture(tmp_path,'finished_with_holds');runtime=Path(auth['runtime'])
+    refs={day:origin_reference(tmp_path,day) for day in ('2021-01-23','2021-10-05','2021-02-07')}
+    value['completed_origins']=json.loads(json.dumps(refs,sort_keys=True))
+    window=runtime/'windows'/auth['active_window_id'];receipt=save(window/'receipt.json',value)
+    monitor=m.read(window/'monitor/receipt.json');monitor['window_receipt']=receipt
+    save(window/'monitor/receipt.json',monitor)
+    generation=dict(value,kind='generation',closed=True,ledger=value['ledger_prefix'],completed_origins=list(refs.values()))
+    ref=save(runtime/'campaign_receipt.json',generation);save(runtime/'GENERATION_CLOSED.json',dict(receipt=ref))
+    actual=m.terminal_receipts(auth,auth['manifest'],value['ledger_prefix'],value['counters'])
+    assert actual['completion_scope_proof']['serialized_order_differed']
+
+
 def test_monitor_exit_code_must_match_typed_state(tmp_path):
     auth,value,window=terminal_fixture(tmp_path);record=m.read(window/'monitor/receipt.json');record['child_exit_code']=2
     save(window/'monitor/receipt.json',record)
