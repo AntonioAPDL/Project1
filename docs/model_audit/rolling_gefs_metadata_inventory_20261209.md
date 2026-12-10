@@ -26,11 +26,14 @@ selectors, native decoding or daily arithmetic.
 2. Root freezes both new Python files, the plan and their exact source bindings;
    old selector/resource sources remain byte-identical. Root authorizes one
    deferred watcher. The watcher checks the original terminal-audit deadline,
-   waits for the existing terminal completion, and refuses a HOLD or timeout.
+   waits for both the existing terminal completion and the older partial-index
+   controller to settle successfully, and refuses a HOLD, failed older closure or
+   timeout. Neither existing controller is stopped or modified.
 3. Only an actual terminal audit PASS permits metadata acquisition. A partial
    numerical PASS is allowed without claiming all 51 forecast origins complete.
    The exact settled parent ledger remains unchanged. The metadata worker owns
-   both existing weather family/worker locks throughout each wave, preventing a
+   the existing weather family/worker locks and the older campaign's
+   `.campaign.lock` throughout each wave, preventing a
    check-to-request race; it does not rewrite claims, tips or counters. Reentrant
    probes are suppressed while those locks are held.
 4. A pilot of at most two parents/four new requests exercises both actual HEAD
@@ -57,7 +60,10 @@ selectors, native decoding or daily arithmetic.
 The metadata exposure allowance is explicitly separate from the old forecast
 acquisition allowance: no remaining allowance is transferred or reset. Every
 known historical ledger is bound, including legacy task-wrapped captures and
-method-aware HEAD diagnostics. Copied cumulative ledger prefixes count once;
+method-aware HEAD diagnostics. Exactly two current writer ledgers are initially appendable:
+the mean future campaign and the older remaining-origins ledger written by the
+bound partial-index controller. All other ledger identities remain whole-file.
+Copied cumulative ledger prefixes count once;
 independent requests count separately. A prior exhausted exact GET remains
 exhausted. The 944 missing index URLs have no matching prior exact requests in
 those retained ledgers. Any earlier metadata-run ledger must also be bound; a
@@ -93,14 +99,20 @@ records and request ledger; it does not become a full inventory.
 First create the plan, then freeze sources without editing them further:
 
 ```sh
-python -B scripts/inventory_rolling_gefs_metadata.py --write-plan /ABS/rolling_plan.r01.json --ancestry
+python -B scripts/inventory_rolling_gefs_metadata.py --write-plan /ABS/rolling_plan.r02.json --ancestry --partial-child-pid 828890
 ```
 
 The root-reviewed JSON must contain the following fields. Every `identity(...)`
 means an actual existing local `{path, bytes, sha256}` reference. The watcher
-binds current whole-file identities and the original live ledger's appendable
-prefix, then derives its exact closed whole-ledger reference only after the
-terminal audit passes. It never predeclares a nonexistent file identity.
+binds current whole-file identities and the two original live ledgers' appendable
+prefixes, then derives exact closed whole-ledger references only after the
+terminal audit passes and the older controller has stopped successfully. The
+older invocation and final receipts must agree with its actual source binding,
+both recorded program identities must be inactive, and streaming accounting
+requires zero pending requests and exact observed/uncertain/index/attempt counter
+reconciliation. The three external diagnostics are added exactly once, using the
+older controller's own original limits. Both settled ledgers remain unchanged
+throughout all metadata waves. It never predeclares a nonexistent file identity.
 
 ```python
 common = '/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/common_input_release_20261209_r01'
@@ -122,6 +134,7 @@ authorization = dict(
     inventory_root=inventory, watch_root=inventory + '/watch_r01',
     additional_preparation_roots=[common, new],
     historical_ledger_ancestry=REVIEWED_ANCESTRY_FROM_OFFLINE_PLAN,
+    partial_index_support=REVIEWED_PARTIAL_SUPPORT_FROM_OFFLINE_PLAN,
     pilot_task_keys=[FIRST_PROVIDER_MEAN_PARENT_KEY],
     pilot_maximum_attempts=2, pilot_maximum_seconds=120,
     maximum_pipeline_seconds=7200, limits=EXACT_CONTROLLER_LIMITS,
@@ -133,6 +146,28 @@ Root alone may launch:
 ```sh
 QUALIFIED_PYTHON -B FROZEN_WATCHER --execute --authorization ROOT_REVIEWED_JSON
 ```
+
+The new required support field is generated from existing immutable files by
+`default_partial_support(828890)`; its structure is:
+
+```python
+partial_index_support = dict(
+    runtime='/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_partial_index_inventory_20261209_r01',
+    campaign='/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_remaining_origins_20261208_r01',
+    source=identity(EXISTING_FROZEN_PARTIAL_WRITER),
+    source_binding=identity(EXISTING_PARTIAL_SOURCE_BINDING),
+    authorization=identity(EXISTING_PARTIAL_CONTROLLER_AUTHORIZATION),
+    launch=identity(EXISTING_PARTIAL_LAUNCH_RECORD),
+    controller_pid=828889, child_pid=828890)
+```
+
+Its source SHA is pinned to `afcfcf63963c7a154e04f0bba239e71dcbf333ae5d0981ac93b12ab7bac96484`;
+the immutable source-binding SHA is
+`e6efc5ec5dc5fdf712e161868c922adceca45fd47555ba42d1ea4a81d2bc7a54`.
+The future `controller_indices.receipt.json` and `controller_final_receipt.json`
+are not assigned fabricated identities. The watcher binds their actual identities
+only once they exist and prove successful settlement. Missing or unsuccessful
+closure by the same original terminal-audit deadline gives HOLD.
 
 The watcher writes each actual child authorization into `watch_r01`, with an
 explicit `phase`, finite `task_keys`, `maximum_new_attempts`, `maximum_seconds`,

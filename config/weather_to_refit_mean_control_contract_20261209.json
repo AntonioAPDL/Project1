@@ -500,8 +500,13 @@
   },
   "qualifications": {
     "reference_preservation_snapshot": {
-      "status": "pending",
-      "receipt": null
+      "receipt": {
+        "bytes": 1934,
+        "path": "common_input_release_20261209_r01/qualification_implementation_r01/preservation_qualification.r01/qualification.json",
+        "root": "runtime",
+        "sha256": "9c12d9e22e4aad90a8a4b5cedcf06690f122ea82ea92092aa0b4542c9c0e3886"
+      },
+      "status": "qualified"
     },
     "daily_weather_comparison": {
       "status": "pending",

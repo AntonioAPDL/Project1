@@ -12,7 +12,7 @@ an unresolved historical source, select statistical settings or replace results.
 
 | Component | Implemented result | Remaining scientific requirement |
 |---|---|---|
-| Preservation | Explicit streamed profile for the exact 50 originals / 394,047,041 bytes; unchanged legacy evaluator | Generate the actual proof against deployed main, then qualify only this slot |
+| Preservation | All 50 originals / 394,047,041 bytes actually streamed against deployed main; unchanged legacy evaluator | Preservation alone does not complete source or run requirements |
 | NWM first origin | Corrected UTC/source-discharge path has 8 days × 7 members, 56 complete member-days | Independent reach correspondence, historical numerical editions and publication evidence |
 | GloFAS first origin | 28 days × 51 members, 1,428 complete member-days | Native edition/history release evidence and spatial correspondence |
 | Gauge | Reproduced all nine retained UTC quadrature probes | Full 1993-based UTC history, quality-policy decision and publication evidence |
@@ -54,6 +54,23 @@ The mean-release assessor's source closure now includes the new preservation
 helper, so a new assessment cannot silently execute an unbound dependency.
 The legacy checker and legacy contract are unchanged.
 
+PR [#34](https://github.com/AntonioAPDL/Project1/pull/34) deployed the software
+at `437adc4bd4ae0d680c82aa420b477be5990bc529`. The actual frozen helper then
+streamed every protected original against main and produced
+`preservation_qualification.r01/proof.json`. Its qualification is 1,934 bytes,
+SHA-256 `9c12d9e22e4aad90a8a4b5cedcf06690f122ea82ea92092aa0b4542c9c0e3886`.
+The prospective contract evaluation confirms preservation complete while source
+preparation, production and calibration remain closed. Only the mean contract's
+preservation slot is updated; no scientific decision or named run approval is
+inferred. All six pre-existing user files and the article revision remain intact.
+
+The successful native audit's exact executed source is retained as
+`native_audit_executed_source.r02.py`. A subsequent one-line trailing-whitespace
+normalization has no executable effect; `native_audit_execution.r03.json` binds
+both identities explicitly. The fresh criterion-specific candidate register is
+`source_register_candidate.r04.json`; every source remains held, with actual
+native-support findings distinguished from publication evidence.
+
 ## Final sequence and justified refinements
 
 1. Keep the existing future collector and frozen terminal auditor unchanged.
@@ -78,7 +95,14 @@ The legacy checker and legacy contract are unchanged.
    approval for full-data fits remains a later requirement.
 
 The deferred metadata start is necessary because the live frozen collector
-cannot reserve a new concurrent campaign. This changes scheduling, not its
+cannot reserve a new concurrent campaign. A real authorization check also
+detected that the earlier partial-index controller still appends to the old
+remaining-origins ledger. Its exact writer and appendable prefix must be bound;
+the metadata inventory will wait for that job's actual settled receipt and stop,
+as well as the future terminal PASS. It cannot treat a growing ledger as closed
+or silently discard later attempts. No new HTTP occurred during the refused
+authorization check, and neither old controller was stopped or modified.
+This changes scheduling, not its
 budget or scientific scope. The metadata controller gets a distinct maximum
 of 1,896 one-pass requests, 128 MiB source-response exposure, 32 MiB captured
 header exposure and 24 MiB incremental retention. Pilot and full wave share
@@ -88,13 +112,15 @@ service hold or incomplete pilot produces a recorded HOLD and no automatic retry
 
 ## Verification and handoff
 
-**245 Python tests pass**: 194 connected preservation/native/readiness/assessment
-tests and 51 metadata-controller/watcher tests. Connected tests cover the preservation profile, unchanged legacy/mean
+**254 Python tests pass**: 194 connected preservation/native/readiness/assessment
+tests and 60 metadata-controller/watcher tests. The updated preservation slot
+also passes the 111 connected contract tests. Connected tests cover the preservation profile, unchanged legacy/mean
 contracts, actual native-parser interfaces and mean-release assessment. New
 metadata tests exercise methods/ranges, ancestry, finite accounting, header/body
 limits, real-interface parsing, shared locks, settled-boundary refusal and the
 deferred pilot/full sequence. JUnit receipts are
-`connected_offline_tests.r02.xml` and `rolling_metadata_tests.r06.xml`.
+`connected_offline_tests.r02.xml`, `post_slot_contract_tests.r01.xml` and
+`rolling_metadata_two_writers_tests.r03.xml`.
 The initial connected-test command named two nonexistent test files and collected
 no cases; the corrected command produced the 194-case passing receipt.
 Exact immutable execution identities are retained in runtime receipts.
@@ -104,3 +130,37 @@ The three current endpoints are distinct: completed future numerical candidates,
 source-qualified history, and an accepted common release. Completion of the first
 does not imply either of the other two. No false source acceptance or dummy
 all-nine release is created to make the register appear complete.
+
+## Deferred launch and current disposition
+
+At **22:43:50 Pacific, 9 December**, the qualified frozen r02 watcher launched
+as PID **1035521**. Its immutable authorization
+`rolling_gefs_metadata/deferred_authorization.r02.json` is 11,701 bytes,
+SHA-256 `51fb20b302ca4a9e5e7f59c701a1e320bbd126d9525580a3684e0f1abcf60bf9`.
+The source, plan, original writer support, exact request ancestry, budget and
+60-case test qualification are bound. Status is written every 15 seconds to
+`rolling_gefs_metadata/watch_r01/status.json`. No metadata HTTP or model fit
+starts during this wait. Both existing download controllers and the original
+terminal auditor remain running without source, authorization or restart changes.
+
+The separate dated cross-ledger observation found 116,196 distinct physical
+requests, maximum two attempts per exact method/URL/range and no exceedance.
+It preserves the one shared exhausted control-index key and explicitly distinguishes
+two real timestamped requests with the same deterministic request identifier.
+This is an ongoing prefix observation, not terminal accounting. The new inventory
+inherits both complete settled ledgers before it can request anything.
+
+The registered future collection remains incomplete; at 22:39 Pacific it had
+16 completed origins, 34 eligible pending and December 25 held. Its existing
+hard deadline is **10 December, 18:46:06 Pacific**. The deferred watcher waits
+no later than the original terminal-audit deadline, **19:46:06 Pacific**, and
+then permits at most two hours for pilot plus inventory, with bounded process
+cleanup. Missing/failed settlement or source/service/resource refusal produces
+HOLD; no request allowance, origin or deadline is silently reset.
+
+The next scientific preparation step remains source-evidence closure and full
+UTC gauge qualification. The finite CFS packet records the missing claims;
+the queued GEFS inventory will supply costs when its pilot and service permit.
+Historical native extraction, a full accepted first-origin release, expansion
+to all origins and full-data fits remain conditional. The article and its
+reference fits are preserved.

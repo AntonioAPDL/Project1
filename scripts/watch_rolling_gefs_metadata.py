@@ -34,6 +34,7 @@ def validate(path):
     m=load(a['controller']['path'])
     m.checked(a['watcher']);require(a['watcher']==m.identity(__file__) and a['python_executable']==sys.executable,'Actual frozen watcher/interpreter changed')
     for key in ('controller','plan','selector_source','resource_auditor','resource_manifest','consumer_authorization','parent_terminal_authorization'):m.checked(a[key])
+    m.validate_partial_support(a['partial_index_support'])
     require(a['resource_auditor']['sha256']=='f70419daf59ac064f5b5d9b5f3fd3e1cbe1eb3a792c6424e04f071ca60c75815',
         'Qualified shared resource guard required')
     require(a['limits']==m.LIMITS and all(a[k]==v for k,v in m.FLAGS.items()),'Metadata-only finite scope changed')
@@ -54,7 +55,7 @@ def validate(path):
     require(a['terminal_completion_path']==str(Path(old['output_root'])/'completion.json')
         and datetime.fromisoformat(a['wait_until_utc'])<=datetime.fromisoformat(old['audit_until_utc']),
         'Original terminal-audit waiting deadline cannot be extended')
-    m.ancestry_counts(a['historical_ledger_ancestry'])
+    m.validate_ancestry_refs(a['historical_ledger_ancestry']);m.ancestry_counts(a['historical_ledger_ancestry'])
     return a,p,m
 
 def status(root,m,**value):
@@ -91,7 +92,7 @@ def invoke(a,m,auth_path,root,phase,deadline):
 
 def child_auth(a,m,phase,terminal,settled,prior,task_keys,seconds,attempts,pilot=None):
     result={k:a[k] for k in ('plan','source_binding','python_executable','selector_source','resource_auditor','resource_manifest',
-        'consumer_authorization','inventory_root','historical_ledger_ancestry','additional_preparation_roots','limits')}
+        'consumer_authorization','inventory_root','historical_ledger_ancestry','additional_preparation_roots','limits','partial_index_support')}
     result.update(kind='rolling_gefs_metadata_authorization',schema_version=1,root_review_approved=True,source=a['controller'],
         terminal_audit_completion=terminal,settled_parent_ledger=settled,phase=phase,prior_runs=prior,task_keys=task_keys,
         maximum_new_attempts=attempts,maximum_seconds=seconds,output_root=str(Path(a['inventory_root'])/('run='+phase+'_r01')),**m.FLAGS)
@@ -108,16 +109,22 @@ def run(a,p,m):
     result=dict(kind='rolling_gefs_metadata_deferred_receipt',status='HOLD',automatic_restarts=0,**m.FLAGS)
     try:
         while True:
-            guard(a,m,incoming=65536);status(root,m,phase='waiting_for_existing_terminal_audit')
+            guard(a,m,incoming=65536);status(root,m,phase='waiting_for_existing_downloads_and_terminal_audit')
             require(datetime.now(timezone.utc)<=datetime.fromisoformat(a['wait_until_utc']),'Bounded terminal wait ended; no metadata launch')
             target=Path(a['terminal_completion_path'])
             if target.exists():
                 terminal=read(target);require(terminal['status']=='PASS' and terminal['numerical_terminal_accepted'] is True,'Parent terminal audit did not pass')
-                terminal_ref=m.identity(target);assessment=read(m.checked(terminal['assessment']));settled=assessment['ledger_after'];m.checked(settled);break
+                terminal_ref=m.identity(target);assessment=read(m.checked(terminal['assessment']));settled=assessment['ledger_after'];m.checked(settled)
+                resource=m.module(a['resource_auditor']['path'],'_deferred_partial_settlement')
+                older=m.partial_settlement(a['partial_index_support'],resource)
+                if older is not None:break
             time.sleep(15)
         m.ancestry_counts(a['historical_ledger_ancestry'])
         deadline=time.monotonic()+a['maximum_pipeline_seconds']
         pilot=child_auth(a,m,'pilot',terminal_ref,settled,[],a['pilot_task_keys'],a['pilot_maximum_seconds'],a['pilot_maximum_attempts'])
+        pilot['settled_partial_index']=older
+        pilot['historical_ledger_ancestry']=[dict(identity=older['ledger'],prefix=False) if r['identity']['path']==older['ledger']['path'] else r
+            for r in pilot['historical_ledger_ancestry']]
         pilot_path=root/'pilot_authorization.json';m.save(pilot_path,pilot)
         invoke(a,m,pilot_path,root,'pilot',min(deadline,time.monotonic()+a['pilot_maximum_seconds']))
         pilot_receipt=m.identity(Path(pilot['output_root'])/'receipt.json');pilot_record=read(pilot_receipt['path'])
@@ -126,6 +133,9 @@ def run(a,p,m):
         remaining=int(deadline-time.monotonic());require(remaining>0,'No time left after pilot')
         inventory=child_auth(a,m,'inventory',terminal_ref,settled,[dict(receipt=pilot_receipt,ledger=pilot_record['ledger'])],
             [t['task']['source_key'] for t in p['tasks']],remaining,m.LIMITS['total_attempts']-pilot_record['new_attempts'],pilot_assessment)
+        inventory['settled_partial_index']=older
+        inventory['historical_ledger_ancestry']=[dict(identity=older['ledger'],prefix=False) if r['identity']['path']==older['ledger']['path'] else r
+            for r in inventory['historical_ledger_ancestry']]
         path=root/'inventory_authorization.json';m.save(path,inventory)
         invoke(a,m,path,root,'inventory',deadline)
         receipt=m.identity(Path(inventory['output_root'])/'receipt.json');record=read(receipt['path'])

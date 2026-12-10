@@ -175,7 +175,7 @@ def test_existing_selector_is_reused_with_explicit_role_and_interval_checks():
     with pytest.raises(m.Hold,match='ensemble role'):m.validate_ranges(selector,item,b'raw',dict(size=99))
 
 
-def boundary_fixture(tmp_path):
+def boundary_fixture(tmp_path,monkeypatch):
     rt=tmp_path/'parent';rt.mkdir();ledger=rt/'requests.jsonl';ledger.write_bytes(b'');ref=m.identity(ledger)
     (rt/'.worker.lock').touch();family=tmp_path/'family';family.mkdir();(family/'.owner.lock').touch()
     assessment=save(tmp_path/'assessment.json',dict(status='PASS',numerical_terminal_accepted=True,ledger_before=ref,ledger_after=ref,
@@ -184,28 +184,30 @@ def boundary_fixture(tmp_path):
     resource=SimpleNamespace(observation=lambda a:dict(running=False),probe_owner=lambda *a:None)
     manifest=dict(runtime=str(rt),family_claim=dict(path=str(family/'claims_v2/claim.json')),
         sources=[dict(frozen=dict(path=str(rt/'sources/continue_gefs_mean_future.py')))])
-    auth=dict(terminal_audit_completion=terminal,settled_parent_ledger=ref)
+    auth=dict(terminal_audit_completion=terminal,settled_parent_ledger=ref,partial_index_support={},settled_partial_index={'closed':'fixture'})
+    monkeypatch.setattr(m,'partial_settlement',lambda *a:dict(closed='fixture'))
+    old=tmp_path/'old_campaign';old.mkdir();(old/'.campaign.lock').touch();monkeypatch.setattr(m,'OLD_CAMPAIGN',old)
     return auth,manifest,dict(monitor={}),resource
 
 
-def test_settled_partial_scope_pass_is_allowed_without_51_claim(tmp_path):
-    auth,manifest,consumer,resource=boundary_fixture(tmp_path);m.settled_boundary(auth,manifest,consumer,resource)
+def test_settled_partial_scope_pass_is_allowed_without_51_claim(tmp_path,monkeypatch):
+    auth,manifest,consumer,resource=boundary_fixture(tmp_path,monkeypatch);m.settled_boundary(auth,manifest,consumer,resource)
 
 
-def test_live_parent_prevents_metadata_acquisition(tmp_path):
-    auth,manifest,consumer,resource=boundary_fixture(tmp_path);resource.observation=lambda a:dict(running=True)
+def test_live_parent_prevents_metadata_acquisition(tmp_path,monkeypatch):
+    auth,manifest,consumer,resource=boundary_fixture(tmp_path,monkeypatch);resource.observation=lambda a:dict(running=True)
     with pytest.raises(m.Hold,match='still running'):m.settled_boundary(auth,manifest,consumer,resource)
 
 
-def test_missing_or_hold_parent_completion_cannot_launch(tmp_path):
-    auth,manifest,consumer,resource=boundary_fixture(tmp_path)
+def test_missing_or_hold_parent_completion_cannot_launch(tmp_path,monkeypatch):
+    auth,manifest,consumer,resource=boundary_fixture(tmp_path,monkeypatch)
     p=Path(auth['terminal_audit_completion']['path']);value=m.read(p);value['status']='HOLD';p.write_text(json.dumps(value))
     auth['terminal_audit_completion']=m.identity(p)
     with pytest.raises(m.Hold,match='audit PASS'):m.settled_boundary(auth,manifest,consumer,resource)
 
 
-def test_parent_ledger_change_after_terminal_pass_refused(tmp_path):
-    auth,manifest,consumer,resource=boundary_fixture(tmp_path)
+def test_parent_ledger_change_after_terminal_pass_refused(tmp_path,monkeypatch):
+    auth,manifest,consumer,resource=boundary_fixture(tmp_path,monkeypatch)
     Path(auth['settled_parent_ledger']['path']).write_bytes(b'changed')
     with pytest.raises(m.Hold,match='changed'):m.settled_boundary(auth,manifest,consumer,resource)
 
@@ -223,7 +225,7 @@ def test_default_command_does_not_expose_http(monkeypatch,capsys):
 
 
 def execution_fixture(tmp_path,monkeypatch):
-    auth,manifest,consumer,resource=boundary_fixture(tmp_path)
+    auth,manifest,consumer,resource=boundary_fixture(tmp_path,monkeypatch)
     resource.resource_report=lambda *a,**k:{}
     script=tmp_path/'resource.py';script.write_text('# bound fixture')
     selector=tmp_path/'selector.py';selector.write_text('# bound fixture')
@@ -330,3 +332,90 @@ def test_header_deadline_refuses_next_read_without_acquisition(tmp_path):
     class NeverRead:
         def readline(self,n):pytest.fail('No header read after deadline')
     with pytest.raises(m.Boundary,match='header-read wall-time'):m.HeaderReader(NeverRead(),b).readline(100)
+
+
+def partial_fixture(tmp_path,monkeypatch,*,active=False,closed=True,pending=False):
+    partial=tmp_path/'partial';campaign=tmp_path/'campaign';partial.mkdir();campaign.mkdir()
+    monkeypatch.setattr(m,'PARTIAL',partial);monkeypatch.setattr(m,'OLD_CAMPAIGN',campaign)
+    source=partial/'sources/gefs_quarantined_index_inventory.py';source.parent.mkdir();source.write_text('# fixture writer')
+    source_ref=m.identity(source);monkeypatch.setattr(m,'PARTIAL_SHA',source_ref['sha256'])
+    binding=save(partial/'source_binding.json',dict(campaign=str(campaign),diagnostic_totals=dict(attempts=0,charged=0,observed=0,uncertain=0),
+        limits_unchanged=dict(source_body_bytes=40000000000,index_body_bytes=1100000000,maximum_total_attempts=1041600,maximum_attempts_per_request=2)));monkeypatch.setattr(m,'PARTIAL_BINDING_SHA',binding['sha256'])
+    authorization=save(partial/'controller_authorization.json',dict(kind='gefs_partial_index_execution_authorization',root_review_approved=True,
+        mode='controller',source=source_ref,source_binding=binding,native_authorized=False))
+    launch=save(partial/'launch.r01.json',dict(authorization=authorization,controller_pid=42,command=['python',str(source),'--controller']))
+    support=dict(runtime=str(partial),campaign=str(campaign),source=source_ref,source_binding=binding,authorization=authorization,launch=launch,controller_pid=42,child_pid=43)
+    ledger=campaign/'requests.jsonl';ledger.write_bytes(rawledger(dict(event='request',request_id='a',reserved_bytes=10,url=URL),
+        dict(event='body_charge',request_id='a',read_bytes=5))+ (b'' if pending else rawledger(dict(event='request_complete',request_id='a'))))
+    if closed:
+        save(partial/'controller_indices.receipt.json',dict(kind='gefs_quarantined_index_invocation_receipt',status='PHASE_COMPLETED',qualified=True,
+            error=None,source_binding=binding,native_authorized=False,model_fits_started=0,ledger_after=m.identity(ledger),
+            diagnostic_totals_added_once=dict(attempts=0,charged=0,observed=0,uncertain=0),new_network_attempts=1,
+            lifetime_counters_after=dict(bytes=5,observed_bytes=5,uncertain_bytes=0,index_bytes=0,request_attempts=1,new_requests=1)))
+        save(partial/'controller_final_receipt.json',dict(kind='gefs_partial_index_controller',status='inventory_complete_with_quarantine',
+            completed_phases=['indices'],child_return_code=0,source_binding=binding,native_authorized=False,model_fits_started=0))
+    resource=SimpleNamespace(process_record=lambda pid,expected:dict(alive=active))
+    return support,resource
+
+
+def test_old_partial_writer_active_or_missing_closure_stays_waiting(tmp_path,monkeypatch):
+    support,resource=partial_fixture(tmp_path,monkeypatch,active=True,closed=False)
+    assert m.partial_settlement(support,resource) is None
+    resource.process_record=lambda *a:dict(alive=False)
+    assert m.partial_settlement(support,resource) is None
+
+
+def test_old_partial_closure_requires_complete_settled_accounting(tmp_path,monkeypatch):
+    support,resource=partial_fixture(tmp_path,monkeypatch)
+    proof=m.partial_settlement(support,resource)
+    assert proof['pending_requests']==0 and proof['ledger']['path']==str(m.OLD_CAMPAIGN/'requests.jsonl')
+    assert m.partial_settlement(support,resource)==proof
+    with (m.OLD_CAMPAIGN/'requests.jsonl').open('ab') as h:h.write(b'changed')
+    with pytest.raises(m.Hold,match='changed'):m.partial_settlement(support,resource)
+
+
+def test_old_pending_accounting_and_failed_controller_refuse_launch(tmp_path,monkeypatch):
+    support,resource=partial_fixture(tmp_path,monkeypatch,pending=True)
+    with pytest.raises(m.Hold,match='pending accounting'):m.partial_settlement(support,resource)
+    p=m.PARTIAL/'controller_final_receipt.json';value=m.read(p);value['status']='failed';p.write_text(json.dumps(value))
+    with pytest.raises(m.Hold,match='failure/incomplete'):m.partial_settlement(support,resource)
+
+
+def test_only_explicit_two_writer_ledgers_allow_appendable_prefix():
+    m.validate_ancestry_refs([dict(identity=dict(path=str(m.OLD_CAMPAIGN/'requests.jsonl')),prefix=True)])
+    with pytest.raises(m.Hold,match='two explicitly supported'):m.validate_ancestry_refs([dict(identity=dict(path='/unrelated/ledger'),prefix=True)])
+
+
+def test_old_campaign_lock_race_refuses_metadata_before_http(tmp_path,monkeypatch):
+    auth,p,manifest,consumer,transport=execution_fixture(tmp_path,monkeypatch)
+    with (m.OLD_CAMPAIGN/'.campaign.lock').open('r') as held:
+        fcntl.flock(held,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        with pytest.raises(m.Hold,match='still owned'):m.execute(auth,p,manifest,consumer,lambda *a:pytest.fail('No concurrent HTTP'))
+
+
+def test_old_unknown_charged_event_cannot_escape_reconciliation(tmp_path,monkeypatch):
+    support,resource=partial_fixture(tmp_path,monkeypatch)
+    ledger=m.OLD_CAMPAIGN/'requests.jsonl'
+    with ledger.open('ab') as h:h.write(rawledger(dict(event='unknown_charge',charged_bytes=7)))
+    phase=m.PARTIAL/'controller_indices.receipt.json';value=m.read(phase);value['ledger_after']=m.identity(ledger);phase.write_text(json.dumps(value))
+    with pytest.raises(m.Hold,match='Unknown older accounting event'):m.partial_settlement(support,resource)
+
+
+def test_old_lifetime_counter_mismatch_and_double_seed_are_refused(tmp_path,monkeypatch):
+    support,resource=partial_fixture(tmp_path,monkeypatch)
+    phase=m.PARTIAL/'controller_indices.receipt.json';value=m.read(phase);value['lifetime_counters_after']['bytes']=6;phase.write_text(json.dumps(value))
+    with pytest.raises(m.Hold,match='lifetime receipt counters'):m.partial_settlement(support,resource)
+    value['lifetime_counters_after']['bytes']=5;value['diagnostic_totals_added_once']['charged']=1;phase.write_text(json.dumps(value))
+    with pytest.raises(m.Hold,match='external diagnostics'):m.partial_settlement(support,resource)
+
+
+def test_old_external_diagnostics_seeded_once_under_older_limits(tmp_path,monkeypatch):
+    support,resource=partial_fixture(tmp_path,monkeypatch)
+    binding=m.PARTIAL/'source_binding.json';value=m.read(binding);value['diagnostic_totals']=dict(attempts=5,charged=10076160,observed=10076160,uncertain=0)
+    binding.write_text(json.dumps(value));support['source_binding']=m.identity(binding);monkeypatch.setattr(m,'PARTIAL_BINDING_SHA',support['source_binding']['sha256'])
+    authorization=Path(support['authorization']['path']);wire=m.read(authorization);wire['source_binding']=support['source_binding'];authorization.write_text(json.dumps(wire));support['authorization']=m.identity(authorization)
+    launch=Path(support['launch']['path']);record=m.read(launch);record['authorization']=support['authorization'];launch.write_text(json.dumps(record));support['launch']=m.identity(launch)
+    phase=m.PARTIAL/'controller_indices.receipt.json';record=m.read(phase);record['source_binding']=support['source_binding'];record['diagnostic_totals_added_once']=value['diagnostic_totals']
+    record['lifetime_counters_after'].update(bytes=10076165,observed_bytes=10076165,request_attempts=6);phase.write_text(json.dumps(record))
+    final=m.PARTIAL/'controller_final_receipt.json';record=m.read(final);record['source_binding']=support['source_binding'];final.write_text(json.dumps(record))
+    assert m.partial_settlement(support,resource)['counters']['bytes']==10076165
