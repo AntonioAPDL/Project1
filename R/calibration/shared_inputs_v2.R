@@ -32,6 +32,20 @@ shared_inputs_v2_features <- local({
   }
 })
 
+# Loaded only for the explicit new profile; old member preparation is unchanged.
+shared_inputs_feature_preflight_engine <- local({
+  owner <- NULL
+  function() {
+    if (is.null(owner)) {
+      shared_inputs_v2_require(!is.null(.shared_inputs_v2_directory),
+        "Feature preflight requires the sourced shared-input module")
+      owner <<- new.env(parent = baseenv())
+      sys.source(file.path(.shared_inputs_v2_directory, "feature_preflight.R"), envir = owner)
+    }
+    owner
+  }
+})
+
 shared_inputs_v2_dates <- function(value, label) {
   if (inherits(value, "Date")) value <- as.character(value)
   shared_inputs_v2_require(is.character(value) && length(value) > 0L && !anyNA(value) &&
@@ -100,7 +114,7 @@ shared_inputs_v2_weather <- function(weather_members, origin) {
 .shared_inputs_prepare_core_v2 <- function(history, origin, weather_decoder,
     recipe = "ppt_soil", history_start = "1993-01-01", diagnostic_start = NULL,
     antecedent_days = 3L, scaling = "zscore", initial_lag = NULL, carry_in = NULL,
-    precip_transform = "identity", synthetic_fixture = FALSE) {
+    precip_transform = "identity", synthetic_fixture = FALSE, feature_preflight = NULL) {
   shared_inputs_v2_require(requireNamespace("digest", quietly = TRUE), "digest is required")
   origin <- shared_inputs_v2_dates(origin, "origin")
   declared_start <- shared_inputs_v2_dates(history_start, "history_start")
@@ -150,6 +164,11 @@ shared_inputs_v2_weather <- function(weather_members, origin) {
     counts[[source]] <- sum(mask)
   }
   weather <- weather_decoder(origin)
+  if (!is.null(feature_preflight)) feature_preflight <-
+    shared_inputs_feature_preflight_engine()$shared_feature_preflight_options(
+      feature_preflight, recipe, antecedent_days, scaling, initial_lag, precip_transform,
+      as.character(declared_start), as.character(effective_start), as.character(origin),
+      paste0(origin, "T23:59:00Z"), history, weather$physical_means, carry_in)
   features <- shared_inputs_v2_features(history, weather$physical_means, as.character(origin), recipe,
     antecedent_days = antecedent_days, scaling = scaling, initial_lag = initial_lag,
     carry_in = carry_in, precip_transform = precip_transform, history_start = as.character(effective_start),
@@ -203,6 +222,17 @@ shared_inputs_v2_weather <- function(weather_members, origin) {
     out$source_contract$weather_ensemble_spread_available <- FALSE
     out$routes <- lapply(out$routes, function(route) {
       route$weather_representation_identity_sha256 <- out$weather_representation_identity_sha256
+      route
+    })
+  }
+  if (!is.null(feature_preflight)) {
+    out$feature_preflight <- shared_inputs_feature_preflight_engine()$shared_feature_preflight_bind(
+      out, feature_preflight, carry_in)
+    identity <- out$feature_preflight$dependency_identity_sha256
+    out$source_contract$feature_preflight_required <- TRUE
+    out$source_contract$feature_dependency_identity_sha256 <- identity
+    out$routes <- lapply(out$routes, function(route) {
+      route$feature_dependency_identity_sha256 <- identity
       route
     })
   }
@@ -326,12 +356,13 @@ shared_inputs_mean_weather_v3 <- function(weather_summary, origin) {
 shared_inputs_prepare_mean_v3 <- function(history, weather_summary, origin,
     recipe = "ppt_soil", history_start = "1993-01-01", diagnostic_start = NULL,
     antecedent_days = 3L, scaling = "zscore", initial_lag = NULL, carry_in = NULL,
-    precip_transform = "identity", synthetic_fixture = FALSE) {
+    precip_transform = "identity", synthetic_fixture = FALSE, feature_preflight = NULL) {
   .shared_inputs_prepare_core_v2(history, origin,
     weather_decoder = function(origin) shared_inputs_mean_weather_v3(weather_summary, origin),
     recipe = recipe, history_start = history_start, diagnostic_start = diagnostic_start,
     antecedent_days = antecedent_days, scaling = scaling, initial_lag = initial_lag,
-    carry_in = carry_in, precip_transform = precip_transform, synthetic_fixture = synthetic_fixture)
+    carry_in = carry_in, precip_transform = precip_transform, synthetic_fixture = synthetic_fixture,
+    feature_preflight = feature_preflight)
 }
 
 shared_inputs_mean_identity_v3 <- function(prepared) {
@@ -371,5 +402,9 @@ shared_inputs_mean_identity_v3 <- function(prepared) {
     identical(prepared$physical$forecast_weather_means, data.frame(date = summary$target_date,
       ppt_mm = summary$precip_mm, soil_m3_m3 = summary$soil_m3_m3)),
     "Scalar weather physical means, time contract or member capabilities disagree")
+  if (!is.null(prepared$feature_preflight) ||
+      !is.null(prepared$source_contract$feature_preflight_required) ||
+      !is.null(prepared$source_contract$feature_dependency_identity_sha256))
+    shared_inputs_feature_preflight_engine()$shared_feature_preflight_validate(prepared)
   actual
 }

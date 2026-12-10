@@ -1,5 +1,15 @@
 # Model theory and implementation audit
 
+The [independent input qualification plan](independent_input_qualification_plan_20261209.md)
+and [execution record](independent_input_qualification_execution_20261209.md)
+cover the work that can proceed alongside existing downloads: UTC gauge
+coverage, hydrological source support across all 51 cutoffs, and the explicit
+[feature preparation checks](feature_preflight_guide_20261209.md). The
+[rolling metadata guide](rolling_gefs_metadata_inventory_20261209.md) documents
+conservative failure accounting and the reviewed zero-request waiter
+replacement. Source acceptance and calibration remain conditional on their
+separate evidence; this stage launches no model fits.
+
 The next [one-origin qualification plan](common_input_qualification_next_plan_20261209.md)
 uses the implemented preparation tools without restarting collection. It
 prioritizes formal preservation, retained first-origin source support, and

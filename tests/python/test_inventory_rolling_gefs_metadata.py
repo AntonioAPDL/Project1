@@ -74,7 +74,7 @@ def test_native_or_alias_requests_refused_before_wire(tmp_path,method,url):
 def test_service_stop_leaves_error_body_unread_and_never_retries(tmp_path,status,extra):
     b=budget(tmp_path);calls=[]
     with pytest.raises(m.ServiceHold):m.request_once('GET',URL+'.idx',b,connection(response(b'error body',status,**extra),calls))
-    assert b.body==0 and b.new==1 and len([x for x in calls if x[0]=='new'])==1
+    assert b.body==b.uncertain_body==m.LIMITS['index_bytes'] and b.new==1 and len([x for x in calls if x[0]=='new'])==1
     assert json.loads(b.ledger.read_bytes().splitlines()[-1])['event']=='metadata_settled'
 
 
@@ -86,7 +86,7 @@ def test_service_stop_leaves_error_body_unread_and_never_retries(tmp_path,status
 def test_invalid_metadata_headers_refused_without_reading_body(tmp_path,extra,reason):
     b=budget(tmp_path)
     with pytest.raises(m.Hold,match=reason):m.request_once('GET',URL+'.idx',b,connection(response(b'data',**extra),[]))
-    assert b.body==0
+    assert b.body==b.uncertain_body==m.LIMITS['index_bytes']
 
 
 def test_redirect_status_never_followed(tmp_path):
@@ -98,7 +98,7 @@ def test_redirect_status_never_followed(tmp_path):
 def test_truncated_index_charges_remaining_declared_exposure(tmp_path):
     b=budget(tmp_path)
     with pytest.raises(m.Hold,match='Truncated'):m.request_once('GET',URL+'.idx',b,connection(response(b'abc',**{'Content-Length':'10'}),[]))
-    assert b.body==10 and b.uncertain_body==7
+    assert b.body==m.LIMITS['index_bytes'] and b.uncertain_body==m.LIMITS['index_bytes']-3
 
 
 def test_header_reader_stops_at_exact_per_response_cap(tmp_path):
@@ -419,3 +419,43 @@ def test_old_external_diagnostics_seeded_once_under_older_limits(tmp_path,monkey
     record['lifetime_counters_after'].update(bytes=10076165,observed_bytes=10076165,request_attempts=6);phase.write_text(json.dumps(record))
     final=m.PARTIAL/'controller_final_receipt.json';record=m.read(final);record['source_binding']=support['source_binding'];final.write_text(json.dumps(record))
     assert m.partial_settlement(support,resource)['counters']['bytes']==10076165
+
+
+@pytest.mark.parametrize('wire,header_unknown',[
+    (response(b'possible buffered error body',status=301,Location='https://foreign.test/'),False),
+    (response(b'possible buffered service body',status=503),False),
+    (b'malformed status\r\nbody after malformed status',True),
+    (response(b'abc',**{'Content-Length':'10'}),False)])
+def test_nonclean_get_charges_full_reserved_exposure_before_settlement(tmp_path,wire,header_unknown):
+    b=budget(tmp_path)
+    with pytest.raises((m.Hold,m.http.client.HTTPException)):
+        m.request_once('GET',URL+'.idx',b,connection(wire,[]))
+    assert b.body==m.LIMITS['index_bytes']
+    assert 0<b.uncertain_body<=m.LIMITS['index_bytes']
+    if header_unknown:
+        assert b.header==m.LIMITS['response_header_bytes'] and b.uncertain_header>0
+    events=[json.loads(line) for line in b.ledger.read_bytes().splitlines()]
+    assert events[-1]['event']=='metadata_settled'
+    charged=[e for e in events if e['event']=='metadata_body_charge']
+    assert sum(e['observed_bytes']+e['uncertain_bytes'] for e in charged)==m.LIMITS['index_bytes']
+    assert sum(e['uncertain_bytes'] for e in charged)==b.uncertain_body
+
+
+def test_preheader_transport_failure_keeps_full_body_and_header_reservations(tmp_path):
+    b=budget(tmp_path)
+    def refused_connection(*a,**k):raise OSError('Fixture connection refused before headers')
+    with pytest.raises(OSError,match='before headers'):
+        m.request_once('GET',URL+'.idx',b,refused_connection)
+    assert b.body==b.uncertain_body==m.LIMITS['index_bytes']
+    assert b.header==b.uncertain_header==m.LIMITS['response_header_bytes']
+    events=[json.loads(line) for line in b.ledger.read_bytes().splitlines()]
+    assert events[0]['event']=='metadata_request' and events[-1]['event']=='metadata_settled'
+    assert sum(e.get('observed_bytes',0)+e.get('uncertain_bytes',0) for e in events
+        if e['event']=='metadata_header_charge')==m.LIMITS['response_header_bytes']
+
+
+def test_clean_index_body_does_not_receive_uncertain_remainder(tmp_path):
+    b=budget(tmp_path);raw=b'correctly framed index\n'
+    result=m.request_once('GET',URL+'.idx',b,connection(response(raw),[]))
+    assert result['body']==raw and b.body==len(raw) and b.uncertain_body==0
+    assert b.uncertain_header==0

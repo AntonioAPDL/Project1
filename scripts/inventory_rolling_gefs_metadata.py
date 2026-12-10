@@ -325,13 +325,15 @@ def request_once(method,url,budget,connection_factory=None):
         and not parsed.fragment and ((method=='HEAD' and not parsed.path.endswith('.idx')) or (method=='GET' and parsed.path.endswith('.idx'))),
         'Only exact public parent HEAD and index GET are permitted')
     budget.before(method,url);connection=None;response=None;body=bytearray();reader=None
+    clean=False;header_complete=False;started_body=budget.body;started_header=budget.header
     try:
         def response_class(sock,**kwargs):
             obj=http.client.HTTPResponse(sock,**kwargs);original=obj.begin
             def begin():
-                nonlocal reader
+                nonlocal reader,header_complete
                 reader=HeaderReader(obj.fp,budget);obj.fp=reader
-                try:return original()
+                try:
+                    result=original();header_complete=True;return result
                 finally:reader.active=False
             obj.begin=begin;return obj
         connection=(connection_factory or http.client.HTTPSConnection)(parsed.hostname,
@@ -358,8 +360,19 @@ def request_once(method,url,budget,connection_factory=None):
                     budget.body_charge(len(raw));body.extend(raw)
             except BaseException:
                 budget.body_charge(0,meta['size']-len(body));raise
+        clean=True
         return dict(url=url,method=method,status=200,metadata=meta,response_headers=headers,body_bytes=len(body),body=bytes(body))
     finally:
+        # HTTPResponse.fp may prefetch body bytes while parsing headers. On
+        # every non-clean GET, keep its full finite reservation charged even
+        # when the refused body was never returned to the caller. Previously
+        # charged partial/uncertain bytes are included, never charged twice.
+        if method=='GET' and not clean:
+            remainder=max(0,LIMITS['index_bytes']-(budget.body-started_body))
+            if remainder:budget.body_charge(0,remainder)
+        if not header_complete:
+            remainder=max(0,LIMITS['response_header_bytes']-(budget.header-started_header))
+            if remainder:budget.header_uncertain(remainder)
         budget.event('metadata_settled',request_id=budget.request_id)
         if response:response.close()
         if connection:connection.close()

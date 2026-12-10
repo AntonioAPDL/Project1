@@ -54,6 +54,7 @@ CODE_FILES = (
     'scripts/prepare_mean_weather_summary.R',
     'R/calibration/input_contract.R',
     'R/calibration/shared_inputs_v2.R',
+    'R/calibration/feature_preflight.R',
     'R/calibration/shared_product_forecasts_v2.R',
     'R/calibration/shared_model_inputs.R',
     'R/calibration/direct_regression.R',

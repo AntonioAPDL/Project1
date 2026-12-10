@@ -13,6 +13,72 @@ w=load('watch_rolling_gefs_metadata');m=load('inventory_rolling_gefs_metadata')
 
 def save(path,value):path.parent.mkdir(parents=True,exist_ok=True);return m.save(path,value)
 
+def supersession_fixture(tmp_path,monkeypatch):
+    inventory=tmp_path/'inventory';prior=inventory/'watch_r01';prior.mkdir(parents=True)
+    source=m.identity(BASE/'inventory_rolling_gefs_metadata.py');watch=m.identity(BASE/'watch_rolling_gefs_metadata.py')
+    plan=save(tmp_path/'old_plan.json',dict(tasks=[dict(key='exact_original_task')]))
+    old=dict(inventory_root=str(inventory),watch_root=str(prior),controller=source,watcher=watch,
+        limits=m.LIMITS,wait_until_utc='2099-01-01T00:00:00+00:00',maximum_pipeline_seconds=7200,
+        pilot_task_keys=['exact_original_task'],plan=plan,python_executable='python',selector_source=source,
+        resource_auditor=source,resource_manifest=plan,consumer_authorization=plan,parent_terminal_authorization=plan,
+        partial_index_support={},terminal_completion_path=str(tmp_path/'terminal.json'),pilot_maximum_seconds=120,
+        pilot_maximum_attempts=2,additional_preparation_roots=[str(tmp_path)],historical_ledger_ancestry=[],**m.FLAGS)
+    auth=save(tmp_path/'old_auth.json',old)
+    launch=save(tmp_path/'old_launch.json',dict(authorization=auth,watcher=watch,pid=123456))
+    state=save(tmp_path/'old_status_snapshot.json',dict(phase='waiting_for_existing_downloads_and_terminal_audit'))
+    proof=dict(kind='rolling_gefs_metadata_zero_request_supersession_v1',schema_version=1,
+        root_review_approved=True,metadata_HTTP_attempts=0,automatic_restart=False,previous_launch=launch,
+        previous_authorization=auth,previous_status_snapshot=state,stopped_pid=123456)
+    ref=save(tmp_path/'supersession.json',proof)
+    a=dict(old,watch_root=str(inventory/'watch_r02'),deferred_supersession=ref,resource_auditor=source)
+    monkeypatch.setattr(m,'module',lambda *args:SimpleNamespace(process_record=lambda *args:dict(alive=False)))
+    return a,inventory,proof
+
+def test_only_reviewed_stopped_zero_request_waiter_can_be_replaced(tmp_path,monkeypatch):
+    a,inventory,proof=supersession_fixture(tmp_path,monkeypatch)
+    w.validate_supersession(a,m,inventory)
+    monkeypatch.setattr(m,'module',lambda *args:SimpleNamespace(process_record=lambda *args:dict(alive=True)))
+    with pytest.raises(ValueError,match='stopped before replacement'):w.validate_supersession(a,m,inventory)
+
+@pytest.mark.parametrize('changed',['limit','deadline','tasks','request_count','prior_phase','run_directory','pilot_authorization','arbitrary_namespace','parent_authority','historical_ledger_added'])
+def test_waiter_supersession_never_resets_or_restarts_acquisition(tmp_path,monkeypatch,changed):
+    a,inventory,proof=supersession_fixture(tmp_path,monkeypatch)
+    if changed=='limit':a['limits']=dict(m.LIMITS,body_bytes=m.LIMITS['body_bytes']+1)
+    if changed=='deadline':a['wait_until_utc']='2099-01-02T00:00:00+00:00'
+    if changed=='tasks':a['plan']=save(tmp_path/'other_plan.json',dict(tasks=[dict(key='different_task')]))
+    if changed=='request_count':
+        proof['metadata_HTTP_attempts']=1;a['deferred_supersession']=save(tmp_path/'nonzero.json',proof)
+    if changed=='prior_phase':
+        proof['previous_status_snapshot']=save(tmp_path/'active.json',dict(phase='inventory'))
+        a['deferred_supersession']=save(tmp_path/'active_proof.json',proof)
+    if changed=='run_directory':(inventory/'run=pilot_r01').mkdir()
+    if changed=='pilot_authorization':(inventory/'watch_r01/pilot_authorization.json').write_text('{}')
+    if changed=='arbitrary_namespace':a['watch_root']=str(inventory/'watch_r03')
+    if changed=='parent_authority':a['selector_source']=a['plan']
+    if changed=='historical_ledger_added':a['historical_ledger_ancestry']=[dict(identity=a['plan'],prefix=False)]
+    with pytest.raises(ValueError):w.validate_supersession(a,m,inventory)
+
+def test_initial_waiter_cannot_claim_replacement_authority(tmp_path):
+    inventory=tmp_path/'inventory'
+    w.validate_supersession(dict(watch_root=str(inventory/'watch_r01')),m,inventory)
+    with pytest.raises(ValueError,match='Initial watcher'):
+        w.validate_supersession(dict(watch_root=str(inventory/'watch_r01'),deferred_supersession={}),m,inventory)
+
+def test_waiter_replacement_can_only_advance_a_preserved_live_prefix(tmp_path,monkeypatch):
+    a,inventory,proof=supersession_fixture(tmp_path,monkeypatch)
+    ledger=tmp_path/'live.jsonl';ledger.write_bytes(b'{"event":"old"}\n');old_ref=m.identity(ledger)
+    old=m.read(proof['previous_authorization']['path']);old['historical_ledger_ancestry']=[dict(identity=old_ref,prefix=True)]
+    proof['previous_authorization']=save(tmp_path/'old_live_auth.json',old)
+    launch=m.read(proof['previous_launch']['path']);launch['authorization']=proof['previous_authorization']
+    proof['previous_launch']=save(tmp_path/'old_live_launch.json',launch)
+    a['deferred_supersession']=save(tmp_path/'live_proof.json',proof)
+    with ledger.open('ab') as h:h.write(b'{"event":"new"}\n')
+    a['historical_ledger_ancestry']=[dict(identity=m.identity(ledger),prefix=True)]
+    w.validate_supersession(a,m,inventory)
+    ledger.write_bytes(b'{"event":"bad"}\n'+b'{"event":"new"}\n')
+    a['historical_ledger_ancestry']=[dict(identity=m.identity(ledger),prefix=True)]
+    with pytest.raises(ValueError,match='evidence changed'):w.validate_supersession(a,m,inventory)
+
 def fixture(tmp_path):
     plan=save(tmp_path/'plan.json',{});source=m.identity(BASE/'inventory_rolling_gefs_metadata.py')
     settled=save(tmp_path/'ledger.json',{})
