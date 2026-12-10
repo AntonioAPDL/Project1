@@ -23,7 +23,7 @@ def fixture(tmp_path):
         source_binding=dict(original=source,frozen=source),python_executable='python',selector_source=source,resource_auditor=source,
         resource_manifest=plan,consumer_authorization=plan,historical_ledger_ancestry=[],additional_preparation_roots=[str(tmp_path)],limits=m.LIMITS,
         terminal_completion_path=str(target),wait_until_utc='2099-01-01T00:00:00+00:00',maximum_pipeline_seconds=7200,
-        pilot_maximum_seconds=120,pilot_maximum_attempts=2,pilot_task_keys=['key0'])
+        pilot_maximum_seconds=120,pilot_maximum_attempts=2,pilot_task_keys=['key0'],partial_index_support={})
     return a,p
 
 def test_default_has_no_subprocess_or_http(monkeypatch,capsys):
@@ -40,19 +40,19 @@ def test_child_authorization_keeps_original_ancestry_and_only_closes_actual_pare
 
 def test_terminal_hold_never_launches_pilot(tmp_path,monkeypatch):
     a,p=fixture(tmp_path);Path(a['terminal_completion_path']).write_text(json.dumps(dict(status='HOLD')))
-    monkeypatch.setattr(w,'guard',lambda *a,**k:None);monkeypatch.setattr(w,'invoke',lambda *a:pytest.fail('No pilot on HOLD'))
+    monkeypatch.setattr(w,'guard',lambda *a,**k:None);monkeypatch.setattr(m,'module',lambda *a:None);monkeypatch.setattr(m,'partial_settlement',lambda *a:dict(ledger=m.identity(tmp_path/'ledger.json')));monkeypatch.setattr(w,'invoke',lambda *a:pytest.fail('No pilot on HOLD'))
     result=w.run(a,p,m)
     assert result['status']=='HOLD' and 'did not pass' in m.read(result['receipt']['path'])['reason']['message']
 
 def test_missing_terminal_at_deadline_does_not_launch(tmp_path,monkeypatch):
     a,p=fixture(tmp_path);Path(a['terminal_completion_path']).unlink();a['wait_until_utc']='2000-01-01T00:00:00+00:00'
-    monkeypatch.setattr(w,'guard',lambda *a,**k:None);monkeypatch.setattr(w,'invoke',lambda *a:pytest.fail('No late pilot'))
+    monkeypatch.setattr(w,'guard',lambda *a,**k:None);monkeypatch.setattr(m,'module',lambda *a:None);monkeypatch.setattr(m,'partial_settlement',lambda *a:dict(ledger=m.identity(tmp_path/'ledger.json')));monkeypatch.setattr(w,'invoke',lambda *a:pytest.fail('No late pilot'))
     result=w.run(a,p,m)
     assert result['status']=='HOLD' and 'wait ended' in m.read(result['receipt']['path'])['reason']['message']
 
 def test_failed_pilot_is_never_restarted_and_inventory_not_launched(tmp_path,monkeypatch):
     a,p=fixture(tmp_path);calls=[]
-    monkeypatch.setattr(w,'guard',lambda *a,**k:None)
+    monkeypatch.setattr(w,'guard',lambda *a,**k:None);monkeypatch.setattr(m,'module',lambda *a:None);monkeypatch.setattr(m,'partial_settlement',lambda *a:dict(ledger=m.identity(tmp_path/'ledger.json')))
     def failed(*args):calls.append(args[4]);raise ValueError('pilot refused')
     monkeypatch.setattr(w,'invoke',failed)
     result=w.run(a,p,m)
@@ -60,7 +60,7 @@ def test_failed_pilot_is_never_restarted_and_inventory_not_launched(tmp_path,mon
 
 def test_successful_fake_pilot_then_inventory_carry_cumulative_allowance(tmp_path,monkeypatch):
     a,p=fixture(tmp_path);calls=[]
-    monkeypatch.setattr(w,'guard',lambda *a,**k:None)
+    monkeypatch.setattr(w,'guard',lambda *a,**k:None);monkeypatch.setattr(m,'module',lambda *a:None);monkeypatch.setattr(m,'partial_settlement',lambda *a:dict(ledger=m.identity(tmp_path/'ledger.json')))
     def child(a,m,path,root,phase,deadline):
         auth=m.read(path);calls.append(auth);out=Path(auth['output_root']);out.mkdir(parents=True)
         if phase=='pilot':
@@ -86,7 +86,7 @@ def test_owned_child_timeout_does_not_touch_original_collector(tmp_path,monkeypa
         def wait(self,timeout):self.returncode=-15;return -15
     monkeypatch.setattr(w.subprocess,'Popen',lambda *a,**k:Child())
     monkeypatch.setattr(w.os,'killpg',lambda pid,sig:signals.append((pid,sig)))
-    monkeypatch.setattr(w,'guard',lambda *a,**k:None)
+    monkeypatch.setattr(w,'guard',lambda *a,**k:None);monkeypatch.setattr(m,'module',lambda *a:None);monkeypatch.setattr(m,'partial_settlement',lambda *a:dict(ledger=m.identity(tmp_path/'ledger.json')))
     with pytest.raises(ValueError,match='pipeline deadline'):w.invoke(a,m,tmp_path/'auth',root,'pilot',time.monotonic()-60)
     assert signals==[(123456789,w.signal.SIGTERM)]
 
@@ -102,5 +102,17 @@ def test_tampered_controller_is_rejected_before_import(tmp_path,monkeypatch):
 
 def test_expired_watch_cannot_launch_even_if_old_pass_exists(tmp_path,monkeypatch):
     a,p=fixture(tmp_path);a['wait_until_utc']='2000-01-01T00:00:00+00:00'
-    monkeypatch.setattr(w,'guard',lambda *a,**k:None);monkeypatch.setattr(w,'invoke',lambda *a:pytest.fail('No expired launch'))
+    monkeypatch.setattr(w,'guard',lambda *a,**k:None);monkeypatch.setattr(m,'module',lambda *a:None);monkeypatch.setattr(m,'partial_settlement',lambda *a:dict(ledger=m.identity(tmp_path/'ledger.json')));monkeypatch.setattr(w,'invoke',lambda *a:pytest.fail('No expired launch'))
     assert w.run(a,p,m)['status']=='HOLD'
+
+
+def test_mean_pass_with_old_index_active_still_launches_nothing(tmp_path,monkeypatch):
+    a,p=fixture(tmp_path);a['wait_until_utc']='2099-01-01T00:00:00+00:00';calls=[]
+    monkeypatch.setattr(w,'guard',lambda *a,**k:None);monkeypatch.setattr(m,'module',lambda *a:None)
+    monkeypatch.setattr(m,'partial_settlement',lambda *a:None)
+    monkeypatch.setattr(w,'invoke',lambda *a:pytest.fail('Both dependencies must close before HTTP'))
+    def expired_after_wait(seconds):raise ValueError('bounded waiting fixture ended')
+    monkeypatch.setattr(w.time,'sleep',expired_after_wait)
+    result=w.run(a,p,m)
+    assert result['status']=='HOLD'
+    assert m.read(Path(a['watch_root'])/'status.json')['phase']=='waiting_for_existing_downloads_and_terminal_audit'

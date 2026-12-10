@@ -34,6 +34,11 @@ PACKET=STAGE/'first_origin_source_packet.r02/packet.json'
 SERVICE=BASE/'gefs_service_recovery_20261209_r01'
 SELECTOR=SERVICE/'future_mean/sources/prepare_weather_mean_campaign.py'
 AUDITOR=STAGE/'terminal_audit_source_r01.py'
+PARTIAL=BASE/'gefs_partial_index_inventory_20261209_r01'
+OLD_CAMPAIGN=BASE/'gefs_remaining_origins_20261208_r01'
+PARTIAL_SHA='afcfcf63963c7a154e04f0bba239e71dcbf333ae5d0981ac93b12ab7bac96484'
+PARTIAL_BINDING_SHA='e6efc5ec5dc5fdf712e161868c922adceca45fd47555ba42d1ea4a81d2bc7a54'
+_PARTIAL_SETTLEMENT_CACHE={}
 MIB=1024**2
 LIMITS=dict(body_bytes=128*MIB,header_bytes=32*MIB,retained_bytes=24*MIB,scratch_bytes=32*MIB,
     total_attempts=1896,exact_attempts=2,index_bytes=128*1024,response_header_bytes=16*1024,timeout_seconds=30,execution_seconds=7200,workers=1)
@@ -140,11 +145,90 @@ def default_ancestry():
         if p.is_file():
             size=p.stat().st_size
             with p.open('rb') as h:
-                h.seek(max(0,size-256*1024));tail=h.read();n=size-len(tail)+tail.rfind(b'\n')+1
-            live=name=='gefs_service_recovery_20261209_r01/future_mean/requests.jsonl'
+                start=max(0,size-256*1024);h.seek(start);tail=h.read(size-start);n=start+tail.rfind(b'\n')+1
+            live=name in ('gefs_service_recovery_20261209_r01/future_mean/requests.jsonl','gefs_remaining_origins_20261208_r01/requests.jsonl')
             require(live or n==size,'Closed ancestry has unfinished record')
             rows.append(dict(identity=identity(p,n),prefix=live))
     return rows
+
+def validate_ancestry_refs(rows):
+    appendable={str(OLD_CAMPAIGN/'requests.jsonl'),str(SERVICE/'future_mean/requests.jsonl')}
+    require(all(type(row['prefix']) is bool and (not row['prefix'] or row['identity']['path'] in appendable) for row in rows),
+        'Only the two explicitly supported writer ledgers may be appendable')
+
+def validate_partial_support(support):
+    require(support['runtime']==str(PARTIAL) and support['campaign']==str(OLD_CAMPAIGN),'Exact older index controller scope required')
+    for key in ('source','source_binding','authorization','launch'):checked(support[key])
+    require(support['source']['path']==str(PARTIAL/'sources/gefs_quarantined_index_inventory.py') and support['source']['sha256']==PARTIAL_SHA
+        and support['source_binding']['sha256']==PARTIAL_BINDING_SHA,'Qualified older index writer changed')
+    launch=read(support['launch']['path']);wire=read(support['authorization']['path']);binding=read(support['source_binding']['path'])
+    require(launch['authorization']==support['authorization'] and launch['controller_pid']==support['controller_pid']
+        and support['source']['path'] in launch['command'] and '--controller' in launch['command'],'Older controller launch identity changed')
+    require(wire['kind']=='gefs_partial_index_execution_authorization' and wire['root_review_approved'] is True and wire['mode']=='controller'
+        and wire['source']==support['source'] and wire['source_binding']==support['source_binding'] and wire['native_authorized'] is False
+        and binding['campaign']==support['campaign'],'Older writer authorization differs')
+
+def default_partial_support(child_pid):
+    require(type(child_pid) is int and child_pid>0,'Explicit observed older child PID required')
+    launch=read(PARTIAL/'launch.r01.json')
+    value=dict(runtime=str(PARTIAL),campaign=str(OLD_CAMPAIGN),source=identity(PARTIAL/'sources/gefs_quarantined_index_inventory.py'),
+        source_binding=identity(PARTIAL/'source_binding.json'),authorization=identity(PARTIAL/'controller_authorization.json'),
+        launch=identity(PARTIAL/'launch.r01.json'),controller_pid=launch['controller_pid'],child_pid=child_pid)
+    validate_partial_support(value);return value
+
+def partial_settlement(support,resource):
+    """None means still waiting; malformed/failed closure refuses the pipeline."""
+    validate_partial_support(support)
+    for key in ('controller_pid','child_pid'):
+        if resource.process_record(support[key],support['source']['path'])['alive']:return None
+    root=Path(support['runtime']);final_path=root/'controller_final_receipt.json';phase_path=root/'controller_indices.receipt.json'
+    if not final_path.exists() or not phase_path.exists():return None
+    final=read(final_path);phase=read(phase_path)
+    require(final['kind']=='gefs_partial_index_controller' and final['status']=='inventory_complete_with_quarantine'
+        and final['completed_phases']==['indices'] and final['child_return_code']==0,'Older index failure/incomplete closure needs review')
+    require(final['source_binding']==phase['source_binding']==support['source_binding'] and phase['kind']=='gefs_quarantined_index_invocation_receipt'
+        and phase['status']=='PHASE_COMPLETED' and phase['qualified'] is True and phase['error'] is None
+        and final['native_authorized'] is False and phase['native_authorized'] is False
+        and final['model_fits_started']==phase['model_fits_started']==0,'Older settled index permissions/accounting differ')
+    ledger=phase['ledger_after'];checked(ledger);require(ledger['path']==str(OLD_CAMPAIGN/'requests.jsonl'),'Older final ledger path changed')
+    proof=dict(final_receipt=identity(final_path),invocation_receipt=identity(phase_path),ledger=ledger,pending_requests=0)
+    key=json.dumps(proof,sort_keys=True)
+    if key in _PARTIAL_SETTLEMENT_CACHE:return _PARTIAL_SETTLEMENT_CACHE[key]
+    pending={};counts=dict(bytes=0,observed_bytes=0,uncertain_bytes=0,index_bytes=0,request_attempts=0);attempts=Counter()
+    charges={'body_charge','uncertain_body_bound_charge','interrupted_request_bound_charge'}
+    settlements={'request_complete','request_error','response','interrupted_request_settled'}
+    metadata={'response_headers','transport_recovery_decision','http503_response_evidence','http503_retry_decision'}
+    with Path(ledger['path']).open('rb') as h:
+        for line in h:
+            require(len(line)<=256*1024 and line.endswith(b'\n'),'Truncated older final accounting')
+            event=json.loads(line);kind=event['event'];rid=event.get('request_id')
+            require(kind in charges|settlements|metadata|{'request'},'Unknown older accounting event')
+            require('charged_bytes' not in event or kind in charges,'Unknown older charged event form')
+            require('read_bytes' not in event or kind in ('body_charge','response'),'Unknown older observed-charge event form')
+            if kind=='request':
+                require(rid not in pending and type(event['reserved_bytes']) is int and event['reserved_bytes']>0,'Duplicate or invalid older pending request')
+                pending[rid]=[event['reserved_bytes'],0,event['url'].endswith('.idx')];counts['request_attempts']+=1
+                attempts[exact('GET',event['url'],event.get('byte_start'),event.get('byte_end'))]+=1
+            elif kind in charges:
+                charge=event['read_bytes'] if kind=='body_charge' else event['charged_bytes']
+                require(type(charge) is int and charge>0 and rid in pending,'Unbound older body charge');pending[rid][1]+=charge
+                require(pending[rid][1]<=pending[rid][0],'Older charge exceeds reservation')
+                counts['bytes']+=charge;counts['observed_bytes' if kind=='body_charge' else 'uncertain_bytes']+=charge
+                if pending[rid][2]:counts['index_bytes']+=charge
+                if kind=='interrupted_request_bound_charge':pending.pop(rid)
+            elif kind in settlements:pending.pop(rid,None)
+    require(not pending,'Older index ledger has pending accounting')
+    binding=read(support['source_binding']['path']);diagnostics=binding['diagnostic_totals']
+    require(phase['diagnostic_totals_added_once']==diagnostics,'Older external diagnostics changed or counted differently')
+    for field,extra in (('request_attempts','attempts'),('bytes','charged'),('observed_bytes','observed'),('uncertain_bytes','uncertain')):
+        require(type(diagnostics[extra]) is int and diagnostics[extra]>=0,'Invalid older external diagnostic count');counts[field]+=diagnostics[extra]
+    counts['new_requests']=phase['new_network_attempts'];require(counts==phase['lifetime_counters_after'],'Older lifetime receipt counters differ from actual ledger plus diagnostics')
+    limits=binding['limits_unchanged'];require(counts['bytes']<=limits['source_body_bytes'] and counts['index_bytes']<=limits['index_body_bytes']
+        and counts['request_attempts']<=limits['maximum_total_attempts'] and max(attempts.values(),default=0)<=limits['maximum_attempts_per_request'],
+        'Older lifetime cap exceeded')
+    proof['counters']=counts
+    _PARTIAL_SETTLEMENT_CACHE.clear();_PARTIAL_SETTLEMENT_CACHE[key]=proof
+    return proof
 
 def archive_metadata(row,size=None):
     size=int(row['object_size']) if size is None else int(size)
@@ -352,6 +436,8 @@ def authorize(path):
     require(len(auth['task_keys'])==len(set(auth['task_keys']))>0 and set(auth['task_keys'])<={t['task']['source_key'] for t in p['tasks']},'Finite exact task wave required')
     required_ledgers={str((BASE/name).resolve()) for name in LEDGERS if (BASE/name).is_file()}
     require(required_ledgers<={r['identity']['path'] for r in auth['historical_ledger_ancestry']},'Known historical request ancestry cannot be omitted')
+    validate_ancestry_refs(auth['historical_ledger_ancestry'])
+    validate_partial_support(auth['partial_index_support'])
     require(auth['phase'] in ('pilot','inventory'),'Explicit pilot or qualified inventory phase required')
     if auth['phase']=='pilot':require(len(auth['task_keys'])<=2 and auth['maximum_new_attempts']<=4,'Pilot limited to two parents/four requests')
     else:
@@ -375,6 +461,8 @@ def settled_boundary(auth,manifest,consumer,resource,*,locks_owned=False):
     profile=dict(runtime=manifest['runtime'],active_window_id='collect_r01',frozen_monitor=consumer['monitor'],
         collector=next(b['frozen'] for b in manifest['sources'] if Path(b['frozen']['path']).name=='continue_gefs_mean_future.py'))
     require(not resource.observation(profile)['running'],'Parent collector/monitor still running; no competing acquisition')
+    settled=partial_settlement(auth['partial_index_support'],resource)
+    require(settled is not None and settled==auth['settled_partial_index'],'Older partial index controller must remain settled and unchanged')
     if not locks_owned:resource.probe_owner(profile,manifest)
 
 @contextmanager
@@ -387,7 +475,7 @@ def parent_ownership(manifest):
     """
     family=Path(manifest['family_claim']['path']).parent.parent;opened=[]
     try:
-        for path in (family/'.owner.lock',Path(manifest['runtime'])/'.worker.lock'):
+        for path in (family/'.owner.lock',Path(manifest['runtime'])/'.worker.lock',OLD_CAMPAIGN/'.campaign.lock'):
             require(path.is_file(),'Existing parent owner lock required');stream=path.open('r');opened.append(stream)
             try:fcntl.flock(stream,fcntl.LOCK_EX|fcntl.LOCK_NB)
             except BlockingIOError:raise Hold('Original weather family still owned; no metadata HTTP permitted')
@@ -487,12 +575,13 @@ def execute_owned(auth,p,manifest,consumer,transport=request_once,*,parent_locks
 def main(argv=None):
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--execute',action='store_true');parser.add_argument('--authorization',type=Path)
     parser.add_argument('--packet',type=Path,default=PACKET);parser.add_argument('--selector-source',type=Path,default=SELECTOR)
-    parser.add_argument('--write-plan',type=Path);parser.add_argument('--ancestry',action='store_true');args=parser.parse_args(argv)
+    parser.add_argument('--write-plan',type=Path);parser.add_argument('--ancestry',action='store_true');parser.add_argument('--partial-child-pid',type=int);args=parser.parse_args(argv)
     if not args.execute:
         value=plan(args.packet,args.selector_source)
         if args.write_plan:result=dict(plan=save(args.write_plan,value),counts=value['counts'],**FLAGS)
         else:result=dict(status='plan_only',counts=value['counts'],limits=LIMITS,**FLAGS)
         if args.ancestry:result['historical_ledger_ancestry']=default_ancestry()
+        if args.partial_child_pid is not None:result['partial_index_support']=default_partial_support(args.partial_child_pid)
     else:
         auth,p,manifest,consumer=authorize(args.authorization);result=execute(auth,p,manifest,consumer)
     print(json.dumps(result,indent=2,sort_keys=True));return 2 if result.get('status') in ('fatal','service_hold','checkpoint_limit') else 0
