@@ -1,5 +1,15 @@
 # Model theory and implementation audit
 
+The [source-correspondence plan](source_correspondence_plan_20261209.md) and
+[execution record](source_correspondence_execution_20261209.md) extend independent
+preparation with version-scoped [NWM reach checks](nwm_reach_correspondence_20261209.md),
+[GloFAS geographic support](glofas_spatial_correspondence_20261209.md), an
+[edition/publication ledger](source_edition_evidence_20261209.md), and the
+[original-budget gauge continuation](usgs_unattempted_month_20261209.md).
+The new evidence includes a retained-v3 NWM spatial discrepancy and 28 additional
+gauge days. Numerical support, spatial correspondence and historical availability
+remain separate; no input source or replacement fit is accepted here.
+
 The [independent input qualification plan](independent_input_qualification_plan_20261209.md)
 and [execution record](independent_input_qualification_execution_20261209.md)
 cover the work that can proceed alongside existing downloads: UTC gauge
