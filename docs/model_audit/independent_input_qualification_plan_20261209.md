@@ -134,8 +134,12 @@ Record source/configuration identities, exact commands, environment, expected
 scope, actual receipts, refusal reasons and supersession for every stage. Never
 overwrite a failed response or a prior proof. Run targeted changed-code and
 connected checks; preserve the existing scientific results. Extend the current
-assessment source closure if a new R helper is consumed, then execute a fresh
-offline assessment against deployed code rather than editing an old request.
+assessment source closure if a new R helper is consumed, then make a fresh
+offline assessment request against deployed code rather than editing an old
+request. If the actual frozen collector still consumes the old validator, retain
+the source-equality refusal. Verify its lineage with its own frozen code, verify
+MAIN-scoped preservation at MAIN, and compare the deployed preparation separately;
+do not grant a generic compatibility exception or replace a running consumer.
 
 Execute the offline gauge inventory, hydrological audit and feature preflight
 checks first. Freeze and qualify the tiny gauge collector before its real

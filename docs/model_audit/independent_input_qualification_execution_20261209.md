@@ -91,9 +91,9 @@ The checks bind actual input values and response masks, upstream source
 identities, the permitted information view, all weather eligibility masks,
 feature operators, preceding dates/values, training endpoint, and fitted scaling.
 Changed derived inputs or removed required receipts fail at the shared mapper.
-Each of the nine model routes carries the dependency identity. The release
-assessment's executed-source inventory now includes the new R helper: 27 code
-files, with the previous 26-file version frozen for old-report reproduction.
+Each of the nine model routes carries the dependency identity. The deployed assessment's required source inventory now includes the new R
+helper: 27 code files. Its existing frozen-consumer equality guard remains
+strict. The previous 26-file version is frozen for old-report reproduction.
 
 A separately labelled real-input diagnostic used only the permitted
 2010-onward subset: 4,041 historical rows and 28 future rows. It exercised the
@@ -150,11 +150,38 @@ The immutable plan, code copies, exact test commands/results, execution receipts
 failed-attempt records and independent reviews are linked through
 `software_qualification.r01.json` and the final `handoff.r01.json`. Reproduce the
 local source audit using the guide's explicit fresh output. The live jobs consume
-frozen runtime sources, not mutable repository paths. The new code is committed
-and merged through a pull request, followed by a fresh offline assessment against
-the deployed main revision. The handoff binds that deployed revision, the
-assessment, exact six user-file preservation results, unchanged manuscript and
-protected-original results.
+frozen runtime sources, not mutable repository paths. The new code was committed and merged in PR 36, at main revision
+`135089c34560560cfe14437c51cec1dea82e104e`. Post-merge inspection found a necessary
+distinction: the running collector consumes its earlier frozen R validator,
+whereas the current file adds the optional feature profile. The deployed
+27-file assessment request (`mean_release_assessment_request.r04.json`) correctly
+refused `actual_consumer_differs_from_bound_current_code`. No successful
+current-code release assessment is claimed; its refusal is retained, and no
+equality or root guard was relaxed.
+
+A fresh old-code assessment (`mean_release_assessment.r05.json`) verified the
+frozen consumer's candidate lineage and remained HOLD. All 26 source identities
+match the retained `common_input_qualification_20261209` checkout. Its preservation
+qualification is explicitly blocked because that proof requires the actual MAIN
+root. Separately, the deployed MAIN readiness check (`deployed_readiness.r01.json`)
+re-read the actual protected originals and qualified their 50-object preservation
+snapshot. Its process exits 2 because the requested source-preparation stage
+remains incomplete; this is an expected readiness HOLD, not a failed preservation
+check. The separately bound `deployed_preparation_readback.r01.json` records exact
+identity of the entire old and deployed unprofiled preparation outputs on the
+4,041-history-row / 28-future-row subset. The four converter API functions have
+identical formals and bodies. Adding the optional profile retains exactly the
+same numerical features, observations and calendar, and the receipt revalidates.
+All input/code identities are unchanged before and after. These checks are
+limited to the named APIs and sample; they do not relabel the new file as the
+collector's executed validator. The deployed 27-file source closure is also
+frozen separately from the old 26-file closure.
+
+The final handoff binds these three assessment outcomes separately, the deployed
+readback, exact six user-file preservation results, unchanged manuscript and
+protected-original results. A future consumer using the new preparation source
+will need its own explicit frozen-source authorization; this stage does not
+replace the running consumer.
 
 ## Next work, in order
 
