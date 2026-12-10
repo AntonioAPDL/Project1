@@ -3,7 +3,10 @@
 The latest [recovery plan](weather_input_recovery_and_release_plan_20261209.md)
 and [implementation record](weather_input_recovery_execution_20261209.md)
 cover the failed future campaign's explicit continuation, inherited accounting,
-offline January/October recovery and bounded live qualification. The new
+offline January/October recovery and bounded live qualification. The later
+continuation stopped at **16:09 Pacific** after another range exhausted both
+HTTP-503 attempts; 635 parents / 1,270 fields remain verified. See the execution
+record's terminal disposition and next recovery gates. The new
 [mean/control policy](mean_weather_policy_decision_20261209.json) is optional:
 the original member contract remains intact. Source acceptance and fitting
 remain separate requirements. The [gauge quality assessment](usgs_quality_policy_impact_20261209.md)

@@ -6,6 +6,10 @@ repository baseline `cd0d8e02d84d2e714f9b0f34bc4cdba8e065641e`.
 The user's subsequent implementation instruction delegates preparation decisions.
 The separate full-data replacement-fit approval remains required.
 
+**Latest disposition, 16:09 Pacific:** the launched continuation has stopped on
+two HTTP-503 responses for another exact soil range. It is no longer running.
+All retained data passed offline replay; source acceptance remains HOLD.
+
 Runtime evidence root:
 
 ```text
@@ -86,6 +90,75 @@ Observe `continuation_controller/outer_status.json` and
 The old failed receipt remains failed and is not the current continuation's
 health signal. Do not interpret a cached counter or this dated snapshot as a
 live completion claim.
+
+## Terminal disposition and next recovery gates
+
+The continuation stopped at **16:09:32 Pacific**, and the monitor closed its
+failure receipt at **16:09:42**. The December 25 origin's control SOILW field,
+issue December 24, 2022 / 00 UTC, lead 504 h, bytes **11,205,990–11,300,735**
+(94,746 B), returned HTTP 503 on both permitted attempts. `Retry-After` was
+observed absent on both responses; the declared two-second fallback was
+honored. Neither error body was read. The provider's XML error code and the
+cause or permanence of the failure are therefore unknown.
+
+| Terminal measure | Verified result |
+|---|---:|
+| Retained parents / native fields | 635 / 1,270 |
+| January / October | Both complete: 224 parents and 448 fields each |
+| December | 187 / 224 parents; 374 / 448 fields |
+| Complete / incomplete registered origins | 2 / 49 |
+| Other unfinished origins, excluding December | 48 |
+| Longer continuation wire attempts / successful bodies | 153 / 151 |
+| Longer continuation additional body bytes | 14,435,541 |
+| Lifetime attempts / observed and charged bytes | 1,500 / 102,076,900 |
+| Pending requests / reservations / uncertain bytes | 0 / 0 / 0 |
+
+The closed ledger is 1,823,483 B, SHA-256
+`84781843471651651b5f24e8e0fa922f2f1effadd0df0cadd138035a55060526`.
+`service_stop_disposition.r01.json` independently reconciles its accounting,
+two settled body-unread failures and retained records. Its reproduction script
+is `source_review/review_service_stop.r01.py`. The separate
+`service_stop_offline_replay.r01.json` redecodes **all 1,270 retained fields**,
+reproduces both complete daily exports and proves no ledger change or network
+request. The monitor itself did not invoke the all-51 success replay; this
+additional partial replay was explicitly run after its terminal failure.
+
+The global byte/request allowances remain available, but this exact range has
+exhausted its two-attempt contract. It is a **service HOLD**, not a finding of
+invalid weather data. No third GET, alternate-range workaround, new allowance,
+restart or response substitution was performed. All 51 registered origins and
+their roles remain intact.
+
+The next operational revision must be qualified before another launch:
+
+1. Inherit this latest closed ledger once, retain the full ancestry, and claim
+   one unique child. Preserve all valid caches and the two compact summaries.
+2. Generalize the collector's immediate failed-parent handling and consumer
+   lineage explicitly. The current frozen one-shot entry cannot resume or
+   recognize a second-generation failed parent unchanged. Reuse the qualified
+   numerical engine; avoid another independent acquisition/accounting system.
+3. Record the exhausted exact key and December origin as unavailable for further
+   acquisition under the present cap. Isolate this hold in scheduling so that
+   it cannot block the 48 other unfinished origins. Keep the full registered
+   calendar and origin-specific holds in every coverage/readiness result.
+4. Apply a finite service cooldown and preserve any valid `Retry-After` before
+   advancing unaffected requests. A subsequent eligible 503 can defer its
+   origin, while accounting, cache, source/header and physical failures retain
+   their distinct stop conditions. No automatic process restart is permitted.
+5. If an additional attempt for the exhausted field is chosen, declare an
+   exact-key service-policy exception with its new ceiling and cooldown. It
+   cannot be called an unchanged two-attempt limit. Preserve the existing
+   cumulative 8 GiB body, 2 GiB index, 68,634-attempt and 4 GiB retention caps.
+   A changed URL, range or runtime must not reset the logical field's history.
+6. Test nested failed ancestry, sibling ownership, exhausted-key refusal,
+   unaffected-origin progress, incomplete-scope reporting, cooldown/defer rules,
+   typed conversion and offline replay. Reconcile a small bounded live window
+   before authorizing longer collection under the revised scheduling policy.
+
+This is the next revision's specification, not an implemented scheduler or a
+claim that all 51 origins are ready. Even 50 numerically complete origins would
+leave the fixed full scope incomplete; source acceptance and model fitting
+would still require their independent qualifications.
 
 ## Deliberate choices and limits
 
