@@ -26,6 +26,52 @@ def identity(path):
 def load(path):
     spec=importlib.util.spec_from_file_location('_rolling_deferred_controller',path);m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m);return m
 
+def validate_supersession(a,m,inventory):
+    """A root-reviewed code correction may replace a waiter that made no HTTP.
+
+    A launched/failed acquisition is never restarted through this mechanism.
+    Existing ledgers, source scope, limits and deadlines remain unchanged.
+    """
+    root=Path(a['watch_root'])
+    if root==inventory/'watch_r01':
+        require('deferred_supersession' not in a,'Initial watcher cannot claim a supersession')
+        return
+    require(root==inventory/'watch_r02','Exact isolated watcher output required')
+    proof=read(m.checked(a['deferred_supersession']))
+    require(proof['kind']=='rolling_gefs_metadata_zero_request_supersession_v1' and proof['schema_version']==1
+        and proof['root_review_approved'] is True and proof['metadata_HTTP_attempts']==0
+        and proof['automatic_restart'] is False,'Only a reviewed zero-request waiter can be superseded')
+    launch=read(m.checked(proof['previous_launch']));old=read(m.checked(proof['previous_authorization']))
+    state=read(m.checked(proof['previous_status_snapshot']))
+    require(launch['authorization']==proof['previous_authorization'] and launch['watcher']==old['watcher']
+        and launch['pid']==proof['stopped_pid'] and old['watch_root']==str(inventory/'watch_r01')
+        and old['inventory_root']==a['inventory_root'] and state['phase']=='waiting_for_existing_downloads_and_terminal_audit',
+        'Prior waiter identity or zero-request waiting state differs')
+    m.checked(old['watcher']);m.checked(old['controller'])
+    require(old['limits']==a['limits'] and old['wait_until_utc']==a['wait_until_utc']
+        and old['maximum_pipeline_seconds']==a['maximum_pipeline_seconds']
+        and old['pilot_task_keys']==a['pilot_task_keys'] and read(m.checked(old['plan']))['tasks']==read(m.checked(a['plan']))['tasks'],
+        'Supersession cannot reset the task scope, allowance or deadline')
+    fixed=('python_executable','selector_source','resource_auditor','resource_manifest','consumer_authorization',
+        'parent_terminal_authorization','partial_index_support','terminal_completion_path',
+        'pilot_maximum_seconds','pilot_maximum_attempts','additional_preparation_roots')
+    require(all(old[key]==a[key] for key in fixed) and all(old[key]==a[key] for key in m.FLAGS),
+        'Supersession cannot change parent authority, scientific flags or pilot controls')
+    before={row['identity']['path']:row for row in old['historical_ledger_ancestry']}
+    after={row['identity']['path']:row for row in a['historical_ledger_ancestry']}
+    require(len(before)==len(old['historical_ledger_ancestry']) and len(after)==len(a['historical_ledger_ancestry'])
+        and set(before)==set(after),'Supersession must retain every historical ledger')
+    for path,row in before.items():
+        m.checked(row['identity'],prefix=row['prefix'])
+        require(after[path]['prefix']==row['prefix'] and
+            (after[path]['identity']['bytes']>=row['identity']['bytes'] if row['prefix'] else after[path]==row),
+            'Supersession may advance live prefixes but cannot rewrite closed ancestry')
+    require(not list(inventory.glob('run=*')) and not (inventory/'watch_r01/pilot_authorization.json').exists(),
+        'Any earlier acquisition prevents zero-request supersession')
+    resource=m.module(a['resource_auditor']['path'],'_metadata_supersession_process_check')
+    require(not resource.process_record(proof['stopped_pid'],old['watcher']['path'])['alive'],
+        'Previous metadata waiter must be stopped before replacement')
+
 def validate(path):
     a=read(path)
     require(a['kind']=='rolling_gefs_metadata_deferred_authorization' and a['schema_version']==1 and a['root_review_approved'] is True,
@@ -47,8 +93,9 @@ def validate(path):
     tasks={t['task']['source_key']:t for t in p['tasks']}
     require(set(a['pilot_task_keys'])<=set(tasks) and all(tasks[k]['parent'] is None and tasks[k]['index_payload'] is None for k in a['pilot_task_keys']),
         'Pilot must exercise new HEAD and index GET')
-    inventory=Path(a['inventory_root']);require(inventory==m.STAGE/'qualification_implementation_r01/rolling_gefs_metadata'
-        and Path(a['watch_root'])==inventory/'watch_r01','Exact isolated watcher output required')
+    inventory=Path(a['inventory_root']);require(inventory==m.STAGE/'qualification_implementation_r01/rolling_gefs_metadata',
+        'Exact isolated inventory output required')
+    validate_supersession(a,m,inventory)
     require({str(m.STAGE),str(m.IMPLEMENTATION_STAGE)}<=set(a['additional_preparation_roots']),
         'Both preparation stages must count while waiting')
     old=read(a['parent_terminal_authorization']['path'])

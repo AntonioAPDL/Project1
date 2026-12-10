@@ -26,6 +26,7 @@ shared_model_inputs <- function(view, products, variant, direct_settings,
     need(file.exists(validator_path), "Scalar weather requires its typed validator in repo_root")
     validator <- new.env(parent = baseenv())
     sys.source(validator_path, envir = validator)
+    validator$.shared_inputs_v2_directory <- dirname(normalizePath(validator_path, mustWork = TRUE))
     weather_identity <- validator$shared_inputs_mean_identity_v3(view)
     need(identical(products$weather_representation_identity_sha256, weather_identity) &&
       identical(products$scales$weather_mean_order, view$source_contract$weather_mean_order),
@@ -117,6 +118,8 @@ shared_model_inputs <- function(view, products, variant, direct_settings,
     forecast_dates = as.character(future), historical_availability_qualified = FALSE,
     source_editions_qualified = FALSE, production_fitting_authorized = FALSE)
   if (!is.null(weather_identity)) binding$weather_representation_identity_sha256 <- weather_identity
+  if (!is.null(view$feature_preflight))
+    binding$feature_dependency_identity_sha256 <- view$feature_preflight$dependency_identity_sha256
   direct_history <- X[, settings$feature_names, drop = FALSE]
   direct_future <- Xf[, settings$feature_names, drop = FALSE]
   common <- list(y = as.numeric(transformed[, "gauge"]), X = X, X_hist = X, X_future = Xf,

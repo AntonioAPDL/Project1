@@ -70,6 +70,17 @@ those retained ledgers. Any earlier metadata-run ledger must also be bound; a
 missing receipt or unsettled prior execution refuses continuation. Conservative
 uncertain body/header charges remain charged.
 
+A non-clean index GET is charged the full 128 KiB body reservation, including
+any body bytes that may have been prefetched while HTTP headers were being
+parsed. This applies to redirects, service errors, malformed metadata,
+pre-header transport failures and truncated bodies. Bytes already charged as
+observed or uncertain are subtracted before charging the unused remainder;
+they are never counted twice. When complete headers have not been established,
+the remaining 16 KiB header reservation is also charged. These charges are
+persisted before request settlement. A clean, completely read index retains
+its observed-body count, with no automatic uncertain remainder. HEAD retains
+its HTTP no-body interpretation.
+
 Both `common_input_release_20261209_r01` and
 `common_input_qualification_20261209_r01` count in the existing shared 4 GiB
 candidate and 64 MiB ancillary ceilings. Summaries retain the shared 16 MiB cap.
@@ -82,8 +93,10 @@ HEAD reads no response body. Index GET requires positive exact Content-Length,
 opaque ETag, dated Last-Modified, unambiguous headers, no content encoding,
 chunking or redirects, and the exact approved public URL. Header bytes are
 limited before parsing. HTTP 429/503 or any Retry-After stops the entire wave
-with the error body unread. Other transport/identity errors also stop without
-retry. Index initialization, lead, variable, level, interval, mean/control role,
+with the error body unread by the caller. The full reserved index-body
+exposure remains charged on these unsuccessful GETs; unread does not mean zero
+charged exposure. Other transport/identity errors also stop without retry.
+Index initialization, lead, variable, level, interval, mean/control role,
 ordering and parent/range bounds are checked with the established selector.
 Current headers are retrieval/identity evidence, not first-publication proof.
 
@@ -182,6 +195,45 @@ allowance. Header and body readers also check their deadline before each read. I
 terminates only its own overdue metadata child, never the existing collector.
 An external interruption leaves evidence for review and never restarts a child.
 
+## Reviewed replacement of a zero-request waiter
+
+The accounting correction above requires a new frozen metadata controller and
+watcher qualification. It does not permit restarting an acquisition. Root may
+replace only its own original waiting metadata supervisor (`watch_r01`, recorded
+PID 1035521) with `watch_r02` after all of the following are evidenced:
+
+1. The exact previous launch, authorization and immutable status snapshot bind
+   that PID and the phase `waiting_for_existing_downloads_and_terminal_audit`.
+2. No `run=*` metadata acquisition directory or prior pilot authorization
+   exists, and the reviewed replacement receipt records zero metadata HTTP
+   attempts. A launched or failed acquisition disallows this route.
+3. The original metadata waiter is stopped and its exact process identity is
+   independently confirmed inactive before its replacement starts. The old
+   launch, frozen source, authorization and snapshot remain preserved.
+4. A SHA-bound `rolling_gefs_metadata_zero_request_supersession_v1` receipt
+   records root approval, the stopped PID, zero HTTP attempts and
+   `automatic_restart = false`. The new authorization explicitly binds it as
+   `deferred_supersession`; it cannot be used implicitly under a new run name.
+5. The replacement preserves the same inventory root, exact task set, source
+   selector, parent manifest and authority, terminal-audit completion path,
+   older partial-index support, scientific flags, pilot controls, cumulative
+   limits, acquisition supervision and original waiting deadline. Every
+   historical ledger remains bound. Closed references are unchanged; appendable
+   writer prefixes may advance only while retaining their previously bound
+   bytes.
+
+The original future collector, older index controller and terminal auditor are
+neither stopped nor modified by this replacement. The two existing downloads
+must still settle and the terminal audit must still pass before a metadata
+child is authorized. The replacement provides no fresh attempt, body, header,
+retention or time allowance. It remains one waiting supervisor followed by one
+pilot and one conditional remainder; it is not an automatic restart facility.
+
+The [independent qualification execution record](independent_input_qualification_execution_20261209.md)
+records the actual reviewed stop, source freezes, proof identities, replacement
+launch and subsequent health. This procedural description alone does not
+assert that replacement or acquisition has occurred.
+
 ## Checks
 
 Targeted tests use fake sockets and temporary fixtures only. They cover body-free
@@ -189,4 +241,10 @@ HEAD, exact index bodies, bounded headers and conservative failures, redirects,
 service stops, exhausted requests, run-alias refusals, copied ancestry,
 streaming comparisons, stopped-parent conditions, locks held throughout HTTP,
 shared old/new preparation roots, role/interval checks, full fake pilot and
-cross-wave reuse without resetting counters. No test performs HTTP or model fits.
+cross-wave reuse without resetting counters. Failure cases also verify full
+reserved charging for refused responses with possible prefetched bodies,
+malformed/pre-header failures and truncation without double-counting. The
+watcher checks reject replacement with earlier acquisition, a live old waiter,
+changed caps/deadlines/parents or incomplete request ancestry. The connected
+metadata-controller and watcher suite passed 79 tests before the revised freeze.
+No test performs HTTP or model fits.
