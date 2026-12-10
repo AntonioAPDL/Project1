@@ -192,6 +192,8 @@ The final combined pytest command passed **232 cases in 17.35 seconds** across
 the eight affected files. The earlier unittest-only driver correctly refused
 overall success when pytest-style modules yielded zero collected cases; that
 driver report remains retained as failed verification, not counted as passes.
+A final one-space test formatting cleanup has an identical Python syntax tree;
+the executed test snapshot retains its original identity.
 
 ## Next decisions after the pending stages
 
