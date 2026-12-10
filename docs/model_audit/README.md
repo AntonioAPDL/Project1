@@ -1,5 +1,17 @@
 # Model theory and implementation audit
 
+The latest [recovery plan](weather_input_recovery_and_release_plan_20261209.md)
+and [implementation record](weather_input_recovery_execution_20261209.md)
+cover the failed future campaign's explicit continuation, inherited accounting,
+offline January/October recovery and bounded live qualification. The new
+[mean/control policy](mean_weather_policy_decision_20261209.json) is optional:
+the original member contract remains intact. Source acceptance and fitting
+remain separate requirements. The [gauge quality assessment](usgs_quality_policy_impact_20261209.md)
+records additional masks under an approved-only candidate policy; it adopts
+neither that policy nor a historical source. The
+[source qualification matrix](weather_source_qualification_status_20261209.md)
+assigns each unresolved component a specific evidence requirement and next action.
+
 The [input-completion plan](weather_input_completion_plan_20261209.md) and
 [execution record](weather_input_completion_execution_20261209.md) document
 the complete 28-day GEFS assessment, 18 feature specifications and an explicit
