@@ -1,5 +1,15 @@
 # Model theory and implementation audit
 
+The next [one-origin qualification plan](common_input_qualification_next_plan_20261209.md)
+uses the implemented preparation tools without restarting collection. It
+prioritizes formal preservation, retained first-origin source support, and
+historical evidence/cost requirements before conditional native preparation
+and nine-model release checks. Its
+[implementation record](common_input_qualification_execution_20261209.md)
+documents the streamed-preservation profile, retained native-support findings,
+feature carry-in and bounded deferred metadata inventory. Scientific source
+acceptance and named full-data fitting approval remain separate requirements.
+
 The [common-input release plan](common_input_release_next_plan_20261209.md) and
 [preparation execution record](common_input_release_execution_20261209.md)
 cover terminal acceptance of the running collection and parallel work toward

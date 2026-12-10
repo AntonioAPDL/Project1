@@ -1,0 +1,157 @@
+# Finite rolling GEFS metadata and cost inventory
+
+This extends the first-origin preparation packet's fixed 960-parent dependency
+set, for daily targets September 26, 2020 through January 23, 2021. It reuses the
+16 retained index payloads, 32 retained native fields and eight complete retained
+parent identities. The discovery gap is **952 parent HEADs and 944 index GETs**.
+Neither entry point can request native GRIB bodies, adopt sources, authorize
+fits, modify the existing forecast collector, or infer historical publication
+from current HTTP metadata.
+
+`capture_historical_source_metadata.py` is preserved unchanged. It is a small
+GET-only document capture tool; its 16-request limit, document content types and
+absence of lifetime exact-request accounting make it unsuitable for this finite
+HEAD/index inventory. The extension reuses the existing frozen
+`prepare_weather_mean_campaign.selected_ranges` and the qualified frozen
+terminal auditor's shared resource guard. It adds an explicit bounded HTTP header
+reader and method-aware ancestry accounting, rather than replacing scientific
+selectors, native decoding or daily arithmetic.
+
+## Workflow and authorization
+
+1. `inventory_rolling_gefs_metadata.py` defaults to an offline, non-writing plan.
+   `--write-plan FILE --ancestry` explicitly saves the fixed plan and prints the
+   historical request references for root review. The actual packet's counts
+   have been reproduced without HTTP.
+2. Root freezes both new Python files, the plan and their exact source bindings;
+   old selector/resource sources remain byte-identical. Root authorizes one
+   deferred watcher. The watcher checks the original terminal-audit deadline,
+   waits for the existing terminal completion, and refuses a HOLD or timeout.
+3. Only an actual terminal audit PASS permits metadata acquisition. A partial
+   numerical PASS is allowed without claiming all 51 forecast origins complete.
+   The exact settled parent ledger remains unchanged. The metadata worker owns
+   both existing weather family/worker locks throughout each wave, preventing a
+   check-to-request race; it does not rewrite claims, tips or counters. Reentrant
+   probes are suppressed while those locks are held.
+4. A pilot of at most two parents/four new requests exercises both actual HEAD
+   and index GET interfaces. It must produce complete ranges, zero uncertain
+   exposure, consistent receipts and an independently recomputed pilot PASS.
+5. Only then does the preapproved remainder run, reusing completed pilot records.
+   Every unsuccessful child stops the watcher. Neither failed requests nor
+   failed child processes are retried, including through a new run name.
+
+## Limits and accounting
+
+| Quantity | Cumulative metadata allowance across pilot and remainder |
+|---|---:|
+| Source index response bodies | 128 MiB |
+| Captured status/header bytes | 32 MiB |
+| New HTTP attempts | 1,896, one pass |
+| Incremental inventory retention, including watcher files | 24 MiB |
+| Index body / response header maximum | 128 KiB / 16 KiB |
+| Scratch reserve | 32 MiB; ancestry compared in streaming chunks |
+| Worker count | 1 |
+| Pilot-plus-inventory acquisition supervision | At most 7,200 seconds; separate bounded process cleanup |
+| Individual request timeout | At most 30 seconds |
+
+The metadata exposure allowance is explicitly separate from the old forecast
+acquisition allowance: no remaining allowance is transferred or reset. Every
+known historical ledger is bound, including legacy task-wrapped captures and
+method-aware HEAD diagnostics. Copied cumulative ledger prefixes count once;
+independent requests count separately. A prior exhausted exact GET remains
+exhausted. The 944 missing index URLs have no matching prior exact requests in
+those retained ledgers. Any earlier metadata-run ledger must also be bound; a
+missing receipt or unsettled prior execution refuses continuation. Conservative
+uncertain body/header charges remain charged.
+
+Both `common_input_release_20261209_r01` and
+`common_input_qualification_20261209_r01` count in the existing shared 4 GiB
+candidate and 64 MiB ancillary ceilings. Summaries retain the shared 16 MiB cap.
+The qualified resource guard requires a common filesystem and preserves its
+30 GiB free reserve, 40 GiB forecast obligation, 4 GiB candidate headroom and
+320 MiB scratch obligation. No large scratch file is written; the 32 MiB
+metadata scratch allocation is covered by that larger reserved obligation.
+
+HEAD reads no response body. Index GET requires positive exact Content-Length,
+opaque ETag, dated Last-Modified, unambiguous headers, no content encoding,
+chunking or redirects, and the exact approved public URL. Header bytes are
+limited before parsing. HTTP 429/503 or any Retry-After stops the entire wave
+with the error body unread. Other transport/identity errors also stop without
+retry. Index initialization, lead, variable, level, interval, mean/control role,
+ordering and parent/range bounds are checked with the established selector.
+Current headers are retrieval/identity evidence, not first-publication proof.
+
+Each complete parent records its actual HEAD/index provenance, retained index
+identity and exact selected native byte cost. These are cost records, not
+scientific qualification. Receipts and watcher progress preserve scope and all
+false adoption/fitting flags. Pending final receipts are resource-checked before
+atomic publication. An incomplete/fatal job keeps its valid earlier parent
+records and request ledger; it does not become a full inventory.
+
+## Root-only deferred authorization example
+
+First create the plan, then freeze sources without editing them further:
+
+```sh
+python -B scripts/inventory_rolling_gefs_metadata.py --write-plan /ABS/rolling_plan.r01.json --ancestry
+```
+
+The root-reviewed JSON must contain the following fields. Every `identity(...)`
+means an actual existing local `{path, bytes, sha256}` reference. The watcher
+binds current whole-file identities and the original live ledger's appendable
+prefix, then derives its exact closed whole-ledger reference only after the
+terminal audit passes. It never predeclares a nonexistent file identity.
+
+```python
+common = '/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/common_input_release_20261209_r01'
+new = '/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/common_input_qualification_20261209_r01'
+inventory = common + '/qualification_implementation_r01/rolling_gefs_metadata'
+authorization = dict(
+    kind='rolling_gefs_metadata_deferred_authorization', schema_version=1,
+    root_review_approved=True,
+    watcher=identity(FROZEN_WATCHER), controller=identity(FROZEN_CONTROLLER),
+    source_binding=dict(original=identity(ORIGINAL_CONTROLLER), frozen=identity(FROZEN_CONTROLLER)),
+    python_executable=QUALIFIED_PYTHON, plan=identity(FROZEN_PLAN),
+    selector_source=identity(EXISTING_FROZEN_SELECTOR),
+    resource_auditor=identity(common + '/terminal_audit_source_r01.py'),
+    resource_manifest=identity(EXISTING_FUTURE_MANIFEST),
+    consumer_authorization=identity(EXISTING_FROZEN_CONSUMER_AUTHORIZATION),
+    parent_terminal_authorization=identity(common + '/terminal_audit_authorization.r01.json'),
+    terminal_completion_path=common + '/terminal_audit_r01/completion.json',
+    wait_until_utc=EXISTING_TERMINAL_AUDIT_FINAL_DEADLINE,
+    inventory_root=inventory, watch_root=inventory + '/watch_r01',
+    additional_preparation_roots=[common, new],
+    historical_ledger_ancestry=REVIEWED_ANCESTRY_FROM_OFFLINE_PLAN,
+    pilot_task_keys=[FIRST_PROVIDER_MEAN_PARENT_KEY],
+    pilot_maximum_attempts=2, pilot_maximum_seconds=120,
+    maximum_pipeline_seconds=7200, limits=EXACT_CONTROLLER_LIMITS,
+    **EXACT_CONTROLLER_FALSE_FLAGS)
+```
+
+Root alone may launch:
+
+```sh
+QUALIFIED_PYTHON -B FROZEN_WATCHER --execute --authorization ROOT_REVIEWED_JSON
+```
+
+The watcher writes each actual child authorization into `watch_r01`, with an
+explicit `phase`, finite `task_keys`, `maximum_new_attempts`, `maximum_seconds`,
+actual terminal-completion identity, exact settled ledger, all historical
+ancestry and prior metadata-run receipt/ledger references. Inventory additionally
+binds the passed actual pilot assessment. Pilot and inventory source, plan and
+helper bindings are identical. The watcher provides a 15-second heartbeat,
+bounded child logs (256 KiB each) and a hard child supervision deadline, with
+no added acquisition grace period. Process termination may require a separate
+15-second TERM wait plus a 10-second KILL wait; this cleanup is not an acquisition
+allowance. Header and body readers also check their deadline before each read. It
+terminates only its own overdue metadata child, never the existing collector.
+An external interruption leaves evidence for review and never restarts a child.
+
+## Checks
+
+Targeted tests use fake sockets and temporary fixtures only. They cover body-free
+HEAD, exact index bodies, bounded headers and conservative failures, redirects,
+service stops, exhausted requests, run-alias refusals, copied ancestry,
+streaming comparisons, stopped-parent conditions, locks held throughout HTTP,
+shared old/new preparation roots, role/interval checks, full fake pilot and
+cross-wave reuse without resetting counters. No test performs HTTP or model fits.

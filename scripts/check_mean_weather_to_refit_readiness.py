@@ -45,6 +45,10 @@ def engine(repository=ROOT):
     gate.QUALIFICATIONS['versioned_input_release']['claims'].append('mean_control_representation_bound')
     original_contract = gate.validate_contract
     original_decision = gate.validate_decision
+    original_qualification = gate.validate_qualification
+    helper_path = Path(__file__).with_name('mean_preservation_streaming.py')
+    helper_spec = importlib.util.spec_from_file_location('_mean_preservation_streaming', helper_path)
+    helper = importlib.util.module_from_spec(helper_spec); helper_spec.loader.exec_module(helper)
 
     def validate_contract(contract):
         original_contract(contract)
@@ -63,8 +67,26 @@ def engine(repository=ROOT):
                 'mean_control_conditioning_requires_explicit_policy')
         return record
 
+    def validate_qualification(identifier, slot, decisions, roots, qualifications=None):
+        # Explicit selection belongs to the reviewed qualification receipt.
+        # Ordinary receipts retain the established reader and all its limits.
+        if identifier == 'reference_preservation_snapshot' and slot.get('status') == 'qualified':
+            record = gate.read_ref(slot['receipt'], roots)
+            if isinstance(record, dict) and 'preservation_profile_id' in record:
+                gate.require(record['preservation_profile_id'] == helper.PROFILE_ID,
+                             'unknown_streamed_preservation_profile')
+                try:
+                    return helper.validate_qualification(identifier, slot, decisions, roots, qualifications or {}, gate)
+                except gate.ContractError:
+                    raise
+                except (ValueError, OSError, KeyError, TypeError, AttributeError) as error:
+                    raise gate.ContractError('invalid_streamed_preservation_evidence:' + str(error)) from error
+        return original_qualification(identifier, slot, decisions, roots, qualifications)
+
     gate.validate_contract = validate_contract
     gate.validate_decision = validate_decision
+    gate.validate_qualification = validate_qualification
+    gate.streamed_preservation_helper = helper
     return gate
 
 
