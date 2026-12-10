@@ -1,5 +1,13 @@
 # Model theory and implementation audit
 
+The [source-qualification and shared-release plan](source_qualification_to_shared_release_plan_20261210.md)
+and [execution record](shared_source_release_execution_20261210.md) advance
+the current basin, fixed geographic candidates, observation-quality masks,
+scoped source policy and efficient weather retrieval. The execution distinguishes
+accepted physical/technical evidence from unresolved historical source editions
+and publication. Complete history and real-origin mappings remain conditional
+on those source requirements; calibration and replacement fitting are separate.
+
 The [physical-input preparation specification](physical_correspondence_and_input_readiness_plan_20261210.md)
 and [execution record](physical_input_readiness_execution_20261210.md) integrate
 the NASA response, retained river correspondence, contrasting UTC gauge months
