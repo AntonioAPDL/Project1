@@ -1,12 +1,20 @@
 # Model theory and implementation audit
 
-The latest [recovery plan](weather_input_recovery_and_release_plan_20261209.md)
+The [service-recovery implementation and execution record](gefs_service_recovery_execution_20261209.md)
+implements the [staged plan](gefs_service_recovery_plan_20261209.md), cumulative
+accounting, deferred service recovery and per-origin compact export. The
+[collector protocol](gefs_service_recovery_protocol_20261209.md) and
+[versioned consumer guide](gefs_versioned_consumer_monitor_20261209.md) describe
+the qualified interfaces. Historical/source acceptance and replacement fitting
+remain separate requirements; see the [current source handoff](gefs_service_source_handoff_20261209.md).
+
+The preceding [recovery plan](weather_input_recovery_and_release_plan_20261209.md)
 and [implementation record](weather_input_recovery_execution_20261209.md)
 cover the failed future campaign's explicit continuation, inherited accounting,
 offline January/October recovery and bounded live qualification. The later
 continuation stopped at **16:09 Pacific** after another range exhausted both
-HTTP-503 attempts; 635 parents / 1,270 fields remain verified. See the execution
-record's terminal disposition and next recovery gates. The new
+HTTP-503 attempts, leaving 635 parents / 1,270 fields at that dated boundary.
+Current recovery coverage is in the new execution record above. The
 [mean/control policy](mean_weather_policy_decision_20261209.json) is optional:
 the original member contract remains intact. Source acceptance and fitting
 remain separate requirements. The [gauge quality assessment](usgs_quality_policy_impact_20261209.md)
