@@ -40,6 +40,7 @@ STORAGE = dict(candidate_retained_bytes=4 * GIB, ancillary_bytes=64 * MIB,
 CODE_FILES = (
     'scripts/assess_mean_weather_release.py',
     'scripts/check_mean_weather_to_refit_readiness.py',
+    'scripts/mean_preservation_streaming.py',
     'scripts/check_weather_to_refit_readiness.py',
     'scripts/weather_input_release_handoff.py',
     'scripts/continue_gefs_mean_future.py',
