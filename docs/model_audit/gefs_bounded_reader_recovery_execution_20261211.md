@@ -21,7 +21,7 @@ No network request occurred. Historical metadata costs remain ten requests.
 | Precise reader correction and actual-input regression | Implemented; actual bound manifest readable |
 | Independent review and focused tests | Static review and all 122 tests passed |
 | Actual r02 offline qualification | Passed; both verified producers exited cleanly |
-| Separate production admission and metadata | 128-parent admission selected from actual timings; not yet launched |
+| Separate production admission and metadata | 128-parent run active; first 12 real parents passed strict audit |
 | Source acceptance / model fitting / article modification | Not part of this stage |
 
 Append source hashes, tests, counted admission, actual qualification timings,
@@ -141,3 +141,167 @@ metadata qualification, not native-data retrieval or completed scientific
 input bundles. A separate follow-up must address the remaining scope and
 inventory cost; the original 3,552 auxiliary member-index gaps also remain
 historical unresolved work, never relabelled complete.
+
+## Production launch and supervision
+
+The projection was committed and pushed in execution-document commit
+`057ddfd6cbeba68a58b6937ea16be418078289d8` before production admission.
+The separate production authority is **1,643 bytes**, SHA-256
+`073c1169003141308a4bed2ef328b114e6405e6f92add66bb0cbb822f2962c66`,
+binding the completed qualification and exactly 128 parents / two checkpoints.
+Counted production admission took **44.09 seconds**.
+
+The parent launched at **2:39:53 p.m. Pacific**, PID **2026029**, start ticks
+**1936286093**. Independent inspection verified its exact source/authority/
+command and 2 GiB address-space / 64 MiB file limits. At **2:41:15 p.m.**,
+inspection verified child PID **2026337**, start ticks **1936292036**, exact
+`--phase inventory` command/source/authority and 512 MiB / 64 MiB kernel limits.
+The source file remains unchanged at its reviewed and qualified hash.
+
+The parent supervises its one child with a 7,500-second outer deadline and
+bounded stderr. The child uses its continuous 7,200-second acquisition Budget,
+fresh resource checks, a first-mixed-twelve audit before continuation, and
+64-parent checkpoints. An independent outer observer remains attached to the
+parent and records its terminal receipt and exit; it cannot launch a retry.
+No subsequent stage automatically adopts data, begins a native GRIB download,
+changes the article or fits a model.
+
+Initial completion estimate: approximately **4:00–4:30 p.m. Pacific on
+December 11**, conditional on successful requests and observed resource cost.
+This estimate must be updated from real progress; the finite deadlines and
+5:30 p.m. review remain authoritative. Startup is not evidence of completion.
+
+## First actual mixed-mode audit passed
+
+At **2:48 p.m. Pacific**, the first twelve real parents passed their strict
+audit. They cover all three retained-data modes, with **12 actual requests**,
+all HTTP **200** and settled, **21,430 body bytes / 4,824 header bytes**, and
+**zero uncertain charges**. Including the ten earlier requests, cumulative
+metadata costs at this checkpoint were **22 requests / 47,463 body bytes /
+8,804 header bytes**. No original request was repeated.
+
+The compact proof binds the exact **31,345-byte ledger prefix**, SHA-256
+`606b3a920f34c07557050e8b6d857fb49c7947a54c26323868a5fd3205ca913e`,
+and the current source/authority. The audit verifies strict member role,
+original scientific ranges, native-size totals, raw index digest, retained
+provenance, response/request identity and typed permission flags. The running
+ledger may grow after that prefix; later requests do not retroactively change
+the audited checkpoint.
+
+The observed request-to-settlement time averaged **3.525 seconds**, maximum
+**7.490 seconds** over twelve requests. These durations include client and
+ledger work, not just network transit, and exceed the initial two-second
+allowance. Using actual mean callbacks and these observed request durations
+still gives a central estimate within the hard acquisition limit. The margin
+is not a guarantee; no authority or deadline is altered. The updated practical
+estimate is approximately **4:15–4:40 p.m. Pacific** on December 11, conditional
+on subsequent request and resource behavior.
+
+The finite controller and its outer observer continue in the background.
+This checkpoint establishes **21 of 960** registered parents including the
+previous nine; it does not establish completion of all inputs or all cutoffs.
+
+Independent review reproduced the exact-prefix and all twelve scientific
+parent checks in **0.35 seconds** while the running ledger had already grown
+to 44,513 bytes. It verified only the bound 31,345-byte checkpoint prefix;
+later legitimate requests were not misclassified as corruption. All current
+request IDs, roles, raw digests, original ranges, retained references and typed
+flags passed. Its private temporary prefix copy was removed without HTTP.
+
+## Additional inherited-clock finding and prospective remedy
+
+At approximately **2:50 p.m. Pacific**, independent review found that the
+frozen ledger parser used by the live source's final audit retains an earlier
+**4 p.m.** review bound. Acquisition itself uses the actual current **5:30
+p.m.** grant and **6 p.m.** resource expiry. Requests in that currently
+authorized interval could therefore trigger a final inherited-parser HOLD
+despite all 128 parents being captured correctly. This is a concrete late
+validation mismatch; it does not invalidate the before-4-p.m. first-twelve
+audit or justify changing the live source.
+
+The [separate prospective-clock verification plan](gefs_metadata_clock_acceptance_plan_20261211.md)
+keeps collection unchanged and preserves any original HOLD. A new, exactly
+bound, network-prohibited verifier will apply the clock already present in
+the actual grant and independently check all retained evidence. It may accept
+only a normal complete run or that specific full-parent, clock-only failure;
+it refuses every other failure. It cannot repeat requests, change original
+receipts/ledgers/costs, adopt a scientific source or start fitting.
+
+Its input authority will be committed outside the active runtime tree. A
+bounded waiter performs no runtime writes until the producer parent, child
+and independent outer observer all stopped and the observer's exit record
+exists. Only then can the original free-owner helper count its new compact
+certificate against the existing monitor quota. The live outer observer was
+verified at **2:51:51 p.m.**, PID **2025615**, start ticks **1936279958**,
+qualified interpreter argv `python -B -`, and actual PPid relationship to
+production supervisor 2026029. That relationship is bound while it is live.
+The complete invocation path is recorded in the tracked input authority.
+
+## Separate validator: final source and tests
+
+The new acceptance-only source is **28,762 bytes**, SHA-256
+`e82e411fdf95a16b634696cd9c6cf150889e242633ab7a0c58cfc647dd65f417`.
+Its tests are 21,075 bytes, SHA-256
+`3b5ed39986c1f964b9ea2b4f3b5c1af5b47d25fc8fe96b6b2755482c8af7bacb`.
+All **36 tests passed in 6.00 seconds**, bringing the verified implementation
+total to **158 tests** with the unchanged earlier 122 checks.
+
+The new suite exercises all actual selected 128 task definitions through 244
+local, simulated HTTP byte streams, full receipt construction and verification
+of both normal and exact-clock-only HOLD outcomes. It checks cumulative 254
+requests, 137 total parents and the 823-parent / 1,642-query remainder, and
+refuses incomplete/counter/adoption mutations. These are isolated fixtures,
+not scientific data or actual provider requests. No runtime output was changed.
+
+Structural comparison verifies the copied ledger parser is identical after
+only explicit review/expiry parameter normalization. Tests also cover UTC and
+clock boundaries, raw index/range/permission mutations, actual live-kernel
+parent/observer relationship capture, bounded no-write waiting, diagnostic
+lineage, and post-resource-guard source/evidence/clock changes. All retained
+ledger, receipt, parent and index hashes are rechecked after the counted guard
+before exclusive certificate creation within the same packet lock.
+
+Independent static review confirmed that the unchanged free-owner resource
+helper counts the third metadata run without invoking the old two-run
+retirement registry. Its original storage/free-space/expiry checks remain
+active. The verifier cannot bypass a refusal of those checks.
+
+Reproduce the new focused checks with the same qualified interpreter:
+
+```sh
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 \
+/data/muscat_data/jaguir26/antonio-aguirre.github.io/_sandbox/gefs_point_pipeline/.venv/bin/python -B -m pytest -q \
+tests/python/test_accept_gefs_bounded_metadata_clock.py
+```
+
+The running three sources and its original bound root plan remain byte-for-
+byte unchanged. The new validator's own input authority, memory preflight,
+launch and final certificate must be recorded separately; passing tests is
+not completed verification of the still-running 128-parent batch.
+
+## Required closeout and following work
+
+1. When the finite run exits, independently verify the terminal receipt,
+   full ledger, exact producer/source/authority, completed-parent set, strict
+   ranges/provenance, settled responses and cumulative costs. Confirm both
+   actual producer identities stopped. Preserve any HOLD and partial results;
+   never restart this authority or rename its output to repeat a request.
+2. Only if all 128 parents complete, reconcile **137/960 complete** and the
+   exact **823-parent remainder** against the original registered keys.
+   Preserve the older auxiliary-member gaps and all scientific acceptance
+   gates. Do not promote metadata checks into native-data or bundle acceptance.
+3. Fresh scanning is the measured bottleneck. Before another large launch,
+   assess reducing per-entry aggregation/fingerprint overhead using the same
+   fresh file/directory accounting and mutation/alias/ctime/ownership checks.
+   Compare warmed reference and candidate runs under identical limits; the
+   initial-versus-later timing contrast above is insufficient for a causal
+   speedup claim. Use a separate physical source and actual qualification;
+   never edit this active source or relax checks in place.
+4. If the remaining workload still requires a longer campaign, prepare a
+   separate finite continuation decision after closeout. It must inherit
+   every existing ledger/cost/obligation, explicitly account for the third
+   run, preserve all old authorities and define its own prospective window.
+   The current run cannot renew itself or silently cross its review/expiry.
+5. Full-history source evidence, native-file checks and common input-bundle
+   acceptance remain prerequisites to calibration. No model fit or reference
+   replacement is launched by this software or its background supervision.

@@ -74,8 +74,17 @@ and its [execution record](docs/model_audit/gefs_bounded_continuation_execution_
 with the [historical-manifest reader amendment](docs/model_audit/gefs_bounded_reader_recovery_plan_20261211.md)
 and [recovery execution record](docs/model_audit/gefs_bounded_reader_recovery_execution_20261211.md).
 The first actual qualification stopped before HTTP because its generic reader
-rejected the larger historical resource manifest. The failure remains preserved;
-the amendment adds a precisely bound reader and repeats actual qualification.
+rejected the larger historical resource manifest. The failure remains preserved.
+The precisely bound reader passed all 122 tests and the actual 512 MiB offline
+qualification. A separate **128-parent production run** is active; its first
+12 real parents passed the strict independent audit. The remaining 951-parent
+scope is not fully admitted: actual resource-check timings exceed the current
+two-hour allowance for that whole scope. See the execution record for measured
+costs, supervision, progress and the separately gated remaining work.
+The [prospective-clock verification plan](docs/model_audit/gefs_metadata_clock_acceptance_plan_20261211.md)
+addresses an inherited 4 p.m. final-auditor bound while preserving the current
+5:30 p.m. production grant and all original records. Its separate verifier
+must wait for complete producer/observer closure before writing a certificate.
 It prepares the exact remaining 951-parent manifest, qualifies equivalent fresh
 resource accounting, and requires an actual 512 MiB offline qualification plus
 a separate production grant. It preserves all previous requests and caps and
