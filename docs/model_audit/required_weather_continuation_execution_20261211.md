@@ -240,6 +240,16 @@ independent review also compared the original and restricted Budget directly:
 both permit the same two exact requests, refuse the third identically, and
 preserve the same prior object, counters and guards.
 
+Reproduce the final focused suite from the retained worktree or repository root:
+
+```sh
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 \
+/data/muscat_data/jaguir26/antonio-aguirre.github.io/_sandbox/gefs_point_pipeline/.venv/bin/python -B -m pytest -q \
+tests/python/test_validate_required_gefs_scope.py \
+tests/python/test_gefs_metadata_owned_resources.py \
+tests/python/test_continue_required_gefs_metadata_recovery.py
+```
+
 A subsequent combined diagnostic passed both the original lock-free resource
 guard and its exact-FD owned equivalent. It then exposed another allocation
 failure after the complete **210,974-key** ancestry Counter remained live
@@ -277,6 +287,124 @@ Their root plan is 12,029 bytes, SHA-256
 `2463b15c4dcfd53dcb3306e333adf98c0be8af85294ce9dd2e5a81f128b2852f`.
 All frozen predecessor sources remain unchanged. A fresh rehash verified all
 **50 protected objects / 394,047,041 bytes** and the clean article revision.
+
+## Actual r03 admission and finite coordinator
+
+The deployed source commit is
+`0c7c9368d52280b752b14788eff175102da3c5e6`. The source-bound r03 controls were
+saved through the unchanged guarded allocation, with no previous authority
+rewritten. The independently observed prelaunch smoke is retained as local
+preflight evidence, explicitly distinct from either runtime qualification.
+
+| Evidence under `monitor/required_metadata_r03/` | Bytes | SHA-256 |
+|---|---:|---|
+| `plan.json` | 11,704 | `820e641550e99e4fc9b1168228bd92ae6a238392a267830ae42aaf7e440db281` |
+| `authority.json` | 1,328 | `a79f53f078e34adefbf5917b6d1402c9d285c054bf5db3ddacc2ca5f177c5560` |
+| `combined512.prelaunch.json` | 3,667 | `242a7d21c8efceb0dea31aaecec9cd53e9eb6a5b97c7415948b1c94bb0838a75` |
+| `coordinator.intent.json` | 2,098 | `46399c0c8df6b3a42c7483eb5093fed2ba9669afa7a9a4db906c62979d7a8bd9` |
+| `coordinator.launch.json` | 2,146 | `5bb24d59ff0cc82730c3c2ae52f09a84cc2fbdc16fdc11d2bb2c57edce99ab56` |
+| `started.json` | 1,503 | `eef36ee07f2cf60ddfdb54f5bba9342448dec74f7b70dd1d31571c88bb2a8ce6` |
+| `coordinator.acknowledged.json` | 1,544 | `1071d20349b0f45c4d3d6667ca4145b541490c193b755b00f3f48843640f8d92` |
+
+The coordinator launched at **12:01:09 Pacific**, PID **1943359**, start ticks
+**1935333778**. At 12:02:07 the independent read-only live review verified
+14 source/plan/authority/certificate/retirement/resource bindings, the exact
+kernel command, and soft/hard limits of **2 GiB address space / 64 MiB file
+size**. No production output or metadata request ledger existed. Startup
+acknowledgement and both actual 512 MiB qualification reports remained pending
+at that snapshot; no service success is inferred from a live PID.
+
+The single-use command is:
+
+```sh
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 \
+/data/muscat_data/jaguir26/antonio-aguirre.github.io/_sandbox/gefs_point_pipeline/.venv/bin/python -B \
+/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/required_weather_20261211/scripts/continue_required_gefs_metadata_recovery.py \
+--authority /data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_service_retry_20261211_r01/monitor/required_metadata_r03/authority.json
+```
+
+This is the registered existing launch, **not a restart instruction**. The
+coordinator must validate its own startup, run both local qualification children,
+assess the actual one-parent pilot, then assess the next eight parents. Each
+phase has a finite child boundary, exact ownership and bounded stderr; any
+failure produces a preserved HOLD. The common sample remains at most **nine
+parents / 18 new attempts**, and review/expiry remain **4/6 p.m. Pacific**.
+No full-history source acquisition, common-release promotion, model fit or
+article change follows automatically.
+
+### Verified startup and first actual qualification
+
+The self-written startup record reports **12:02:04 Pacific**. Its process
+PID/start ticks/full command/source/authority agree with the durable launch;
+the independent startup verification completed at **12:02:19** and its guarded
+acknowledgement is saved. The initial root launcher exited successfully, leaving
+the finite coordinator in its separate session.
+
+At **12:03:12 Pacific**, the first actual qualification child was running:
+PID **1945095**, start ticks **1935344031**, launched **12:02:52**. Its durable
+launch is 1,213 bytes, SHA-256
+`4d541a293661ea0ce5383adf2d745c58a7de76be87e1edb8a4f5dedbee1bae1b`.
+The full command identifies `--qualification-phase pilot`, the qualified
+interpreter, final r03 source and exact r03 authority. The real pilot
+qualification report and terminal receipt were still pending at this snapshot.
+No service sample is claimed complete.
+
+The independent live child review at **12:03:43** verified the exact
+qualification-only PID/start/command/source/authority, kernel soft/hard address
+space of **536,870,912 bytes**, and the inherited 64 MiB file limit. At 12:04:23
+its peak virtual memory was **494,228 KiB**, within the unchanged 524,288 KiB
+cap; no qualification report or HOLD was yet present. All later stages remain
+owned by the existing coordinator.
+
+### First runtime qualification passed; second running
+
+The actual pilot qualification **passed**, observed at **12:07:41 Pacific**;
+the child exited. Its report, `qualification.pilot.json`, is **23,604 bytes**,
+SHA-256 `35f4070b6cb1471e1a5783eb9e6d16a1b0294aa8c37ce786289eb91f09e36d67`.
+The exact source/authority/plan and 512 MiB limit match. It records the full
+210,974-key ancestry replay, eligibility for both exact requests, seven actual
+guard callbacks, one private fixture parent, two simulated requests and zero
+unsettled requests. Actual network requests and scientific outputs are **zero**.
+Owned setup plus fixture took **214.21 seconds**, including **144.48 seconds**
+of fixture work; cold authority validation and the final guarded report save
+add wall time outside that trace. The highest independently observed kernel
+virtual peak was 494,484 KiB; this is a live observation, not a retained final
+peak measurement.
+
+The frozen generic fixture retains its original
+`fixture_timing_is_real_guard_timing=false` default. The new qualification's
+explicit `production_guard_executed`, `real_resource_guard_callback_executed`
+and `qualification_timing_basis` fields identify the actual source-bound
+resource callbacks and their measured timing. Its responses remain synthetic;
+no real service-latency or scientific-value validation is inferred.
+
+The second, eight-parent local qualification launched at **12:07:51 Pacific**:
+PID **1949572**, start ticks **1935373946**, using
+`--qualification-phase inventory`. It must pass before either actual service
+phase. The coordinator remains the sole stage owner; no duplicate or restart
+was launched by the reviewers.
+
+| Component at this checkpoint | Complete | Remaining / disposition |
+|---|---:|---|
+| Final recovery focused tests | 140 / 140 | Independent repeated run also passed |
+| Combined read-only 512 MiB preflight | 1 / 1 | Passed; distinct from runtime qualifications |
+| Actual offline qualification phases | 1 / 2 | Eight-parent phase running |
+| Actual metadata service parents | 0 / 9 | Conditional one-parent pilot, then next eight |
+| Metadata parents outside this sample | 0 / 951 | Need measured cost and a separate prospective admission |
+| Native historical acquisition / accepted common release / fits | 0 new | Not enabled by this packet |
+
+Using the measured approximately 21-second guarded callbacks, a clean sample
+pipeline is provisionally expected around **1:00–1:30 p.m. Pacific today**.
+This includes qualifications and the bounded nine-parent sample only; network
+latency, failed checks or changed resources can extend it or cause a HOLD.
+It is not an ETA for the full history or accepted common release. The retained
+4 p.m. review/6 p.m. expiry and all phase boundaries still apply.
+
+The sample also measures computational overhead, not just response bytes.
+Price and schedule the other 951 parents from the actual eight-parent trace
+and service results before extending the work. Do not extrapolate from raw
+download bandwidth while ignoring the full resource guards, and do not start
+the larger job under this nine-parent authority.
 
 The existing article remains at
 `b4a0b1f073dfb8658160ca4d98b8d29644b5c701`; no article or reference fit
