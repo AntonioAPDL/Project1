@@ -69,6 +69,12 @@ Run-scoped environment captures are the active reproducibility mechanism until
 the planned formal `renv` migration is complete.
 
 The current input-preparation stage follows the
+[bounded metadata continuation plan](docs/model_audit/gefs_bounded_continuation_plan_20261211.md)
+and its [execution record](docs/model_audit/gefs_bounded_continuation_execution_20261211.md).
+It prepares the exact remaining 951-parent manifest, qualifies equivalent fresh
+resource accounting, and requires an actual 512 MiB offline qualification plus
+a separate production grant. It preserves all previous requests and caps and
+does not authorize model fits or scientific input acceptance. The preceding
 [strict role-format and retained-pilot recovery plan](docs/model_audit/gefs_role_compatibility_recovery_plan_20261211.md),
 with its [execution record](docs/model_audit/gefs_role_compatibility_recovery_execution_20261211.md).
 The strict adapter recovered the original pilot from saved responses without
@@ -84,7 +90,7 @@ The auxiliary individual-member inventory stopped with 3,552 indices missing;
 its settled failure and all prior spending remain preserved. Independently
 verified mean/control dependencies permit the required historical metadata
 checks to proceed through a new source-bound partial-accounting certificate.
-This finite packet is complete; no producer remains running. Scientific source
+That nine-parent packet is complete; no producer from it remains running. Scientific source
 acceptance and model fitting remain separate. The earlier
 [bounded service continuation](docs/model_audit/gefs_service_continuation_plan_20261211.md),
 [execution record](docs/model_audit/gefs_service_continuation_execution_20261211.md)
