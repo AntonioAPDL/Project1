@@ -68,7 +68,12 @@ source-specific forecast horizons.
 Run-scoped environment captures are the active reproducibility mechanism until
 the planned formal `renv` migration is complete.
 
-The current nine-model calibration preparation is tracked in
+The current input-preparation stage is the
+[first-origin acquisition and NWM correspondence plan](docs/model_audit/acquisition_envelope_nwm_inquiry_plan_20261210.md),
+with its [execution record](docs/model_audit/acquisition_envelope_nwm_inquiry_execution_20261210.md).
+The [completed v2 loader and pricing stage](docs/model_audit/nwm_loader_release_preparation_execution_20261210.md)
+records the nine-model synthetic mappings and scoped native-version evidence.
+Earlier nine-model calibration preparation is tracked in
 [the authenticated NLDAS qualification record](docs/model_audit/nldas_authenticated_access_execution_20261207.md).
 The [historical-input qualification](docs/model_audit/historical_input_qualification_execution_20261207.md)
 and [earlier execution record](docs/model_audit/calibration_next_stage_execution_20261207.md)
