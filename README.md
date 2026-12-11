@@ -68,7 +68,24 @@ source-specific forecast horizons.
 Run-scoped environment captures are the active reproducibility mechanism until
 the planned formal `renv` migration is complete.
 
-The current input-preparation stage is the
+The current input-preparation stage follows the
+[equivalent metadata memory-recovery plan](docs/model_audit/required_weather_memory_recovery_plan_20261211.md)
+after a zero-request qualification memory HOLD, within the
+[required-weather continuation plan](docs/model_audit/required_weather_continuation_plan_20261211.md),
+with its [execution record](docs/model_audit/required_weather_continuation_execution_20261211.md).
+The auxiliary individual-member inventory stopped with 3,552 indices missing;
+its settled failure and all prior spending remain preserved. Independently
+verified mean/control dependencies permit the required historical metadata
+checks to proceed through a new source-bound partial-accounting certificate.
+Two real-guard offline qualification children precede a bounded one-plus-eight
+parent service sample. Scientific source acceptance and model fitting remain
+separate. The earlier
+[bounded service continuation](docs/model_audit/gefs_service_continuation_plan_20261211.md),
+[execution record](docs/model_audit/gefs_service_continuation_execution_20261211.md)
+and unlaunched
+[metadata r01 plan](docs/model_audit/gefs_service_metadata_plan_20261211.md)
+are retained as historical evidence.
+The preceding
 [prospective flexible storage plan](docs/model_audit/gefs_flexible_storage_plan_20261211.md),
 with its [execution record](docs/model_audit/gefs_flexible_storage_execution_20261211.md).
 It credits already consumed storage while preserving unused allowances, the
