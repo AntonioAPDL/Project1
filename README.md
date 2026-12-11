@@ -69,8 +69,13 @@ Run-scoped environment captures are the active reproducibility mechanism until
 the planned formal `renv` migration is complete.
 
 The current input-preparation stage is the
-[first-origin acquisition and NWM correspondence plan](docs/model_audit/acquisition_envelope_nwm_inquiry_plan_20261210.md),
-with its [execution record](docs/model_audit/acquisition_envelope_nwm_inquiry_execution_20261210.md).
+[GEFS service-failure recovery plan](docs/model_audit/gefs_503_recovery_plan_20261210.md),
+with its [execution record](docs/model_audit/gefs_503_recovery_execution_20261210.md).
+It preserves successful caches and the stopped collector's failure evidence;
+a finite supervisor waits for the unchanged resource reserve before any retry.
+The preceding [first-origin acquisition and NWM correspondence plan](docs/model_audit/acquisition_envelope_nwm_inquiry_plan_20261210.md)
+and [execution record](docs/model_audit/acquisition_envelope_nwm_inquiry_execution_20261210.md)
+remain historical evidence.
 The [completed v2 loader and pricing stage](docs/model_audit/nwm_loader_release_preparation_execution_20261210.md)
 records the nine-model synthetic mappings and scoped native-version evidence.
 Earlier nine-model calibration preparation is tracked in
