@@ -1,5 +1,15 @@
 # Model theory and implementation audit
 
+The [NWM version and dependency execution record](nwm_version_bundle_preparation_execution_20261210.md)
+and [bounded plan](nwm_version_bundle_preparation_plan_20261210.md) distinguish
+the two observed native versions from older registry labels, review the
+v2.1/v2.2 correspondence evidence and prepare the first-origin dependency
+contract across all 51 cutoffs. The [cached audit](nwm_cached_version_correspondence_20261210.md),
+[primary review](nwm_version_primary_review_20261210.md) and
+[dependency guide](first_origin_dependency_contract_20261210.md) preserve exact
+evidence scopes. Source acceptance, shared-history acquisition and real no-fit
+mappings remain conditional; the existing collector and finite observer continue.
+
 The [source-evidence execution record](source_evidence_resolution_execution_20261210.md)
 and [reviewed plan](source_evidence_resolution_plan_20261210.md) reconcile new
 boundary evidence, narrow CFS/GloFAS interpretations, investigate consumed NWM
