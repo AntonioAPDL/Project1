@@ -69,6 +69,27 @@ Run-scoped environment captures are the active reproducibility mechanism until
 the planned formal `renv` migration is complete.
 
 The current input-preparation stage follows the
+[bounded metadata continuation plan](docs/model_audit/gefs_bounded_continuation_plan_20261211.md)
+and its [execution record](docs/model_audit/gefs_bounded_continuation_execution_20261211.md),
+with the [historical-manifest reader amendment](docs/model_audit/gefs_bounded_reader_recovery_plan_20261211.md)
+and [recovery execution record](docs/model_audit/gefs_bounded_reader_recovery_execution_20261211.md).
+The first actual qualification stopped before HTTP because its generic reader
+rejected the larger historical resource manifest. The failure remains preserved.
+The precisely bound reader passed all 122 tests and the actual 512 MiB offline
+qualification. A separate **128-parent production run** is active; its first
+12 real parents passed the strict independent audit. The remaining 951-parent
+scope is not fully admitted: actual resource-check timings exceed the current
+two-hour allowance for that whole scope. See the execution record for measured
+costs, supervision, progress and the separately gated remaining work.
+The [prospective-clock verification plan](docs/model_audit/gefs_metadata_clock_acceptance_plan_20261211.md)
+addresses an inherited 4 p.m. final-auditor bound while preserving the current
+5:30 p.m. production grant and all original records. Its separate verifier
+is running as a bounded waiter; it requires complete producer/observer closure
+before writing its counted certificate. Final verification remains pending.
+It prepares the exact remaining 951-parent manifest, qualifies equivalent fresh
+resource accounting, and requires an actual 512 MiB offline qualification plus
+a separate production grant. It preserves all previous requests and caps and
+does not authorize model fits or scientific input acceptance. The preceding
 [strict role-format and retained-pilot recovery plan](docs/model_audit/gefs_role_compatibility_recovery_plan_20261211.md),
 with its [execution record](docs/model_audit/gefs_role_compatibility_recovery_execution_20261211.md).
 The strict adapter recovered the original pilot from saved responses without
@@ -84,7 +105,7 @@ The auxiliary individual-member inventory stopped with 3,552 indices missing;
 its settled failure and all prior spending remain preserved. Independently
 verified mean/control dependencies permit the required historical metadata
 checks to proceed through a new source-bound partial-accounting certificate.
-This finite packet is complete; no producer remains running. Scientific source
+That nine-parent packet is complete; no producer from it remains running. Scientific source
 acceptance and model fitting remain separate. The earlier
 [bounded service continuation](docs/model_audit/gefs_service_continuation_plan_20261211.md),
 [execution record](docs/model_audit/gefs_service_continuation_execution_20261211.md)
