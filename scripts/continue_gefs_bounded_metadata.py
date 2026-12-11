@@ -12,7 +12,12 @@ from datetime import datetime,timezone
 from collections import Counter
 BASE=Path('/data/muscat_data/jaguir26/project1_ucsc_phd_runtime')
 ROOT=BASE/'gefs_service_retry_20261211_r01'
-CONTROL=ROOT/'monitor/bounded_metadata_r01'
+CONTROL=ROOT/'monitor/bounded_metadata_r02'
+PRECEDING_CONTROL=ROOT/'monitor/bounded_metadata_r01'
+REMAINING_MANIFEST_SOURCE_REF=dict(path='/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/gefs_bounded_continuation_20261211/scripts/prepare_gefs_remaining_manifest.py',bytes=22803,sha256='4fd4396928ff01a92f34b5cd37855ba077b88eb6bfe4789a8bad3470ce947e53')
+RESOURCE_MANIFEST_REF=dict(path='/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_service_recovery_20261209_r01/future_mean/manifest.json',bytes=3941765,sha256='b278dfffadf380a57ec3908c6f6084aa292caabe11066e3d43f58fe020d21580')
+PRECEDING_SOURCE_REF=dict(path='/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/gefs_bounded_continuation_20261211/scripts/continue_gefs_bounded_metadata.py',bytes=49375,sha256='1900719e2cb4ad59995c7598f355f1f188645114204c93101064e7c4d2050420')
+_PRECEDING_CACHE=None
 META=BASE/'common_input_release_20261209_r01/qualification_implementation_r01/rolling_gefs_metadata'
 OUTPUT=META/'run=bounded_continuation_r01'
 REVIEW=datetime(2026,12,12,1,30,tzinfo=timezone.utc)
@@ -41,6 +46,34 @@ def read(path):
   parse_constant=lambda value:(_ for _ in ()).throw(ValueError('Nonfinite JSON')))
  need(identity(path)==before,'JSON evidence changed during read')
  return value
+
+def _read_exact_bounded_json(ref,maximum):
+    """Role-specific exact identity, bounded parse and unchanged duplicate rules."""
+    need(type(ref.get('bytes')) is int and 0<ref['bytes']<=maximum,'Role-specific JSON evidence exceeds finite bound')
+    path=checked(ref)
+    def pairs(items):
+        result={}
+        for key,value in items:
+            need(key not in result,'Duplicate JSON key');result[key]=value
+        return result
+    with path.open('rb') as stream:raw=stream.read(maximum+1)
+    need(len(raw)==ref['bytes'] and hashlib.sha256(raw).hexdigest()==ref['sha256'],
+        'Exact bounded role-specific bytes changed before parse')
+    value=json.loads(raw,object_pairs_hook=pairs,
+        parse_constant=lambda value:(_ for _ in ()).throw(ValueError('Nonfinite JSON')))
+    need(path.stat().st_size==ref['bytes'] and identity(path)==ref,'Role-specific JSON evidence changed during read')
+    return value
+
+
+def read_resource_manifest(ref):
+    """Only this historically bound3,941,765-byte manifest gets a4MiB reader."""
+    need(ref==RESOURCE_MANIFEST_REF,'Exact historical resource manifest identity required')
+    value=_read_exact_bounded_json(ref,4*MIB)
+    need(value.get('kind')=='gefs_future_mean_continuation_campaign' and value.get('schema_version')==2
+        and value.get('runtime')==str(BASE/'gefs_service_recovery_20261209_r01/future_mean'),
+        'Exact historical resource manifest role required')
+    return value
+
 
 def now():return datetime.now(timezone.utc)
 
@@ -289,9 +322,66 @@ def mixed_order(rows):
     return result
 
 
+def preceding_failure():
+    """Bind the closed zero-HTTP qualification failure without changing its records."""
+    global _PRECEDING_CACHE
+    checked(PRECEDING_SOURCE_REF)
+    files=sorted(path for path in PRECEDING_CONTROL.iterdir() if path.is_file())
+    stamps=[]
+    for path in files:
+        need(path==path.resolve() and not path.is_symlink(),'Canonical closed preceding control required')
+        st=path.stat();need(st.st_nlink==1,'Closed preceding control must not be hard-linked')
+        stamps.append((str(path),st.st_dev,st.st_ino,st.st_size,st.st_mtime_ns,st.st_ctime_ns,st.st_mode,st.st_nlink))
+    if _PRECEDING_CACHE is None or _PRECEDING_CACHE[0]!=stamps:
+        authority=read(PRECEDING_CONTROL/'qualification.authority.json')
+        need(authority['source']==PRECEDING_SOURCE_REF,'Exact failed qualification source required')
+        oldplan=read(checked(authority['plan']))
+        need(oldplan['source']==PRECEDING_SOURCE_REF and oldplan['resource_manifest']==RESOURCE_MANIFEST_REF
+            and oldplan['sources']['remaining_manifest']==REMAINING_MANIFEST_SOURCE_REF,
+            'Preceding failed reader and original manifest lineage differ')
+        terminal=read(PRECEDING_CONTROL/'qualification.parent.receipt.json');detail=terminal.get('detail',terminal)
+        diagnostic=read(PRECEDING_CONTROL/'qualification.child.diagnostic.json')
+        exit_record=read(PRECEDING_CONTROL/'qualification.parent.exit.json')
+        need(detail['status']=='HOLD_INDEPENDENT_REVIEW' and detail['error_type']=='MetadataChildFailure'
+            and diagnostic['exit_code']==1 and diagnostic['stop_reason'] is None
+            and 'Bounded JSON evidence required' in diagnostic['stderr_excerpt']
+            and exit_record['exit_code']==2 and exit_record['terminal_receipt']==identity(PRECEDING_CONTROL/'qualification.parent.receipt.json'),
+            'Closed reader failure/HOLD/exit/diagnostic required')
+        need(not(PRECEDING_CONTROL/'qualification.json').exists()
+            and not(PRECEDING_CONTROL/'authority.json').exists()
+            and not(PRECEDING_CONTROL/'inventory.intent.json').exists()
+            and not(PRECEDING_CONTROL/'inventory.launch.json').exists(),
+            'Failed packet cannot have qualified or started production')
+        refs=[identity(path) for path in files]
+        launches=[read(PRECEDING_CONTROL/name) for name in ('qualification.parent.launch.json','qualification.child.launch.json')]
+        oldauth=identity(PRECEDING_CONTROL/'qualification.authority.json')
+        command=[authority['python_executable'],'-B',PRECEDING_SOURCE_REF['path'],'--authority',oldauth['path']]
+        parent_launch,child_launch=launches
+        need(all(row['source']==PRECEDING_SOURCE_REF and row['authority']==oldauth for row in launches)
+            and parent_launch['command']==command and parent_launch['mode']=='qualification'
+            and child_launch['command']==command+['--qualify'] and child_launch['qualification_only'] is True
+            and diagnostic['source']==PRECEDING_SOURCE_REF and diagnostic['authority']==oldauth
+            and diagnostic['child']==child_launch and detail['source']==PRECEDING_SOURCE_REF
+            and detail['authority']==oldauth and typed_flags(detail)
+            and exit_record['source']==PRECEDING_SOURCE_REF and exit_record['authority']==oldauth
+            and exit_record['launch']==identity(PRECEDING_CONTROL/'qualification.parent.launch.json')
+            and exit_record['diagnostic']['child']==parent_launch and exit_record['acknowledged'] is True,
+            'Exact preceding source/authority/command/diagnostic/exit lineage required')
+        proof=dict(source=PRECEDING_SOURCE_REF,controls=refs,stopped_processes=[dict(pid=r['pid'],start_ticks=r['start_ticks']) for r in launches],
+            status='HOLD_PRESERVED_READER_FAILURE_BEFORE_RESOURCE_ENGINE',new_HTTP_requests=0,new_metadata_ledger_created=False,
+            exact_historical_manifest_reader_failure=True,old_allowances_reset=False)
+        _PRECEDING_CACHE=(stamps,proof)
+    proof=_PRECEDING_CACHE[1]
+    for row in proof['stopped_processes']:
+        actual=process_identity(row['pid'])
+        need(not(actual.get('alive') and actual.get('start_ticks')==row['start_ticks']),
+            'Preceding failed qualification owner remains active')
+    return proof
+
+
 def prepare(root_plan,remaining_manifest,*,allow_own_output=False):
     """Pure candidate admission; never creates a ledger, lock or authority."""
-    manifest_source=identity(Path(__file__).with_name('prepare_gefs_remaining_manifest.py').resolve())
+    manifest_source=REMAINING_MANIFEST_SOURCE_REF;checked(manifest_source)
     mm=load(manifest_source,'_bounded_manifest_admission')
     ref=remaining_manifest if isinstance(remaining_manifest,dict) else identity(Path(remaining_manifest).resolve())
     m=mm.validate_manifest(ref,allow_prospective_output=allow_own_output)
@@ -311,6 +401,8 @@ def prepare(root_plan,remaining_manifest,*,allow_own_output=False):
         old_authority=previous['old_authority'],metadata_plan=previous['metadata_plan'],
         runtime=str(CONTROL),output_root=str(OUTPUT),prior_runs=m['prior_runs'],
         inherited_costs=dict(attempts=10,body_bytes=26033,header_bytes=3980),
+        preceding_failed_qualification=preceding_failure(),preceding_failed_qualification_children=1,
+        cumulative_bounded_child_ceiling=3,
         maximum_registered_parents=951,maximum_new_attempts=1886,maximum_cumulative_attempts=1896,
         cumulative_body_limit_bytes=128*MIB,cumulative_header_limit_bytes=32*MIB,retained_metadata_limit_bytes=24*MIB,
         qualification_parents=12,qualification_seconds=1800,qualification_outer_seconds=2100,
@@ -382,7 +474,7 @@ def validate(authority_path,*,cleanup=False):
 
 def setup(p):
     m=manifest_module(p).validate_manifest(p['remaining_manifest'],allow_prospective_output=True)
-    worker=load(p['sources']['worker'],'_bounded_original_worker');manifest=read(checked(p['resource_manifest']))
+    worker=load(p['sources']['worker'],'_bounded_original_worker');manifest=read_resource_manifest(p['resource_manifest'])
     consumer=read(checked(p['consumer_authorization']));base=read(checked(p['old_authority']))
     additions=sorted(set(base['additional_preparation_roots']+[str(ROOT),str(BASE/'gefs_503_index_recovery_20261210_r01'),
         str(BASE/'terminal_reconciliation_20261210_r01')]))

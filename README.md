@@ -70,7 +70,12 @@ the planned formal `renv` migration is complete.
 
 The current input-preparation stage follows the
 [bounded metadata continuation plan](docs/model_audit/gefs_bounded_continuation_plan_20261211.md)
-and its [execution record](docs/model_audit/gefs_bounded_continuation_execution_20261211.md).
+and its [execution record](docs/model_audit/gefs_bounded_continuation_execution_20261211.md),
+with the [historical-manifest reader amendment](docs/model_audit/gefs_bounded_reader_recovery_plan_20261211.md)
+and [recovery execution record](docs/model_audit/gefs_bounded_reader_recovery_execution_20261211.md).
+The first actual qualification stopped before HTTP because its generic reader
+rejected the larger historical resource manifest. The failure remains preserved;
+the amendment adds a precisely bound reader and repeats actual qualification.
 It prepares the exact remaining 951-parent manifest, qualifies equivalent fresh
 resource accounting, and requires an actual 512 MiB offline qualification plus
 a separate production grant. It preserves all previous requests and caps and

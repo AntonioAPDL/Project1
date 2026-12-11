@@ -277,3 +277,99 @@ def test_complete_receipt_using_actual_worker_flags_passes_independent_audit(cap
  for value in (True,0):
   put(output/'receipt.json',dict(receipt,source_adopted=value))
   with pytest.raises(ValueError,match='typed flags'):m.audit_inventory(p,auth)
+
+
+def test_exact_historical_manifest_reader_accepts_actual3941765_bytes_without_broadening_generic_reader():
+ ref=m.RESOURCE_MANIFEST_REF
+ assert ref['bytes']==3941765
+ with pytest.raises(ValueError,match='Bounded JSON evidence required'):m.read(m.checked(ref))
+ value=m.read_resource_manifest(ref)
+ assert value['kind']=='gefs_future_mean_continuation_campaign' and value['schema_version']==2
+ assert value['runtime']==str(m.BASE/'gefs_service_recovery_20261209_r01/future_mean')
+
+
+@pytest.mark.parametrize('field,value',[('bytes',3941766),('sha256','0'*64),('path','/tmp/unrelated-resource-manifest.json')])
+def test_resource_role_reader_refuses_other_exact_bindings(field,value):
+ with pytest.raises(ValueError,match='Exact historical resource manifest identity'):
+  m.read_resource_manifest(dict(m.RESOURCE_MANIFEST_REF,**{field:value}))
+
+
+@pytest.mark.parametrize('raw,message',[(b'{"x":1,"x":2}','Duplicate JSON key'),(b'{"x":NaN}','Nonfinite JSON')])
+def test_role_specific_json_parser_retains_duplicate_and_nonfinite_refusal(tmp_path,raw,message):
+ path=tmp_path/'role.json';path.write_bytes(raw)
+ with pytest.raises(ValueError,match=message):m._read_exact_bounded_json(m.identity(path),4*m.MIB)
+
+
+def test_role_specific_parser_requires_unchanged_identity_after_read(tmp_path,monkeypatch):
+ path=tmp_path/'role.json';path.write_text('{"x":1}');ref=m.identity(path);original=m.identity;calls=[0]
+ def identity(file):
+  calls[0]+=1;value=original(file)
+  return value if calls[0]==1 else dict(value,sha256='0'*64)
+ monkeypatch.setattr(m,'identity',identity)
+ with pytest.raises(ValueError,match='changed during read'):m._read_exact_bounded_json(ref,4*m.MIB)
+
+
+def test_role_specific_parser_still_has_finite4MiB_limit(tmp_path):
+ path=tmp_path/'large.json';path.write_bytes(b' '*(4*m.MIB+1))
+ with pytest.raises(ValueError,match='finite bound'):m._read_exact_bounded_json(m.identity(path),4*m.MIB)
+
+
+def test_setup_routes_actual_historical_manifest_through_exact_role_reader(monkeypatch):
+ path=RUNTIME/'gefs_service_retry_20261211_r01/monitor/bounded_metadata_r01/plan.json';p=m.read(path)
+ monkeypatch.setattr(m,'manifest_module',lambda p:SimpleNamespace(validate_manifest=lambda *a,**k:{'fixture':True}))
+ worker,remaining,manifest,consumer,profile,child=m.setup(p)
+ assert manifest['kind']=='gefs_future_mean_continuation_campaign'
+ assert profile['runtime']==manifest['runtime'] and consumer['kind']
+ assert p['resource_manifest']==m.RESOURCE_MANIFEST_REF
+
+
+def test_closed_reader_failure_is_preserved_and_stopped_without_allowance_reset():
+ proof=m.preceding_failure()
+ assert proof['source']==m.PRECEDING_SOURCE_REF
+ assert proof['status']=='HOLD_PRESERVED_READER_FAILURE_BEFORE_RESOURCE_ENGINE'
+ assert proof['new_HTTP_requests']==0 and proof['new_metadata_ledger_created'] is False
+ assert proof['old_allowances_reset'] is False and len(proof['stopped_processes'])==2
+ assert any(Path(ref['path']).name=='qualification.child.diagnostic.json' for ref in proof['controls'])
+ assert m.REMAINING_MANIFEST_SOURCE_REF['path'].split('/')[-3]=='gefs_bounded_continuation_20261211'
+
+
+def test_closed_control_cache_still_rejects_source_only_mutation(monkeypatch):
+ m.preceding_failure();cached=m._PRECEDING_CACHE;original=m.checked;calls=[]
+ def source_changed(ref):
+  if ref==m.PRECEDING_SOURCE_REF:
+   calls.append(ref);raise ValueError('Exact evidence binding changed: source-only fixture mutation')
+  return original(ref)
+ monkeypatch.setattr(m,'checked',source_changed)
+ with pytest.raises(ValueError,match='source-only fixture mutation'):m.preceding_failure()
+ assert calls==[m.PRECEDING_SOURCE_REF] and m._PRECEDING_CACHE is cached
+
+
+def test_exact_role_parser_refuses_rewritten_parsed_bytes_even_if_final_file_reverted(tmp_path,monkeypatch):
+ path=tmp_path/'parsed.json';path.write_text('{"x":1}');ref=m.identity(path);original=m.checked
+ def changed_after_checked(value):
+  result=original(value);path.write_text('{"x":2}');return result
+ monkeypatch.setattr(m,'checked',changed_after_checked)
+ with pytest.raises(ValueError,match='bytes changed before parse'):m._read_exact_bounded_json(ref,4*m.MIB)
+
+
+@pytest.mark.parametrize('filename,field,value',[
+ ('qualification.child.launch.json','source',{'wrong':'source'}),
+ ('qualification.child.launch.json','authority',{'wrong':'authority'}),
+ ('qualification.parent.launch.json','command',['unrelated','command']),
+ ('qualification.child.diagnostic.json','child',{'wrong':'child'}),
+ ('qualification.parent.exit.json','launch',{'wrong':'launch'}),
+])
+def test_preceding_failure_semantically_rejects_changed_parsed_lineage(monkeypatch,filename,field,value):
+ original=m.read;monkeypatch.setattr(m,'_PRECEDING_CACHE',None)
+ def parsed(path):
+  result=original(path)
+  if Path(path)==m.PRECEDING_CONTROL/filename:result=dict(result,**{field:value})
+  return result
+ monkeypatch.setattr(m,'read',parsed)
+ with pytest.raises(ValueError,match='lineage required'):m.preceding_failure()
+
+
+def test_preceding_failure_known_parent_must_remain_stopped_on_cache_hit(monkeypatch):
+ proof=m.preceding_failure();row=proof['stopped_processes'][0];original=m.process_identity
+ monkeypatch.setattr(m,'process_identity',lambda pid:dict(pid=pid,alive=True,start_ticks=row['start_ticks']) if pid==row['pid'] else original(pid))
+ with pytest.raises(ValueError,match='owner remains active'):m.preceding_failure()

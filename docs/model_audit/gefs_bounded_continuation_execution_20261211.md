@@ -52,7 +52,7 @@ before remaining admitted tasks proceed. All old records remain immutable.
 | Exact 951-parent manifest and tests | Implemented; read-only 512 MiB probe and 34 tests passed |
 | Fresh resource-accounting optimization and parity/failure tests | Implemented; 28 tests and independent review passed |
 | Composed coordinator and tests | Implemented; 42 tests and independent review passed |
-| Actual source-bound 512 MiB offline qualification | Not launched |
+| Actual source-bound 512 MiB offline qualification | Launched; stopped before resource benchmarking: historical-manifest reader bound incompatible |
 | New production authority / HTTP | Not admitted or launched |
 | Full-study scientific input acceptance | Separate unresolved gates |
 | Model fits / article changes | None authorized by this stage |
@@ -152,3 +152,36 @@ newline is **2,356,496 bytes**, leaving about 1.40 MB under the 4 MiB monitor
 cap before other new controls and per-write exposure. Actual counted admission
 must independently check the full current allocation; these observations do
 not waive that check.
+
+## Actual qualification and preserved failure
+
+The source commit `d6334bf8f0e0ca7dce5d111b9ecf77755b1cd1e9` was pushed
+before qualification. Counted admission took 125.58 seconds, including 83.95
+seconds for the complete pure manifest preparation. The saved remaining
+manifest is 2,356,496 bytes, SHA-256
+`6cdb33c5d6a54efa295286b0c226253a0e3009e649b91d5b35550678a6cbbee8`.
+
+The actual 2 GiB parent started at **2:14:23 p.m. Pacific** and the actual
+512 MiB child at **2:15:22 p.m.** on December 11. Independent `/proc` checks
+verified both exact process/start/command/source identities, address-space
+limits and 64 MiB file limits. The child exited at **2:15:46 p.m.**, and the
+parent closed with preserved `HOLD` at **2:16:13 p.m.**
+
+The error is precise: `setup()` sent the existing **3,941,765-byte historical
+resource manifest** to the new controller's generic **2 MiB JSON reader**.
+The reader refused it before resource-session construction, ownership or
+HTTP. This establishes a reader-compatibility defect; it provides no actual
+composed resource-engine benchmark. Synthetic tests had not covered that
+actual input size.
+
+All records remain in `monitor/bounded_metadata_r01`. The diagnostic is
+5,863 bytes, SHA-256
+`3722b0a0370bd5fefbf7ce1d069af0d069819da255ad7d1a9d275f5b1df83dc5`;
+the terminal HOLD is 5,609 bytes, SHA-256
+`8874f51f4b6d606ddd97bca05736315291a36ab6c2dba40e4dce0b7cc7e975c6`.
+Both processes are stopped. No qualification-success report, production
+authority, prospective output or new HTTP request was created.
+
+The prospective correction and repeat qualification are documented in the
+[reader-recovery plan](gefs_bounded_reader_recovery_plan_20261211.md).
+The original bound physical worktree and all failed controls are retained.
