@@ -279,6 +279,33 @@ byte unchanged. The new validator's own input authority, memory preflight,
 launch and final certificate must be recorded separately; passing tests is
 not completed verification of the still-running 128-parent batch.
 
+## Actual validator input preparation and 512 MiB preflight
+
+New verifier source/plan/tests were committed and pushed in `fdf443f` before
+input preparation. Its separate tracked immutable inputs are:
+
+- [Acceptance plan input](gefs_metadata_clock_acceptance_input_20261211.json):
+  **4,866 bytes**, SHA-256
+  `f5e43567ba4a0efce1022c4370908f0ffd7bf908e301f1d458ed6616ed21c351`.
+- [Acceptance authority input](gefs_metadata_clock_acceptance_authority_20261211.json):
+  **1,650 bytes**, SHA-256
+  `68151787fe9d1b199774d6befc26a714747ddb6d6cffb16fd5129c27153d8e02`.
+
+The root prepared those inputs and ran an actual read-only validation using
+the qualified interpreter, network/DNS prohibition, **512 MiB address-space**
+and **64 MiB file** limits. At **3:04:44 p.m. Pacific**, it completed in
+**25.31 seconds**, peak RSS **82,524 KiB**. It reproduced exact source/plan/
+production-grant/observer bindings and confirmed all three original identities
+still active. A non-waiting invocation correctly refused verification with
+the exact live-owner error. No runtime file or certificate was created, and
+the runtime control namespace's file set was unchanged.
+
+This preflight demonstrates actual-input and memory compatibility. The future
+full retained-data verification remains pending until collection and its outer
+observer close. The waiter must stop by **5:20 p.m. Pacific** and finish audit/
+publication within the unchanged review/expiry constraints; it cannot renew
+the production grant or start any follow-up acquisition.
+
 ## Required closeout and following work
 
 1. When the finite run exits, independently verify the terminal receipt,
