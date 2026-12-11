@@ -119,3 +119,49 @@ window. Preserve all existing retention obligations and the full historical
 request ancestry. The current 17:30 review and 18:00 resource expiry remain
 unchanged. Scientific input eligibility, full-history preparation, calibration
 and reference replacement retain their separate requirements.
+
+## Actual background observer launch and independent inspection
+
+Source/tests/plan were committed and pushed as `b291ac7` before launch. The
+reviewer approved the exact source digest above. The new observer is PID
+**2053674**, start ticks **1936638879**, from the separate physical worktree
+`/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/gefs_continuation_readiness_20261211`.
+It is running this command with `OPENBLAS_NUM_THREADS=1`,
+`OMP_NUM_THREADS=1` and `PYTHONDONTWRITEBYTECODE=1`:
+
+```sh
+/data/muscat_data/jaguir26/antonio-aguirre.github.io/_sandbox/gefs_point_pipeline/.venv/bin/python -B \
+/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/gefs_continuation_readiness_20261211/scripts/prepare_gefs_metadata_handoff.py \
+--watch-until 2026-12-12T01:25:00+00:00 --poll-seconds 30 --maximum-seconds 7200
+```
+
+It starts no provider request, writes no runtime artifact and never launches
+a successor. The latest time to begin its final historical audit is **17:25
+Pacific on December 11**; the wait is also bounded to two hours. Its owning
+bootstrap has a 7,300-second outer limit, retains at most **128 KiB stdout /
+32 KiB stderr**, and can terminate only this new Popen child. The observer's
+kernel limits were independently verified: **512 MiB address space**, **64 MiB
+per-file size**, **300 CPU seconds**. Its exact argv/PID/start matched the
+launch. The process was sleeping between observations, with **zero write
+system calls and zero written bytes** in `/proc/io`.
+
+At **15:39:20 Pacific**, the new status tool reported **85/128 provisional
+records**, **158 requests/responses/settlements**, all HTTP **200**, no pending
+request at that snapshot and zero uncertainty. The first-twelve prefix still
+passed; parent, child and original observer remained live. The original
+acceptance waiter also remained live. No final certificate existed. The
+conditional current-batch estimate remains approximately **16:15–16:40 Pacific**;
+this is not an estimate for all remaining metadata or complete input release.
+
+A fresh streaming preservation check verified all **50 protected objects /
+394,047,041 bytes unchanged**, including the preexisting user changes and
+article/reference assets. Actual original process/start/argv identities and
+all active source paths remain unchanged.
+
+The first expanded regression attempt found a historical test fixture that
+called the old two-run loader against the now legitimately three-run live
+registry. It failed the intended strict namespace rule; production rules were
+not changed. The test now uses a private two-directory view of the exact
+immutable historical runs. Its full **34-test suite passed in 2.24 seconds**.
+The first expanded attempt otherwise passed 236 cases; a fresh complete
+combined run is required before merge and will be recorded below.

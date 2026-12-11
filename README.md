@@ -86,10 +86,18 @@ addresses an inherited 4 p.m. final-auditor bound while preserving the current
 5:30 p.m. production grant and all original records. Its separate verifier
 is running as a bounded waiter; it requires complete producer/observer closure
 before writing its counted certificate. Final verification remains pending.
-It prepares the exact remaining 951-parent manifest, qualifies equivalent fresh
-resource accounting, and requires an actual 512 MiB offline qualification plus
-a separate production grant. It preserves all previous requests and caps and
-does not authorize model fits or scientific input acceptance. The preceding
+The separate [closed-batch handoff plan](docs/model_audit/gefs_metadata_handoff_plan_20261211.md)
+and [execution record](docs/model_audit/gefs_metadata_handoff_execution_20261211.md)
+prepare the successor without changing the running batch. Its read-only tool
+distinguishes provisional progress from acceptance, replays all three closed
+ledgers and prepares a compact, non-executable remaining-scope manifest only
+after complete verification. Successful closeout would leave 823 parents and
+1,642 queries, inheriting 254 charged requests. An
+[isolated accounting experiment](docs/model_audit/gefs_inventory_mask_prototype_20261211.md)
+preserves exact accounting and fingerprints; production adoption requires a
+representative post-closure benchmark and actual resource qualification.
+All previous requests, cumulative caps and scientific/fitting gates remain.
+The preceding
 [strict role-format and retained-pilot recovery plan](docs/model_audit/gefs_role_compatibility_recovery_plan_20261211.md),
 with its [execution record](docs/model_audit/gefs_role_compatibility_recovery_execution_20261211.md).
 The strict adapter recovered the original pilot from saved responses without
