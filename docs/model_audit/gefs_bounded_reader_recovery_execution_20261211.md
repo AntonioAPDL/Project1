@@ -352,3 +352,21 @@ remains a failure. Completion and final certificate are still pending.
 5. Full-history source evidence, native-file checks and common input-bundle
    acceptance remain prerequisites to calibration. No model fit or reference
    replacement is launched by this software or its background supervision.
+
+## Final pre-merge observation
+
+At **3:07:03 p.m. Pacific**, independent inspection confirmed the exact waiter
+PID/start/argv/source/input-authority and kernel limits. It was sleeping after
+cold validation, had no children and reported **zero write system calls /
+zero bytes written** in `/proc/io`. No acceptance runtime output existed.
+
+At **3:07:46 p.m.**, collection had captured **40/128 parents**, with **69
+settled HTTP 200 requests** and no failed response. This leaves 88 admitted
+parents to capture; final independent verification remains pending. Including
+the previous nine, 49 registered parent records existed at this observation.
+The next admitted full checkpoint remains 64 parents; the first twelve already
+passed their independent prefix/scientific audit.
+
+A fresh root hash check again found all **50 protected objects / 394,047,041
+bytes unchanged**. All **38 current local documentation links** resolved.
+This is a timestamped running-state observation, not a terminal success claim.
