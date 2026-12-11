@@ -1,5 +1,13 @@
 # Model theory and implementation audit
 
+The [post-PR #43 forward plan](qualified_input_release_forward_plan_20261210.md)
+and [preparation execution record](qualified_input_preparation_execution_20261210.md)
+cover new historical-boundary diagnostics, the final GEFS typed adapter,
+complete source-union bookkeeping, shared-history costing and the guarded
+nine-model input driver. The bounded diagnostics and synthetic matrix checks
+passed. Real-origin release/mapping remains conditional on source-cohort,
+publication and complete-support evidence; no calibration or fit was launched.
+
 The [source-qualification and shared-release plan](source_qualification_to_shared_release_plan_20261210.md)
 and [execution record](shared_source_release_execution_20261210.md) advance
 the current basin, fixed geographic candidates, observation-quality masks,
