@@ -24,11 +24,10 @@ TOTAL = 1024**2
 FILE_LIMIT = 256*1024
 RESERVE = 16384
 POLL = 300
-RESOURCE_HOLDS = {'Joint resource obligation does not fit',
-    'Joint storage or free-space obligations do not fit','Original resource evidence is held',
-    'Combined physical free-space reserve does not fit','Combined physical free-space reservation does not fit'}
-SPACE_SOURCE=Path('/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/physical_input_readiness_20261210/scripts/physical_input_resources.py')
-SPACE_SHA='2e99ad740d9942acf5f6d852585a530ca5b6cba7db26af8036ca7ec07e292de2'
+RESOURCE_HOLDS = {'Dynamic unused-capacity free-space reserve does not fit'}
+STORAGE_POLICY = 'gefs_503_dynamic_unused_capacity_v2'
+RETIREMENT = Path('/tmp/project1_gefs_503_recovery_20261211_r01/retirement.root.json')
+RETIREMENT_SHA = '03a9068c3243e45a660e37337a6aba28b2ef66d6b0b67c0853411577f14186b2'
 
 
 def need(ok,message):
@@ -100,19 +99,54 @@ def log(root,event,**detail):
     with os.fdopen(fd,'ab') as f:f.write(raw);f.flush();os.fsync(f.fileno())
 
 
+def retirement_evidence(*, require_empty_runtime=False):
+    """Prove the previous zero-HTTP bootstrap was stopped before replacement."""
+    ref=identity(RETIREMENT)
+    need(ref['sha256']==RETIREMENT_SHA,'Exact root retirement proof required')
+    proof=read(RETIREMENT)
+    need(proof['kind']=='gefs_503_policy_revision_retirement_v1'
+        and proof['reason']=='Prospective user-authorized storage-policy revision'
+        and proof['process_stopped'] is True and proof['old_intent_will_not_restart'] is True
+        and proof['acquisition_runtime_exists'] is False
+        and type(proof['scientific_requests_started']) is int and proof['scientific_requests_started']==0,
+        'Stopped zero-HTTP predecessor required')
+    launch=proof['launch'];old_intent=read(checked(launch['intent']))
+    old_root=private_root(old_intent['private_root'])
+    need(RETIREMENT.parent==old_root and launch['private_root']==str(old_root)
+        and old_intent['runtime']==str(ROOT) and old_intent['automatic_restarts']==0,
+        'Retirement predecessor or runtime differs')
+    started=read(old_root/'started.json');status=read(old_root/'status.json')
+    need(started['intent']==launch['intent'] and started['pid']==launch['pid']
+        and status['status']=='WAIT_RESOURCE_CAPACITY'
+        and all(type(status.get(k)) is int and status[k]==0 for k in ('new_HTTP_requests','new_authorities'))
+        and not any((old_root/name).exists() for name in
+            ('admission.started.json','collector.launch.started.json','monitor.launch.started.json')),
+        'Predecessor started acquisition or authority admission')
+    proc=Path('/proc')/str(launch['pid'])/'stat'
+    if proc.exists():
+        fields=proc.read_text().split(') ',1)[1].split()
+        need(int(fields[19])!=launch['start_ticks'] or fields[0]=='Z',
+            'Predecessor bootstrap remains live')
+    if require_empty_runtime:need(not ROOT.exists(),'Acquisition runtime already exists before revised bootstrap')
+    return ref
+
+
 def prepare_bootstrap(private_tmp_root,root_plan,resource_source,collector_source,monitor_source):
     p=Path(private_tmp_root)
     need(not p.exists() and p.is_absolute() and p.parent==p.parent.resolve()
         and (p.parent==Path('/tmp') or Path('/tmp') in p.parent.parents)
         and p.parent.stat().st_dev!=BASE.stat().st_dev,'Fresh separate-filesystem bootstrap required')
+    retirement=retirement_evidence(require_empty_runtime=True)
     p.mkdir(mode=0o700)
-    intent=dict(kind='gefs_503_bootstrap_intent_v1',root_review_approved=True,
+    intent=dict(kind='gefs_503_bootstrap_intent_v2',root_review_approved=True,
+        user_authorized_storage_policy_revision=True,storage_policy_kind=STORAGE_POLICY,
+        predecessor_retirement=retirement,
         private_root=str(p),runtime=str(ROOT),python_executable=sys.executable,
         sources=dict(supervisor=identity(Path(__file__).resolve()),root_plan=identity(root_plan),
-            resources=identity(resource_source),collector=identity(collector_source),monitor=identity(monitor_source),
-            space_evidence=identity(SPACE_SOURCE)),
+            resources=identity(resource_source),collector=identity(collector_source),monitor=identity(monitor_source)),
         poll_seconds=POLL,last_start_utc=LATEST.isoformat(),review_utc=REVIEW.isoformat(),expiry_utc=EXPIRY.isoformat(),
         maximum_private_bytes=TOTAL,maximum_private_file_bytes=FILE_LIMIT,
+        startup_acknowledgement_seconds=180,
         supervisor_address_space_bytes=1024**3,
         child_address_space_bytes=2*1024**3,child_file_bytes=256*1024**2,
         new_authorities_before_full_admission=0,automatic_restarts=0,model_fits_started=0,
@@ -121,15 +155,18 @@ def prepare_bootstrap(private_tmp_root,root_plan,resource_source,collector_sourc
 
 
 def validate(intent):
-    need(intent['kind']=='gefs_503_bootstrap_intent_v1' and intent['root_review_approved'] is True
+    need(intent['kind']=='gefs_503_bootstrap_intent_v2' and intent['root_review_approved'] is True
         and intent['runtime']==str(ROOT) and intent['python_executable']==sys.executable,'Exact bootstrap intent required')
+    need(intent['user_authorized_storage_policy_revision'] is True
+        and intent['storage_policy_kind']==STORAGE_POLICY
+        and intent['predecessor_retirement']==retirement_evidence(),
+        'Prospective storage policy and stopped predecessor required')
     need(intent['sources']['supervisor']==identity(Path(__file__).resolve())
-        and set(intent['sources'])=={'supervisor','root_plan','resources','collector','monitor','space_evidence'},'Exact source closure required')
+        and set(intent['sources'])=={'supervisor','root_plan','resources','collector','monitor'},'Exact source closure required')
     for ref in intent['sources'].values():checked(ref)
-    need(intent['sources']['space_evidence']['path']==str(SPACE_SOURCE) and
-        intent['sources']['space_evidence']['sha256']==SPACE_SHA,'Frozen free-space evidence source required')
     expected=dict(poll_seconds=POLL,last_start_utc=LATEST.isoformat(),review_utc=REVIEW.isoformat(),
         expiry_utc=EXPIRY.isoformat(),maximum_private_bytes=TOTAL,maximum_private_file_bytes=FILE_LIMIT,
+        startup_acknowledgement_seconds=180,
         supervisor_address_space_bytes=1024**3,
         child_address_space_bytes=2*1024**3,child_file_bytes=256*1024**2,
         new_authorities_before_full_admission=0,automatic_restarts=0,model_fits_started=0,source_adoption_authorized=False)
@@ -142,26 +179,17 @@ def launch_window():
 
 
 def preflight(resources):
-    """Full inherited admission calculation without creating any /data file."""
-    return resources.decide(resources.inherited_module().guard(0,packet='control'),resources.usage(),65536,'control')
+    """Revised actual-free-space calculation without creating any /data file."""
+    need(resources.POLICY==STORAGE_POLICY,'Exact prospective storage policy helper required')
+    return resources.preflight(incoming=65536,packet='control')
 
 
 def recoverable_space_hold(intent,error):
-    if str(error) not in RESOURCE_HOLDS:return False
-    evidence=module(intent['sources']['space_evidence'],'_bootstrap_frozen_space_evidence').original_resources()
-    if evidence['errors']!=[] or evidence['hard_cap_reasons'] not in ([],['HOLD_FREE_SPACE_RESERVE']):return False
-    limits=evidence['limits'];r=evidence['resources'];future=evidence['future_state'];growth=evidence['growth']
-    if not (limits['ancillary']==64*1024**2 and limits['candidate']==4*1024**3
-        and future['closed_and_settled'] is True and future['processes_stopped_verified'] is True
-        and growth['candidate_native_growth_bound_known'] is True
-        and type(growth['candidate_native_growth_upper_bound_bytes']) is int
-        and growth['candidate_native_growth_upper_bound_bytes']==0):return False
-    ancillary=r['ancillary']['logical_bytes'];candidate=r['candidate']['logical_bytes'];summaries=r['summaries']['logical_bytes']
-    if not all(type(v) is int and v>=0 for v in (ancillary,candidate,summaries)):return False
-    # Reserve every ancestral and proposed ancillary byte; only physical
-    # capacity may improve while waiting. Other cap/evidence failures stop.
-    return ancillary<=limits['ancillary'] and summaries<=limits['summaries'] and (
-        candidate+(limits['ancillary']-ancillary)+(200-64)*1024**2<=limits['candidate'])
+    # Only the new helper's final physical-capacity comparison can wait. Its
+    # preceding ancestry and all non-free-space checks must already have passed.
+    return (intent.get('storage_policy_kind')==STORAGE_POLICY
+        and intent.get('user_authorized_storage_policy_revision') is True
+        and str(error) in RESOURCE_HOLDS)
 
 
 def child_limits(intent):
@@ -240,7 +268,7 @@ def spawn_durable(intent,resources,role,args):
         source=intent['sources'][role],launched_utc=now().isoformat())
     local_save(intent['private_root'],role+'.launch.started.json',record)
     marker=ROOT/('monitor/started.json' if role=='monitor' else 'control/controller.started.json')
-    deadline=time.monotonic()+90
+    deadline=time.monotonic()+intent['startup_acknowledgement_seconds']
     while time.monotonic()<deadline:
         need(process.poll() is None,'Durable child exited before startup acknowledgement')
         if marker.exists():

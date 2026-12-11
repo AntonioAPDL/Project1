@@ -25,6 +25,18 @@ def offline(monkeypatch):
 @pytest.fixture
 def setup(tmp_path,monkeypatch):
     monkeypatch.setattr(m,'ROOT',tmp_path/'data_runtime_not_created')
+    old=tmp_path/'predecessor';old.mkdir(mode=0o700)
+    def put(path,value):path.write_text(json.dumps(value));path.chmod(0o600);return m.identity(path)
+    old_intent=put(old/'intent.json',dict(private_root=str(old),runtime=str(m.ROOT),automatic_restarts=0))
+    put(old/'started.json',dict(pid=99999999,intent=old_intent))
+    put(old/'status.json',dict(status='WAIT_RESOURCE_CAPACITY',new_HTTP_requests=0,new_authorities=0))
+    proof=dict(kind='gefs_503_policy_revision_retirement_v1',
+        reason='Prospective user-authorized storage-policy revision',process_stopped=True,
+        old_intent_will_not_restart=True,acquisition_runtime_exists=False,scientific_requests_started=0,
+        launch=dict(intent=old_intent,private_root=str(old),pid=99999999,start_ticks=1))
+    proofref=put(old/'retirement.root.json',proof)
+    monkeypatch.setattr(m,'RETIREMENT',Path(proofref['path']))
+    monkeypatch.setattr(m,'RETIREMENT_SHA',proofref['sha256'])
     sources=[]
     for name in ('rootplan','resources','collector','monitor'):
         p=tmp_path/(name+'.py');p.write_text('# fixture\n');sources.append(p)
@@ -32,16 +44,13 @@ def setup(tmp_path,monkeypatch):
     return Path(ref['path']),m.read(ref['path'])
 
 
-def space_snapshot():
-    return dict(errors=[],hard_cap_reasons=['HOLD_FREE_SPACE_RESERVE'],
-        limits=dict(ancillary=64*1024**2,candidate=4*1024**3,summaries=1000000),
-        resources=dict(ancillary=dict(logical_bytes=10000),candidate=dict(logical_bytes=1000000),summaries=dict(logical_bytes=100)),
-        future_state=dict(closed_and_settled=True,processes_stopped_verified=True),
-        growth=dict(candidate_native_growth_bound_known=True,candidate_native_growth_upper_bound_bytes=0))
-
-
 def test_private_bootstrap_and_exact_source_closure(setup):
     path,intent=setup;m.validate(intent)
+    assert intent['kind']=='gefs_503_bootstrap_intent_v2'
+    assert intent['user_authorized_storage_policy_revision'] is True
+    assert intent['storage_policy_kind']==m.STORAGE_POLICY
+    assert intent['predecessor_retirement']==m.identity(m.RETIREMENT)
+    assert set(intent['sources'])=={'supervisor','root_plan','resources','collector','monitor'}
     assert path.stat().st_mode&0o777==0o600
     assert path.parent.stat().st_mode&0o777==0o700
     assert m.private_usage(path.parent)<m.TOTAL and not m.ROOT.exists()
@@ -50,7 +59,10 @@ def test_private_bootstrap_and_exact_source_closure(setup):
 
 
 @pytest.mark.parametrize('field,value',[('poll_seconds',1),('last_start_utc','2027-01-01T00:00:00+00:00'),
-    ('automatic_restarts',1),('source_adoption_authorized',True),('maximum_private_bytes',2*1024**2)])
+    ('automatic_restarts',1),('source_adoption_authorized',True),('maximum_private_bytes',2*1024**2),
+    ('storage_policy_kind','legacy'),('user_authorized_storage_policy_revision',False),
+    ('predecessor_retirement',dict(unbound=True)),('review_utc','2027-01-01T00:00:00+00:00'),
+    ('expiry_utc','2027-01-01T00:00:00+00:00'),('startup_acknowledgement_seconds',181)])
 def test_scope_refusal(setup,field,value):
     _,intent=setup;intent[field]=value
     with pytest.raises(ValueError):m.validate(intent)
@@ -73,28 +85,54 @@ def test_symlink_and_total_retention_refused(setup,tmp_path):
 
 
 @pytest.mark.parametrize('message',sorted(m.RESOURCE_HOLDS))
-def test_only_structurally_proven_capacity_hold_can_wait(setup,monkeypatch,message):
-    _,intent=setup;snapshot=space_snapshot()
-    monkeypatch.setattr(m,'module',lambda *a:SimpleNamespace(original_resources=lambda:snapshot))
+def test_only_new_dynamic_capacity_hold_can_wait(setup,monkeypatch,message):
+    _,intent=setup
+    monkeypatch.setattr(m,'module',lambda *a:pytest.fail('Do not re-enter the legacy fixed floor'))
     assert m.recoverable_space_hold(intent,ValueError(message))
-    snapshot['hard_cap_reasons']=[]
-    assert m.recoverable_space_hold(intent,ValueError(message))
-    snapshot['errors']=['changed source']
+    intent['storage_policy_kind']='legacy'
     assert not m.recoverable_space_hold(intent,ValueError(message))
 
 
-@pytest.mark.parametrize('mutation',[
-    lambda s:s['hard_cap_reasons'].append('HOLD_CANDIDATE_CAP'),
-    lambda s:s['resources']['candidate'].update(logical_bytes=4*1024**3),
-    lambda s:s['resources']['ancillary'].update(logical_bytes=65*1024**2),
-    lambda s:s['resources']['summaries'].update(logical_bytes=1000001),
-    lambda s:s['future_state'].update(closed_and_settled=False),
-    lambda s:s['growth'].update(candidate_native_growth_upper_bound_bytes=1)])
-def test_nonspace_failures_are_not_waitable(setup,monkeypatch,mutation):
-    _,intent=setup;snapshot=space_snapshot();mutation(snapshot)
-    monkeypatch.setattr(m,'module',lambda *a:SimpleNamespace(original_resources=lambda:snapshot))
-    assert not m.recoverable_space_hold(intent,ValueError('Original resource evidence is held'))
-    assert not m.recoverable_space_hold(intent,ValueError('Aggregate candidate envelope does not fit'))
+@pytest.mark.parametrize('message',['Joint resource obligation does not fit',
+    'Joint storage or free-space obligations do not fit','Original resource evidence is held',
+    'Combined physical free-space reserve does not fit','Combined physical free-space reservation does not fit',
+    'Aggregate candidate envelope does not fit','Source changed','Existing packet cap exceeded'])
+def test_legacy_or_nonspace_failures_are_not_waitable(setup,monkeypatch,message):
+    _,intent=setup
+    monkeypatch.setattr(m,'module',lambda *a:pytest.fail('Do not call the frozen legacy guard'))
+    assert not m.recoverable_space_hold(intent,ValueError(message))
+
+
+def test_preflight_uses_only_prospective_helper_api(monkeypatch):
+    calls=[]
+    helper=SimpleNamespace(POLICY=m.STORAGE_POLICY,
+        preflight=lambda **kw:calls.append(kw) or dict(status='ALLOW'),
+        inherited_module=lambda:pytest.fail('Frozen guard cannot re-enter'),
+        decide=lambda *a:pytest.fail('No inherited free-space decision'))
+    assert m.preflight(helper)==dict(status='ALLOW')
+    assert calls==[dict(incoming=65536,packet='control')]
+    helper.POLICY='old'
+    with pytest.raises(ValueError,match='prospective'):m.preflight(helper)
+
+
+@pytest.mark.parametrize('fault',['changed_proof','http','authority','admission','live','runtime'])
+def test_predecessor_retirement_blocks_competing_or_started_work_before_replacement(setup,monkeypatch,tmp_path,fault):
+    _,intent=setup;old=m.RETIREMENT.parent
+    if fault=='changed_proof':m.RETIREMENT.write_text('{}')
+    elif fault in ('http','authority'):
+        status=m.read(old/'status.json');status['new_HTTP_requests' if fault=='http' else 'new_authorities']=1
+        (old/'status.json').write_text(json.dumps(status))
+    elif fault=='admission':(old/'admission.started.json').write_text('{}')
+    elif fault=='runtime':m.ROOT.mkdir()
+    else:
+        proof=m.read(m.RETIREMENT);proof['launch']['pid']=os.getpid()
+        proof['launch']['start_ticks']=int(Path(f'/proc/{os.getpid()}/stat').read_text().split(') ',1)[1].split()[19])
+        m.RETIREMENT.write_text(json.dumps(proof));monkeypatch.setattr(m,'RETIREMENT_SHA',m.identity(m.RETIREMENT)['sha256'])
+        started=m.read(old/'started.json');started['pid']=os.getpid();(old/'started.json').write_text(json.dumps(started))
+    fresh=tmp_path/'replacement_not_created'
+    src=intent['sources']
+    with pytest.raises(ValueError):m.prepare_bootstrap(fresh,*[src[k]['path'] for k in ('root_plan','resources','collector','monitor')])
+    assert not fresh.exists()
 
 
 def test_wait_then_allow_admits_once_and_never_before_allow(setup,monkeypatch):
@@ -232,7 +270,7 @@ def test_durable_start_requires_exact_ack_and_preserves_launch_attempt(setup,mon
     helper=SimpleNamespace(packet_lock=Lock,guard=lambda *a,**k:None)
     monkeypatch.setattr(m.subprocess,'Popen',lambda *a,**k:SimpleNamespace(pid=pid,poll=lambda:None))
     if fault=='missing_ack':
-        times=iter([0,1,92]);monkeypatch.setattr(m.time,'monotonic',lambda:next(times))
+        times=iter([0,1,182]);monkeypatch.setattr(m.time,'monotonic',lambda:next(times))
         monkeypatch.setattr(m.time,'sleep',lambda _:None)
     if fault is None:
         result=m.spawn_durable(intent,helper,'monitor',['--authority',authority,'--execute'])
@@ -240,3 +278,23 @@ def test_durable_start_requires_exact_ack_and_preserves_launch_attempt(setup,mon
     else:
         with pytest.raises(ValueError):m.spawn_durable(intent,helper,'monitor',['--authority',authority,'--execute'])
     assert (Path(intent['private_root'])/'monitor.launch.started.json').exists()
+
+
+def test_startup_acknowledgement_can_arrive_after_90_seconds_without_extending_http_or_clocks(setup,monkeypatch):
+    _,intent=setup;(m.ROOT/'control').mkdir(parents=True);(m.ROOT/'monitor').mkdir()
+    authority=m.ROOT/'control/monitor.authority.json';authority.write_text(json.dumps(dict(source=intent['sources']['monitor'])))
+    pid=os.getpid();ticks=int(Path(f'/proc/{pid}/stat').read_text().split(') ',1)[1].split()[19])
+    class Lock:
+        def __enter__(self):return self
+        def __exit__(self,*a):return False
+    helper=SimpleNamespace(packet_lock=Lock,guard=lambda *a,**k:None)
+    monkeypatch.setattr(m.subprocess,'Popen',lambda *a,**k:SimpleNamespace(pid=pid,poll=lambda:None))
+    # Actual acknowledgement occurs while checking at 105 seconds; the old
+    # 90-second startup bound would have rejected it before the marker read.
+    times=iter([0,105]);monkeypatch.setattr(m.time,'monotonic',lambda:next(times))
+    (m.ROOT/'monitor/started.json').write_text(json.dumps(dict(process=dict(pid=pid,start_ticks=ticks),authority=m.identity(authority))))
+    result=m.spawn_durable(intent,helper,'monitor',[])
+    assert result['startup_acknowledgement']==m.identity(m.ROOT/'monitor/started.json')
+    assert intent['startup_acknowledgement_seconds']==180
+    assert intent['last_start_utc']==m.LATEST.isoformat() and intent['review_utc']==m.REVIEW.isoformat()
+    assert intent['expiry_utc']==m.EXPIRY.isoformat()

@@ -458,6 +458,8 @@ def check_child(child, authority, plan, ready):
 def metadata_child(authority_path, child_path, *, transport=None):
     """Explicit new-lineage adapter, preserving the frozen worker primitives."""
     authority, plan = validate(authority_path)
+    need(resources(plan).METADATA_EXECUTION_QUALIFIED is True,
+        'Metadata timing qualification is required before any child execution')
     authority['_reference'] = identity(authority_path)
     resource.setrlimit(resource.RLIMIT_AS, (CHILD_RSS, CHILD_RSS))
     ready = terminal_boundary(plan)
@@ -466,7 +468,6 @@ def metadata_child(authority_path, child_path, *, transport=None):
     worker, p = check_child(child, authority, plan, ready)
     manifest = read(checked(child['resource_manifest']))
     consumer = read(checked(child['consumer_authorization']))
-    auditor = module(plan['sources']['resource_auditor'], '_gefs_503_metadata_resources')
     inventory, output = Path(child['inventory_root']), Path(child['output_root'])
     with (inventory / '.owner.lock').open('a') as owner:
         fcntl.flock(owner, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -493,8 +494,7 @@ def metadata_child(authority_path, child_path, *, transport=None):
                     need((st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns) == stamps[ref['path']],
                         'Settled terminal evidence changed under owned writer locks')
                 with resources(plan).packet_lock():
-                    resources(plan).guard(incoming=0, packet='monitor')
-                    auditor.resource_report(profile, manifest, consumer, incoming=incoming)
+                    metadata_resource_guard(plan,profile,manifest,consumer,incoming)
                     retained = sum(path.stat().st_size for path in inventory.rglob('*') if path.is_file())
                     need(retained + incoming <= worker.LIMITS['retained_bytes'], 'Existing shared24MiB reservation exhausted')
             guard(512 * 1024)
@@ -541,6 +541,16 @@ def metadata_child(authority_path, child_path, *, transport=None):
                 assessment = worker.save(output / 'pilot_assessment.json', worker.assess_pilot(ref, child))
             return dict(status=status, receipt=ref, pilot_assessment=assessment,
                 completed_this_wave=len(complete), network_attempts=budget.new, **worker.FLAGS)
+
+
+def metadata_resource_guard(plan,profile,manifest,consumer,incoming=0):
+    """Apply the same prospective floor to control and metadata retention.
+
+    The caller holds the inherited packet lock. The resource helper preserves
+    every frozen metadata non-free-space condition and existing request cap.
+    """
+    helper=resources(plan)
+    return helper.metadata_guard(profile,manifest,consumer,incoming=incoming)
 
 
 def capture_parent(worker, selector, row, output, budget, transport, guard):
@@ -627,10 +637,20 @@ def invoke(authority_path, child_path, log, seconds):
 
 
 def run_sample(authority_path, authority, plan, ready):
-    need(now().timestamp() + 150 < REVIEW.timestamp(), 'Pilot+closure cannot fit before review')
-    need(not list(OLD_META.glob('run=*')), 'Old metadata acquisition is not zero; no new alias')
     save(plan, MONITOR / 'independent_terminal.json', dict(kind='gefs_503_independent_terminal_handoff_v1',
         status='PASS', ready=ready, **FLAGS))
+    qualified=resources(plan).METADATA_EXECUTION_QUALIFIED
+    need(type(qualified) is bool,'Source-bound metadata timing qualification must be Boolean')
+    if not qualified:
+        return dict(status='HOLD_METADATA_TIMING_QUALIFICATION',
+            reason='Metadata execution requires bounded offline timing qualification before a new source-bound release',
+            independent_terminal=str(MONITOR/'independent_terminal.json'),
+            metadata_maximum_parents=9,metadata_maximum_attempts=18,
+            parents_completed=0,new_attempts=0,registered_parents=960,
+            full_historical_metadata_complete=False,
+            next_action='Qualify metadata control timing offline; no metadata child or HTTP started',**FLAGS)
+    need(now().timestamp() + 150 < REVIEW.timestamp(), 'Pilot+closure cannot fit before review')
+    need(not list(OLD_META.glob('run=*')), 'Old metadata acquisition is not zero; no new alias')
     base = read(checked(plan['old_metadata_authorization']))
     keys = base['pilot_task_keys']; need(len(keys) == 1, 'Existing one-parent pilot required')
     pilot = child_authority(authority, plan, ready, 'pilot', keys, [])
