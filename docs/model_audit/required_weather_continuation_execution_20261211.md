@@ -406,6 +406,16 @@ and service results before extending the work. Do not extrapolate from raw
 download bandwidth while ignoring the full resource guards, and do not start
 the larger job under this nine-parent authority.
 
+## Superseding role-format recovery
+
+Both r03 runtime qualifications subsequently passed. The real pilot then
+stopped on an older index-role spelling after its two successful HEAD/index
+requests. The pipeline's terminal HOLD is dated December 11 at **12:23:12
+Pacific**; no next-eight production launch occurred, and the earlier ETA is
+withdrawn. The original source, records and spending remain unchanged.
+Continue from the [role-format recovery execution record](gefs_role_compatibility_recovery_execution_20261211.md)
+and its [prospective plan](gefs_role_compatibility_recovery_plan_20261211.md).
+
 The existing article remains at
 `b4a0b1f073dfb8658160ca4d98b8d29644b5c701`; no article or reference fit
 is changed. The main checkout's existing `.gitignore` modification and

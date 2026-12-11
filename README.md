@@ -69,16 +69,21 @@ Run-scoped environment captures are the active reproducibility mechanism until
 the planned formal `renv` migration is complete.
 
 The current input-preparation stage follows the
-[equivalent metadata memory-recovery plan](docs/model_audit/required_weather_memory_recovery_plan_20261211.md)
-after a zero-request qualification memory HOLD, within the
+[strict role-format and retained-pilot recovery plan](docs/model_audit/gefs_role_compatibility_recovery_plan_20261211.md),
+with its [execution record](docs/model_audit/gefs_role_compatibility_recovery_execution_20261211.md).
+Both runtime qualifications passed after the
+[metadata memory recovery](docs/model_audit/required_weather_memory_recovery_plan_20261211.md),
+but the real pilot stopped on an older index-role spelling after two successful
+requests. The new correction revalidates those saved responses without repeating
+them, preserving all original costs and failed evidence, within the
 [required-weather continuation plan](docs/model_audit/required_weather_continuation_plan_20261211.md),
 with its [execution record](docs/model_audit/required_weather_continuation_execution_20261211.md).
 The auxiliary individual-member inventory stopped with 3,552 indices missing;
 its settled failure and all prior spending remain preserved. Independently
 verified mean/control dependencies permit the required historical metadata
 checks to proceed through a new source-bound partial-accounting certificate.
-Two real-guard offline qualification children precede a bounded one-plus-eight
-parent service sample. Scientific source acceptance and model fitting remain
+The new compatibility qualification precedes conditional acquisition for the
+remaining eight parents. Scientific source acceptance and model fitting remain
 separate. The earlier
 [bounded service continuation](docs/model_audit/gefs_service_continuation_plan_20261211.md),
 [execution record](docs/model_audit/gefs_service_continuation_execution_20261211.md)
