@@ -306,6 +306,26 @@ observer close. The waiter must stop by **5:20 p.m. Pacific** and finish audit/
 publication within the unchanged review/expiry constraints; it cannot renew
 the production grant or start any follow-up acquisition.
 
+## Validator launched; original collection continues
+
+Inputs and preflight were committed and pushed in `15f7b96` before launch.
+The actual bounded waiter is PID **2037242**, start ticks **1936441944**,
+using the qualified interpreter, `-B`, the immutable acceptance source,
+`--authority` and the exact tracked authority-input path, followed by `--wait`.
+The kernel reports **512 MiB address-space** and **64 MiB file** limits.
+At **3:06:45 p.m. Pacific**, it had finished cold validation and was sleeping
+in its bounded wait, with no acceptance certificate created. All original
+producer/observer identities were still active; no runtime publication was
+attempted while their family locks were held.
+
+Both background processes are intentionally finite. The collector continues
+its original admitted 128 parents with current caps and audits. The independent
+validator waits for complete collector/observer closure, then verifies the
+closed retained evidence and publishes only if every source, clock, cost,
+scope, scientific-range and resource condition passes. It preserves any
+original clock-only HOLD rather than rewriting it. Any unrelated failure
+remains a failure. Completion and final certificate are still pending.
+
 ## Required closeout and following work
 
 1. When the finite run exits, independently verify the terminal receipt,

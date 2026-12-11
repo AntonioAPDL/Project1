@@ -84,7 +84,8 @@ costs, supervision, progress and the separately gated remaining work.
 The [prospective-clock verification plan](docs/model_audit/gefs_metadata_clock_acceptance_plan_20261211.md)
 addresses an inherited 4 p.m. final-auditor bound while preserving the current
 5:30 p.m. production grant and all original records. Its separate verifier
-must wait for complete producer/observer closure before writing a certificate.
+is running as a bounded waiter; it requires complete producer/observer closure
+before writing its counted certificate. Final verification remains pending.
 It prepares the exact remaining 951-parent manifest, qualifies equivalent fresh
 resource accounting, and requires an actual 512 MiB offline qualification plus
 a separate production grant. It preserves all previous requests and caps and
