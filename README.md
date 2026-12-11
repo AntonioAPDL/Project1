@@ -71,29 +71,36 @@ the planned formal `renv` migration is complete.
 The current input-preparation stage follows the
 [strict role-format and retained-pilot recovery plan](docs/model_audit/gefs_role_compatibility_recovery_plan_20261211.md),
 with its [execution record](docs/model_audit/gefs_role_compatibility_recovery_execution_20261211.md).
-Both runtime qualifications passed after the
-[metadata memory recovery](docs/model_audit/required_weather_memory_recovery_plan_20261211.md),
-but the real pilot stopped on an older index-role spelling after two successful
-requests. The new correction revalidates those saved responses without repeating
-them, preserving all original costs and failed evidence, within the
+The strict adapter recovered the original pilot from saved responses without
+repeating its requests. Its actual 512 MiB offline qualification passed, followed
+by the registered eight-parent service sample: **nine parents verified, eight
+new requests and ten cumulative actual requests**, all settled. The previous
+pilot HOLD and all original costs remain preserved. The correction continues the
+[metadata memory recovery](docs/model_audit/required_weather_memory_recovery_plan_20261211.md)
+within the
 [required-weather continuation plan](docs/model_audit/required_weather_continuation_plan_20261211.md),
 with its [execution record](docs/model_audit/required_weather_continuation_execution_20261211.md).
 The auxiliary individual-member inventory stopped with 3,552 indices missing;
 its settled failure and all prior spending remain preserved. Independently
 verified mean/control dependencies permit the required historical metadata
 checks to proceed through a new source-bound partial-accounting certificate.
-The new compatibility qualification precedes conditional acquisition for the
-remaining eight parents. Scientific source acceptance and model fitting remain
-separate. The earlier
+This finite packet is complete; no producer remains running. Scientific source
+acceptance and model fitting remain separate. The earlier
 [bounded service continuation](docs/model_audit/gefs_service_continuation_plan_20261211.md),
 [execution record](docs/model_audit/gefs_service_continuation_execution_20261211.md)
 and unlaunched
 [metadata r01 plan](docs/model_audit/gefs_service_metadata_plan_20261211.md)
 are retained as historical evidence.
+Later bulk metadata preparation must bind and reuse the strict role adapter;
+the frozen worker's original role-text check is retained for provenance and
+is not the corrected standalone entrypoint.
+The [remaining-metadata cost plan](docs/model_audit/gefs_remaining_metadata_cost_plan_20261211.md)
+distinguishes the first 960-parent packet from the wider study, prices the
+remaining work, and specifies the next accounting and execution boundary.
 The preceding
 [prospective flexible storage plan](docs/model_audit/gefs_flexible_storage_plan_20261211.md),
-with its [execution record](docs/model_audit/gefs_flexible_storage_execution_20261211.md).
-It credits already consumed storage while preserving unused allowances, the
+with its [execution record](docs/model_audit/gefs_flexible_storage_execution_20261211.md),
+credits already consumed storage while preserving unused allowances, the
 30 GiB minimum reserve, successful caches and the stopped collector's failure
 evidence. The preceding
 [GEFS service-failure recovery plan](docs/model_audit/gefs_503_recovery_plan_20261210.md)

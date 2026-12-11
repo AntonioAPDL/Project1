@@ -5,6 +5,14 @@ This record implements the
 Actual results below supersede earlier provisional completion estimates in the
 [required-weather execution record](required_weather_continuation_execution_20261211.md).
 
+**Final status, December 11 at 1:20:43 p.m. Pacific: COMPLETE.** All nine
+registered sample parents passed; eight new requests plus the two inherited
+requests are settled. The actual offline 512 MiB qualification and independent
+sample audit passed. All three new processes have exited. The 136 focused
+tests passed on the unchanged final sources; fifty protected files and the
+article remain unchanged. The first 960-parent packet still has 951 parents
+to prepare under a separate, prospectively qualified continuation.
+
 ## Closed r03 outcome and observed diagnosis
 
 At the December 11 **12:23:32 Pacific** read-only health check, both actual
@@ -202,3 +210,187 @@ role-format adapter extend the composed behavior.
 A fresh preservation check rehashed **50 protected objects** and confirmed
 the article clean at `b4a0b1f073dfb8658160ca4d98b8d29644b5c701`. The main
 checkout's existing `.gitignore` edit and audit directory remain excluded.
+
+## Guarded admission and actual launch
+
+The deployed source commit is
+`c59d3939a053e5c9455efcc291e4e827510cee9e`. The new authority and controls
+were saved through the original service helper's counted monitor allocation.
+No old source, authority, failed receipt or request allowance was rewritten.
+
+| Evidence under `monitor/required_metadata_role_r01/` | Bytes | SHA-256 |
+|---|---:|---|
+| `plan.json` | 24,529 | `3a47ac2cb5258765c5e96ca4182ed2e2dbf52b5dee9d2d4a257d7c27c5571aee` |
+| `authority.json` | 1,350 | `2aa6b76d8a9f352ece3e6cfb2a611ac433be017c43aa1cd0642ffadeff269806` |
+| `readonly.prepare.json` | 1,438 | `104ebe15f3ac654f82a70f364137891fdb17a2b542710eb74d1814867562222b` |
+| `coordinator.launch.json` | 1,922 | `69effd56978db9b192e9854c07b98df7dc250fa1ce7bc9f91e37be0cf7a3ea5f` |
+| `started.json` | 1,478 | `682ef812065f7c5742687ded7f5b974b50ff2f4d5a657c917f7a0dae80821b70` |
+| `coordinator.acknowledged.json` | 1,544 | `034c20547cb54e7c4d403d15470f5cf40521d7a1fefaaf45938958681aa3ddb7` |
+
+The coordinator launched **12:55:53 Pacific**, PID **1980855**, start ticks
+**1935662139**. Its self-written startup reports **12:56:48** and matches the
+exact live kernel command, source and authority; an independent guarded
+acknowledgement is saved. Kernel soft/hard limits are **2 GiB address space /
+64 MiB file size**. A bounded parent-stderr observer retains diagnostic output
+until the finite coordinator exits; it does not acquire family locks or issue
+requests. The coordinator alone owns subsequent phase launches.
+
+The registered single-use command is:
+
+```sh
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 \
+/data/muscat_data/jaguir26/antonio-aguirre.github.io/_sandbox/gefs_point_pipeline/.venv/bin/python -B \
+/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/gefs_role_recovery_20261211/scripts/continue_gefs_role_recovery.py \
+--authority /data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_service_retry_20261211_r01/monitor/required_metadata_role_r01/authority.json
+```
+
+This is the existing launch, not a restart instruction. Pure materialization
+uses `prepare(root_plan, role_source=None)`, guarded immutable saves through
+`resources(plan)`, and `make_authority(plan_path)`. The actual saved authority
+is validated before starting that command. Source, plan and bound worktrees
+must remain unchanged throughout the finite run.
+
+At **12:57:54**, the new provisional cached receipt was present:
+`cached_pilot.receipt.json`, **4,505 bytes**, SHA-256
+`245d4098ec8b19f8ac5cfd0c8b9babd9588db433c505efc2a2896a56d7242b26`.
+Its phase-complete status describes the new cache derivation; it explicitly
+retains original status HOLD, two original ledger attempts and **zero new
+recovery requests**. It remains insufficient for inventory HTTP until the
+new qualification passes.
+
+The actual qualification child launched **12:58:28 Pacific**, PID **1981747**,
+start ticks **1935677631**, with `--qualification-phase inventory`.
+Independent live verification at **12:58:56** confirmed exact source,
+authority, full command and kernel limits of **512 MiB / 64 MiB**, soft and
+hard. The original 5,266-byte pilot ledger still matched its closed hash and
+remained the only shared metadata ledger: no additional HTTP had occurred.
+The qualification result and real inventory remained pending at that snapshot.
+
+## Actual new qualification passed
+
+At the independent **1:09:50 p.m. Pacific** observation, the new qualification
+report was present and its exact child had exited. Its status is
+`PASS_REAL_GUARDS_AND_ROLE_COMPATIBILITY`. The source-bound report is
+`qualification.inventory.json`, **20,009 bytes**, SHA-256
+`d53003bdc2a94cf8a5136b941c34018bae3688cc97d8c4eb80b6afff0df2e0fe`.
+
+The actual qualification took **592.57 seconds** for setup plus fixture work,
+including **544.01 seconds** in the eight-parent fixture. It executed **23
+actual resource-guard callbacks**, eight simulated queries (four HEAD/four
+GET), zero unsettled requests and **zero real network requests**. The permanent
+DNS/socket audit prohibition and typed permission flags passed. All 210,976
+replayed ancestry keys were verified before projection to the eight permitted
+queries; the original two attempts and 5,209/796-byte costs remained inherited.
+The report records seventeen retained real-data regressions, with complete
+ranges required only where parent-size evidence exists.
+
+The highest independently observed live virtual peak was **492,724 KiB** under
+the actual **524,288 KiB** address-space ceiling; this is a live observation,
+not a reconstructed final process peak. Resource rules and physical-source
+bindings remained unchanged. The fixture's local response values are not
+scientific data, and the fixture does not measure network latency.
+
+The coordinator then launched the single real inventory child at **1:09:47
+p.m. Pacific**, PID **1987292**, start ticks **1935745561**, with the exact
+`--phase inventory` command. This is the authorized eight-query continuation;
+it does not restart the original pilot or launch the remaining 951 parents.
+Independent verification at **1:10:56 p.m.** matched the exact live command,
+source and authority and confirmed soft/hard kernel limits of **512 MiB
+address space / 64 MiB file size**. The original pilot ledger was still
+unchanged. At **1:16:36**, three new parent records were present and all six
+settled new responses were HTTP 200; no phase-completion claim follows from
+that intermediate observation.
+
+## Completed real sample and independent closeout
+
+The real inventory completed all **eight registered parents**. Its receipt
+records **1:19:54 p.m. Pacific** before guarded publication. The coordinator's
+subsequent independent audit passed and its final receipt records **1:20:43
+p.m.** with status `CACHED_PILOT_AND_REMAINING_SAMPLE_FINISHED`. The independent
+stderr observer recorded coordinator exit **0** at **1:20:59 p.m.** with no
+reported failure. All three new process identities are inactive; no background
+producer remains from this finite packet.
+
+| Closed evidence | Bytes | SHA-256 |
+|---|---:|---|
+| `inventory.launch.json` | 1,196 | `fa31d34038a47f2168224f1b35f465c83792328e6a5be043337fbbea096083f9` |
+| Inventory `requests.jsonl` | 21,064 | `691c536c34c1c7d49171b023497813e66b703860dacb8e2f86ef6af8065e85f0` |
+| Inventory `receipt.json` | 8,812 | `6f0777503199b8432d4c79484ec968c888813cc6c558e8c9ec2938a840542e3d` |
+| Coordinator `receipt.json` | 5,405 | `a1fe4890ea43e2e0cec0da192bff639de643e2d4d809ec9bd7249fd82ae330e9` |
+| `coordinator.exit.json` | 4,540 | `f172ac5f29dfee9b96fa8b71d3e715a7b487297ca68f196e57382e3a8454b8de` |
+
+The inventory references remain under the registered
+`rolling_gefs_metadata/run=required_weather_inventory_r02/`; coordinator
+evidence remains in `monitor/required_metadata_role_r01/`.
+
+| Real stage | Parents verified | Requests | Body bytes | Header bytes |
+|---|---:|---:|---:|---:|
+| Cached original pilot, newly requalified | 1 | 0 | 0 | 0 |
+| Remaining inventory | 8 | 8 | 20,824 | 3,184 |
+| Cumulative actual spending, including original pilot | 9 | **10** | **26,033** | **3,980** |
+
+The original two requests remain charged exactly once. All eight new responses
+were HTTP 200 and settled; uncertain body/header charges and pending requests
+are zero. No retry, native GRIB request, source adoption, accepted input release,
+article edit or model fit occurred. The four controls used their original
+retained parent/index evidence and made no request. The five mean indices keep
+the exact `ens mean` terminal text; controls keep `ENS=low-res ctl`.
+
+The nine exact registered parents contain eighteen verified selected records:
+
+| Issue date | Role | Lead, hours | Selected native bytes | Previously cached native bytes |
+|---|---|---:|---:|---:|
+| 2020-09-24 | Mean, original pilot | 54 | 177,855 | 0 |
+| 2020-09-24 | Mean | 60 | 180,617 | 0 |
+| 2020-09-24 | Mean | 66 | 179,579 | 0 |
+| 2020-09-24 | Mean | 72 | 180,169 | 0 |
+| 2020-09-24 | Control | 54 | 187,160 | 187,160 |
+| 2020-09-24 | Control | 60 | 188,389 | 188,389 |
+| 2020-09-24 | Control | 66 | 188,543 | 188,543 |
+| 2020-09-24 | Control | 72 | 188,667 | 188,667 |
+| 2020-09-25 | Mean | 54 | 249,936 | 0 |
+| Total | Nine parents | | **1,720,915** | **752,759** |
+
+The remaining **968,156 selected native bytes** in these nine parents were not
+downloaded. Selected record sizes establish byte-range preparation, not
+numerical validation or historical publication eligibility.
+
+Actual inventory launch to its pre-publication receipt timestamp was **607.02
+seconds**. Across eight requests, the sum of request-event-to-settlement times
+was **21.89 seconds** (median **2.50**, range **0.80–5.19**); this includes
+parsing, byte charging and durability work and is not pure network latency.
+The highest independently observed live inventory virtual peak was **499,072
+KiB**, below its **524,288 KiB** limit. The completed inventory has sixteen
+files, **107,888 logical bytes / 143,360 allocated bytes**, including its
+32,768-byte cleanup reserve. Only four new index payloads were retained.
+
+The root independently rehashed **50 protected objects / 394,047,041 bytes**
+after completion, verified all twelve bound source/root-plan identities, and
+confirmed all unchanged. The article remains clean at
+`b4a0b1f073dfb8658160ca4d98b8d29644b5c701`; the user's main-checkout changes
+remain preserved. Original sources, HOLD receipts, allowances and bound
+worktrees remain intact.
+
+The [remaining-metadata cost plan](gefs_remaining_metadata_cost_plan_20261211.md)
+records the exact **951-parent / 1,886-query** remainder in the first 960-task
+packet, actual storage/timing basis, wider-scope distinction and the mandatory
+next accounting boundary. It does not launch the bulk continuation. Scientific
+source/edition/publication and numerical acceptance remain separate gates.
+
+An independent read-only transport review returned **GO** for all nine parents.
+It reran the exact frozen scientific selections with the strict adapter,
+bound every new retrieval ID to its method/URL/headers/payload size and
+independently invoked the frozen prior reader: **ten distinct queries, nine
+parents, 26,033 body bytes and 3,980 header bytes**, with original spending
+inherited once. All four new index payload MD5s matched their recorded GET
+ETags as additional response-specific checks. Native range totals independently
+matched the table above. The review made no writes, locks or requests.
+
+The remaining-cost plan also received independent review. Its reproduction
+snippet was executed successfully and printed 951 parents, 947 HEADs, 939
+index GETs and 3,779 modeled guard callbacks. All **32 local Markdown links**
+in the current README and recovery/cost documents resolve; `git diff --check`
+passed. Only documentation changed after the already tested source commit.
+Code and closeout documentation are submitted together in
+[PR 52](https://github.com/AntonioAPDL/Project1/pull/52), using an expected-head
+merge and preserving the main checkout's preexisting user changes.
