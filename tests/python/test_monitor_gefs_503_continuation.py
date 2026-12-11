@@ -41,7 +41,7 @@ def setup(tmp_path, monkeypatch):
     def lock():
         yield
     helper = SimpleNamespace(packet_lock=lock, guard=lambda incoming=0, packet='control': None,
-        save=lambda path, value, packet='control': put(path, value))
+        save=lambda path, value, packet='control': put(path, value),METADATA_EXECUTION_QUALIFIED=True)
     monkeypatch.setattr(m, 'resources', lambda _: helper)
     code = tmp_path / 'fixture_source.py'; code.write_text('# fictional fixture source\n')
     ref = m.identity(code)
@@ -345,3 +345,86 @@ def test_plan_builder_actual_retained_schemas_are_compatible_read_only():
     assert value['kind'] == 'gefs_503_continuation_monitor_plan_v1'
     assert value['metadata_maximum_parents'] == 9 and value['expected_counts']['complete_origins'] == 49
     assert value['sources']['worker']['sha256'] == m.WORKER_SHA
+
+
+def test_metadata_resource_guard_routes_to_new_policy_without_frozen_floor(monkeypatch):
+    calls=[]
+    profile=dict(fixture='profile');manifest=dict(fixture='manifest');consumer=dict(fixture='consumer')
+    helper=SimpleNamespace(guard=lambda **kw:pytest.fail('The metadata helper owns the single full admission'),
+        metadata_guard=lambda *args,**kw:calls.append(('metadata',args,kw)) or dict(status='ALLOW'))
+    monkeypatch.setattr(m,'resources',lambda plan:helper)
+    monkeypatch.setattr(m,'module',lambda *a:pytest.fail('No direct legacy resource-report entry'))
+    assert m.metadata_resource_guard({},profile,manifest,consumer,8192)==dict(status='ALLOW')
+    assert calls==[('metadata',(profile,manifest,consumer),dict(incoming=8192))]
+    assert m.REVIEW==datetime(2026,12,11,16,tzinfo=timezone.utc)
+    assert m.EXPIRY==datetime(2026,12,11,20,tzinfo=timezone.utc)
+
+
+def test_actual_metadata_child_checks_dynamic_floor_before_output_or_transport(setup,monkeypatch):
+    calls=[]
+    child=dict(resource_manifest=put(setup.root/'manifest.json',dict(runtime='fictional')),
+        consumer_authorization=put(setup.root/'consumer.json',dict(fixture=True)),
+        inventory_root=str(setup.meta),output_root=str(setup.meta/'never_created'),
+        historical_ledger_ancestry=[],additional_preparation_roots=[])
+    childpath=setup.root/'child.json';put(childpath,child)
+    @contextmanager
+    def lock(*_):yield
+    worker=SimpleNamespace(parent_ownership=lock,ancestry_counts=lambda _:Counter(),
+        load_prior=lambda *a:(Counter(),dict(attempts=0),{}),LIMITS=dict(retained_bytes=24*1024**2))
+    plan=dict(fixture=True)
+    monkeypatch.setattr(m,'validate',lambda _:({},plan))
+    monkeypatch.setattr(m,'terminal_boundary',lambda _:dict(
+        ledger=setup.plan['sources']['continuation'],inventory=setup.plan['sources']['continuation'],
+        numerical=dict(ledger=setup.plan['sources']['continuation'])))
+    monkeypatch.setattr(m,'check_child',lambda *a:(worker,dict(tasks=[])))
+    def floor(*args,**kw):
+        calls.append(('metadata',args,kw))
+        raise ValueError('Dynamic unused-capacity free-space reserve does not fit')
+    helper=SimpleNamespace(packet_lock=lock,guard=lambda **kw:pytest.fail('No duplicate full admission'),
+        metadata_guard=floor,METADATA_EXECUTION_QUALIFIED=True)
+    monkeypatch.setattr(m,'resources',lambda _:helper)
+    monkeypatch.setattr(m,'module',lambda *a:pytest.fail('A legacy auditor or selector must not load'))
+    with pytest.raises(ValueError,match='Dynamic unused-capacity'):
+        m.metadata_child(setup.authpath,childpath,transport=lambda *a:pytest.fail('No HTTP before admission'))
+    assert len(calls)==1 and calls[0][0]=='metadata' and calls[0][2]==dict(incoming=512*1024)
+    assert not Path(child['output_root']).exists()
+
+
+def test_metadata_resource_guard_propagates_refusal_without_fallback_or_redundant_full_scan(monkeypatch):
+    calls=[]
+    def check(name):
+        def call(*args,**kwargs):
+            calls.append(name)
+            raise ValueError('Dynamic unused-capacity free-space reserve does not fit')
+        return call
+    helper=SimpleNamespace(guard=lambda *a,**kw:pytest.fail('Metadata helper owns full admission'),metadata_guard=check('metadata'))
+    monkeypatch.setattr(m,'resources',lambda plan:helper)
+    monkeypatch.setattr(m,'module',lambda *a:pytest.fail('No frozen-floor fallback'))
+    with pytest.raises(ValueError,match='Dynamic unused-capacity'):
+        m.metadata_resource_guard({}, {}, {}, {}, 4096)
+    assert calls==['metadata']
+
+
+def test_unqualified_metadata_closes_after_terminal_reconciliation_without_child_or_http(setup,monkeypatch):
+    monkeypatch.setattr(m,'resources',lambda _:SimpleNamespace(METADATA_EXECUTION_QUALIFIED=False))
+    monkeypatch.setattr(m,'invoke',lambda *a:pytest.fail('Unqualified metadata cannot launch'))
+    monkeypatch.setattr(m,'module',lambda *a:pytest.fail('No metadata worker or source request'))
+    saved=[]
+    monkeypatch.setattr(m,'save',lambda plan,path,value:saved.append((path,value)))
+    ready=dict(terminal=dict(fictional=True))
+    result=m.run_sample(setup.authpath,setup.authority,setup.plan,ready)
+    assert saved==[(m.MONITOR/'independent_terminal.json',dict(
+        kind='gefs_503_independent_terminal_handoff_v1',status='PASS',ready=ready,**m.FLAGS))]
+    assert result['status']=='HOLD_METADATA_TIMING_QUALIFICATION'
+    assert result['parents_completed']==result['new_attempts']==0
+    assert result['metadata_maximum_parents']==setup.plan['metadata_maximum_parents']==9
+    assert result['metadata_maximum_attempts']==setup.plan['metadata_maximum_attempts']==18
+    assert setup.plan['pilot_seconds']==120 and setup.plan['inventory_seconds']==600
+    assert all(result[k]==v for k,v in m.FLAGS.items())
+
+
+def test_direct_metadata_child_refuses_before_terminal_or_transport_when_unqualified(setup,monkeypatch):
+    monkeypatch.setattr(m,'resources',lambda _:SimpleNamespace(METADATA_EXECUTION_QUALIFIED=False))
+    monkeypatch.setattr(m,'terminal_boundary',lambda *a:pytest.fail('Direct unqualified child cannot proceed'))
+    with pytest.raises(ValueError,match='timing qualification'):
+        m.metadata_child(setup.authpath,setup.root/'nonexistent_child.json',transport=lambda *a:pytest.fail('No HTTP'))

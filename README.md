@@ -69,10 +69,14 @@ Run-scoped environment captures are the active reproducibility mechanism until
 the planned formal `renv` migration is complete.
 
 The current input-preparation stage is the
-[GEFS service-failure recovery plan](docs/model_audit/gefs_503_recovery_plan_20261210.md),
-with its [execution record](docs/model_audit/gefs_503_recovery_execution_20261210.md).
-It preserves successful caches and the stopped collector's failure evidence;
-a finite supervisor waits for the unchanged resource reserve before any retry.
+[prospective flexible storage plan](docs/model_audit/gefs_flexible_storage_plan_20261211.md),
+with its [execution record](docs/model_audit/gefs_flexible_storage_execution_20261211.md).
+It credits already consumed storage while preserving unused allowances, the
+30 GiB minimum reserve, successful caches and the stopped collector's failure
+evidence. The preceding
+[GEFS service-failure recovery plan](docs/model_audit/gefs_503_recovery_plan_20261210.md)
+and [execution record](docs/model_audit/gefs_503_recovery_execution_20261210.md)
+preserve its initial fixed-reserve policy and qualified recovery algorithms.
 The preceding [first-origin acquisition and NWM correspondence plan](docs/model_audit/acquisition_envelope_nwm_inquiry_plan_20261210.md)
 and [execution record](docs/model_audit/acquisition_envelope_nwm_inquiry_execution_20261210.md)
 remain historical evidence.
