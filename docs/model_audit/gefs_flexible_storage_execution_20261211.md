@@ -104,3 +104,13 @@ collection receipts live under
 The finite monitor records independent inventory reconciliation and the
 metadata timing HOLD under that runtime's `monitor/` directory. Startup success
 does not establish inventory completion or metadata qualification.
+
+## Real retry verification
+
+The exact retry produced `retry.receipt.json` with `STAGE_COMPLETED`, one new
+network attempt, no error and zero uncertain application-read body bytes.
+The successful index added **5,232 bytes**. Lifetime totals became 166,384
+attempts, 879,212,494 application-read body bytes and 869,136,334 index bytes;
+the five diagnostic attempts remain included once. The immutable failed
+attempt remains in the preserved ledger prefix. This result qualifies the
+single retry, not the remaining inventory or metadata sample.
