@@ -165,3 +165,36 @@ not changed. The test now uses a private two-directory view of the exact
 immutable historical runs. Its full **34-test suite passed in 2.24 seconds**.
 The first expanded attempt otherwise passed 236 cases; a fresh complete
 combined run is required before merge and will be recorded below.
+
+## Final regression and integration review
+
+After isolating that historical test, the complete combined suite passed:
+**237 tests in 141.21 seconds**. This comprises 34 predecessor-manifest,
+28 resource-reference, 60 bounded-controller, 36 acceptance-verifier,
+41 new handoff and 38 isolated-prototype cases.
+
+```sh
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 \
+/data/muscat_data/jaguir26/antonio-aguirre.github.io/_sandbox/gefs_point_pipeline/.venv/bin/python -B -m pytest -q \
+tests/python/test_prepare_gefs_remaining_manifest.py \
+tests/python/test_gefs_bounded_resources.py \
+tests/python/test_continue_gefs_bounded_metadata.py \
+tests/python/test_accept_gefs_bounded_metadata_clock.py \
+tests/python/test_prepare_gefs_metadata_handoff.py \
+tests/python/test_gefs_inventory_mask_prototype.py
+```
+
+Independent final review approved the exact handoff source
+`4be428361f26e945cac18f5e4f1c65b556f52ac59e684a348f819f879a69d280`.
+Its blocking findings were addressed before launch. The prototype received
+separate accounting/traversal review and retains its later deployment gate.
+All **174 local documentation links** checked in the two indexes and current
+stage documents resolved; `git diff --check` passed.
+
+At **15:40:56 Pacific**, the three active physical source digests still matched:
+producer `ce683d40...b583231`, resource checker `5eda49f5...83669c`, and acceptance
+verifier `e82e411f...5f417`. No production source, current authority, ledger,
+article or reference-fit object was modified by this stage. The observer and
+its physical source must remain available after merge. Its actual full-data
+handoff outcome remains pending while collection is active; fixture success
+is not substituted for that result.
