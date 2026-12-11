@@ -69,6 +69,8 @@ Run-scoped environment captures are the active reproducibility mechanism until
 the planned formal `renv` migration is complete.
 
 The current input-preparation stage follows the
+[equivalent metadata memory-recovery plan](docs/model_audit/required_weather_memory_recovery_plan_20261211.md)
+after a zero-request qualification memory HOLD, within the
 [required-weather continuation plan](docs/model_audit/required_weather_continuation_plan_20261211.md),
 with its [execution record](docs/model_audit/required_weather_continuation_execution_20261211.md).
 The auxiliary individual-member inventory stopped with 3,552 indices missing;
