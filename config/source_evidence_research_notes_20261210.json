@@ -1,0 +1,47 @@
+{
+  "kind": "finite_primary_source_research_observations_v1",
+  "planning_date_pacific": "2026-12-10",
+  "inspection_method": "Primary-document browser inspection; no scientific archive request or provider message",
+  "raw_document_responses_retained": false,
+  "browser_response_bytes_measured": false,
+  "observations": [
+    {
+      "id": "nasa_scientific_contact",
+      "url": "https://ldas.gsfc.nasa.gov/contact-us",
+      "checked_date_utc": "2026-12-11",
+      "supported_fact": "NASA distinguishes GES DISC data-access and format questions from scientific dataset-construction questions and identifies David Mocko as the NLDAS scientific contact.",
+      "permitted_use": "One distinct, prefix-specific scientific cohort inquiry for owner review; no message is sent by this record.",
+      "not_established": "This contact page does not certify the current numerical cohort or its historical release."
+    },
+    {
+      "id": "nasa_noaa_nldas_scientists",
+      "url": "https://ldas.gsfc.nasa.gov/nldas/nldas-participants",
+      "checked_date_utc": "2026-12-11",
+      "supported_fact": "The official participants page publishes contacts for David Mocko at NASA/GSFC and Youlong Xia at NOAA/EMC.",
+      "permitted_use": "Identify the scientific custodian of a narrowly specified construction/cohort question.",
+      "not_established": "A listed investigator is not evidence that any particular historical file is unchanged."
+    },
+    {
+      "id": "nldas_2018_proposal",
+      "url": "https://www.weather.gov/media/notification/pdfs/pns18-01nldas_update_aaa.pdf",
+      "checked_date_utc": "2026-12-11",
+      "supported_fact": "The March 13, 2018 updated PNS describes NLDAS v2.0 latency of 3.5 days and a proposed upgrade using experimental v2.5 products.",
+      "permitted_use": "Operational-distribution and naming context only.",
+      "not_established": "A proposal is not an implementation notice, a universal release-delay guarantee, or correspondence between NOAA operational labels and NASA NetCDF numerical editions."
+    },
+    {
+      "id": "nldas_format_notice",
+      "url": "https://ldas.gsfc.nasa.gov/nldas/news/nldas-2-grib-1-files-no-longer-updated-1-august-2024",
+      "checked_date_utc": "2026-12-11",
+      "supported_fact": "NASA states that Version 002 GRIB updates stopped after the file valid at 23 UTC August 1, 2024 and directs users to NetCDF 2.0.",
+      "permitted_use": "Corroborate the already answered format-transition/recovery context.",
+      "not_established": "The notice does not identify the pre-January2021 numerical edition of the candidate older prefix."
+    }
+  ],
+  "new_discriminating_lead": "Scientific construction/cohort clarification through NASA's identified NLDAS scientific contact, separate from exhausted original-file recovery.",
+  "no_new_positive_historical_edition_or_publication_record_recovered": true,
+  "scientific_data_requests": 0,
+  "provider_messages_sent": 0,
+  "source_adopted": false,
+  "fitting_authorized": false
+}

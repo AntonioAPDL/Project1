@@ -1,0 +1,33 @@
+{
+  "kind": "glofas_minor_release_primary_observations_v1",
+  "inspection_date_pacific": "2026-12-10",
+  "inspection_method": "human_checked_primary_document_browsing",
+  "raw_HTTP_response_archived": false,
+  "minor_release": {
+    "url": "https://confluence.ecmwf.int/spaces/CEMS/pages/333795738/GloFAS%2Bv3.4",
+    "page_title": "GloFAS v3.4",
+    "page_revision_displayed": "2024-04-10",
+    "production_release_date": "2022-12-14",
+    "internal_MARS_number": "004",
+    "provider_statement": "This upgrade of GloFAS does not impact on the GloFAS modelling and data production/availability.",
+    "documented_modelling_or_data_production_change": false,
+    "exact_release_UTC_cycle_established": false
+  },
+  "current_entry_access": {
+    "url": "https://confluence.ecmwf.int/spaces/CEMS/pages/242067364/Model%2BOutput",
+    "page_title": "Model Output",
+    "page_revision_displayed": "2026-12-09",
+    "reported_forecast_versions_withdrawn_from_this_entry": ["2.1", "3.1"],
+    "reported_withdrawal_date": "2026-12-10",
+    "actual_legacy_retrieval_attempted": false,
+    "global_unavailability_established": false
+  },
+  "distribution": {
+    "url": "https://confluence.ecmwf.int/spaces/CEMS/pages/242067419/EWDS",
+    "page_title": "EWDS",
+    "page_revision_displayed": "2026-06-30",
+    "documented_nominal_daily_update_from_UTC": "10:45",
+    "time_critical_operational_service": false,
+    "historical_per_origin_release_bound_established": false
+  }
+}

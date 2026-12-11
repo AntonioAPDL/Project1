@@ -1,5 +1,13 @@
 # Model theory and implementation audit
 
+The [source-evidence execution record](source_evidence_resolution_execution_20261210.md)
+and [reviewed plan](source_evidence_resolution_plan_20261210.md) reconcile new
+boundary evidence, narrow CFS/GloFAS interpretations, investigate consumed NWM
+records and independently observe the existing jobs. The older member-index
+inventory has 50 origins; the numerical weather study retains 51. Source
+acceptance and complete-history preparation remain conditional. The article
+and reference fits are preserved; no calibration or replacement fit is included.
+
 The [post-PR #43 forward plan](qualified_input_release_forward_plan_20261210.md)
 and [preparation execution record](qualified_input_preparation_execution_20261210.md)
 cover new historical-boundary diagnostics, the final GEFS typed adapter,
