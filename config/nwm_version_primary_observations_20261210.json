@@ -1,0 +1,136 @@
+{
+  "kind": "nwm_version_primary_documentary_observations_v1",
+  "review_date_pacific": "2026-12-10",
+  "scope": "Historical NWM v2.0, v2.1 and v2.2 reach correspondence at USGS 11160500",
+  "inspection": {
+    "read_only": true,
+    "methods": ["browser_primary_documentation", "connected_github_pinned_code"],
+    "scientific_data_requests": 0,
+    "new_provider_messages": 0,
+    "campaign_wire_capture": false,
+    "raw_response_bytes_measured": false,
+    "raw_response_bytes": null,
+    "limitation": "Browser and connector inspections do not provide campaign HTTP accounting, retained native response bodies or numerical parent checksums."
+  },
+  "observations": [
+    {
+      "id": "nco_v22_parameter_continuity",
+      "source_type": "provider_release_notes",
+      "url": "https://www.nco.ncep.noaa.gov/pmb/codes/nwprod/nwm.v3.0.17/doc/NationalWaterModelReleaseNotes.pdf",
+      "locator": "Version 2.2.0 enhancements, parsed lines 409-438, followed by Version 2.1.0 enhancements",
+      "inspection_method": "Full browser-parsed provider PDF, recovered through the indexed document reference after direct URL opening failed",
+      "short_verbatim_excerpt": "all parameter files remain unchanged from v2.1",
+      "finding": "The provider section attributes unchanged v2.1 parameter files to the v2.2 WCOSS2 port, alongside build, workflow and resource-use changes.",
+      "status": "DOCUMENTARY_PARAMETER_CONTINUITY_SUPPORT",
+      "supports": "A candidate continuity argument for parameter-based network and gauge definitions across the v2.1 to v2.2.0 port",
+      "does_not_establish": [
+        "A retained original PDF body or checksum",
+        "Identity of every later v2.1 or v2.2 patch",
+        "Identity of individual forecast values across hardware systems",
+        "Applicability of the published v2.1.6 crosswalk to every study origin",
+        "Source adoption or complete consumed support"
+      ]
+    },
+    {
+      "id": "nco_wcoss2_transition",
+      "source_type": "provider_html",
+      "url": "https://www.nco.ncep.noaa.gov/pmb/changes/docs/wcoss2_transition.php",
+      "locator": "Transition paragraph, test periods, Product Timeliness Changes and Differences in Model System Solutions",
+      "inspection_method": "Full browser-readable provider HTML",
+      "provider_page_modified_date": "2022-06-09",
+      "announced_migration_date": "on or around 2022-06-28",
+      "final_migration_cycle_established_by_this_page": false,
+      "test_intervals_utc": [
+        {"start": "2022-06-01T12:00:00Z", "revert": "2022-06-02T12:00:00Z"},
+        {"start": "2022-06-14T12:00:00Z", "revert": "2022-06-15T12:00:00Z"}
+      ],
+      "priority_native_header_boundary": "2022-06-02T12:00:00Z",
+      "boundary_reason": "This is the announced first-test reversion boundary; a coincident study forecast must be classified using its native header rather than a date-only rule.",
+      "finding": "The provider documents two temporary production tests and the planned final hardware transition. NWM medium- and long-range forcing was expected twenty minutes earlier. Model solutions on the two systems were not expected to be identical.",
+      "status": "DOCUMENTARY_TRANSITION_CONTEXT",
+      "does_not_establish": [
+        "The actual version of an uninspected archived forecast",
+        "A final transition cycle from this HTML page alone",
+        "Target-specific RouteLink identity or gauge association",
+        "A retained campaign HTTP response"
+      ]
+    },
+    {
+      "id": "nws_v21_hydrofabric_changes",
+      "source_type": "provider_service_change_notice",
+      "url": "https://www.weather.gov/media/notification/pdf2/scn20-119nwm_v2.1_aad.pdf",
+      "locator": "Updated SCN 20-119, March 19, 2021; introduction and Appendix 1, CONUS domain",
+      "inspection_method": "Full browser-extracted provider PDF text",
+      "announced_v21_start_utc": "2021-04-20T12:00:00Z",
+      "start_qualification": "Effective on or about the stated date and cycle, as announced",
+      "conus_changes": {
+        "additional_stream_segments": 48186,
+        "existing_stream_geometry_changes": 1636,
+        "stream_topology_and_attribute_fixes": 18,
+        "gauge_location_adjustments": 14,
+        "replaced_existing_gauge_ids": 2
+      },
+      "finding": "The v2.0 to v2.1 transition included gauge, geometry and connectivity changes; persistent feature integers do not alone certify persistent gauge association.",
+      "status": "DOCUMENTARY_MAJOR_VERSION_BOUNDARY",
+      "does_not_establish": [
+        "Whether either target reach or gauge was among the changed records",
+        "Target-specific v2.0 association",
+        "Exact production patch or native parent identity at each origin"
+      ]
+    },
+    {
+      "id": "ncar_v21_retrospective_gage_coordinate",
+      "source_type": "institutional_pinned_conversion_code",
+      "url": "https://github.com/NCAR/rechunk_retro_nwm_v21/blob/da170bf2af462a4a117ceebc39f751d3ba91ea74/chrtout/chrtout_to_zarr.py",
+      "repository": "NCAR/rechunk_retro_nwm_v21",
+      "commit": "da170bf2af462a4a117ceebc39f751d3ba91ea74",
+      "path": "chrtout/chrtout_to_zarr.py",
+      "git_blob_sha": "6106fb653a4f83022f9083f6a62087c5abe74baa",
+      "inspection_method": "Connected GitHub complete UTF-8 source read",
+      "locator": "get_gage_id() and main()",
+      "native_routelink_path": "/glade/work/jamesmcc/domains/private/CONUS_v2.1_final/NWM/DOMAIN/RouteLink_NWMv2.1.nc",
+      "finding": "The conversion retains RouteLink link and gages, renames them feature_id and gage_id, sorts by feature_id, asserts agreement with the CHRTOUT feature coordinates, and writes gage_id to the retrospective Zarr dataset.",
+      "status": "RETROSPECTIVE_MAPPING_PROVENANCE_LEAD",
+      "associated_sources": [
+        {
+          "url": "https://github.com/NCAR/rechunk_retro_nwm_v21/blob/da170bf2af462a4a117ceebc39f751d3ba91ea74/verify_output.py",
+          "finding": "The separate CHRTOUT verification explicitly skips gage_id, which was added from RouteLink rather than copied from each original output."
+        },
+        {
+          "url": "https://github.com/NCAR/rechunk_retro_nwm_v21/blob/da170bf2af462a4a117ceebc39f751d3ba91ea74/chrtout/chrtout_report.log",
+          "finding": "The reported gage_id array has 2776738 entries of S15 and a single full-length chunk.",
+          "reported_elements": 2776738,
+          "reported_dtype": "S15",
+          "reported_chunk_elements": 2776738,
+          "nominal_uncompressed_payload_bytes": 41651070
+        }
+      ],
+      "does_not_establish": [
+        "Actual target gage_id values, since no numerical coordinate chunk was acquired in this review",
+        "Independent verification of the entire added gauge coordinate",
+        "Operational-patch equivalence or historical publication time",
+        "A cheap two-row download; the reported coordinate chunk spans the network"
+      ]
+    }
+  ],
+  "interpretation": {
+    "legacy_registry_counts": {"v2_0_labelled_origins": 6, "v2_1_labelled_origins": 45},
+    "legacy_registry_counts_are_native_version_facts": false,
+    "rule": "Preserve native version attributes when available; do not relabel native v2.2 as v2.1 merely because the registry or retrospective family uses v2.1.",
+    "cross_version_gauge_mapping_accepted": false,
+    "source_adoption": false,
+    "complete_consumed_support": false,
+    "calibration_authorized": false,
+    "replacement_fits_authorized": false
+  },
+  "next_discriminating_steps": [
+    "Use the reviewed provider release-note section for its narrow documentary parameter-continuity claim; retain that the raw PDF body and transfer accounting were not captured.",
+    "Inspect retained native headers and retained retrospective coordinate evidence before requesting further numerical data.",
+    "Obtain a target-specific v2.0 mapping and any necessary patch applicability evidence without substituting persistent IDs for a crosswalk."
+  ],
+  "finite_stopping_rule": {
+    "routes_reviewed": ["provider_operational_notices_and_release_notes", "official_repository_search_and_history", "institutional_retrospective_conversion_provenance"],
+    "broad_search_complete": true,
+    "reopen_condition": "A new target-specific native record, a qualified provider document body, or an authoritative applicability statement that can discriminate the remaining mapping question"
+  }
+}
