@@ -88,3 +88,57 @@ Deployment binds the sources and actual interpreter in
 collector receipts are kept under `control/`; independent inventory settlement
 is under `monitor/`. Any later metadata adapter has its own plan, source-bound
 authority and qualification, without changing this index helper's prohibition.
+
+## Actual retry, qualification and background launch
+
+The exact failed GET succeeded on its second lifetime attempt. It produced
+5,232 body bytes and the correct December 14 cache. The 63-request qualification
+then completed its intentional window. Independent read-only verification
+checked all 64 responses, payload hashes, retained inventory size/ETag/time,
+85-row initializations and selected SOILW/APCP intervals and bounds. All 64
+returned HTTP 200; there were no failed or unresolved attempts in this window.
+The combined new bodies total 334,139 bytes. The old failed ledger prefixes
+remain unchanged. The qualification boundary leaves **3,641 missing indices**.
+
+The ledger at qualification is 182,531,574 bytes. Lifetime totals are 169,975
+attempts, 897,956,949 charged/observed body bytes, 887,880,789 index bytes and
+zero uncertain application-read bytes. These totals preserve the five external
+diagnostics once. No unmeasured network framing or unread error entity is
+reclassified as measured traffic.
+
+The deployment returned `LAUNCHED_ONCE` at **10:45:51 Pacific**. Its actual
+source commit is `325e454f86083b890a0af3e49926268c3d11517d`.
+
+| Role | Launch, Pacific | PID | Linux start ticks |
+|---|---|---:|---:|
+| Independent observer | 10:42:37 | 1879415 | 1934862601 |
+| Index collector | 10:44:11 | 1880281 | 1934871963 |
+
+Both startup acknowledgements, full commands, source hashes and authority
+references are retained in `control/deployment.receipt.json`. The retained
+source worktree must remain present. Startup is not inventory completion.
+
+## Separate conditional metadata pipeline
+
+The [new metadata plan](gefs_service_metadata_plan_20261211.md) implements
+the later stage without modifying any frozen index source or its root plan.
+Both qualification and service children use 512 MiB address space. Two
+zero-wire qualification children must pass actual owned setup and resource
+guards before a real one-parent pilot and eight-parent follow-on can start.
+Fresh phase windows are 600/1,800 seconds, with 900/2,100-second outer bounds;
+socket, original cumulative and exact-request limits remain unchanged.
+
+The final combined seven-suite verification passed **248 tests in 32.20
+seconds**. Both independent reviewers approved the metadata adapter. One
+reviewer additionally exercised its actual production pilot and unmocked
+independent phase audit using private local HTTP fixtures: one parent, two
+requests, settled body/header accounting, zero uncertainty and no actual
+network request. This is software evidence, not a successful service pilot.
+
+The metadata source SHA-256 is
+`e03208292702e1c4b08089444067fc4a9354a44c465d5cbb8034a54bdb696a52`.
+Its plan, authority, conditional waiter, qualification children, service children
+and final receipt belong under `monitor/metadata_service_r01/`. Its actual
+service parent outputs use the two new names specified by that plan under the
+existing 24 MiB metadata allocation. A successful bounded sample still does
+not establish complete historical metadata, source adoption or input release.

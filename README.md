@@ -74,6 +74,9 @@ with its [execution record](docs/model_audit/gefs_service_continuation_execution
 It reuses saved indices, permits one narrowly checked HTTP 503 retry within the
 unchanged lifetime ceiling, and independently verifies the final inventory.
 Metadata timing qualification and scientific source acceptance remain separate.
+The [conditional metadata plan](docs/model_audit/gefs_service_metadata_plan_20261211.md)
+requires independently settled indices and two real-guard offline qualification
+children before its one-plus-eight parent service sample.
 The preceding
 [prospective flexible storage plan](docs/model_audit/gefs_flexible_storage_plan_20261211.md),
 with its [execution record](docs/model_audit/gefs_flexible_storage_execution_20261211.md).
