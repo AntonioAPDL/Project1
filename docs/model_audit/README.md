@@ -1,5 +1,16 @@
 # Model theory and implementation audit
 
+The [loader and acquisition-preparation execution record](nwm_loader_release_preparation_execution_20261210.md)
+and [final staged plan](nwm_loader_release_preparation_plan_20261210.md) add a
+separate [v2 source-aware loader](qualified_origin_inputs_v2_20261210.md),
+an [incremental first-bundle price model](first_qualified_bundle_pricing_20261210.md)
+and a [targeted NWM evidence package](nwm_targeted_evidence_packet_20261210.md).
+Geographic/version checks bind actual assets and independently observed arrays;
+shared historical files support cutoff-specific temporal selections. The
+offline fixture execution and separately authorized boundary-header probe have
+distinct permissions. Scientific source acceptance, complete-history acquisition,
+real-origin mappings and replacement fits retain their separate requirements.
+
 The [NWM version and dependency execution record](nwm_version_bundle_preparation_execution_20261210.md)
 and [bounded plan](nwm_version_bundle_preparation_plan_20261210.md) distinguish
 the two observed native versions from older registry labels, review the
