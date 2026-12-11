@@ -1,5 +1,16 @@
 # Model theory and implementation audit
 
+The [closed-batch GEFS handoff plan](gefs_metadata_handoff_plan_20261211.md)
+and [execution record](gefs_metadata_handoff_execution_20261211.md) add a
+read-only progress observer and compact, certificate-aware successor evidence.
+They preserve the current collector and acceptance verifier, distinguish
+captured records from final acceptance, reconcile all three closed ledgers
+and derive the remaining scope without resetting costs. The separate
+[accounting prototype](gefs_inventory_mask_prototype_20261211.md) passes isolated
+equivalence checks but is not deployed. A subsequent acquisition requires
+complete closeout, a finite prospective authority and actual qualification;
+scientific input eligibility and model fitting retain their separate gates.
+
 The [loader and acquisition-preparation execution record](nwm_loader_release_preparation_execution_20261210.md)
 and [final staged plan](nwm_loader_release_preparation_plan_20261210.md) add a
 separate [v2 source-aware loader](qualified_origin_inputs_v2_20261210.md),

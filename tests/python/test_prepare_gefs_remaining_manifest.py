@@ -74,10 +74,18 @@ def test_verbatim_range_identity_never_collapses_native_requests(context):
     assert context.worker.exact('GET',url,0,100) not in domain
 
 
-def test_actual_closed_sample_is_nine_parents_and_ten_distinct_inherited_requests(context):
+def test_actual_closed_sample_is_nine_parents_and_ten_distinct_inherited_requests(context,tmp_path):
     c=context;prior,parents,refs=m.closed_sample(c.role,c.p,c.worker,c.selector,c.compatibility)
     assert len(prior)==2 and len(parents)==len(refs)==9
-    counts,spend,results=c.worker.load_prior(m.META,dict(prior_runs=prior,plan=m.PLAN_REF))
+    # This test concerns the historical two-run sample. Later legitimate runs
+    # now share the real inventory, so use an isolated view of exactly those
+    # immutable directories instead of asking the frozen two-run loader to
+    # admit today's larger live registry. Exact-registry refusals are covered
+    # separately below; no production admission rule is relaxed.
+    registry=tmp_path/'historical_registry';registry.mkdir()
+    for index,run in enumerate(prior):
+        (registry/('run=historical%d'%index)).symlink_to(run['directory'],target_is_directory=True)
+    counts,spend,results=c.worker.load_prior(registry,dict(prior_runs=prior,plan=m.PLAN_REF))
     assert spend['attempts']==len(counts)==10 and spend['body_bytes']==26033 and spend['header_bytes']==3980
     assert len(results)==9
     assert sum(v['selected_native_bytes'] for v in parents.values())==1720915
