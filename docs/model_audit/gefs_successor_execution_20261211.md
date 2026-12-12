@@ -107,3 +107,47 @@ This is a conservative descriptive operating projection with hard runtime
 limits, not a probabilistic completion guarantee. A refusal is evidence for
 a separately justified smaller partition; it does not justify weakening
 checks or changing an observed threshold to force launch.
+
+## Controller and outer-supervisor verification
+
+The true controller was committed as
+`205e1e46d13d3b30b48c41b322f38d8265d1696d`, then cherry-picked and pushed in
+the root integration branch. Retain its physical
+`gefs_successor_controller_20261211` worktree: **76,861 bytes**, SHA-256
+`f7df7577e1345834743b01f8ec658bb792c9ed2dfb15123bbe3740bc554177ec`.
+All **61 focused tests passed in 72.74 seconds**. These include a complete
+local 823-record / 1,642-query simulation using the original parsers, exact
+source/role/range checks, all inherited spending, finite transitions, no retry,
+failure preservation, kernel-limit checks and reproducible timing refusal.
+An independent reviewer additionally passed 18 targeted cases and approved
+the final source. Actual callback counts are **510, 518, 518, 518, 518, 518,
+225**, **3,325 total**; each batch includes its own actual-sample audit.
+
+The root's separate outer supervisor is **10,175 bytes**, SHA-256
+`734732c905318d4411fa86ccb65c9d4dfa080064b066e5c5a0672b588711f488`,
+committed and pushed as `fed71dd`. Its **14 focused tests** passed, including
+independent reproduction. It delegates exact PID/start/argv termination and
+bounded stderr reading to the actual controller. Counted 32 KiB raw stderr
+preallocation preserves failure output even if a later JSON publication is
+refused. It rechecks sources, authority and launch margin after slow guards;
+SIGTERM invokes exact-owned-parent cleanup. Qualification-parent wall limit
+is **2,400 seconds**; production supervision ends at the global review plus
+five minutes for cleanup. Both use **2 GiB address space**, **64 MiB file
+limit**, CPU **3,600 seconds soft / 43,200 hard**, with stdout discarded and
+stderr **128 KiB read / 32 KiB retained**. Metadata children independently
+reduce their limits to **512 MiB** and **1,800 / 7,200 CPU seconds**.
+
+Root integration verification passed **119 tests in 72.75 seconds** before
+the final three outer-supervisor refusal cases; the final 14-case outer suite
+then passed separately. The current suites comprise **122 distinct cases**
+(47 resource, 61 controller, 14 outer). Source files remained fixed thereafter.
+
+At **16:46 Pacific**, the actual pure plan preparation exited **0** under
+the qualified interpreter, **512 MiB address space**, **300 CPU seconds** and
+**600 wall seconds**. An audit hook prohibited network/DNS, writes, mutation,
+subprocesses and locks. It reproduced the accepted historical handoff and
+returned a **10,233-byte stdout** candidate with parent counts
+**128,128,128,128,128,128,55** and query counts
+**252,256,256,256,256,256,110**. No runtime publication or new request occurred.
+This verifies the real historical replay and partition, not the complete
+live callback qualification.
