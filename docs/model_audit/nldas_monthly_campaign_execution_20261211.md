@@ -33,7 +33,7 @@ Detached callback arguments prevent mutation of private contracts or earlier
 rows. Available failed-month evidence is closed separately. A month counts as
 complete only after its valid manifest is durably published.
 
-Each complete public response is stored once as lossless gzip, alongside small
+Each retained complete public response is stored once as lossless gzip, alongside small
 intent/journal/safe-header files and one month manifest containing the daily
 derivations. History is not copied per cutoff or model. Authentication bodies
 and headers never enter the archive. The [native component](nldas_monthly_native_20261211.md)
