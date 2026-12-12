@@ -1,5 +1,10 @@
 # Input preparation after the December 12 resource closure
 
+**Current closeout:** the [December 12 health review](gefs_metadata_closeout_health_20261212.md)
+records all three metadata batches closed at 07:15 PST. The handoff, fresh
+admission and 378-parent continuation below are completed historical work;
+native reuse/extraction and scientific-source qualification are now next.
+
 Baseline main `896d393a1177ca6ea95a2a40a6408a14d76699aa`.
 This is the current next-stage plan after the
 [actual NLDAS reuse preparation](nldas_retained_reuse_execution_20261212.md).
@@ -16,7 +21,7 @@ preserved. Full replacement fitting still requires later approval.
 | Component | Established | Still unresolved |
 |---|---|---|
 | Older NLDAS precipitation and soil | Fixed point/physical operators; four retained boundary responses independently verified; 331-month / 993-request conditional residual prepared | Scientific numerical cohort and original publication; actual reuse eligibility; fresh full-prefix acquisition and replay |
-| GEFS recent weather | 521/960 metadata parents accepted; stopped batch contains 61 independently checked provisional parents and one further settled HEAD | New partial-evidence handoff; current resource admission; remaining 378 parents / 755 first-pass requests; native fields and daily replay |
+| GEFS recent weather | 960/960 first-origin metadata parents; all 1,896 requests settled and 1,920 ranges independently verified | Native cache requalification, exact missing-field package, extraction and daily replay; scientific edition/publication qualification |
 | GEFS future weather | Retained numerical mean/control candidates for 51 origins | Edition/publication and complete consumed-native support; membership definition and final shared-source acceptance |
 | UTC gauge discharge | Verification archive and bounded older-month diagnostics | Complete training history, its quality and information-availability evidence, exact missing/reuse inventory |
 | NWM | Retained 51-origin forecast candidates and limited native checks | Historical reach/version correspondence and whole consumed-archive attribution; complete consistent history |

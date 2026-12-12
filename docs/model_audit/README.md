@@ -1,10 +1,17 @@
 # Model theory and implementation audit
 
+The [December 12 metadata closeout and next-stage plan](gefs_metadata_closeout_health_20261212.md)
+records all three batches completed at 07:15 PST and fresh independent replay of
+960 objects, 1,920 ranges and 1,896 settled requests. No metadata runs remain.
+Native extraction/reuse and scientific-source qualification are next; the
+[bound health report](gefs_metadata_closeout_health_20261212.json) retains the
+closure evidence and conservative native-byte quote.
+
 The [December 12 partial-continuation plan](gefs_partial_continuation_plan_20261212.md)
 and [actual execution](gefs_partial_continuation_execution_20261212.md) establish
 the 582-parent technical handoff, exact 755-request remainder, full ancestry
 projection, preserved failed setup and successful owned offline qualification.
-Three finite metadata batches are launched under separate observation. The
+The three finite metadata batches subsequently closed and passed acceptance. The
 execution record explains the measured resource policy and parent CPU amendment;
 scientific bundle acceptance and fitting remain later stages.
 
