@@ -3,6 +3,10 @@
 Baseline main `896d393a1177ca6ea95a2a40a6408a14d76699aa`.
 This is the current next-stage plan after the
 [actual NLDAS reuse preparation](nldas_retained_reuse_execution_20261212.md).
+Implementation of stages 1–3 is recorded in the
+[finite partial-continuation plan](gefs_partial_continuation_plan_20261212.md)
+and its linked execution evidence. Use the execution record for current job
+status; this document preserves the broader scientific preparation sequence.
 It supersedes the earlier live ETA, not the original sources, spending,
 authorities or scientific decisions. The article and reference fits remain
 preserved. Full replacement fitting still requires later approval.

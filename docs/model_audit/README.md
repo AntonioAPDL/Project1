@@ -1,5 +1,13 @@
 # Model theory and implementation audit
 
+The [December 12 partial-continuation plan](gefs_partial_continuation_plan_20261212.md)
+and [actual execution](gefs_partial_continuation_execution_20261212.md) establish
+the 582-parent technical handoff, exact 755-request remainder, full ancestry
+projection, preserved failed setup and successful owned offline qualification.
+Three finite metadata batches are launched under separate observation. The
+execution record explains the measured resource policy and parent CPU amendment;
+scientific bundle acceptance and fitting remain later stages.
+
 The [prospective interface repair](gefs_successor_usage_repair_plan_20261211.md)
 and [actual successor execution](gefs_successor_execution_20261211.md) preserve
 the r01 zero-HTTP qualification HOLD, add the exact missing packet-usage
