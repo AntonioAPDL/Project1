@@ -1,5 +1,13 @@
 # Model theory and implementation audit
 
+The [prospective interface repair](gefs_successor_usage_repair_plan_20261211.md)
+and [actual successor execution](gefs_successor_execution_20261211.md) preserve
+the r01 zero-HTTP qualification HOLD, add the exact missing packet-usage
+adapter, verify the full 31-attribute assembler interface, and retain every
+failed child and previous request. The separate r02 sources pass 137 focused
+tests and actual bounded read-only replay; actual callback qualification and
+timing admission remain distinct production gates.
+
 The [postclosure plan](gefs_postclosure_review_plan_20261211.md) and
 [actual execution](gefs_postclosure_review_execution_20261211.md) establish
 accepted closure of all 128 admitted records and the exact 823-record

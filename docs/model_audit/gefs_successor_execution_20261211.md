@@ -151,3 +151,124 @@ returned a **10,233-byte stdout** candidate with parent counts
 **252,256,256,256,256,256,110**. No runtime publication or new request occurred.
 This verifies the real historical replay and partition, not the complete
 live callback qualification.
+
+## Actual counted bootstrap and qualification launch
+
+The reviewed sources and execution record were merged in
+[PR 57](https://github.com/AntonioAPDL/Project1/pull/57), main commit
+`925583f7799bc65f0018d89c6a19b1545e5e173c`, before the qualification launch.
+Main was fast-forwarded with the user's existing edits preserved. All
+physical source paths remain retained and unchanged.
+
+The bounded bootstrap used the qualified interpreter with **512 MiB address
+space**, **600 CPU seconds**, **64 MiB files** and **900 wall seconds**. It
+published the candidate plan under the original still-live counted monitor
+guard, then the separate prospective resource authority, then the offline
+execution authority under the new helper. It exited **0** at **16:49 Pacific**.
+All three files are immutable in the existing service-retry runtime under
+`monitor/metadata_successor_r01/`:
+
+| Object | Bytes | SHA-256 |
+|---|---:|---|
+| `plan.json` | 15,879 | `2a31f29051cce2e022ee9e835f6481264d8729de7d3ad3aa8b2497fbca51b4cf` |
+| `resource.authorization.json` | 5,058 | `67e3da5dfdaf98c5ac9202efc8624d2f7814e988a272c5941c7c0b751bd5481e` |
+| `qualification.authority.json` | 1,712 | `906c744e1d9bce69fc3518687b0b170c310d186656819fd9016d11b8eba2c325` |
+
+At **16:49:10 Pacific**, root launched the committed outer supervisor with:
+
+```sh
+/data/muscat_data/jaguir26/antonio-aguirre.github.io/_sandbox/gefs_point_pipeline/.venv/bin/python -B /data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/gefs_postclosure_review_20261211/scripts/supervise_gefs_successor_parent.py --authority /data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_service_retry_20261211_r01/monitor/metadata_successor_r01/qualification.authority.json
+```
+
+Its live result is provisional until the child, parent and outer wrapper all
+close successfully. A separate lightweight observer checks only the fixed
+launch records and exact `/proc` identities/limits/descriptors; it does not
+scan data trees, acquire ownership, repeat ancestry or make service requests.
+Production remains unadmitted pending actual qualification and timing results.
+
+The independent lightweight observation verified outer PID **2087393**, start
+ticks **1937061710**, exact wrapper source/arguments; and parent PID **2087719**,
+start ticks **1937067299**, exact controller source/arguments and parent-child
+relationship. Both actual kernels show **2 GiB AS**, **3,600/43,200 CPU
+seconds**, **64 MiB file limit**. Outer/parent VmPeak values at observation
+were **467,616 / 461,248 KiB**, HWM **158,696 / 151,748 KiB**. These are
+provisional process observations, not child qualification results. The actual
+parent launch timestamp was **16:50:04.757 Pacific**.
+
+## Actual r01 qualification failure, preserved
+
+The actual child was PID **2088182**, start ticks **1937072792**. Independent
+observation verified its exact source/arguments, **512 MiB AS**, **1,800 CPU
+seconds**, **64 MiB file limit**, and actual exclusive retained FLOCKs on
+descriptors **4, 5 and 6** for the original family, worker and campaign paths.
+Observed VmPeak was **395,748 KiB**, HWM **86,984 KiB**.
+
+At **16:51:59.614 Pacific**, the child exited **1** before reaching the local
+fixture: `AttributeError: 'Helper' object has no attribute 'usage'` in the
+unchanged reference assembler's constructor. The parent and outer wrapper
+then closed; the outer exited **2** at **16:52:31.486**. All three exact
+identities are independently verified stopped. No real HTTP request or new
+metadata ledger was created; the accepted baseline remains **137/960** and
+**254 spent requests**. No successful qualification or production grant exists.
+
+The helper interface tests missed a method called by the actual constructor.
+The failed actual-limit test exposed that omission before acquisition. The
+complete bounded stderr and original HOLD/exit records remain unchanged:
+
+| Object in the r01 monitor namespace | Bytes | SHA-256 |
+|---|---:|---|
+| `qualification.child.exit.json` | 2,029 | `a5a4077e52c92ad69f4d5f83150e89ce430a6323e47d13ea047aac336c7dab60` |
+| `qualification.child.diagnostic.json` | 5,837 | `78d6ffc0bed848a2c746da7d43c5fd35d42d1185bfeaa50dabe636e690e6ef26` |
+| `qualification.parent.receipt.json` | 8,029 | `82b9639aa9dfcfc36f4af83380c02c9e41131d3c779b40ed7d47aeba86453465` |
+| `qualification.outer.exit.json` | 6,056 | `c26b4d9f3f88ced47c57a8f36e921244f0336e0515d8b56a8bfa37a509d85a15` |
+
+A static contract audit derives 31 unique helper attributes from the actual
+assembler; `usage` is the sole unresolved member. The justified repair is
+the exact `packet_usage(ROOT, ALLOCATIONS)` adapter plus complete interface
+coverage. It requires separate physical r02 sources, a new prospective plan
+and counted permissions, preservation of this failed attempt, and repetition
+of the real 512 MiB qualification. No old source, certificate or HOLD is
+rewritten, and no request/storage allowance is renewed.
+
+## Prospective r02 repair verified
+
+The [separate repair plan](gefs_successor_usage_repair_plan_20261211.md) is
+frozen at its retained `gefs_successor_repair_20261211` physical worktree:
+**6,078 bytes**, SHA-256
+`1705269ed5c5636be89f4c25e7a8859533c8e65b4fd0f41bf6fcdbf80dff18f5`.
+It explicitly retains the failed qualification: eight current r02 children,
+one previous failed successor child, nine successor children total, twelve
+including the three original bounded children. The request/storage quotas,
+accepted baseline, prospective review/expiry and timing policy are unchanged.
+
+The helper correction is the exact `usage()` adapter. New tests derive all
+**31 required attributes** from the actual assembler AST, verify their
+resolution, compare packet-usage equivalence and exercise the genuine
+default constructor on private measurements. They also bind the actual r01
+failure: thirteen closed controls, four old sources, full **1,480-byte**
+stderr, three stopped process identities, no qualification report and no
+real output ledger. That history remains valid after legitimate r02 output.
+
+| Retained physical source | Bytes | SHA-256 |
+|---|---:|---|
+| r02 resources / `gefs_successor_resources.py` | 28,845 | `02de26d54395d2b6e2ce45ac3ba7c20b243bb81047f1f90b3e72c4a8ca6e57a1` |
+| r02 resources / `gefs_successor_inventory.py` | 40,710 | `a8dd8ceaa3a917246be4d244215d3b74f6bbaed3191df0e4959fd273195954de` |
+| r02 controller / `continue_gefs_successor_metadata.py` | 77,328 | `e4261721716ddaadbe384bd3bc1673969c928bebee5ca734c24092750b97b2a2` |
+| repair root / `supervise_gefs_successor_parent.py` | 10,179 | `01c65d049dac3ccd257a610d372330ea1f96c25a6f67d0ebe14175356b1c21f7` |
+
+Helper/inventory source commit **511e3eed8eecd0a78e037fe2442961c99603d70c**
+and controller commit **ccab2b9eb44a5d2f1cf1f1e12b5ccb3ba6c8ddb6** were
+pushed, independently reviewed and cherry-picked. The controller's remaining
+algorithms are AST-identical to r01; only true sources, namespace, plan and
+preserved failure/lineage bindings change. The outer wrapper likewise changes
+only its two true namespace/source constants, with AST parity enforced.
+All **137 focused tests** pass across suites: **59 resource**, **63 controller**,
+**15 outer**. Independent review reproduced the resource suite and targeted
+controller parity/lineage cases.
+
+At **17:02 Pacific**, the actual r02 pure preparation exited **0** under the
+same bounded read-only **512 MiB / 300 CPU / 600 wall-second** protocol. It
+returned **15,417 stdout bytes**, reproducing the full historical handoff and
+the new failed-attempt proof with the same seven-batch residual. No locks,
+runtime writes or network requests were permitted. The real callback
+qualification is still a separate gate.

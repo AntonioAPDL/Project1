@@ -16,7 +16,7 @@ import time
 
 BASE = Path('/data/muscat_data/jaguir26/project1_ucsc_phd_runtime')
 CAMPAIGN = BASE/'gefs_remaining_origins_20261208_r01'
-METADATA_SOURCE = Path('/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/gefs_successor_controller_20261211/scripts/continue_gefs_successor_metadata.py')
+METADATA_SOURCE = Path('/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/gefs_successor_r02_controller_20261211/scripts/continue_gefs_successor_metadata.py')
 OLD_BRIDGE_REF = dict(
     path='/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/physical_input_readiness_20261210/scripts/bridge_gefs_terminal_acceptance.py',
     bytes=23684, sha256='e0c4ce4e7402fc1bd60a6ef875290bb658ca92f9fe2f4a2ae93f15145d9a664a')

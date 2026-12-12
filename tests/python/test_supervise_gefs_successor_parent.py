@@ -1,4 +1,5 @@
 import base64
+import ast
 from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 import hashlib
@@ -204,3 +205,18 @@ def test_controller_changed_by_guard_refuses_before_spawn(monkeypatch, tmp_path)
 def test_sigterm_raises_for_owned_parent_cleanup():
     with pytest.raises(RuntimeError, match='termination'):
         m.terminate_owned_parent(15, None)
+
+
+def test_r02_only_changes_true_namespace_and_controller():
+    old = Path('/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/gefs_postclosure_review_20261211/scripts/supervise_gefs_successor_parent.py')
+    raw = old.read_bytes()
+    assert hashlib.sha256(raw).hexdigest() == '734732c905318d4411fa86ccb65c9d4dfa080064b066e5c5a0672b588711f488'
+    def normalize(source):
+        tree = ast.parse(source)
+        tree.body = [row for row in tree.body if not (isinstance(row, ast.Assign)
+            and len(row.targets) == 1 and isinstance(row.targets[0], ast.Name)
+            and row.targets[0].id in ('CONTROL', 'CONTROLLER'))]
+        return ast.dump(tree, include_attributes=False)
+    assert normalize(raw) == normalize(SOURCE.read_bytes())
+    assert m.CONTROL.name == 'metadata_successor_r02'
+    assert m.CONTROLLER.parent.parent.name == 'gefs_successor_r02_controller_20261211'

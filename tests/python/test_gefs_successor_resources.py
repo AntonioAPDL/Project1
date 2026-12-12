@@ -1,5 +1,6 @@
 """Offline private-fixture checks; no authority publication or runtime locks."""
 import ast
+import base64
 import copy
 from contextlib import contextmanager
 from datetime import datetime,timedelta,timezone
@@ -7,6 +8,7 @@ import fcntl
 import importlib.util
 import json
 import os
+import hashlib
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -48,7 +50,7 @@ def test_exact_default_assembler_ast_except_purpose_and_actual_entrypoint():
                 node.value=ast.Constant(value='ACTUAL_NEW_ENTRYPOINT')
     assert ast.dump(original,include_attributes=False)==ast.dump(candidate,include_attributes=False)
     assert i.METADATA_SOURCE==r.CONTROLLER
-    assert 'gefs_successor_controller_20261211' in str(i.METADATA_SOURCE)
+    assert 'gefs_successor_r02_controller_20261211' in str(i.METADATA_SOURCE)
     assert r.identity(r.DEFAULT_REFERENCE['path'])==r.DEFAULT_REFERENCE
 
 
@@ -57,6 +59,60 @@ def test_new_assembler_refuses_old_entrypoint_identity_before_any_fd_access():
     owned=dict(pid=os.getpid(),start_ticks=i.process_ticks(),source={'path':old_entry},fds={})
     with pytest.raises(ValueError,match='source changed'):
         i.verify_owned({},owned,lambda path:{'path':str(path)})
+
+
+def test_complete_default_assembler_helper_attribute_contract():
+    tree=ast.parse(Path(i.__file__).read_text());required=set()
+    for node in ast.walk(tree):
+        if not isinstance(node,ast.Attribute):continue
+        target=node.value
+        if isinstance(target,ast.Name) and target.id in ('helper','h'):required.add(node.attr)
+        elif (isinstance(target,ast.Attribute) and isinstance(target.value,ast.Name)
+            and target.value.id=='self' and target.attr=='helper'):required.add(node.attr)
+    assert len(required)==31
+    helper=r.make_helper()
+    assert not sorted(name for name in required if not hasattr(helper,name))
+    assert 'usage' in required and callable(helper.usage)
+
+
+def test_usage_delegates_exact_root_allocation_and_preserves_private_accounting(tmp_path,monkeypatch):
+    h=r.make_helper();h.ROOT=tmp_path/'packet';h.ROOT.mkdir()
+    (h.ROOT/'indices').mkdir();(h.ROOT/'monitor').mkdir()
+    (h.ROOT/'monitor'/'old.json').write_bytes(b'old')
+    assert h.usage()==old.packet_usage(h.ROOT,h.ALLOCATIONS)
+    captured=[]
+    monkeypatch.setattr(h,'packet_usage',lambda root,allocations:captured.append((root,allocations)) or {'sentinel':True})
+    assert h.usage()=={'sentinel':True} and captured==[(h.ROOT,h.ALLOCATIONS)]
+
+
+def test_complete_default_constructor_exercises_real_usage_on_private_groups(private_helper,tmp_path,monkeypatch):
+    h=private_helper;meta=tmp_path/'meta';meta.mkdir();output=meta/'run=fixture';control=h.ROOT/'monitor/fixture'
+    monkeypatch.setattr(i,'META',meta)
+    candidate=tmp_path/'candidate';candidate.mkdir();(candidate/'data').write_bytes(b'private')
+    ancillary=tmp_path/'ancillary';ancillary.mkdir();summary=tmp_path/'summary';summary.mkdir()
+    manifest=dict(retention_roots=[str(candidate)]);consumer=dict(ancillary_roots=[str(ancillary)],summary_roots=[str(summary)],
+        ancillary_stages=[],converter_log_runtimes=[])
+    legacy=dict(additional_retention_roots=[],additional_ancillary_roots=[],additional_summary_roots=[])
+    groups={'legacy_'+key:roots for key,roots in i._legacy_groups(legacy,manifest,consumer).items()}
+    groups.update(aggregate_candidate=[str(candidate)],packet_total=[str(h.ROOT)],packet_indices=[str(h.ROOT/'indices')],
+        packet_monitor=[str(h.ROOT/'monitor')],outer_candidate=[str(candidate)],outer_ancillary=[str(ancillary)],
+        outer_summaries=[str(summary)],metadata=[str(meta)],output=[str(output)])
+    index=i.Inventory(h,groups,[control,output]);p=prior();p['candidate']=index.full('aggregate_candidate')
+    snapshot={'resources':index.legacy_resources(legacy,manifest,consumer)}
+    def inherited(helper,m,owned,capture=None):
+        if capture is not None:capture['snapshot']=snapshot
+        return p
+    monkeypatch.setattr(i,'_inherited_measured',inherited)
+    monkeypatch.setattr(i,'_outer_decide',lambda helper,profile,m,c,ref,incoming:(ref,
+        {name:index.full(name) for name in ('outer_candidate','outer_ancillary','outer_summaries','metadata','output')}))
+    def inventory(self):self._legacy_profile=legacy;self._groups=groups;return index
+    monkeypatch.setattr(i.Resources,'_inventory',inventory);monkeypatch.setattr(i.Resources,'_check',lambda self:None)
+    calls=[];actual=h.usage
+    monkeypatch.setattr(h,'usage',lambda:calls.append(True) or actual())
+    session=i.Resources(h,manifest,consumer,{'output_root':str(output)},None,
+        dynamic_roots=[control,output],review_utc=datetime.fromisoformat(r.REVIEW))
+    assert calls==[True] and session.fingerprint==index.fingerprint
+    assert session.qualification_summary()['baseline_original_file_and_directory_measurements_equal'] is True
 
 
 def test_caps_root_lock_and_reference_decider_are_not_redefined():
@@ -183,7 +239,9 @@ def scope(monkeypatch,tmp_path):
         cumulative_metadata_queries=254,remaining_missing_queries=1642)
     monkeypatch.setattr(r,'CONTROL',Path('/virtual/successor'))
     plan_ref=dict(path='/virtual/successor/plan.json',bytes=1,sha256='plan')
-    plan=dict(sources=copy.deepcopy(refs),handoff=handoff_ref,root_plan=r.ROOT_PLAN_REF)
+    failed={'kind':'fixture_closed_failure'}
+    plan=dict(sources=copy.deepcopy(refs),handoff=handoff_ref,root_plan=r.ROOT_PLAN_REF,prior_failed_qualification=failed)
+    monkeypatch.setattr(r,'failed_r01_qualification',lambda:failed)
     monkeypatch.setattr(r,'HANDOFF',Path('/handoff'));monkeypatch.setattr(r,'ACCEPTANCE',Path('/acceptance'))
     monkeypatch.setattr(r,'_source_refs',lambda:refs)
     monkeypatch.setattr(r,'checked',lambda ref:Path(ref['path']))
@@ -199,7 +257,8 @@ def test_new_scope_preserves_all_spending_caps_and_child_ceiling(scope):
     assert value['previous_metadata_attempts']==254 and value['remaining_first_pass_queries']==1642
     assert value['cumulative_metadata_attempt_limit']==1896 and value['discretionary_retry_capacity']==0
     assert value['cumulative_metadata_retained_limit']==24*r.MIB
-    assert value['maximum_successor_children']==8 and value['lineage_child_ceiling']==11
+    assert value['maximum_successor_children']==8 and value['lineage_child_ceiling']==12
+    assert value['prior_failed_successor_children']==1 and value['total_successor_lineage_ceiling']==9
     assert value['maximum_successor_qualification_children']==1 and value['maximum_successor_production_children']==7
     assert value['metadata_HTTP_authorized_by_resource_authority'] is False
     assert value['previous_metadata_body_bytes']==685308 and value['previous_metadata_header_bytes']==101680
@@ -366,3 +425,72 @@ def test_save_revalidates_after_slow_guard_before_any_publication(private_helper
     monkeypatch.setattr(h,'guard',slow_guard)
     with pytest.raises(ValueError,match='before publication'):h.save(target,{'safe':False})
     assert not target.exists() and h._TRANSACTION is None and old._TRANSACTION is None
+
+
+@pytest.fixture
+def failed_history(tmp_path,monkeypatch):
+    control=tmp_path/'retired_r01';control.mkdir();sources=[]
+    for number in range(4):
+        path=tmp_path/('source%d.py'%number);path.write_text('frozen source %d'%number);sources.append(r.identity(path))
+    doc=tmp_path/'root_plan.md';doc.write_text('frozen root plan')
+    monkeypatch.setattr(r,'R01_ROOT_PLAN_REF',r.identity(doc));monkeypatch.setattr(r,'R01_CONTROL',control)
+    monkeypatch.setattr(r,'R01_SOURCES',tuple(sources));monkeypatch.setattr(r,'R01_PROCESSES',((5,50),(6,60),(7,70)))
+    monkeypatch.setattr(r,'_closed_pid',lambda pid,ticks:True);monkeypatch.setattr(r,'BASE',tmp_path/'base')
+    raw=b'line 548, in __init__\n';ending=b"AttributeError: 'Helper' object has no attribute 'usage'\n"
+    raw+=b'x'*(1480-len(raw)-len(ending))+ending
+    diagnostic=dict(child={'pid':7,'start_ticks':70},exit_code=1,stderr_base64=base64.b64encode(raw).decode(),
+        stderr_truncated=False,stderr_observed_bytes=1480,stderr_retained_bytes=1480,
+        stderr_retained_sha256=hashlib.sha256(raw).hexdigest())
+    data={name:{} for name,_,_ in r.R01_CONTROL_ROWS}
+    data['plan.json']=dict(source=sources[0],sources={'resources':sources[1],'inventory':sources[2]})
+    data['qualification.authority.json']=dict(mode='qualification',qualification=None)
+    data['qualification.child.launch.json']=dict(pid=7,start_ticks=70)
+    data['qualification.child.exit.json']=dict(child=data['qualification.child.launch.json'],exit_code=1,
+        stop_reason=None,qualification_only=True)
+    data['qualification.child.diagnostic.json']=diagnostic
+    data['qualification.outer.launch.json']=dict(pid=6,start_ticks=60)
+    data['qualification.outer.exit.json']=dict(status='HOLD_PARENT_FAILURE',exit_code=2,parent=data['qualification.outer.launch.json'])
+    data['qualification.outer.intent.json']=dict(process={'pid':5,'start_ticks':50})
+    data['qualification.parent.started.json']=dict(process={'pid':6,'start_ticks':60})
+    for name,value in data.items():
+        (control/name).write_bytes(b'' if name.endswith('.bin') else r.canonical(value))
+    data['qualification.parent.receipt.json']={'detail':dict(status='HOLD_INDEPENDENT_REVIEW',completed_batch_numbers=[],
+        child_failure_diagnostic={'diagnostic':r.identity(control/'qualification.child.diagnostic.json')})}
+    (control/'qualification.parent.receipt.json').write_bytes(r.canonical(data['qualification.parent.receipt.json']))
+    def pin():
+        rows=[]
+        for name in sorted(data):
+            ref=r.identity(control/name);rows.append((name,ref['bytes'],ref['sha256']))
+        monkeypatch.setattr(r,'R01_CONTROL_ROWS',tuple(rows))
+    pin()
+    return SimpleNamespace(control=control,data=data,pin=pin,sources=sources)
+
+
+def test_failed_history_is_deterministic_after_new_r02_ledger(failed_history):
+    before=r.failed_r01_qualification()
+    meta=r.BASE/'common_input_release_20261209_r01/qualification_implementation_r01/rolling_gefs_metadata'
+    newer=meta/'run=successor_metadata_r02_batch01';newer.mkdir(parents=True);(newer/'requests.jsonl').write_text('new separately authorized ledger')
+    after=r.failed_r01_qualification()
+    assert before==after and after['HTTP_requests']==0 and after['fixture_started'] is False
+    assert len(after['controls'])==13 and len(after['closed_processes'])==3
+    assert after['original_stderr_complete'] is True and after['failed_qualification_children']==1
+
+
+@pytest.mark.parametrize('mutation',['control','source','extra','live','old_output','stderr','exit','parent'])
+def test_failed_history_refuses_rewrites_relaunch_and_changed_failure(failed_history,monkeypatch,mutation):
+    f=failed_history
+    if mutation=='control':(f.control/'plan.json').write_text('{}')
+    elif mutation=='source':Path(f.sources[0]['path']).write_text('changed')
+    elif mutation=='extra':(f.control/'qualification.json').write_text('{}')
+    elif mutation=='live':monkeypatch.setattr(r,'_closed_pid',lambda pid,ticks:pid!=6)
+    elif mutation=='old_output':
+        (r.BASE/'common_input_release_20261209_r01/qualification_implementation_r01/rolling_gefs_metadata/run=successor_metadata_r01_batch01').mkdir(parents=True)
+    else:
+        if mutation=='stderr':
+            name='qualification.child.diagnostic.json';f.data[name]['stderr_truncated']=True
+        elif mutation=='exit':
+            name='qualification.child.exit.json';f.data[name]['exit_code']=0
+        else:
+            name='qualification.parent.receipt.json';f.data[name]['detail']['status']='PASS'
+        (f.control/name).write_bytes(r.canonical(f.data[name]));f.pin()
+    with pytest.raises(ValueError):r.failed_r01_qualification()
