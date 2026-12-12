@@ -151,3 +151,37 @@ returned a **10,233-byte stdout** candidate with parent counts
 **252,256,256,256,256,256,110**. No runtime publication or new request occurred.
 This verifies the real historical replay and partition, not the complete
 live callback qualification.
+
+## Actual counted bootstrap and qualification launch
+
+The reviewed sources and execution record were merged in
+[PR 57](https://github.com/AntonioAPDL/Project1/pull/57), main commit
+`925583f7799bc65f0018d89c6a19b1545e5e173c`, before the qualification launch.
+Main was fast-forwarded with the user's existing edits preserved. All
+physical source paths remain retained and unchanged.
+
+The bounded bootstrap used the qualified interpreter with **512 MiB address
+space**, **600 CPU seconds**, **64 MiB files** and **900 wall seconds**. It
+published the candidate plan under the original still-live counted monitor
+guard, then the separate prospective resource authority, then the offline
+execution authority under the new helper. It exited **0** at **16:49 Pacific**.
+All three files are immutable in the existing service-retry runtime under
+`monitor/metadata_successor_r01/`:
+
+| Object | Bytes | SHA-256 |
+|---|---:|---|
+| `plan.json` | 15,879 | `2a31f29051cce2e022ee9e835f6481264d8729de7d3ad3aa8b2497fbca51b4cf` |
+| `resource.authorization.json` | 5,058 | `67e3da5dfdaf98c5ac9202efc8624d2f7814e988a272c5941c7c0b751bd5481e` |
+| `qualification.authority.json` | 1,712 | `906c744e1d9bce69fc3518687b0b170c310d186656819fd9016d11b8eba2c325` |
+
+At **16:49:10 Pacific**, root launched the committed outer supervisor with:
+
+```sh
+/data/muscat_data/jaguir26/antonio-aguirre.github.io/_sandbox/gefs_point_pipeline/.venv/bin/python -B /data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/gefs_postclosure_review_20261211/scripts/supervise_gefs_successor_parent.py --authority /data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_service_retry_20261211_r01/monitor/metadata_successor_r01/qualification.authority.json
+```
+
+Its live result is provisional until the child, parent and outer wrapper all
+close successfully. A separate lightweight observer checks only the fixed
+launch records and exact `/proc` identities/limits/descriptors; it does not
+scan data trees, acquire ownership, repeat ancestry or make service requests.
+Production remains unadmitted pending actual qualification and timing results.
