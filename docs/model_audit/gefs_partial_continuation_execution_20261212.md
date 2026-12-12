@@ -1,5 +1,10 @@
 # Partial GEFS metadata continuation: actual execution
 
+**Closed update:** all three batches finished at 07:15 PST on December 12.
+The [fresh health review and next-stage plan](gefs_metadata_closeout_health_20261212.md)
+reconciles the complete 960-object packet. This document and its JSON retain
+the launch-era evidence; its earlier running status and ETA are historical.
+
 December 12, 2026, Pacific. Implements stages 1–3 of the
 [input preparation sequence](input_preparation_continuation_plan_20261212.md)
 under the [audited finite plan](gefs_partial_continuation_plan_20261212.md).
