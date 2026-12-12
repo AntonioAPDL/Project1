@@ -347,7 +347,7 @@ reviewed before any new runtime publication.
 | Capacity resource helper | 42,970 | `5218b183696304c565cbdc5449a0bea51ba77dbc651bfec0164006393c4ac9ce` |
 | Capacity inventory | 47,014 | `c1c222df97651050edfb080f5110b29cd953624fd72efa5b0fcd29a1b74b3a67` |
 | Capacity controller | 87,020 | `f086fdbb749bc8a77955d8f1ace3f5e556ef0d1c9a123f7603d448beb1127d71` |
-| Capacity outer wrapper | 10,187 | `d43d53707ada189903841989196416d78bf0e99fa2be1c20b1586d2c551722c4` |
+| Capacity outer wrapper | 10,182 | `d43d53707ada189903841989196416d78bf0e99fa2be1c20b1586d2c551722c4` |
 
 The integrated **178 tests passed in 69.37 seconds** (88 resource, 75
 controller, 15 outer). Independent review reproduced all 88 resource and 15
