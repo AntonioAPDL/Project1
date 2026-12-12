@@ -354,7 +354,7 @@ def test_request_timing_uses_actual_closed244_ledger(original):
 def test_authority_binds_exact_resource_authority_bytes(tmp_path,monkeypatch):
     control=tmp_path/'control';control.mkdir();monkeypatch.setattr(m,'CONTROL',control)
     resourcepath=control/'resource.authorization.json';put(resourcepath,dict(created_utc='original'))
-    p=dict(source={'fixture':True},prior_failed_qualification={'fixture':'closedzeroHTTP'});planpath=control/'plan.json';put(planpath,p)
+    p=dict(source={'fixture':True},prior_failed_qualification={'fixture':'closedzeroHTTP'},prior_closed_r02_qualification={'fixture':'closedfailedr02'});planpath=control/'plan.json';put(planpath,p)
     monkeypatch.setattr(m,'resources',lambda p:SimpleNamespace(AUTHORITY=resourcepath))
     first=m.make_authority(planpath);put(resourcepath,dict(created_utc='rebound'))
     second=m.make_authority(planpath)
@@ -427,28 +427,112 @@ def test_bounded_json_reader_refuses_changed_raw_before_parse(tmp_path,monkeypat
     with pytest.raises(ValueError,match='bytes changed before parse'):m.read(path)
 
 
-def test_r02_preserves_every_unchanged_frozen_r01_algorithm_and_limit():
+def test_capacity_preserves_every_unchanged_frozen_r02_algorithm_and_limit():
     import ast
-    old_path=Path('/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/gefs_successor_controller_20261211/scripts/continue_gefs_successor_metadata.py')
-    assert m.identity(old_path)==dict(path=str(old_path),bytes=76861,sha256='f7df7577e1345834743b01f8ec658bb792c9ed2dfb15123bbe3740bc554177ec')
+    old_path=Path('/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/gefs_successor_r02_controller_20261211/scripts/continue_gefs_successor_metadata.py')
+    assert m.identity(old_path)==dict(path=str(old_path),bytes=77328,sha256='e4261721716ddaadbe384bd3bc1673969c928bebee5ca734c24092750b97b2a2')
     old=ast.parse(old_path.read_text());new=ast.parse(SOURCE.read_text())
-    allowed={'output_path','_plan_value','make_authority'}
+    allowed={'output_path','_plan_value','make_authority','validate','main','prepare_storage','validate_storage','closed_r02_qualification'}
     before={x.name:ast.dump(x,include_attributes=False) for x in old.body if isinstance(x,(ast.FunctionDef,ast.ClassDef)) and x.name not in allowed}
     after={x.name:ast.dump(x,include_attributes=False) for x in new.body if isinstance(x,(ast.FunctionDef,ast.ClassDef)) and x.name not in allowed}
     assert before==after
     assert m.ROOT==Path('/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_service_retry_20261211_r01')
-    assert m.CONTROL.name=='metadata_successor_r02' and m.output_path(1).name=='run=successor_metadata_r02_batch01'
+    assert m.CONTROL.name=='metadata_capacity_r01' and m.output_path(1).name=='run=metadata_capacity_r01_batch01'
     assert m.REVIEW==datetime(2026,12,12,20,tzinfo=timezone.utc) and m.EXPIRY==datetime(2026,12,12,21,tzinfo=timezone.utc)
 
 
-def test_r02_authority_keeps_failed_child_in_lineage_without_new_http_allowance(tmp_path,monkeypatch):
+def test_capacity_authority_keeps_both_prior_qualifications_without_new_http_allowance(tmp_path,monkeypatch):
     control=tmp_path/'control';control.mkdir();monkeypatch.setattr(m,'CONTROL',control)
     resourcepath=control/'resource.authorization.json';put(resourcepath,dict(fixture=True))
     proof=dict(status='FAILED_OFFLINE_BEFORE_FIXTURE',new_HTTP_requests=0,prior_failed_successor_children=1)
-    planpath=control/'plan.json';put(planpath,dict(prior_failed_qualification=proof))
+    planpath=control/'plan.json';put(planpath,dict(prior_failed_qualification=proof,prior_closed_r02_qualification={'fixture':'failedr02'}))
     monkeypatch.setattr(m,'resources',lambda p:SimpleNamespace(AUTHORITY=resourcepath))
     a=m.make_authority(planpath)
     assert a['prior_failed_qualification']==proof and a['maximum_total_children']==8
-    assert a['prior_failed_successor_children']==1 and a['total_successor_lineage_ceiling']==9
-    assert a['original_bounded_children']==3 and a['total_lineage_ceiling']==12
+    assert a['prior_failed_successor_children']==2 and a['total_successor_lineage_ceiling']==10
+    assert a['original_bounded_children']==3 and a['total_lineage_ceiling']==13
     assert a['old_allowances_reset'] is False and a['native_GRIB_GETs']==0
+
+
+def test_storage_projection_requires_exact_counted_artifact_before_production(tmp_path,monkeypatch):
+    control=tmp_path/'control';control.mkdir();monkeypatch.setattr(m,'CONTROL',control)
+    p=dict(sources=dict(resources={'fixture':'source'}));p_ref=put(control/'plan.json',p)
+    q={'fixture':'qualifiedcurrentcallback'};report=dict(status='PASS_TOTAL_REMAINING_STORAGE_RESERVED',meta_limit=24*m.MIB)
+    calls=[]
+    module=SimpleNamespace(validate_storage_assessment=lambda ref,plan,qualification:calls.append((ref,plan,qualification)) or report)
+    monkeypatch.setattr(m,'load',lambda *a:module)
+    with pytest.raises(ValueError):m.validate_storage(p,None,q)
+    wrong=put(control/'wrong.json',report)
+    with pytest.raises(ValueError):m.validate_storage(p,wrong,q)
+    correct=put(control/'storage.assessment.json',report)
+    assert m.validate_storage(p,correct,q)==report and calls==[(correct,p_ref,q)]
+
+
+def test_total_storage_projection_cannot_be_replaced_by_timing_pass(tmp_path,monkeypatch):
+    path=tmp_path/'plan.json';put(path,dict(prior_failed_qualification={},prior_closed_r02_qualification={}))
+    calls=[]
+    monkeypatch.setattr(m,'qualification_proof',lambda *a,**k:calls.append('qualified'))
+    monkeypatch.setattr(m,'validate_timing',lambda *a:calls.append('timingPASS'))
+    def refuse(*args):calls.append('storageREFUSE');raise ValueError('Joint ancillary reservation does not fit')
+    monkeypatch.setattr(m,'validate_storage',refuse)
+    with pytest.raises(ValueError,match='Joint ancillary'):
+        m.make_authority(path,mode='production',qualification={'q':1},timing={'t':1},storage={'s':1})
+    assert calls==['qualified','timingPASS','storageREFUSE']
+
+
+def test_qual_authority_cannot_carry_storage_or_other_production_permissions(tmp_path):
+    path=tmp_path/'plan.json';put(path,{})
+    with pytest.raises(ValueError,match='no production permission'):
+        m.make_authority(path,storage={'pretend':'storagePASS'})
+
+
+def test_actual_closed_r02_is_preserved_as_failed_zero_http_not_pass():
+    value=m.closed_r02_qualification()
+    assert value['status']=='HOLD_PRESERVED_NOT_QUALIFIED' and value['qualification_PASS'] is False
+    assert value['HTTP_requests']==0 and value['local_transport_started'] is False and value['production_started'] is False
+    assert value['fixture_function_entered'] is True and value['fixture_directory_created'] is False
+    assert value['default_resource_constructor_completed'] is True and value['fixture_HTTP_requests']==0
+    assert len(value['controls'])==11 and len(value['closed_processes'])==3
+    assert all(p['closed'] is True for p in value['closed_processes'])
+    assert value['failed_qualification_children']==1 and value['old_allowances_reset'] is False
+
+@pytest.mark.parametrize('target,mutation', [('parent','falseHTTP'),('parent','PASS'),('parent','stderr'),
+    ('outer','success'),('authority','production')])
+def test_closed_r02_semantics_refuse_rebound_failure_or_zero_http(target,mutation,monkeypatch):
+    original=m.read
+    def altered(path):
+        value=copy.deepcopy(original(path));name=Path(path).name
+        if target=='parent' and name=='qualification.parent.receipt.json':
+            if mutation=='falseHTTP':value['scientific_HTTP_requests']=False
+            elif mutation=='PASS':value['detail']['status']='QUALIFIED_AWAITING_SEPARATE_PRODUCTION_GRANT'
+            else:value['detail']['child_failure_diagnostic']['stderr_prefix_base64']='ZmFrZQ=='
+        elif target=='outer' and name=='qualification.outer.cleanup.json':value['detail']['status']='PARENT_EXITED'
+        elif target=='authority' and name=='qualification.authority.json':value['mode']='production'
+        return value
+    monkeypatch.setattr(m,'read',altered)
+    with pytest.raises(ValueError):m.closed_r02_qualification()
+
+
+def test_closed_r02_refuses_live_prior_child(monkeypatch):
+    actual=m.process_identity
+    launch=m.read(m.R02_CONTROL/'qualification.child.launch.json')
+    def process(pid):
+        if pid==launch['pid']:
+            return dict(alive=True,exists=True,pid=pid,start_ticks=launch['start_ticks'],argv=launch['command'])
+        return actual(pid)
+    monkeypatch.setattr(m,'process_identity',process)
+    with pytest.raises(ValueError,match='still active'):m.closed_r02_qualification()
+
+
+def test_closed_r02_refuses_unknown_or_missing_control_registration(monkeypatch):
+    controls=dict(m.R02_CONTROLS);controls.pop('plan.json');monkeypatch.setattr(m,'R02_CONTROLS',controls)
+    with pytest.raises(ValueError,match='controls changed'):m.closed_r02_qualification()
+
+
+def test_storage_validator_returning_hold_can_never_grant_production(tmp_path,monkeypatch):
+    control=tmp_path/'control';control.mkdir();monkeypatch.setattr(m,'CONTROL',control)
+    p=dict(sources=dict(resources={'fixture':'source'}));put(control/'plan.json',p)
+    ref=put(control/'storage.assessment.json',dict(status='HOLD'))
+    module=SimpleNamespace(validate_storage_assessment=lambda *a:dict(status='HOLD'))
+    monkeypatch.setattr(m,'load',lambda *a:module)
+    with pytest.raises(ValueError,match='did not pass'):m.validate_storage(p,ref,{'qualification':'ref'})

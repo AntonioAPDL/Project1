@@ -13,11 +13,11 @@ from datetime import datetime,timezone
 from pathlib import Path
 BASE=Path('/data/muscat_data/jaguir26/project1_ucsc_phd_runtime')
 ROOT=BASE/'gefs_service_retry_20261211_r01'
-CONTROL=ROOT/'monitor/metadata_successor_r02'
+CONTROL=ROOT/'monitor/metadata_capacity_r01'
 META=BASE/'common_input_release_20261209_r01/qualification_implementation_r01/rolling_gefs_metadata'
 HANDOFF=ROOT/'monitor/bounded_metadata_r02/closed_metadata_handoff.json'
-ROOT_PLAN_REF=dict(path='/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/gefs_successor_repair_20261211/docs/model_audit/gefs_successor_usage_repair_plan_20261211.md',bytes=6078,sha256='1705269ed5c5636be89f4c25e7a8859533c8e65b4fd0f41bf6fcdbf80dff18f5')
-RESOURCE_SOURCE=Path('/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/gefs_successor_r02_resources_20261211/scripts/gefs_successor_resources.py')
+ROOT_PLAN_REF=dict(path='/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/gefs_metadata_capacity_20261211/docs/model_audit/gefs_metadata_capacity_plan_20261211.md',bytes=9701,sha256='fe9d473afebcbe7686c2d1aab1a005fd90477b0d673237713df95d2643dc7fbb')
+RESOURCE_SOURCE=Path('/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/gefs_metadata_capacity_resources_20261211/scripts/gefs_successor_resources.py')
 INVENTORY_SOURCE=RESOURCE_SOURCE.with_name('gefs_successor_inventory.py')
 HANDOFF_SOURCE=dict(path='/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/gefs_continuation_readiness_20261211/scripts/prepare_gefs_metadata_handoff.py',bytes=29743,sha256='4be428361f26e945cac18f5e4f1c65b556f52ac59e684a348f819f879a69d280')
 CONTROLLER_LIBRARY=dict(path='/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/gefs_bounded_reader_recovery_20261211/scripts/continue_gefs_bounded_metadata.py',bytes=56130,sha256='ce683d4087e556e56e5ff19ce170a9abe975adeaf29559dc04449b030b583231')
@@ -408,7 +408,7 @@ AUTHORITY=dict(path='/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/gefs
 
 def output_path(number):
     need(type(number) is int and 1<=number<=7,'Exact finite successor batch ordinal required')
-    return META/('run=successor_metadata_r02_batch%02d'%number)
+    return META/('run=metadata_capacity_r01_batch%02d'%number)
 
 def registry(prior_runs,output):
     """Three frozen physical runs plus a contiguous prefix of seven exact runs."""
@@ -498,6 +498,97 @@ def rows_for(ctx,handoff):
     need(digest([r['task']['source_key'] for r in rows])==remaining['remaining_keys_sha256'],'Residual parent digest differs')
     return rows
 
+R02_CONTROL=ROOT/'monitor/metadata_successor_r02'
+R02_SOURCE=dict(path='/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/gefs_successor_r02_controller_20261211/scripts/continue_gefs_successor_metadata.py',bytes=77328,sha256='e4261721716ddaadbe384bd3bc1673969c928bebee5ca734c24092750b97b2a2')
+R02_WRAPPER=dict(path='/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/gefs_successor_repair_20261211/scripts/supervise_gefs_successor_parent.py',bytes=10179,sha256='01c65d049dac3ccd257a610d372330ea1f96c25a6f67d0ebe14175356b1c21f7')
+R02_CONTROLS={
+'plan.json':(21927,'368a50f7c63ddd9fecd188c2596ebb6f342bf9595246f52477a8335bd06db8f2'),
+'qualification.authority.json':(7748,'bb4a76f1447ed040c2b336d835074450e691760ee40a1ad865db04cac298caca'),
+'qualification.child.intent.json':(1183,'170bd77490a5f4a216a5e33423f976613257eeecb618de3efdfb91a7a762a65b'),
+'qualification.child.launch.json':(1230,'554cd64c2150ea0531ebf4d26b955276d882395de84551b755ccce4b22516056'),
+'qualification.outer.cleanup.json':(3836,'17aa3c31bb9d62f76fca9b8e876ce50c5b0ac6c4671bf22a67f6e37487d179c5'),
+'qualification.outer.intent.json':(1925,'472bb5df33953d636a1914b2c204d78550f1628748375f5cb0bcc97d2caeb9b7'),
+'qualification.outer.launch.json':(1662,'ccb93af9b0d791e48ec5f0b23936253fcdcda015e66b584b66c5a4ee726bfc41'),
+'qualification.outer.stderr.bin':(0,'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855'),
+'qualification.parent.receipt.json':(9356,'aede189c6bb10aff8acae417de482f77d143459203cc2e483e42a940fcf6b05e'),
+'qualification.parent.started.json':(1575,'ca88b5644364b0c79a34f54fc784ad54c3b5dc48aa602a584af6c74dc691c956'),
+'resource.authorization.json':(11037,'d0c0862ab41bc5f59041c81131d58b7b3bcca6298b4d920949e4f410aa2deda9')}
+
+
+def closed_r02_qualification():
+    """Preserve the second failed offline child; it supplies no qualification."""
+    need({p.name for p in R02_CONTROL.iterdir()}==set(R02_CONTROLS),
+        'Prior r02 controls changed or an unregistered retry appeared')
+    refs={name:dict(path=str(R02_CONTROL/name),bytes=size,sha256=sha)
+        for name,(size,sha) in R02_CONTROLS.items()}
+    for ref in refs.values():checked(ref)
+    checked(R02_SOURCE);checked(R02_WRAPPER)
+    p=read(refs['plan.json']['path']);a=read(refs['qualification.authority.json']['path'])
+    sources=[R02_SOURCE,R02_WRAPPER,p['sources']['resources'],p['sources']['inventory']]
+    for ref in sources:checked(ref)
+    need(p['source']==p['sources']['controller']==R02_SOURCE and p['runtime']==str(R02_CONTROL)
+        and a['source']==R02_SOURCE and a['mode']=='qualification' and a['plan']==refs['plan.json']
+        and a['qualification'] is None and a['timing_assessment'] is None
+        and a['resource_authority']==refs['resource.authorization.json'] and typed_flags(p) and typed_flags(a),
+        'Prior r02 source/qualification authority lineage changed')
+    launch=read(refs['qualification.child.launch.json']['path'])
+    outer=read(refs['qualification.outer.launch.json']['path'])
+    intent=read(refs['qualification.outer.intent.json']['path'])
+    parent=read(refs['qualification.parent.receipt.json']['path'])
+    cleanup=read(refs['qualification.outer.cleanup.json']['path'])
+    need(parent['kind']==cleanup['kind']=='gefs_preallocated_successor_cleanup_v1'
+        and parent['status']==cleanup['status']=='HOLD' and parent['new_work_authorized'] is False
+        and cleanup['new_work_authorized'] is False and type(parent['scientific_HTTP_requests']) is int
+        and parent['scientific_HTTP_requests']==0 and type(cleanup['scientific_HTTP_requests']) is int
+        and cleanup['scientific_HTTP_requests']==0,'Prior r02 cleanup must retain zero-HTTP HOLD')
+    detail=parent['detail'];exit_value=detail['child_failure_diagnostic']['exit'];failure=detail['child_failure_diagnostic']
+    need(detail['source']==R02_SOURCE and detail['authority']==refs['qualification.authority.json']
+        and detail['status']=='HOLD_INDEPENDENT_REVIEW' and detail['completed_batch_numbers']==[] and typed_flags(detail)
+        and failure['diagnostic'] is None and failure['publication_error']==dict(type='ValueError',
+            message='Dynamic unused-capacity free-space reserve does not fit')
+        and exit_value['child']==launch and type(exit_value['exit_code']) is int and exit_value['exit_code']==1
+        and exit_value['stop_reason'] is None,'Prior r02 child failure/cleanup lineage changed')
+    raw=base64.b64decode(failure['stderr_prefix_base64'],validate=True)
+    need(type(failure['stderr_observed_bytes']) is int and failure['stderr_observed_bytes']==2130
+        and type(failure['stderr_retained_bytes']) is int and failure['stderr_retained_bytes']==len(raw)==2130
+        and hashlib.sha256(raw).hexdigest()==failure['stderr_retained_sha256']=='30717e4cf802e6339280b4cd2b34c61cc7f9460d0c1ae26441254da342ce335b'
+        and b"ValueError: Dynamic unused-capacity free-space reserve does not fit\n"==raw.splitlines(keepends=True)[-1]
+        and b'guard(512*1024);output.mkdir()' in raw,'Complete prior r02 pre-fixture stderr changed')
+    terminal=cleanup['detail']
+    need(terminal['source']==R02_SOURCE and terminal['supervisor_source']==R02_WRAPPER
+        and terminal['parent']==outer and terminal['mode']=='qualification' and terminal['status']=='HOLD_EXIT_PUBLICATION'
+        and type(terminal['exit_code']) is int and terminal['exit_code']==2
+        and terminal['publication_error']=='Dynamic unused-capacity free-space reserve does not fit'
+        and terminal['retained_stderr']==refs['qualification.outer.stderr.bin'],
+        'Prior r02 outer failure/zero-stderr lineage changed')
+    interpreter=a['python_executable'];authority=refs['qualification.authority.json']
+    expected=[('child',launch['pid'],launch['start_ticks'],[interpreter,'-B',R02_SOURCE['path'],'--authority',authority['path'],'--qualify-child']),
+        ('parent',outer['pid'],outer['start_ticks'],[interpreter,'-B',R02_SOURCE['path'],'--run','--authority',authority['path']]),
+        ('outer',intent['process']['pid'],intent['process']['start_ticks'],[interpreter,'-B',R02_WRAPPER['path'],'--authority',authority['path']])]
+    need(launch['source']==outer['source']==R02_SOURCE and launch['authority']==outer['authority']==authority
+        and launch['qualification_only'] is True and launch['batch_number'] is None
+        and outer['supervisor_source']==intent['supervisor_source']==R02_WRAPPER
+        and launch['command']==expected[0][3] and outer['command']==expected[1][3]
+        and intent['process']['argv']==expected[2][3],'Prior r02 process commands changed')
+    closed=[]
+    for label,pid,ticks,command in expected:
+        need(type(pid) is int and type(ticks) is int,'Integer historical owner witness required')
+        actual=process_identity(pid);alive=actual.get('alive') and actual.get('start_ticks')==ticks
+        if alive:need(actual['argv']==command,'Prior r02 live owner command changed')
+        need(not alive,'Prior r02 producer is still active')
+        closed.append(dict(label=label,pid=pid,start_ticks=ticks,closed=True))
+    need(not any((META/('run=successor_metadata_r02_batch%02d'%i)).exists() for i in range(1,8)),
+        'Prior r02 real output appeared; zero-HTTP history invalid')
+    for ref in [*refs.values(),*sources]:checked(ref)
+    return dict(kind='gefs_preserved_r02_pre_fixture_resource_failure_v1',status='HOLD_PRESERVED_NOT_QUALIFIED',
+        controls=refs,sources=sources,closed_processes=closed,failed_qualification_children=1,
+        qualification_PASS=False,HTTP_requests=0,default_resource_constructor_completed=True,
+        fixture_function_entered=True,fixture_directory_created=False,local_transport_started=False,
+        fixture_HTTP_requests=0,production_started=False,
+        original_stderr_complete=True,old_allowances_reset=False,
+        error='Dynamic unused-capacity free-space reserve does not fit')
+
+
 def _plan_value(root_plan,resources_source,inventory_source):
     need(identity(Path(root_plan).resolve())==ROOT_PLAN_REF,'Exact authorized prospective root plan required')
     need(Path(resources_source)==RESOURCE_SOURCE and Path(inventory_source)==INVENTORY_SOURCE,'Exact new helper/inventory sources required')
@@ -507,10 +598,13 @@ def _plan_value(root_plan,resources_source,inventory_source):
         inventory=identity(Path(inventory_source).resolve()),historical_handoff=HANDOFF_SOURCE,
         controller_library=CONTROLLER_LIBRARY,acceptance=ACCEPTANCE)
     sources.pop('bounded_resources',None)
-    prior_failed=load(sources['resources'],'_successor_resources').failed_r01_qualification()
+    resource_module=load(sources['resources'],'_successor_resources')
+    prior_failed=resource_module.failed_r01_qualification()
+    prior_closed_r02=closed_r02_qualification()
     index={r['task']['source_key']:i for i,r in enumerate(rows)}
-    return dict(prior_failed_qualification=prior_failed,prior_failed_successor_children=1,
-        total_successor_lineage_ceiling=9,original_bounded_children=3,total_lineage_ceiling=12,kind='gefs_certificate_aware_successor_plan_v1',source=source,
+    return dict(prior_failed_qualification=prior_failed,prior_closed_r02_qualification=prior_closed_r02,
+        prior_failed_successor_children=2,
+        total_successor_lineage_ceiling=10,original_bounded_children=3,total_lineage_ceiling=13,kind='gefs_certificate_aware_successor_plan_v1',source=source,
         root_plan=identity(Path(root_plan).resolve()),sources=sources,handoff=identity(HANDOFF),
         metadata_plan=p['metadata_plan'],resource_manifest=p['resource_manifest'],
         consumer_authorization=p['consumer_authorization'],old_authority=p['old_authority'],
@@ -521,7 +615,8 @@ def _plan_value(root_plan,resources_source,inventory_source):
         original_verified_parents=137,remaining_parents=823,remaining_queries=1642,
         maximum_production_children=7,maximum_qualification_children=1,maximum_total_children=8,
         per_child_acquisition_seconds=7200,per_child_outer_seconds=7500,launch_runway_seconds=7530,
-        caps=dict(attempts=1896,body=128*MIB,header=32*MIB,retained=24*MIB,monitor=4*MIB),
+        caps=dict(attempts=1896,body=128*MIB,header=32*MIB,retained=24*MIB,monitor=4*MIB,
+            ancillary=88*MIB,aggregate_ancillary=256*MIB,supplement=24*MIB),
         retries_authorized=False,qualification_grants_production=False,**FLAGS)
 
 def prepare(root_plan,resources_source=RESOURCE_SOURCE,inventory_source=INVENTORY_SOURCE):
@@ -547,24 +642,25 @@ def save(p,path,value,*,cleanup=False):
     helper=resources(p)
     return helper.cleanup_save(path,value,packet='monitor') if cleanup else helper.save(path,value,packet='monitor')
 
-def make_authority(plan_path,*,mode='qualification',qualification=None,timing=None):
+def make_authority(plan_path,*,mode='qualification',qualification=None,timing=None,storage=None):
     p=read(plan_path);need(mode in ('qualification','production'),'Explicit authority mode required')
     if mode=='production':
-        qualification_proof(p,qualification,require_parent_closed=True);validate_timing(p,timing)
-    else:need(qualification is None and timing is None,'Qualification authority has no production permission')
+        qualification_proof(p,qualification,require_parent_closed=True);validate_timing(p,timing);validate_storage(p,storage,qualification)
+    else:need(qualification is None and timing is None and storage is None,'Qualification authority has no production permission')
     return dict(kind='gefs_successor_execution_authority_v1',source=identity(Path(__file__).resolve()),
-        plan=identity(plan_path),mode=mode,qualification=qualification,timing_assessment=timing,resource_authority=identity(resources(p).AUTHORITY),
+        plan=identity(plan_path),mode=mode,qualification=qualification,timing_assessment=timing,storage_assessment=storage,resource_authority=identity(resources(p).AUTHORITY),
         python_executable=sys.executable,review_utc=REVIEW.isoformat(),expires_utc=EXPIRY.isoformat(),
         maximum_total_children=8,maximum_production_children=7,maximum_qualification_children=1,
-        prior_failed_qualification=p['prior_failed_qualification'],prior_failed_successor_children=1,
-        total_successor_lineage_ceiling=9,original_bounded_children=3,total_lineage_ceiling=12,
+        prior_failed_qualification=p['prior_failed_qualification'],prior_closed_r02_qualification=p['prior_closed_r02_qualification'],
+        prior_failed_successor_children=2,
+        total_successor_lineage_ceiling=10,original_bounded_children=3,total_lineage_ceiling=13,
         runtime=str(CONTROL),**FLAGS)
 
 def validate(authority_path,*,cleanup=False):
     a=read(authority_path);p=read(checked(a['plan']))
     need(Path(authority_path)==CONTROL/('qualification.authority.json' if a['mode']=='qualification' else 'production.authority.json'),
         'Exact explicit successor authority path required')
-    need(same(a,make_authority(Path(a['plan']['path']),mode=a['mode'],qualification=a['qualification'],timing=a['timing_assessment'])),
+    need(same(a,make_authority(Path(a['plan']['path']),mode=a['mode'],qualification=a['qualification'],timing=a['timing_assessment'],storage=a['storage_assessment'])),
         'Exact semantic successor authority required')
     need(same(p,_plan_value(Path(p['root_plan']['path']),RESOURCE_SOURCE,INVENTORY_SOURCE)),
         'Successor plan differs from exact source-bound prospective specification')
@@ -1104,25 +1200,45 @@ def validate_timing(p,ref):
     return value
 
 
+def prepare_storage(plan_path,qualification_ref):
+    p=read(plan_path);qualification_proof(p,qualification_ref,require_parent_closed=True)
+    need(identity(plan_path)==identity(CONTROL/'plan.json'),'Exact counted storage candidate plan required')
+    module=load(p['sources']['resources'],'_successor_resources')
+    return module.prepare_storage_assessment(identity(plan_path),qualification_ref)
+
+
+def validate_storage(p,ref,qualification_ref):
+    need(ref is not None and ref['path']==str(CONTROL/'storage.assessment.json'),
+        'Separate counted total storage projection required before production')
+    checked(ref);module=load(p['sources']['resources'],'_successor_resources')
+    value=module.validate_storage_assessment(ref,identity(CONTROL/'plan.json'),qualification_ref)
+    need(isinstance(value,dict) and value.get('status')=='PASS_TOTAL_REMAINING_STORAGE_RESERVED',
+        'Independent whole-scope storage projection did not pass')
+    return value
+
+
 def main(argv=None):
     parser=argparse.ArgumentParser(description=__doc__)
     modearg=parser.add_mutually_exclusive_group(required=True)
-    modearg.add_argument('--prepare-timing',action='store_true');modearg.add_argument('--prepare',action='store_true');modearg.add_argument('--make-authority',choices=['qualification','production'])
+    modearg.add_argument('--prepare-storage',action='store_true');modearg.add_argument('--prepare-timing',action='store_true');modearg.add_argument('--prepare',action='store_true');modearg.add_argument('--make-authority',choices=['qualification','production'])
     modearg.add_argument('--run',action='store_true');modearg.add_argument('--qualify-child',action='store_true')
     modearg.add_argument('--batch-child',type=int,choices=range(1,8))
     parser.add_argument('--root-plan',type=Path);parser.add_argument('--plan',type=Path)
-    parser.add_argument('--qualification',type=Path);parser.add_argument('--timing',type=Path);parser.add_argument('--authority',type=Path)
+    parser.add_argument('--qualification',type=Path);parser.add_argument('--timing',type=Path);parser.add_argument('--storage',type=Path);parser.add_argument('--authority',type=Path)
     args=parser.parse_args(argv);resource.setrlimit(resource.RLIMIT_FSIZE,(64*MIB,64*MIB))
     if args.prepare:
         need(args.root_plan is not None,'Explicit frozen root plan path required')
         value=prepare(args.root_plan)
+    elif args.prepare_storage:
+        need(args.plan is not None and args.qualification is not None,'Counted plan and qualification required')
+        value=prepare_storage(args.plan,identity(args.qualification))
     elif args.prepare_timing:
         need(args.plan is not None and args.qualification is not None,'Counted plan and qualification required')
         value=prepare_timing(args.plan,identity(args.qualification))
     elif args.make_authority:
         need(args.plan is not None,'Exact counted plan path required')
         ref=identity(args.qualification) if args.qualification else None
-        value=make_authority(args.plan,mode=args.make_authority,qualification=ref,timing=identity(args.timing) if args.timing else None)
+        value=make_authority(args.plan,mode=args.make_authority,qualification=ref,timing=identity(args.timing) if args.timing else None,storage=identity(args.storage) if args.storage else None)
     else:
         need(args.authority is not None,'Separate explicit mode authority path required')
         if args.qualify_child or args.batch_child:
@@ -1134,7 +1250,7 @@ def main(argv=None):
             need(resource.getrlimit(resource.RLIMIT_AS)==(2048*MIB,2048*MIB),'Exact2GiB supervised parent required')
             signal.signal(signal.SIGTERM,terminate_owned_child)
             value=run(args.authority)
-    print(json.dumps(value if args.prepare or args.prepare_timing or args.make_authority else {'status':value['status']},sort_keys=True,allow_nan=False))
+    print(json.dumps(value if args.prepare or args.prepare_timing or args.prepare_storage or args.make_authority else {'status':value['status']},sort_keys=True,allow_nan=False))
     return 2 if value.get('status','').startswith('HOLD') else 0
 
 if __name__=='__main__':raise SystemExit(main())
