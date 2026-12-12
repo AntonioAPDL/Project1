@@ -1,0 +1,153 @@
+# Finite successor: implementation and execution
+
+This follows the [frozen successor plan](gefs_successor_execution_plan_20261211.md)
+and the [actual closeout/benchmark assessment](gefs_postclosure_review_execution_20261211.md).
+The latter was pushed and merged in [PR 56](https://github.com/AntonioAPDL/Project1/pull/56),
+main commit `69bd1dd686567ed63107494d1d2b9fd54ebcaa0d`.
+
+## Audit and scope
+
+The baseline is the independently accepted **137/960** records of the first
+registered metadata packet, **254 charged requests**, **685,308 body bytes**,
+**101,680 header bytes**, and zero uncertain charges. The exact residual is
+**823 records / 1,642 first-pass queries**. This packet is not the full
+51-origin numerical study. Metadata progress must not be reported as complete
+forecast-origin bundles, source adoption or fitted-model validation.
+
+The actual inventory candidate did not meet the fixed advancement threshold;
+the reference implementation remains selected. A new helper/controller is
+needed because the previous source, fixed scope, raw HOLD and finite clock
+cannot legitimately serve as the new producer. The implementation preserves
+the old sources and ledgers, actual source/owner identities, original
+accounting equations and every cumulative limit.
+
+The root plan is frozen at its retained physical postclosure worktree path:
+**8,250 bytes**, SHA-256
+`6a867eeaa0e6ffb0ed49255f7f884bea1ddb3be356d58741d363bc0ce535a6dc`.
+The new prospective review is **12 December, 12:00 Pacific**, resource expiry
+**13:00 Pacific**; the original grant remains unchanged. Maximum new children
+are **one offline qualification plus seven production**, retaining the three
+old bounded children for an eleven-child lineage ceiling.
+
+At **16:27 Pacific**, all **50 protected objects / 394,047,041 bytes** were
+rehash-verified unchanged. The nested article remained clean at
+`b4a0b1f073dfb8658160ca4d98b8d29644b5c701`; main's existing `.gitignore` edits
+and untracked rejection-audit directory were preserved through the merge.
+
+## Independent review during implementation
+
+Review confirmed the accepted counts, every raw timing sample, the failed
+0.5-second advancement criterion and the decision to retain the reference.
+It clarified the eight-child successor ceiling before the plan was frozen.
+Code review then identified and corrected transaction-object identity,
+historical flags needed for exact handoff reproduction, skipped-batch refusal,
+bounded JSON reads and post-slow-guard source/clock checks. These were source
+findings before any new runtime authority or service request.
+
+Bootstrap ordering also requires explicit treatment: the new helper cannot
+read a candidate plan that has not been published, and cannot publish it under
+an authority that does not yet exist. The plan must first be admitted through
+the still-live original counted monitor transaction. The separate prospective
+resource authority then binds that actual plan; qualification and production
+grants follow in that order. New directories confer no extra allowance.
+
+Final exact source identities, test results, actual qualification, admission,
+process limits, progress and terminal outcomes are recorded below as observed.
+No planned, launched or partially captured result is described as accepted.
+
+## Resource implementation verified before bootstrap
+
+The helper and unchanged default assembler were committed and pushed in
+`d9653ade7e8fe5f4406d7bec2c738d7b11561eab` and
+`f160cb2e20e30a06382f9198c2be4566521cee4f`, then cherry-picked into the root
+integration branch. Their retained physical worktree is
+`gefs_successor_resources_20261211`.
+
+| Source | Bytes | SHA-256 |
+|---|---:|---|
+| `scripts/gefs_successor_resources.py` | 21,287 | `8943e305872bac085aaebc2160e52f97cd87b14d4bca325c3211716bf48da15e` |
+| `scripts/gefs_successor_inventory.py` | 40,706 | `67625483e51ba3fb8cc2a91d5231714b7bddd3bafeead3d3d1856233afbca711` |
+
+All **47 focused tests** passed. Independent review reproduced the tests and
+confirmed AST equivalence to the frozen default except for the purpose text
+and true new entry-point identity. Refusal tests cover source/plan mutation,
+old identity claims, transaction ownership, clock crossing during slow guards,
+bootstrap ordering, overwritten targets, bounded reads and unchanged limits.
+An import-only probe under the actual qualified interpreter and **512 MiB**
+address-space limit passed at **289,108 KiB VmPeak**. It performed no full
+inventory, ownership acquisition, request or runtime publication; it is not
+the real callback qualification.
+
+## Timing policy fixed before actual qualification
+
+Before observing successor qualification timings, the root specified a
+reproducible production assessment, separately bound into the execution grant:
+
+- Complete-callback cost is the larger of **1.10 times its measured mean**
+  and its **nearest-rank 90th percentile** in the actual qualification. Use
+  complete callbacks, including validation and transaction work.
+- Method-specific request cost is the **nearest-rank 95th percentile** of
+  the accepted predecessor's 244 request-to-settlement durations: **5.236931
+  seconds for HEAD**, **4.757418 for GET**. Derive these from the original
+  closed ledger, rather than accepting those numbers without provenance.
+- Every child includes **1.25 times the complete measured cold setup**,
+  from before initial validation through history replay and resource-session
+  initialization, plus **120 seconds closeout and 60 seconds contingency**.
+- Derive callback and method counts from the actual batch and implementation.
+  The per-child actual-sample audits add callbacks for every batch, in
+  addition to request/persistence guards, checkpoints and initial/final guards.
+  This overhead must not be priced as a single audit for the whole campaign.
+- Refuse production if any projected full batch exceeds **7,200 seconds**,
+  the combined projection fails the global review window, the qualification
+  parents/children have not closed normally, or the required **7,530-second**
+  child-launch margin is absent. Bind the exact qualification, timing vectors,
+  predecessor ledger, sources and recomputable assessment.
+
+This is a conservative descriptive operating projection with hard runtime
+limits, not a probabilistic completion guarantee. A refusal is evidence for
+a separately justified smaller partition; it does not justify weakening
+checks or changing an observed threshold to force launch.
+
+## Controller and outer-supervisor verification
+
+The true controller was committed as
+`205e1e46d13d3b30b48c41b322f38d8265d1696d`, then cherry-picked and pushed in
+the root integration branch. Retain its physical
+`gefs_successor_controller_20261211` worktree: **76,861 bytes**, SHA-256
+`f7df7577e1345834743b01f8ec658bb792c9ed2dfb15123bbe3740bc554177ec`.
+All **61 focused tests passed in 72.74 seconds**. These include a complete
+local 823-record / 1,642-query simulation using the original parsers, exact
+source/role/range checks, all inherited spending, finite transitions, no retry,
+failure preservation, kernel-limit checks and reproducible timing refusal.
+An independent reviewer additionally passed 18 targeted cases and approved
+the final source. Actual callback counts are **510, 518, 518, 518, 518, 518,
+225**, **3,325 total**; each batch includes its own actual-sample audit.
+
+The root's separate outer supervisor is **10,175 bytes**, SHA-256
+`734732c905318d4411fa86ccb65c9d4dfa080064b066e5c5a0672b588711f488`,
+committed and pushed as `fed71dd`. Its **14 focused tests** passed, including
+independent reproduction. It delegates exact PID/start/argv termination and
+bounded stderr reading to the actual controller. Counted 32 KiB raw stderr
+preallocation preserves failure output even if a later JSON publication is
+refused. It rechecks sources, authority and launch margin after slow guards;
+SIGTERM invokes exact-owned-parent cleanup. Qualification-parent wall limit
+is **2,400 seconds**; production supervision ends at the global review plus
+five minutes for cleanup. Both use **2 GiB address space**, **64 MiB file
+limit**, CPU **3,600 seconds soft / 43,200 hard**, with stdout discarded and
+stderr **128 KiB read / 32 KiB retained**. Metadata children independently
+reduce their limits to **512 MiB** and **1,800 / 7,200 CPU seconds**.
+
+Root integration verification passed **119 tests in 72.75 seconds** before
+the final three outer-supervisor refusal cases; the final 14-case outer suite
+then passed separately. The current suites comprise **122 distinct cases**
+(47 resource, 61 controller, 14 outer). Source files remained fixed thereafter.
+
+At **16:46 Pacific**, the actual pure plan preparation exited **0** under
+the qualified interpreter, **512 MiB address space**, **300 CPU seconds** and
+**600 wall seconds**. An audit hook prohibited network/DNS, writes, mutation,
+subprocesses and locks. It reproduced the accepted historical handoff and
+returned a **10,233-byte stdout** candidate with parent counts
+**128,128,128,128,128,128,55** and query counts
+**252,256,256,256,256,256,110**. No runtime publication or new request occurred.
+This verifies the real historical replay and partition, not the complete
+live callback qualification.
