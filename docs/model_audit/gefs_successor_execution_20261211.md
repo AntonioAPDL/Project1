@@ -332,3 +332,43 @@ and results are in [the compaction record](gefs_checkout_compaction_20261211.jso
 The primary workspace, nested article, runtime evidence, data, fits and active
 capacity worktrees were untouched. This creates room without reducing any
 reserve; only a fresh actual guard can establish current admission.
+
+
+## Capacity implementation reviewed before admission
+
+The frozen prospective capacity plan is **9,701 bytes**, SHA-256
+`fe9d473afebcbe7686c2d1aab1a005fd90477b0d673237713df95d2643dc7fbb`.
+Resource commit `096ff76e53205feef934618c90095311f0e10956` and controller
+commit `b5aa0a00bd720951d49d1dda0cad22bd74e59034` were pushed and independently
+reviewed before any new runtime publication.
+
+| New physical source | Bytes | SHA-256 |
+|---|---:|---|
+| Capacity resource helper | 42,970 | `5218b183696304c565cbdc5449a0bea51ba77dbc651bfec0164006393c4ac9ce` |
+| Capacity inventory | 47,014 | `c1c222df97651050edfb080f5110b29cd953624fd72efa5b0fcd29a1b74b3a67` |
+| Capacity controller | 87,020 | `f086fdbb749bc8a77955d8f1ace3f5e556ef0d1c9a123f7603d448beb1127d71` |
+| Capacity outer wrapper | 10,187 | `d43d53707ada189903841989196416d78bf0e99fa2be1c20b1586d2c551722c4` |
+
+The integrated **178 tests passed in 69.37 seconds** (88 resource, 75
+controller, 15 outer). Independent review reproduced all 88 resource and 15
+outer tests plus 14 targeted controller cases. The default inventory class
+remains AST-equivalent; explicit policy changes cover only the prospective
+supplement, exact non-metadata bounds, preserved failures and separate storage
+certificate. The actual candidate resource authority is **5,809 bytes**:
+compact proof digests bind both full failure proofs retained in the plan,
+so the original **16 KiB** authority-reader bound remains unchanged.
+
+The actual read-only preparation exited **0** under the qualified interpreter,
+**512 MiB address space**, **300 CPU seconds** and **600 wall seconds**, with
+network/DNS, writes, locks and subprocesses prohibited by an audit hook. Its
+**20,445-byte** stdout candidate reproduced **823 records / 1,642 queries**,
+seven disjoint partitions, **254 inherited requests**, and the explicit
+**88 MiB / 256 MiB / 24 MiB supplement** limits. It preserves two earlier
+failed qualification children: eight currently permitted children, ten total
+successor children and thirteen total bounded lineage children. Preparation
+is not actual callback qualification or a production grant.
+
+All **50 protected objects / 394,047,041 bytes** were rehashed unchanged after
+the checkout compaction. The nested article remains clean at
+`b4a0b1f073dfb8658160ca4d98b8d29644b5c701`, and the primary workspace's existing
+`.gitignore` edit and untracked rejection-audit directory remain preserved.
