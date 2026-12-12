@@ -1,11 +1,12 @@
 # Finite successor: implementation and execution
 
-Latest status, **11 December 2026, 17:48 Pacific**: the reviewed implementation
+Latest status, **11 December 2026, 17:51 Pacific**: the reviewed implementation
 is merged in PR 59; the actual 512 MiB offline qualification and independently
 recomputed timing/storage assessments passed. A separate production grant is
 live, batch 1 of 7 is collecting metadata under verified process limits and
-exclusive locks, and its first-eight-record audit is pending. The accepted
-baseline remains **137/960 records**. Conservative completion estimate for
+exclusive locks. Its first-eight-record audit passed (12 settled requests,
+zero uncertainty); those eight records remain provisional pending full batch
+closure. The accepted baseline remains **137/960 records**. Conservative completion estimate for
 this first metadata packet: **12 December, approximately 06:15 Pacific**.
 No article, fitted result or scientific-source adoption has changed.
 
@@ -507,3 +508,22 @@ and parent relationships match. Outer/parent limits are **2 GiB**, CPU
 CPU **7,200/7,200**, and **64 MiB** files. Its descriptors **4/5/6** retain the
 three exact exclusive owner/worker/campaign FLOCKs. The first actual metadata
 requests began; this provisional activity does not alter the accepted baseline.
+
+
+## Initial real-record audit passed
+
+At **17:51:09.976 Pacific**, the first eight actual records had completed.
+`batch01.sample.audit.json` is **1,102 bytes**, SHA-256
+`81908d6b0b88af19bed82b345cd0bd542eb2c51b4104df031b4cb7eaa6848a29`.
+It reports **PASS**, exact producing source/authority, eight parents, twelve
+settled requests, **22,642 body bytes / 4,804 header bytes**, and **zero uncertain
+body/header charges**. It checks the strict roles, original ranges and typed
+permission flags. Its immutable **31,344-byte** ledger prefix has SHA-256
+`4a277e571b1bdfd914d0c9fa84b45a2b2dc1901491aa20bb67a4bb699c75ccf2`.
+
+The producer continued beyond the mandatory initial sample under the same
+finite grant. Batch 1 of 7 remains active, with six later batches queued;
+none is called closed before its complete audit and producer exit. The
+accepted baseline remains **137/960**, with eight additional sample-audited
+records provisional at this observation. All later sample/complete closeouts
+and stop conditions remain enforced automatically by the existing supervisor.
