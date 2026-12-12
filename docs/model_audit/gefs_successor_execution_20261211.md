@@ -185,3 +185,47 @@ close successfully. A separate lightweight observer checks only the fixed
 launch records and exact `/proc` identities/limits/descriptors; it does not
 scan data trees, acquire ownership, repeat ancestry or make service requests.
 Production remains unadmitted pending actual qualification and timing results.
+
+The independent lightweight observation verified outer PID **2087393**, start
+ticks **1937061710**, exact wrapper source/arguments; and parent PID **2087719**,
+start ticks **1937067299**, exact controller source/arguments and parent-child
+relationship. Both actual kernels show **2 GiB AS**, **3,600/43,200 CPU
+seconds**, **64 MiB file limit**. Outer/parent VmPeak values at observation
+were **467,616 / 461,248 KiB**, HWM **158,696 / 151,748 KiB**. These are
+provisional process observations, not child qualification results. The actual
+parent launch timestamp was **16:50:04.757 Pacific**.
+
+## Actual r01 qualification failure, preserved
+
+The actual child was PID **2088182**, start ticks **1937072792**. Independent
+observation verified its exact source/arguments, **512 MiB AS**, **1,800 CPU
+seconds**, **64 MiB file limit**, and actual exclusive retained FLOCKs on
+descriptors **4, 5 and 6** for the original family, worker and campaign paths.
+Observed VmPeak was **395,748 KiB**, HWM **86,984 KiB**.
+
+At **16:51:59.614 Pacific**, the child exited **1** before reaching the local
+fixture: `AttributeError: 'Helper' object has no attribute 'usage'` in the
+unchanged reference assembler's constructor. The parent and outer wrapper
+then closed; the outer exited **2** at **16:52:31.486**. All three exact
+identities are independently verified stopped. No real HTTP request or new
+metadata ledger was created; the accepted baseline remains **137/960** and
+**254 spent requests**. No successful qualification or production grant exists.
+
+The helper interface tests missed a method called by the actual constructor.
+The failed actual-limit test exposed that omission before acquisition. The
+complete bounded stderr and original HOLD/exit records remain unchanged:
+
+| Object in the r01 monitor namespace | Bytes | SHA-256 |
+|---|---:|---|
+| `qualification.child.exit.json` | 2,029 | `a5a4077e52c92ad69f4d5f83150e89ce430a6323e47d13ea047aac336c7dab60` |
+| `qualification.child.diagnostic.json` | 5,837 | `78d6ffc0bed848a2c746da7d43c5fd35d42d1185bfeaa50dabe636e690e6ef26` |
+| `qualification.parent.receipt.json` | 8,029 | `82b9639aa9dfcfc36f4af83380c02c9e41131d3c779b40ed7d47aeba86453465` |
+| `qualification.outer.exit.json` | 6,056 | `c26b4d9f3f88ced47c57a8f36e921244f0336e0515d8b56a8bfa37a509d85a15` |
+
+A static contract audit derives 31 unique helper attributes from the actual
+assembler; `usage` is the sole unresolved member. The justified repair is
+the exact `packet_usage(ROOT, ALLOCATIONS)` adapter plus complete interface
+coverage. It requires separate physical r02 sources, a new prospective plan
+and counted permissions, preservation of this failed attempt, and repetition
+of the real 512 MiB qualification. No old source, certificate or HOLD is
+rewritten, and no request/storage allowance is renewed.
