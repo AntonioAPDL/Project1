@@ -2,7 +2,7 @@
 
 Current follow-up, December 11: the [source-evidence reconciliation](parallel_source_evidence_review_20261211.md) and [historical acquisition supplement](historical_acquisition_readiness_20261211.md) record what can proceed alongside the live metadata collector. Existing loaders and completed pilots are reused. The dated live observations below remain historical; consult the [current execution record](gefs_successor_execution_20261211.md) and durable controller records for collection progress.
 
-The next offline implementation is the [bounded NLDAS attempt-accounting core](nldas_coalesced_attempt_plan_20261211.md), with independent replay and synthetic failure checks. This does not start historical retrieval or resolve pending scientific-source criteria.
+The [attempt-accounting core](nldas_coalesced_attempt_execution_20261211.md) and subsequent [monthly integration](nldas_monthly_campaign_execution_20261211.md) are now implemented and qualified offline. The latter composes the 333-month calendar, cumulative no-retry budgets, bounded native capture and independent daily replay. Its three-month fictional run is distinct from its 999-slot metadata-only fold. The next live-acquisition gate remains source-qualified scope, accepted representation/reuse rules and fresh joint storage admission; these offline results do not start historical retrieval or resolve pending scientific-source criteria.
 
 
 **Plan for review — December 10, 2026, Pacific.** Repository baseline:
