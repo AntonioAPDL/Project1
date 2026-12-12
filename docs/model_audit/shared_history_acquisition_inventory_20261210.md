@@ -1,5 +1,7 @@
 # Shared historical acquisition calendar and conservative cost inventory
 
+Subsequent work: the [monthly integration execution](nldas_monthly_campaign_execution_20261211.md) reuses this calendar and the later no-retry storage envelope. It qualifies software with fictional data only. The dated proposal and actual inventory below remain preserved; no full native history or accepted release is implied.
+
 This is a pure offline implementation of the next shared-history preparation
 step. It reads the actual [source-aware diagnostic view](scoped_source_evidence_view_20261210.md),
 retains the existing source requirements, and prepares calendars, store layout
