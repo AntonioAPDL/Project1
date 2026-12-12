@@ -1,5 +1,20 @@
 # Model theory and implementation audit
 
+The [postclosure plan](gefs_postclosure_review_plan_20261211.md) and
+[actual execution](gefs_postclosure_review_execution_20261211.md) establish
+accepted closure of all 128 admitted records and the exact 823-record
+remainder. The original clock HOLD is preserved with its independent
+acceptance; a separately counted publisher saved the unchanged compact
+handoff. A [bounded actual-tree benchmark](gefs_closed_inventory_benchmark_20261211.md)
+tests the accounting candidate before any full resource-callback qualification.
+Its actual median paired saving was 0.410 seconds, below the fixed advancement
+criterion; retain the default. The [finite successor plan](gefs_successor_execution_plan_20261211.md)
+defines qualification and collection with inherited costs and new finite clocks.
+The [successor contract](gefs_successor_collection_contract_20261211.md)
+preserves all three ledgers, 254 charged requests, exact remaining modes and
+existing resource/scientific requirements. The execution record gives actual
+results, measurements and decisions.
+
 The [closed-batch GEFS handoff plan](gefs_metadata_handoff_plan_20261211.md)
 and [execution record](gefs_metadata_handoff_execution_20261211.md) add a
 read-only progress observer and compact, certificate-aware successor evidence.

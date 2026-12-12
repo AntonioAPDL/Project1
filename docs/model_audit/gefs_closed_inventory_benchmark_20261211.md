@@ -143,3 +143,13 @@ benchmark, isolated prototype and frozen resource suites passed 90 tests in
 recipe, prefix roles, source checks, whole-tree bracketing and decision rule.
 These are private-fixture/source checks; they do not satisfy the actual 512 MiB
 benchmark or future complete-callback qualification gates.
+
+## Actual result and decision
+
+The [root execution record](gefs_postclosure_review_execution_20261211.md)
+records the subsequently completed actual 512 MiB benchmark, all six timing
+samples, source/owner identities, complete parity, whole-tree stability,
+memory observations and counted result publication. Median paired wall saving
+was **0.410113 seconds**, below the fixed **0.5-second** advancement threshold.
+The reference inventory remains selected. No adaptive additional rounds or
+candidate full-callback qualification is justified by this experiment.
