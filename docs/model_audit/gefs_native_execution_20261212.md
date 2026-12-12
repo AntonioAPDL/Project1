@@ -1,5 +1,19 @@
 # Native GEFS preparation: actual execution and continuation
 
+**Closeout update, December 12:** the complete first historical packet passed
+independent raw and daily replay at **11:18:29 PST**, qualifying **1,920 native
+fields / 120 complete daily records**. Its worker, watcher and closeout processes
+have physically closed; no run remains for this packet. The retained
+`gefs_native_qualification_20261212_r01/packet.closed.json` and
+`packet.monitor.final.json` record the final result. This is technical numerical
+qualification, with scientific source adoption and fitting still separate.
+
+The subsequent [expanded preparation plan](gefs_expanded_preparation_plan_20261212.md)
+and [execution record](gefs_expanded_preparation_execution_20261212.md) cover
+retained-data reuse and the remaining historical metadata domain. The dated
+observation, tables and conditional ETA below are preserved as the original
+launch record; they describe the earlier running state, not current progress.
+
 Observation: **December 12, 2026, 10:42:56 PST**. Baseline main
 `a04881c91da32443322f25cdaa16cb4561bb7848`.
 The [bound execution report](gefs_native_execution_20261212.json) records exact

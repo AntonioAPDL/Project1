@@ -1,16 +1,20 @@
 # Model theory and implementation audit
 
-The [December 12 native preparation plan](gefs_native_qualification_plan_20261212.md)
-implements the next metadata-to-native stage. The offline partition qualifies
-32 cached fields and exactly 1,888 missing requests. The four-day pilot passes
-independent raw/daily replay; its exact 1,856-field complement is running with
-an independent watcher and finite offline closeout monitor. Use the
-[execution record](gefs_native_execution_20261212.md) for the dated observation,
-and the runtime receipts for subsequent closure. The
-[expanded scope audit](gefs_expansion_scope_review_20261212.md) identifies the
-retained 51-origin numerical forecast proof and remaining 5,208-parent
-historical packet domain. Scientific source acceptance and fitting remain
-separate; zero of 51 complete common-input bundles is accepted.
+The first 120-day GEFS native packet **closed and passed independent replay at
+11:18:29 PST on December 12**, with **1,920 fields / 120 daily records**. Its
+worker, watcher and closeout processes have physically closed. The
+[native execution record](gefs_native_execution_20261212.md) preserves the dated
+launch observations and links their later closeout.
+
+The [expanded preparation plan](gefs_expanded_preparation_plan_20261212.md) and
+[execution record](gefs_expanded_preparation_execution_20261212.md) cover the
+next scope: freshly verified reuse of 24,768 retained native fields and the
+remaining 5,208-parent historical domain. The
+[offline scope audit](gefs_expanded_scope_preparation_20261212.md) derives the
+exact metadata queries and inherited spending before bounded collection. Native
+extraction requires its later exact quote and authority. Scientific source
+acceptance and fitting remain separate; zero of 51 complete common-input
+bundles is accepted.
 
 The [December 12 metadata closeout and next-stage plan](gefs_metadata_closeout_health_20261212.md)
 records all three batches completed at 07:15 PST and fresh independent replay of
