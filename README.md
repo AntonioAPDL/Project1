@@ -68,7 +68,15 @@ source-specific forecast horizons.
 Run-scoped environment captures are the active reproducibility mechanism until
 the planned formal `renv` migration is complete.
 
-The current input-preparation stage follows the
+The current [successor repair plan](docs/model_audit/gefs_successor_usage_repair_plan_20261211.md)
+and [execution record](docs/model_audit/gefs_successor_execution_20261211.md)
+preserve the first zero-HTTP qualification failure and correct its missing
+helper API method. All 137 focused tests and the actual read-only 512 MiB
+historical replay passed. A separate real callback qualification and timing
+assessment remain necessary before new acquisition; all quotas, previous
+costs, source requirements and fitting gates remain unchanged.
+
+The preceding input-preparation stage follows the
 [postclosure review plan](docs/model_audit/gefs_postclosure_review_plan_20261211.md)
 and [actual execution record](docs/model_audit/gefs_postclosure_review_execution_20261211.md).
 The **128-parent batch is closed and independently accepted**: all 244 new

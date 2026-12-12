@@ -229,3 +229,46 @@ coverage. It requires separate physical r02 sources, a new prospective plan
 and counted permissions, preservation of this failed attempt, and repetition
 of the real 512 MiB qualification. No old source, certificate or HOLD is
 rewritten, and no request/storage allowance is renewed.
+
+## Prospective r02 repair verified
+
+The [separate repair plan](gefs_successor_usage_repair_plan_20261211.md) is
+frozen at its retained `gefs_successor_repair_20261211` physical worktree:
+**6,078 bytes**, SHA-256
+`1705269ed5c5636be89f4c25e7a8859533c8e65b4fd0f41bf6fcdbf80dff18f5`.
+It explicitly retains the failed qualification: eight current r02 children,
+one previous failed successor child, nine successor children total, twelve
+including the three original bounded children. The request/storage quotas,
+accepted baseline, prospective review/expiry and timing policy are unchanged.
+
+The helper correction is the exact `usage()` adapter. New tests derive all
+**31 required attributes** from the actual assembler AST, verify their
+resolution, compare packet-usage equivalence and exercise the genuine
+default constructor on private measurements. They also bind the actual r01
+failure: thirteen closed controls, four old sources, full **1,480-byte**
+stderr, three stopped process identities, no qualification report and no
+real output ledger. That history remains valid after legitimate r02 output.
+
+| Retained physical source | Bytes | SHA-256 |
+|---|---:|---|
+| r02 resources / `gefs_successor_resources.py` | 28,845 | `02de26d54395d2b6e2ce45ac3ba7c20b243bb81047f1f90b3e72c4a8ca6e57a1` |
+| r02 resources / `gefs_successor_inventory.py` | 40,710 | `a8dd8ceaa3a917246be4d244215d3b74f6bbaed3191df0e4959fd273195954de` |
+| r02 controller / `continue_gefs_successor_metadata.py` | 77,328 | `e4261721716ddaadbe384bd3bc1673969c928bebee5ca734c24092750b97b2a2` |
+| repair root / `supervise_gefs_successor_parent.py` | 10,179 | `01c65d049dac3ccd257a610d372330ea1f96c25a6f67d0ebe14175356b1c21f7` |
+
+Helper/inventory source commit **511e3eed8eecd0a78e037fe2442961c99603d70c**
+and controller commit **ccab2b9eb44a5d2f1cf1f1e12b5ccb3ba6c8ddb6** were
+pushed, independently reviewed and cherry-picked. The controller's remaining
+algorithms are AST-identical to r01; only true sources, namespace, plan and
+preserved failure/lineage bindings change. The outer wrapper likewise changes
+only its two true namespace/source constants, with AST parity enforced.
+All **137 focused tests** pass across suites: **59 resource**, **63 controller**,
+**15 outer**. Independent review reproduced the resource suite and targeted
+controller parity/lineage cases.
+
+At **17:02 Pacific**, the actual r02 pure preparation exited **0** under the
+same bounded read-only **512 MiB / 300 CPU / 600 wall-second** protocol. It
+returned **15,417 stdout bytes**, reproducing the full historical handoff and
+the new failed-attempt proof with the same seven-batch residual. No locks,
+runtime writes or network requests were permitted. The real callback
+qualification is still a separate gate.
