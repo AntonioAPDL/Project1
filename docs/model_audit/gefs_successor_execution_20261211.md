@@ -1,5 +1,15 @@
 # Finite successor: implementation and execution
 
+Latest status, **11 December 2026, 17:48 Pacific**: the reviewed implementation
+is merged in PR 59; the actual 512 MiB offline qualification and independently
+recomputed timing/storage assessments passed. A separate production grant is
+live, batch 1 of 7 is collecting metadata under verified process limits and
+exclusive locks, and its first-eight-record audit is pending. The accepted
+baseline remains **137/960 records**. Conservative completion estimate for
+this first metadata packet: **12 December, approximately 06:15 Pacific**.
+No article, fitted result or scientific-source adoption has changed.
+
+
 This follows the [frozen successor plan](gefs_successor_execution_plan_20261211.md)
 and the [actual closeout/benchmark assessment](gefs_postclosure_review_execution_20261211.md).
 The latter was pushed and merged in [PR 56](https://github.com/AntonioAPDL/Project1/pull/56),
@@ -372,3 +382,128 @@ All **50 protected objects / 394,047,041 bytes** were rehashed unchanged after
 the checkout compaction. The nested article remains clean at
 `b4a0b1f073dfb8658160ca4d98b8d29644b5c701`, and the primary workspace's existing
 `.gitignore` edit and untracked rejection-audit directory remain preserved.
+
+
+## Actual prospective capacity bootstrap and qualification launch
+
+[PR 59](https://github.com/AntonioAPDL/Project1/pull/59) merged the reviewed
+capacity implementation into main as
+`95a877d18f7c03aacc650cc086db0fdec765cb05`. The primary workspace was
+fast-forwarded with the user's existing edits preserved. Both historical
+physical source sets remain unchanged.
+
+The actual bounded bootstrap exited **0**, before the original **18:00 Pacific**
+expiry, and passed the original physical free-space reservation. It published
+these immutable counted controls under `monitor/metadata_capacity_r01`:
+
+| Object | Bytes | SHA-256 |
+|---|---:|---|
+| `plan.json` | 27,767 | `c4c4fee58d01a4dba9a103bb0ea16f6ee638bc44e16dc6780fa334090a244e19` |
+| `resource.authorization.json` | 5,821 | `c7d60bef9a8a2ce41501c63d88a215f94b74249531cff3cdd96243071b6eb908` |
+| `qualification.authority.json` | 13,514 | `5eeffbb6181ec511e27adafaa96a0dd27038ae2667704bc8ee80fd8e722a2dfb` |
+
+The actual outer, parent and child identities are **2116209/1937302126**,
+**2117244/1937308044** and **2118190/1937314065**. Parent launch was
+**17:30:12.213 Pacific** and child launch **17:31:12.417**. Independent fixed-file
+and `/proc` observation verified exact source/arguments, parent relationships,
+**2 GiB** outer/parent and **512 MiB** child address-space limits, prescribed
+CPU/file limits, and retained child descriptors **4/5/6** with exclusive locks
+on the original family, worker and campaign paths. The observed child VmPeak
+was **498,932 KiB**, HWM **189,916 KiB**.
+
+This is an actual launched offline test, with network/DNS prohibited. Its
+result remains provisional until the child, parent and outer wrapper all close
+successfully. No production authority or new real metadata request has been
+issued at this stage. Separate measured timing and whole-remainder storage
+assessments remain mandatory.
+
+
+## Actual qualification PASS and full-remainder assessments
+
+The actual qualification completed successfully in **354.881571 seconds**, with
+**81.651034 seconds** complete cold setup and **28** complete guard callbacks.
+It independently audited all eight local fixture records (four both-missing,
+four HEAD-only; twelve simulated queries), and verified a settled 503 stops
+before a second query or another batch. The simulated uncertain body charge
+was retained only in the isolated failure fixture and never accepted or
+applied to the real request ledger. Network/DNS were prohibited; real HTTP
+remained **zero**. The child exited **0**, parent reported
+`QUALIFIED_AWAITING_SEPARATE_PRODUCTION_GRANT`, and outer exited **0** with
+`PARENT_EXITED`. All three exact process identities are independently confirmed
+closed, with no outer stderr.
+
+| Counted object | Bytes | SHA-256 |
+|---|---:|---|
+| `qualification.json` | 18,295 | `c29fdb09971b5abc5e12deb1f0e7ce396e84a322fb6c26a324a83fd93318e90a` |
+| `qualification.child.exit.json` | 2,052 | `ffb7d5bb9070fe943aa3929371a034fe9965f2d1f647f2fb101aceae59a521c9` |
+| `qualification.parent.receipt.json` | 2,575 | `717a65d1642ad29be936a52cfb4786e0e6731b7d91ee7a5ed70b78237f874441` |
+| `qualification.outer.exit.json` | 6,092 | `4188528a9571cd0ac884ed0c020b9c35bf7bbc2031cbb86927f52c55c4c73c7a` |
+| `timing.assessment.json` | 8,883 | `455485168d2fdaebc4b7a8df13d64faf586ac8f00f1833cb9fa8beb72142870b` |
+| `storage.assessment.json` | 4,782 | `1898a0b038ca6c3349dcf46e0dc86535793d4f0bd608d291ff46c0d24bbcf38b` |
+
+The same independent reviewer reproduced both assessment calculations and
+source bindings without runtime mutations or additional scans. The measured
+mean/p90 callback cost was **9.499823 / 9.775245 seconds**; the prescribed
+cost is **10.449805**, the larger of 1.10 times mean and p90. Inventory
+construction averaged **7.079872 seconds** across **148,983 entries**, which
+explains most of the cost; the reference remains selected. All **3,325**
+callbacks, **1,642** first-pass queries, setup and closeout allowances are
+included in the **44,926.368-second (12.48-hour)** total projection. Every
+batch fits 7,200 seconds; the largest is **6,974.340 seconds**, leaving a
+**225.660-second** per-child margin. This is a descriptive conservative
+projection, not a probabilistic completion guarantee or permission to retry.
+Actual source-bound timeouts and stop rules remain enforced.
+
+The whole-remainder storage assessment reserves all remaining metadata
+(**21,032,139 bytes**), monitor (**1,123,088**) and pending publication
+(**655,360**) exposure. Worst-case inner/outer ancillary occupancy is
+**88,166,550 / 87,664,059 bytes**, below 88 MiB. The candidate upper bound is
+**2,869,785,932 bytes**, below 4 GiB. All required physical components sum to
+**77,098,558,756 bytes**, against **77,321,703,424 free** at assessment:
+**223,144,668 bytes** additional margin. The full uncredited 40 GiB campaign,
+30 GiB reserve and all other caps remain intact. Live free space is checked
+again at grant publication, launch and each request/persistence boundary.
+
+The approved next action is the distinct, counted production authority and
+finite supervised seven-batch collection. First-batch continuation beyond
+eight records is conditioned on the implementation's actual sample audit;
+each later batch also has its own sample and complete independent closeout.
+The approximate projected finish from launch is **Saturday 12 December,
+06:15 Pacific**, subject to actual service performance and all stop conditions.
+This remains completion of the first 960-record metadata packet, rather than
+complete 51-origin numerical bundles or model fitting.
+
+
+## Distinct production grant and supervised launch
+
+After both assessments passed independent review, root issued the separate
+counted `production.authority.json`: **14,271 bytes**, SHA-256
+`558ed21022b1223eebe5cc0bb10ae0801edada0be10ad16ecb2d1222f83863c2`.
+Its publication passed a fresh physical guard. It binds the actual successful
+qualification and both counted assessments, preserves all 254 spent requests,
+and permits only the seven disjoint remaining batches and 1,642 first-pass
+queries. No retry, native GRIB retrieval, source adoption, fitting, article
+change or input-release promotion is authorized.
+
+The actual launch command is:
+
+```sh
+/data/muscat_data/jaguir26/antonio-aguirre.github.io/_sandbox/gefs_point_pipeline/.venv/bin/python -B /data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/gefs_metadata_capacity_20261211/scripts/supervise_gefs_successor_parent.py --authority /data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_service_retry_20261211_r01/monitor/metadata_capacity_r01/production.authority.json
+```
+
+The persistent outer/parent/child supervisors retain actual launch records,
+kernel limits, bounded diagnostics and exact-owner termination. They repeat
+live source/resource/request checks and independently audit each closed child
+before launching the next. Global review remains **12 December, noon Pacific**,
+with finite cleanup and the unchanged **13:00** resource expiry. Launch or
+partial capture is not a completed or accepted batch.
+
+
+Independent production observation verified outer **2128052/1937379626**,
+parent **2129133/1937385857** and first-batch child **2130215/1937394085**.
+The child launched **17:44:32.619 Pacific**. Exact source/authority/arguments
+and parent relationships match. Outer/parent limits are **2 GiB**, CPU
+**3,600/43,200 seconds**, and **64 MiB** files; the actual child has **512 MiB**,
+CPU **7,200/7,200**, and **64 MiB** files. Its descriptors **4/5/6** retain the
+three exact exclusive owner/worker/campaign FLOCKs. The first actual metadata
+requests began; this provisional activity does not alter the accepted baseline.
