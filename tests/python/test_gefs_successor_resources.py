@@ -28,29 +28,27 @@ old=r.frozen()
 
 
 def prior():
-    return dict(status='HISTORICAL_NON_FREE_CONDITIONS_VERIFIED',aggregate_ancillary_limit=200*r.MIB,
+    return dict(status='HISTORICAL_SCOPES_AND_NEW_ALLOCATION_VERIFIED',aggregate_ancillary_limit=224*r.MIB,
         projected_candidate_upper_bound=2949814594,unchanged_candidate_limit=4*1024**3,
         remaining_ancillary_bytes=120*r.MIB,free_bytes=80647467008,
         campaign_occupancy_measured=False,campaign_credit_bytes=0,full_campaign_reservation_preserved=True,
         unchanged_campaign_limit=40*1024**3,candidate=dict(logical_bytes=2900000000,file_allocated_bytes=3000000000),
-        immutable_bindings=[])
+        immutable_bindings=[],capacity_policy={'old_verdict':{'status':'PASS'},'new_verdict':'PASS'})
 
 
 def empty():
     return dict(packets=dict(control=0,indices=0,monitor=0),charged_bytes=0,allocated_bytes=0)
 
 
-def test_exact_default_assembler_ast_except_purpose_and_actual_entrypoint():
+def test_exact_default_inventory_class_and_actual_entrypoint():
     original=ast.parse(Path(r.DEFAULT_REFERENCE['path']).read_text())
     candidate=ast.parse(Path(i.__file__).read_text())
-    for tree in (original,candidate):
-        tree.body[0]=ast.Expr(value=ast.Constant(value='PURPOSE'))
-        for node in tree.body:
-            if isinstance(node,ast.Assign) and any(isinstance(target,ast.Name) and target.id=='METADATA_SOURCE' for target in node.targets):
-                node.value=ast.Constant(value='ACTUAL_NEW_ENTRYPOINT')
-    assert ast.dump(original,include_attributes=False)==ast.dump(candidate,include_attributes=False)
+    for name in ('Inventory','OwnerAuditorProxy'):
+        left=next(node for node in original.body if isinstance(node,ast.ClassDef) and node.name==name)
+        right=next(node for node in candidate.body if isinstance(node,ast.ClassDef) and node.name==name)
+        assert ast.dump(left,include_attributes=False)==ast.dump(right,include_attributes=False)
     assert i.METADATA_SOURCE==r.CONTROLLER
-    assert 'gefs_successor_r02_controller_20261211' in str(i.METADATA_SOURCE)
+    assert 'gefs_metadata_capacity_controller_20261211' in str(i.METADATA_SOURCE)
     assert r.identity(r.DEFAULT_REFERENCE['path'])==r.DEFAULT_REFERENCE
 
 
@@ -69,7 +67,7 @@ def test_complete_default_assembler_helper_attribute_contract():
         if isinstance(target,ast.Name) and target.id in ('helper','h'):required.add(node.attr)
         elif (isinstance(target,ast.Attribute) and isinstance(target.value,ast.Name)
             and target.value.id=='self' and target.attr=='helper'):required.add(node.attr)
-    assert len(required)==31
+    assert len(required)==32
     helper=r.make_helper()
     assert not sorted(name for name in required if not hasattr(helper,name))
     assert 'usage' in required and callable(helper.usage)
@@ -119,7 +117,7 @@ def test_caps_root_lock_and_reference_decider_are_not_redefined():
     h=r.make_helper()
     assert h.ROOT==old.ROOT and h.LOCK_PATH==old.LOCK_PATH and h.ALLOCATIONS==old.ALLOCATIONS
     assert h.ALLOCATIONS==dict(control=4*r.MIB,indices=24*r.MIB,monitor=4*r.MIB)
-    assert h.decide is old.decide and h.validate_ancestor is old.validate_ancestor
+    assert h.validate_ancestor is old.validate_ancestor and h.decide is not old.decide
     assert h.checked is old.checked
     assert h.EXPIRES!=old.EXPIRES and old.EXPIRES==r.OLD_EXPIRES
     assert h.AUTHORITY!=old.AUTHORITY and h.AUTHORITY==r.CONTROL/'resource.authorization.json'
@@ -129,7 +127,12 @@ def test_caps_root_lock_and_reference_decider_are_not_redefined():
 
 @pytest.mark.parametrize('incoming',[0,1,4095,4096,65536])
 def test_frozen_admission_math_exact_parity(incoming):
-    h=r.make_helper();assert h.decide(prior(),empty(),incoming,'monitor')==old.decide(prior(),empty(),incoming,'monitor')
+    h=r.make_helper();new=h.decide(prior(),empty(),incoming,'monitor')
+    p=prior();p['status']='HISTORICAL_NON_FREE_CONDITIONS_VERIFIED';p['aggregate_ancillary_limit']=200*r.MIB
+    reference=old.decide(p,empty(),incoming,'monitor')
+    assert new['free_required']==reference['free_required']
+    assert new['aggregate_ancillary_limit']==256*r.MIB
+    assert new['new_ancillary_limit']==88*r.MIB
 
 
 @pytest.mark.parametrize('bad',['candidate','physical_credit','campaign_credit','free','monitor','incoming'])
@@ -177,7 +180,7 @@ def test_two_helper_objects_cannot_share_transaction_state(private_helper):
 def test_guard_uses_new_authority_and_fresh_packet_counts_with_transaction_only_cache(private_helper,monkeypatch):
     h=private_helper;calls=[]
     monkeypatch.setattr(old,'validate_authority',lambda *args:pytest.fail('No old live admission'))
-    monkeypatch.setattr(old,'inherited_evidence',lambda:calls.append('historical') or prior())
+    monkeypatch.setattr(h,'_capacity_inventory',lambda:SimpleNamespace(unowned_evidence=lambda helper:calls.append('historical') or prior()))
     with h.packet_lock():
         first=h.guard(0,packet='monitor')
         (h.ROOT/'monitor/private').write_bytes(b'stored')
@@ -240,8 +243,9 @@ def scope(monkeypatch,tmp_path):
     monkeypatch.setattr(r,'CONTROL',Path('/virtual/successor'))
     plan_ref=dict(path='/virtual/successor/plan.json',bytes=1,sha256='plan')
     failed={'kind':'fixture_closed_failure'}
-    plan=dict(sources=copy.deepcopy(refs),handoff=handoff_ref,root_plan=r.ROOT_PLAN_REF,prior_failed_qualification=failed)
+    plan=dict(sources=copy.deepcopy(refs),handoff=handoff_ref,root_plan=r.ROOT_PLAN_REF,prior_failed_qualification=failed,prior_closed_r02_qualification={'kind':'q2closed'})
     monkeypatch.setattr(r,'failed_r01_qualification',lambda:failed)
+    monkeypatch.setattr(r,'controller_module',lambda:SimpleNamespace(closed_r02_qualification=lambda:{'kind':'q2closed'}))
     monkeypatch.setattr(r,'HANDOFF',Path('/handoff'));monkeypatch.setattr(r,'ACCEPTANCE',Path('/acceptance'))
     monkeypatch.setattr(r,'_source_refs',lambda:refs)
     monkeypatch.setattr(r,'checked',lambda ref:Path(ref['path']))
@@ -257,13 +261,13 @@ def test_new_scope_preserves_all_spending_caps_and_child_ceiling(scope):
     assert value['previous_metadata_attempts']==254 and value['remaining_first_pass_queries']==1642
     assert value['cumulative_metadata_attempt_limit']==1896 and value['discretionary_retry_capacity']==0
     assert value['cumulative_metadata_retained_limit']==24*r.MIB
-    assert value['maximum_successor_children']==8 and value['lineage_child_ceiling']==12
-    assert value['prior_failed_successor_children']==1 and value['total_successor_lineage_ceiling']==9
+    assert value['maximum_successor_children']==8 and value['lineage_child_ceiling']==13
+    assert value['prior_successor_qualification_children']==2 and value['total_successor_lineage_ceiling']==10
     assert value['maximum_successor_qualification_children']==1 and value['maximum_successor_production_children']==7
     assert value['metadata_HTTP_authorized_by_resource_authority'] is False
     assert value['previous_metadata_body_bytes']==685308 and value['previous_metadata_header_bytes']==101680
     assert value['cumulative_metadata_body_limit']==128*r.MIB and value['cumulative_metadata_header_limit']==32*r.MIB
-    assert value['allocations']['monitor']==4*r.MIB and value['aggregate_ancillary_limit']==232*r.MIB
+    assert value['allocations']['monitor']==4*r.MIB and value['aggregate_ancillary_limit']==256*r.MIB
 
 
 @pytest.mark.parametrize('mutation',['source','handoff','parent_count','queries','spent','retry','acceptance_source'])
@@ -343,7 +347,8 @@ def first_plan(tmp_path,monkeypatch):
     plan=dict(kind='gefs_certificate_aware_successor_plan_v1',source=source,sources={'controller':source},
         runtime=str(control),review_utc=r.REVIEW,expires_utc=r.EXPIRES,
         maximum_production_children=7,maximum_qualification_children=1,maximum_total_children=8,
-        caps=dict(attempts=1896,body=128*r.MIB,header=32*r.MIB,retained=24*r.MIB,monitor=4*r.MIB),
+        caps=dict(attempts=1896,body=128*r.MIB,header=32*r.MIB,retained=24*r.MIB,monitor=4*r.MIB,
+            ancillary=88*r.MIB,aggregate_ancillary=256*r.MIB,supplement=24*r.MIB),
         retries_authorized=False,qualification_grants_production=False)
     active=[False];calls=[];changed=[False]
     @contextmanager
@@ -494,3 +499,145 @@ def test_failed_history_refuses_rewrites_relaunch_and_changed_failure(failed_his
             name='qualification.parent.receipt.json';f.data[name]['detail']['status']='PASS'
         (f.control/name).write_bytes(r.canonical(f.data[name]));f.pin()
     with pytest.raises(ValueError):r.failed_r01_qualification()
+
+
+@pytest.fixture
+def capacity_snapshot(monkeypatch):
+    def full(logical,files):return dict(logical_bytes=logical,allocated_bytes=logical,file_allocated_bytes=logical,files=files,entries=files)
+    base={'legacy_ancillary':full(66*r.MIB,100),'outer_ancillary':full(65*r.MIB,100),'metadata':full(4*r.MIB,10)}
+    monkeypatch.setattr(i,'closed_capacity_baseline',lambda h:base)
+    metadata=full(8*r.MIB,20)
+    h=r.make_helper();monkeypatch.setattr(h,'combined_usage',lambda roots:metadata)
+    snapshot=dict(errors=[],hard_cap_reasons=['HOLD_HARD_ANCILLARY'],
+        resources=dict(candidate=full(3*1024**3,200),ancillary=dict(logical_bytes=70*r.MIB,allocated_bytes=70*r.MIB,files=110),
+            summaries=full(r.MIB,10),free_bytes=10**12),
+        limits=dict(ancillary=64*r.MIB,candidate=4*1024**3,summaries=16*r.MIB),
+        future_state=dict(closed_and_settled=True,processes_stopped_verified=True),
+        growth=dict(candidate_native_growth_bound_known=True,candidate_native_growth_upper_bound_bytes=0),
+        glofas=dict(closed_and_stopped_verified=True,reservation_bytes=0),terminal_reservation_bytes=0)
+    return SimpleNamespace(helper=h,snapshot=snapshot,metadata=metadata,baseline=base,full=full)
+
+
+def test_explicit_metadata_growth_passes88_while_old64_verdict_stays_hold(capacity_snapshot):
+    f=capacity_snapshot;before=copy.deepcopy(f.snapshot)
+    with pytest.raises(ValueError):old._FROZEN.validate_snapshot(f.snapshot)
+    value=i.validate_snapshot_capacity(f.helper,f.snapshot)
+    assert value['old_verdict']['status']=='HOLD' and value['new_ancillary_limit']==88*r.MIB
+    assert value['additional_ancillary_allocation']==24*r.MIB
+    assert value['old_measurements_or_limits_rewritten'] is False and f.snapshot==before
+
+
+@pytest.mark.parametrize('bad',['unrelated1k','candidate','summary','errors','unknown_reason','unclosed','unknown_growth','glofas','terminal','over88','metadata24','reason_mismatch'])
+def test_supplement_never_waives_unrelated_legacy_obligations(capacity_snapshot,bad):
+    f=capacity_snapshot;s=f.snapshot
+    if bad=='unrelated1k':s['resources']['ancillary']['logical_bytes']+=1024
+    elif bad=='candidate':s['resources']['candidate']['logical_bytes']=4*1024**3+1
+    elif bad=='summary':s['resources']['summaries']['logical_bytes']=16*r.MIB+1
+    elif bad=='errors':s['errors']=['unknown']
+    elif bad=='unknown_reason':s['hard_cap_reasons'].append('HOLD_OTHER')
+    elif bad=='unclosed':s['future_state']['closed_and_settled']=False
+    elif bad=='unknown_growth':s['growth']['candidate_native_growth_upper_bound_bytes']=1
+    elif bad=='glofas':s['glofas']['reservation_bytes']=1
+    elif bad=='terminal':s['terminal_reservation_bytes']=1
+    elif bad=='over88':s['resources']['ancillary']['logical_bytes']=88*r.MIB+1
+    elif bad=='metadata24':f.metadata['logical_bytes']=24*r.MIB+1
+    else:s['hard_cap_reasons']=[]
+    with pytest.raises(ValueError):i.validate_snapshot_capacity(f.helper,s)
+
+
+def test_owned_full_and_unowned_file_only_nonmetadata_bounds(capacity_snapshot):
+    f=capacity_snapshot
+    current=f.full(70*r.MIB,110)
+    assert i.validate_snapshot_capacity(f.helper,f.snapshot,metadata=f.metadata,raw_ancillary=current)
+    current['allocated_bytes']+=4096
+    with pytest.raises(ValueError,match='Unrelated ancillary growth'):
+        i.validate_snapshot_capacity(f.helper,f.snapshot,metadata=f.metadata,raw_ancillary=current)
+    f.snapshot['resources']['ancillary']['allocated_bytes']+=4096
+    with pytest.raises(ValueError,match='Unrelated ancillary growth'):
+        i.validate_snapshot_capacity(f.helper,f.snapshot)
+
+
+def test_full24_supplement_is_reserved_in_free_and_candidate_projection():
+    h=r.make_helper();p=prior();p['remaining_ancillary_bytes']+=24*r.MIB;p['projected_candidate_upper_bound']+=24*r.MIB
+    value=h.decide(p,empty())
+    oldp=prior();oldp['status']='HISTORICAL_NON_FREE_CONDITIONS_VERIFIED';oldp['aggregate_ancillary_limit']=200*r.MIB
+    reference=old.decide(oldp,empty())
+    assert value['free_required']==reference['free_required']+24*r.MIB
+    assert value['projected_candidate_upper_bound']==reference['projected_candidate_upper_bound']+24*r.MIB
+    assert value['dynamic_physical_reservation']['unused_campaign_capacity_bytes']==40*1024**3
+    assert value['dynamic_physical_reservation']['untouched_free_reserve_bytes']==30*1024**3
+    p['free_bytes']=value['free_required']-1
+    with pytest.raises(ValueError,match='free-space reserve'):h.decide(p,empty())
+
+
+def test_storage_envelope_full_remaining_metadata_and_monitor_not_empirical_average():
+    value=r.storage_envelope(66479051,65976560,4133685,2793332,2846697461)
+    assert value['worst_case_inner_ancillary_bytes']==66479051-4133685+24*r.MIB+655360
+    assert value['worst_case_outer_ancillary_bytes']==65976560-4133685+24*r.MIB+655360
+    assert value['worst_case_inner_ancillary_bytes']<88*r.MIB
+    assert value['worst_case_candidate_bytes']==2846697461+(24*r.MIB-4133685)+(4*r.MIB-2793332)+655360
+    with pytest.raises(ValueError):r.storage_envelope(10,10,11,0,100)
+
+
+def test_policy_api_complete_and_default_inventory_still_exact():
+    import inspect
+    assert tuple(inspect.signature(r.prepare_storage_assessment).parameters)==('plan_ref','qualification_ref')
+    assert tuple(inspect.signature(r.validate_storage_assessment).parameters)==('ref','plan_ref','qualification_ref')
+    assert callable(r.controller_module)
+    text=Path(r.__file__).read_text()
+    assert 'self._old.inherited_evidence()' not in text
+    assert 'self._capacity_inventory().unowned_evidence(self)' in text
+
+
+@pytest.fixture
+def storage_certificate(monkeypatch):
+    source={'path':'/helper','bytes':1,'sha256':'source'}
+    plan_ref={'path':'/plan','bytes':1,'sha256':'plan'};qref={'path':'/qualified','bytes':1,'sha256':'q'}
+    ref={'path':str(r.CONTROL/'storage.assessment.json'),'bytes':1,'sha256':'assessment'}
+    authority={'path':str(r.AUTHORITY),'bytes':1,'sha256':'authority'}
+    measured=dict(legacy_ancillary=66479051,outer_ancillary=65976560,metadata=4133685,monitor=2793332,candidate=2846697461)
+    components=dict(untouched_free_reserve_bytes=30*1024**3,unused_campaign_capacity_bytes=40*1024**3,
+        unused_candidate_capacity_bytes=1024**3,scratch_bytes=320*r.MIB,remaining_ancillary_bytes=200*r.MIB,
+        incoming_physical_reservation_bytes=0)
+    required=sum(components.values());free=required+1024**3
+    value=dict(kind='gefs_complete_remaining_storage_assessment_v1',status='PASS_TOTAL_REMAINING_STORAGE_RESERVED',
+        source=source,plan=plan_ref,qualification=qref,root_plan=r.ROOT_PLAN_REF,resource_authority=authority,
+        measured=measured,envelope=r.storage_envelope(**measured),closed_baseline=r.CAPACITY_BASELINE_REF,
+        capacity_policy=dict(old_ancillary_limit=64*r.MIB,new_ancillary_limit=88*r.MIB,supplement=24*r.MIB,
+            aggregate_ancillary_limit=256*r.MIB,physical_reservation_components=components,free_bytes=free,free_required=required,
+            all_old_bytes_remain_counted=True,old_and_new_snapshot_verdicts=dict(old_measurements_or_limits_rewritten=False,
+                closed_baseline=r.CAPACITY_BASELINE_REF)),new_free_bytes=free,new_free_required=required,
+        metadata_limit=24*r.MIB,monitor_limit=4*r.MIB,ancillary_limit=88*r.MIB,candidate_limit=4*1024**3,
+        campaign_reservation=40*1024**3,untouched_free_reserve=30*1024**3,supplement=24*r.MIB,
+        previous_metadata_attempts=254,remaining_queries=1642,attempt_limit=1896,runtime_writes=0,HTTP_requests=0,
+        grants_provider_access=False)
+    qualified={'resource_checks':{'initial_capacity_usage':{key:{'logical_bytes':amount} for key,amount in measured.items()}}}
+    monkeypatch.setattr(r,'checked',lambda value:Path(value['path']))
+    monkeypatch.setattr(r,'identity',lambda path,*args:authority if Path(path)==r.AUTHORITY else source)
+    monkeypatch.setattr(r,'_json',lambda path,*args:value if str(path)==ref['path'] else qualified if str(path)=='/qualified'
+        else {'sources':{'resources':source}})
+    monkeypatch.setattr(r,'make_helper',lambda:pytest.fail('No current filesystem scan in compact validation'))
+    monkeypatch.setattr(r,'now',lambda:datetime.fromisoformat(r.REVIEW)-timedelta(hours=1))
+    return SimpleNamespace(ref=ref,plan=plan_ref,q=qref,value=value)
+
+
+def test_positive_storage_certificate_is_static_envelope_not_current_usage_equality(storage_certificate):
+    f=storage_certificate
+    assert r.validate_storage_assessment(f.ref,f.plan,f.q)['status']=='PASS_TOTAL_REMAINING_STORAGE_RESERVED'
+
+
+@pytest.mark.parametrize('bad',['status','free0','bool_free','reserve40','reserve30','old64','old232','envelope_float','forged_measurements','grants','baseline'])
+def test_storage_certificate_refuses_incorrect_total_scope_or_physical_floor(storage_certificate,bad):
+    f=storage_certificate;value=f.value
+    if bad=='status':value['status']='HOLD'
+    elif bad=='free0':value['new_free_bytes']=value['new_free_required']=0
+    elif bad=='bool_free':value['new_free_bytes']=True
+    elif bad=='reserve40':value['capacity_policy']['physical_reservation_components']['unused_campaign_capacity_bytes']=0
+    elif bad=='reserve30':value['capacity_policy']['physical_reservation_components']['untouched_free_reserve_bytes']=0
+    elif bad=='old64':value['capacity_policy']['new_ancillary_limit']=64*r.MIB
+    elif bad=='old232':value['capacity_policy']['aggregate_ancillary_limit']=232*r.MIB
+    elif bad=='envelope_float':value['envelope']['metadata_remaining_bytes']=float(value['envelope']['metadata_remaining_bytes'])
+    elif bad=='forged_measurements':value['measured']['legacy_ancillary']-=1024;value['envelope']=r.storage_envelope(**value['measured'])
+    elif bad=='grants':value['grants_provider_access']=True
+    else:value['closed_baseline']={'path':'/fake','bytes':1,'sha256':'fake'}
+    with pytest.raises(ValueError):r.validate_storage_assessment(f.ref,f.plan,f.q)
