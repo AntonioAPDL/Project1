@@ -1,0 +1,467 @@
+{
+  "acquisition_authorized": false,
+  "case_count": 8,
+  "cases": [
+    {
+      "accounting": {
+        "acquisition_authorized": false,
+        "attempt_id": "offline-content_length",
+        "costs": {
+          "attempts": 1,
+          "body": 3,
+          "header": 38,
+          "uncertain_body": 0,
+          "uncertain_header": 0
+        },
+        "fitting_authorized": false,
+        "journal_bytes": 860,
+        "journal_sha256": "39aaf575cb6b142238e5892fa55c32c907d17bc210ec995676a2bcf25d1a1b82",
+        "kind": "nldas_coalesced_attempt_independent_accounting_v1",
+        "network_requests": 0,
+        "reason": null,
+        "request_clean": true,
+        "runtime_files_written": 0,
+        "source_adopted": false,
+        "status": "SETTLED",
+        "task_id": "precipitation",
+        "unsettled_or_ambiguous": false
+      },
+      "all_created_resources_closed": true,
+      "connections_created": 1,
+      "expected": {
+        "attempt_id": "offline-content_length",
+        "body_reservation": 65536,
+        "header_reservation": 16384,
+        "method": "GET",
+        "private_response": false,
+        "task_id": "precipitation",
+        "url": "https://api.giovanni.earthdata.nasa.gov/timeseries?data=NLDAS_FORA0125_H_2_0_Rainf&location=%5B37.0625%2C-122.0625%5D&time=1993-01-01T01%3A00%3A00%2F1993-02-01T00%3A00%3A00"
+      },
+      "journal_raw_utf8": "{\"at_utc\":\"2026-12-12T04:00:43.977317+00:00\",\"attempt_id\":\"offline-content_length\",\"body_reservation\":65536,\"event\":\"request\",\"header_reservation\":16384,\"method\":\"GET\",\"private_response\":false,\"schema_version\":1,\"task_id\":\"precipitation\",\"url\":\"https://api.giovanni.earthdata.nasa.gov/timeseries?data=NLDAS_FORA0125_H_2_0_Rainf&location=%5B37.0625%2C-122.0625%5D&time=1993-01-01T01%3A00%3A00%2F1993-02-01T00%3A00%3A00\"}\n{\"at_utc\":\"2026-12-12T04:00:44.083523+00:00\",\"attempt_id\":\"offline-content_length\",\"event\":\"response_headers\",\"headers\":{},\"schema_version\":1,\"status\":200,\"task_id\":\"precipitation\"}\n{\"at_utc\":\"2026-12-12T04:00:44.107646+00:00\",\"attempt_id\":\"offline-content_length\",\"body_wire_bytes\":3,\"clean\":true,\"event\":\"request_settled\",\"header_bytes\":38,\"schema_version\":1,\"task_id\":\"precipitation\",\"uncertain_body_bytes\":0,\"uncertain_header_bytes\":0}\n",
+      "name": "content_length",
+      "outcome": {
+        "acquisition_authorized": false,
+        "cleanup_failed": false,
+        "completed": true,
+        "error_category": null,
+        "full_history_executor_implemented": false,
+        "kind": "nldas_offline_single_attempt_exercise_v1",
+        "model_fits_started": 0,
+        "native_response_retained": false,
+        "partial_response_retained": false,
+        "returned_entity_bytes": 3,
+        "source_adopted": false,
+        "status": 200,
+        "transport_attempt_marked": true
+      }
+    },
+    {
+      "accounting": {
+        "acquisition_authorized": false,
+        "attempt_id": "offline-chunked_trailer",
+        "costs": {
+          "attempts": 1,
+          "body": 28,
+          "header": 47,
+          "uncertain_body": 0,
+          "uncertain_header": 0
+        },
+        "fitting_authorized": false,
+        "journal_bytes": 864,
+        "journal_sha256": "4c30828f1fb25048b101626599876488ff17a38d02f3ba57cfe52fa088777fa6",
+        "kind": "nldas_coalesced_attempt_independent_accounting_v1",
+        "network_requests": 0,
+        "reason": null,
+        "request_clean": true,
+        "runtime_files_written": 0,
+        "source_adopted": false,
+        "status": "SETTLED",
+        "task_id": "precipitation",
+        "unsettled_or_ambiguous": false
+      },
+      "all_created_resources_closed": true,
+      "connections_created": 1,
+      "expected": {
+        "attempt_id": "offline-chunked_trailer",
+        "body_reservation": 65536,
+        "header_reservation": 16384,
+        "method": "GET",
+        "private_response": false,
+        "task_id": "precipitation",
+        "url": "https://api.giovanni.earthdata.nasa.gov/timeseries?data=NLDAS_FORA0125_H_2_0_Rainf&location=%5B37.0625%2C-122.0625%5D&time=1993-01-01T01%3A00%3A00%2F1993-02-01T00%3A00%3A00"
+      },
+      "journal_raw_utf8": "{\"at_utc\":\"2026-12-12T04:00:44.130513+00:00\",\"attempt_id\":\"offline-chunked_trailer\",\"body_reservation\":65536,\"event\":\"request\",\"header_reservation\":16384,\"method\":\"GET\",\"private_response\":false,\"schema_version\":1,\"task_id\":\"precipitation\",\"url\":\"https://api.giovanni.earthdata.nasa.gov/timeseries?data=NLDAS_FORA0125_H_2_0_Rainf&location=%5B37.0625%2C-122.0625%5D&time=1993-01-01T01%3A00%3A00%2F1993-02-01T00%3A00%3A00\"}\n{\"at_utc\":\"2026-12-12T04:00:44.203895+00:00\",\"attempt_id\":\"offline-chunked_trailer\",\"event\":\"response_headers\",\"headers\":{},\"schema_version\":1,\"status\":200,\"task_id\":\"precipitation\"}\n{\"at_utc\":\"2026-12-12T04:00:44.229694+00:00\",\"attempt_id\":\"offline-chunked_trailer\",\"body_wire_bytes\":28,\"clean\":true,\"event\":\"request_settled\",\"header_bytes\":47,\"schema_version\":1,\"task_id\":\"precipitation\",\"uncertain_body_bytes\":0,\"uncertain_header_bytes\":0}\n",
+      "name": "chunked_trailer",
+      "outcome": {
+        "acquisition_authorized": false,
+        "cleanup_failed": false,
+        "completed": true,
+        "error_category": null,
+        "full_history_executor_implemented": false,
+        "kind": "nldas_offline_single_attempt_exercise_v1",
+        "model_fits_started": 0,
+        "native_response_retained": false,
+        "partial_response_retained": false,
+        "returned_entity_bytes": 3,
+        "source_adopted": false,
+        "status": 200,
+        "transport_attempt_marked": true
+      }
+    },
+    {
+      "accounting": {
+        "acquisition_authorized": false,
+        "attempt_id": "offline-interim_100",
+        "costs": {
+          "attempts": 1,
+          "body": 3,
+          "header": 63,
+          "uncertain_body": 0,
+          "uncertain_header": 0
+        },
+        "fitting_authorized": false,
+        "journal_bytes": 851,
+        "journal_sha256": "e52ae499397482ade0e16742d61ba438b436fe67a9418f656d4d2f0f87c0f3e7",
+        "kind": "nldas_coalesced_attempt_independent_accounting_v1",
+        "network_requests": 0,
+        "reason": null,
+        "request_clean": true,
+        "runtime_files_written": 0,
+        "source_adopted": false,
+        "status": "SETTLED",
+        "task_id": "precipitation",
+        "unsettled_or_ambiguous": false
+      },
+      "all_created_resources_closed": true,
+      "connections_created": 1,
+      "expected": {
+        "attempt_id": "offline-interim_100",
+        "body_reservation": 65536,
+        "header_reservation": 16384,
+        "method": "GET",
+        "private_response": false,
+        "task_id": "precipitation",
+        "url": "https://api.giovanni.earthdata.nasa.gov/timeseries?data=NLDAS_FORA0125_H_2_0_Rainf&location=%5B37.0625%2C-122.0625%5D&time=1993-01-01T01%3A00%3A00%2F1993-02-01T00%3A00%3A00"
+      },
+      "journal_raw_utf8": "{\"at_utc\":\"2026-12-12T04:00:44.252530+00:00\",\"attempt_id\":\"offline-interim_100\",\"body_reservation\":65536,\"event\":\"request\",\"header_reservation\":16384,\"method\":\"GET\",\"private_response\":false,\"schema_version\":1,\"task_id\":\"precipitation\",\"url\":\"https://api.giovanni.earthdata.nasa.gov/timeseries?data=NLDAS_FORA0125_H_2_0_Rainf&location=%5B37.0625%2C-122.0625%5D&time=1993-01-01T01%3A00%3A00%2F1993-02-01T00%3A00%3A00\"}\n{\"at_utc\":\"2026-12-12T04:00:44.314820+00:00\",\"attempt_id\":\"offline-interim_100\",\"event\":\"response_headers\",\"headers\":{},\"schema_version\":1,\"status\":200,\"task_id\":\"precipitation\"}\n{\"at_utc\":\"2026-12-12T04:00:44.329406+00:00\",\"attempt_id\":\"offline-interim_100\",\"body_wire_bytes\":3,\"clean\":true,\"event\":\"request_settled\",\"header_bytes\":63,\"schema_version\":1,\"task_id\":\"precipitation\",\"uncertain_body_bytes\":0,\"uncertain_header_bytes\":0}\n",
+      "name": "interim_100",
+      "outcome": {
+        "acquisition_authorized": false,
+        "cleanup_failed": false,
+        "completed": true,
+        "error_category": null,
+        "full_history_executor_implemented": false,
+        "kind": "nldas_offline_single_attempt_exercise_v1",
+        "model_fits_started": 0,
+        "native_response_retained": false,
+        "partial_response_retained": false,
+        "returned_entity_bytes": 3,
+        "source_adopted": false,
+        "status": 200,
+        "transport_attempt_marked": true
+      }
+    },
+    {
+      "accounting": {
+        "acquisition_authorized": false,
+        "attempt_id": "offline-private_auth",
+        "costs": {
+          "attempts": 1,
+          "body": 42,
+          "header": 39,
+          "uncertain_body": 0,
+          "uncertain_header": 0
+        },
+        "fitting_authorized": false,
+        "journal_bytes": 747,
+        "journal_sha256": "7244b718e00aa6b063cf7db35bd3a1874f4d1fe07eea49f1b83f22485073d857",
+        "kind": "nldas_coalesced_attempt_independent_accounting_v1",
+        "network_requests": 0,
+        "reason": null,
+        "request_clean": true,
+        "runtime_files_written": 0,
+        "source_adopted": false,
+        "status": "SETTLED",
+        "task_id": "earthdata_auth",
+        "unsettled_or_ambiguous": false
+      },
+      "all_created_resources_closed": true,
+      "connections_created": 1,
+      "expected": {
+        "attempt_id": "offline-private_auth",
+        "body_reservation": 16384,
+        "header_reservation": 16384,
+        "method": "POST",
+        "private_response": true,
+        "task_id": "earthdata_auth",
+        "url": "https://urs.earthdata.nasa.gov/api/users/find_or_create_token"
+      },
+      "journal_raw_utf8": "{\"at_utc\":\"2026-12-12T04:00:44.340974+00:00\",\"attempt_id\":\"offline-private_auth\",\"body_reservation\":16384,\"event\":\"request\",\"header_reservation\":16384,\"method\":\"POST\",\"private_response\":true,\"schema_version\":1,\"task_id\":\"earthdata_auth\",\"url\":\"https://urs.earthdata.nasa.gov/api/users/find_or_create_token\"}\n{\"at_utc\":\"2026-12-12T04:00:44.381419+00:00\",\"attempt_id\":\"offline-private_auth\",\"event\":\"response_headers\",\"headers\":{},\"schema_version\":1,\"status\":200,\"task_id\":\"earthdata_auth\"}\n{\"at_utc\":\"2026-12-12T04:00:44.407091+00:00\",\"attempt_id\":\"offline-private_auth\",\"body_wire_bytes\":42,\"clean\":true,\"event\":\"request_settled\",\"header_bytes\":39,\"schema_version\":1,\"task_id\":\"earthdata_auth\",\"uncertain_body_bytes\":0,\"uncertain_header_bytes\":0}\n",
+      "name": "private_auth",
+      "outcome": {
+        "acquisition_authorized": false,
+        "cleanup_failed": false,
+        "completed": true,
+        "error_category": null,
+        "full_history_executor_implemented": false,
+        "kind": "nldas_offline_single_attempt_exercise_v1",
+        "model_fits_started": 0,
+        "native_response_retained": false,
+        "partial_response_retained": false,
+        "returned_entity_bytes": 42,
+        "source_adopted": false,
+        "status": 200,
+        "transport_attempt_marked": true
+      }
+    },
+    {
+      "accounting": {
+        "acquisition_authorized": false,
+        "attempt_id": "offline-http_500",
+        "costs": {
+          "attempts": 1,
+          "body": 3,
+          "header": 57,
+          "uncertain_body": 0,
+          "uncertain_header": 0
+        },
+        "fitting_authorized": false,
+        "journal_bytes": 842,
+        "journal_sha256": "d72d34ba799d4168a6696a8a3e05da6df9877665204466f20a8e015327b86e12",
+        "kind": "nldas_coalesced_attempt_independent_accounting_v1",
+        "network_requests": 0,
+        "reason": null,
+        "request_clean": true,
+        "runtime_files_written": 0,
+        "source_adopted": false,
+        "status": "SETTLED",
+        "task_id": "precipitation",
+        "unsettled_or_ambiguous": false
+      },
+      "all_created_resources_closed": true,
+      "connections_created": 1,
+      "expected": {
+        "attempt_id": "offline-http_500",
+        "body_reservation": 65536,
+        "header_reservation": 16384,
+        "method": "GET",
+        "private_response": false,
+        "task_id": "precipitation",
+        "url": "https://api.giovanni.earthdata.nasa.gov/timeseries?data=NLDAS_FORA0125_H_2_0_Rainf&location=%5B37.0625%2C-122.0625%5D&time=1993-01-01T01%3A00%3A00%2F1993-02-01T00%3A00%3A00"
+      },
+      "journal_raw_utf8": "{\"at_utc\":\"2026-12-12T04:00:44.427739+00:00\",\"attempt_id\":\"offline-http_500\",\"body_reservation\":65536,\"event\":\"request\",\"header_reservation\":16384,\"method\":\"GET\",\"private_response\":false,\"schema_version\":1,\"task_id\":\"precipitation\",\"url\":\"https://api.giovanni.earthdata.nasa.gov/timeseries?data=NLDAS_FORA0125_H_2_0_Rainf&location=%5B37.0625%2C-122.0625%5D&time=1993-01-01T01%3A00%3A00%2F1993-02-01T00%3A00%3A00\"}\n{\"at_utc\":\"2026-12-12T04:00:44.459090+00:00\",\"attempt_id\":\"offline-http_500\",\"event\":\"response_headers\",\"headers\":{},\"schema_version\":1,\"status\":500,\"task_id\":\"precipitation\"}\n{\"at_utc\":\"2026-12-12T04:00:44.484773+00:00\",\"attempt_id\":\"offline-http_500\",\"body_wire_bytes\":3,\"clean\":true,\"event\":\"request_settled\",\"header_bytes\":57,\"schema_version\":1,\"task_id\":\"precipitation\",\"uncertain_body_bytes\":0,\"uncertain_header_bytes\":0}\n",
+      "name": "http_500",
+      "outcome": {
+        "acquisition_authorized": false,
+        "cleanup_failed": false,
+        "completed": true,
+        "error_category": null,
+        "full_history_executor_implemented": false,
+        "kind": "nldas_offline_single_attempt_exercise_v1",
+        "model_fits_started": 0,
+        "native_response_retained": false,
+        "partial_response_retained": false,
+        "returned_entity_bytes": 3,
+        "source_adopted": false,
+        "status": 500,
+        "transport_attempt_marked": true
+      }
+    },
+    {
+      "accounting": {
+        "acquisition_authorized": false,
+        "attempt_id": "offline-truncated_entity",
+        "costs": {
+          "attempts": 1,
+          "body": 65536,
+          "header": 38,
+          "uncertain_body": 65533,
+          "uncertain_header": 0
+        },
+        "fitting_authorized": false,
+        "journal_bytes": 875,
+        "journal_sha256": "7e6792ab35ca25a20058320d027215e969e036c146fa3f4f9001225218d4007e",
+        "kind": "nldas_coalesced_attempt_independent_accounting_v1",
+        "network_requests": 0,
+        "reason": null,
+        "request_clean": false,
+        "runtime_files_written": 0,
+        "source_adopted": false,
+        "status": "SETTLED",
+        "task_id": "precipitation",
+        "unsettled_or_ambiguous": false
+      },
+      "all_created_resources_closed": true,
+      "connections_created": 1,
+      "expected": {
+        "attempt_id": "offline-truncated_entity",
+        "body_reservation": 65536,
+        "header_reservation": 16384,
+        "method": "GET",
+        "private_response": false,
+        "task_id": "precipitation",
+        "url": "https://api.giovanni.earthdata.nasa.gov/timeseries?data=NLDAS_FORA0125_H_2_0_Rainf&location=%5B37.0625%2C-122.0625%5D&time=1993-01-01T01%3A00%3A00%2F1993-02-01T00%3A00%3A00"
+      },
+      "journal_raw_utf8": "{\"at_utc\":\"2026-12-12T04:00:44.505438+00:00\",\"attempt_id\":\"offline-truncated_entity\",\"body_reservation\":65536,\"event\":\"request\",\"header_reservation\":16384,\"method\":\"GET\",\"private_response\":false,\"schema_version\":1,\"task_id\":\"precipitation\",\"url\":\"https://api.giovanni.earthdata.nasa.gov/timeseries?data=NLDAS_FORA0125_H_2_0_Rainf&location=%5B37.0625%2C-122.0625%5D&time=1993-01-01T01%3A00%3A00%2F1993-02-01T00%3A00%3A00\"}\n{\"at_utc\":\"2026-12-12T04:00:44.534562+00:00\",\"attempt_id\":\"offline-truncated_entity\",\"event\":\"response_headers\",\"headers\":{},\"schema_version\":1,\"status\":200,\"task_id\":\"precipitation\"}\n{\"at_utc\":\"2026-12-12T04:00:44.560267+00:00\",\"attempt_id\":\"offline-truncated_entity\",\"body_wire_bytes\":65536,\"clean\":false,\"event\":\"request_settled\",\"header_bytes\":38,\"schema_version\":1,\"task_id\":\"precipitation\",\"uncertain_body_bytes\":65533,\"uncertain_header_bytes\":0}\n",
+      "name": "truncated_entity",
+      "outcome": {
+        "acquisition_authorized": false,
+        "cleanup_failed": false,
+        "completed": false,
+        "error_category": "TRANSPORT_OR_JOURNAL_FAILURE",
+        "full_history_executor_implemented": false,
+        "kind": "nldas_offline_single_attempt_exercise_v1",
+        "model_fits_started": 0,
+        "native_response_retained": false,
+        "partial_response_retained": false,
+        "returned_entity_bytes": null,
+        "source_adopted": false,
+        "status": null,
+        "transport_attempt_marked": true
+      }
+    },
+    {
+      "accounting": {
+        "acquisition_authorized": false,
+        "attempt_id": "offline-settlement_refused",
+        "costs": {
+          "attempts": 1,
+          "body": 65536,
+          "header": 16384,
+          "uncertain_body": 65536,
+          "uncertain_header": 16384
+        },
+        "fitting_authorized": false,
+        "journal_bytes": 610,
+        "journal_sha256": "1daac2a4b7fbda5036256c895982bcbb2052bb3603643fc6d0eb4fb9dc703ea3",
+        "kind": "nldas_coalesced_attempt_independent_accounting_v1",
+        "network_requests": 0,
+        "reason": "JOURNAL_NOT_AN_EXACT_BOUNDED_SETTLEMENT",
+        "request_clean": null,
+        "runtime_files_written": 0,
+        "source_adopted": false,
+        "status": "HOLD_AMBIGUOUS",
+        "task_id": "precipitation",
+        "unsettled_or_ambiguous": true
+      },
+      "all_created_resources_closed": true,
+      "connections_created": 1,
+      "expected": {
+        "attempt_id": "offline-settlement_refused",
+        "body_reservation": 65536,
+        "header_reservation": 16384,
+        "method": "GET",
+        "private_response": false,
+        "task_id": "precipitation",
+        "url": "https://api.giovanni.earthdata.nasa.gov/timeseries?data=NLDAS_FORA0125_H_2_0_Rainf&location=%5B37.0625%2C-122.0625%5D&time=1993-01-01T01%3A00%3A00%2F1993-02-01T00%3A00%3A00"
+      },
+      "journal_raw_utf8": "{\"at_utc\":\"2026-12-12T04:00:44.583078+00:00\",\"attempt_id\":\"offline-settlement_refused\",\"body_reservation\":65536,\"event\":\"request\",\"header_reservation\":16384,\"method\":\"GET\",\"private_response\":false,\"schema_version\":1,\"task_id\":\"precipitation\",\"url\":\"https://api.giovanni.earthdata.nasa.gov/timeseries?data=NLDAS_FORA0125_H_2_0_Rainf&location=%5B37.0625%2C-122.0625%5D&time=1993-01-01T01%3A00%3A00%2F1993-02-01T00%3A00%3A00\"}\n{\"at_utc\":\"2026-12-12T04:00:44.612253+00:00\",\"attempt_id\":\"offline-settlement_refused\",\"event\":\"response_headers\",\"headers\":{},\"schema_version\":1,\"status\":200,\"task_id\":\"precipitation\"}\n",
+      "name": "settlement_refused",
+      "outcome": {
+        "acquisition_authorized": false,
+        "cleanup_failed": false,
+        "completed": false,
+        "error_category": "TRANSPORT_OR_JOURNAL_FAILURE",
+        "full_history_executor_implemented": false,
+        "kind": "nldas_offline_single_attempt_exercise_v1",
+        "model_fits_started": 0,
+        "native_response_retained": false,
+        "partial_response_retained": false,
+        "returned_entity_bytes": null,
+        "source_adopted": false,
+        "status": null,
+        "transport_attempt_marked": true
+      }
+    },
+    {
+      "accounting": {
+        "acquisition_authorized": false,
+        "attempt_id": "offline-reservation_refused",
+        "costs": {
+          "attempts": 1,
+          "body": 65536,
+          "header": 16384,
+          "uncertain_body": 65536,
+          "uncertain_header": 16384
+        },
+        "fitting_authorized": false,
+        "journal_bytes": 0,
+        "journal_sha256": null,
+        "kind": "nldas_coalesced_attempt_independent_accounting_v1",
+        "network_requests": 0,
+        "reason": "JOURNAL_NOT_AN_EXACT_BOUNDED_SETTLEMENT",
+        "request_clean": null,
+        "runtime_files_written": 0,
+        "source_adopted": false,
+        "status": "HOLD_AMBIGUOUS",
+        "task_id": "precipitation",
+        "unsettled_or_ambiguous": true
+      },
+      "all_created_resources_closed": true,
+      "connections_created": 0,
+      "expected": {
+        "attempt_id": "offline-reservation_refused",
+        "body_reservation": 65536,
+        "header_reservation": 16384,
+        "method": "GET",
+        "private_response": false,
+        "task_id": "precipitation",
+        "url": "https://api.giovanni.earthdata.nasa.gov/timeseries?data=NLDAS_FORA0125_H_2_0_Rainf&location=%5B37.0625%2C-122.0625%5D&time=1993-01-01T01%3A00%3A00%2F1993-02-01T00%3A00%3A00"
+      },
+      "journal_raw_utf8": null,
+      "name": "reservation_refused",
+      "outcome": {
+        "acquisition_authorized": false,
+        "cleanup_failed": false,
+        "completed": false,
+        "error_category": "TRANSPORT_OR_JOURNAL_FAILURE",
+        "full_history_executor_implemented": false,
+        "kind": "nldas_offline_single_attempt_exercise_v1",
+        "model_fits_started": 0,
+        "native_response_retained": false,
+        "partial_response_retained": false,
+        "returned_entity_bytes": null,
+        "source_adopted": false,
+        "status": null,
+        "transport_attempt_marked": true
+      }
+    }
+  ],
+  "credentials_read": false,
+  "full_history_executor_implemented": false,
+  "kind": "nldas_coalesced_attempt_actual_offline_qualification_v1",
+  "model_fits_started": 0,
+  "real_network_requests": 0,
+  "runtime_files_written": 0,
+  "scientific_data_read": false,
+  "source_adopted": false,
+  "source_bindings": [
+    {
+      "bytes": 6487,
+      "path": "scripts/qualify_nldas_coalesced_attempt_offline.py",
+      "sha256": "0c69715ac459a373d4687abdcba51c037c27481821c8a1d7d7855a4a42b6acef"
+    },
+    {
+      "bytes": 14413,
+      "path": "scripts/nldas_coalesced_attempt.py",
+      "sha256": "4a554218b2be12b9552158847b16365c49d434c5f5751d04b9119a569c167cd0"
+    },
+    {
+      "bytes": 8497,
+      "path": "scripts/audit_nldas_coalesced_attempt.py",
+      "sha256": "d562a381d3d5cae960383e8f0e55cfdb4ad23d6be5e44868043e6f9accd7a3b5"
+    },
+    {
+      "bytes": 21101,
+      "path": "scripts/qualify_nldas_giovanni_pilot.py",
+      "sha256": "1ce48906447b8170225295830271762569260a69a03542858e99b9e98f0f889d"
+    },
+    {
+      "bytes": 39037,
+      "path": "scripts/qualify_usgs_modern_overlap.py",
+      "sha256": "ee37a09f1f122b74f1ebb8fa5e642034e95f83be85106735b405fc8d63c66e31"
+    }
+  ],
+  "status": "PASS",
+  "temporary_journals_removed": true
+}

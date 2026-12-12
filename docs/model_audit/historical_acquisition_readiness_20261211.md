@@ -18,6 +18,11 @@ The [saved actual report](historical_acquisition_readiness_20261211.json) and
 [execution record](parallel_source_acquisition_execution_20261211.md) document
 the completed bounded run, focused checks and independent readback.
 
+A later [single-attempt accounting component](nldas_coalesced_attempt_20261211.md)
+qualifies the bounded journal, private transport adapter and cleanup. Its scope
+does not implement the full-history executor, native-response retention or joint
+admission; the held full-prefix disposition in this report remains applicable.
+
 ## Audit and current decisions
 
 | Component | Established or already proposed | Outstanding dependency |
