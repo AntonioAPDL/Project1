@@ -77,3 +77,33 @@ An import-only probe under the actual qualified interpreter and **512 MiB**
 address-space limit passed at **289,108 KiB VmPeak**. It performed no full
 inventory, ownership acquisition, request or runtime publication; it is not
 the real callback qualification.
+
+## Timing policy fixed before actual qualification
+
+Before observing successor qualification timings, the root specified a
+reproducible production assessment, separately bound into the execution grant:
+
+- Complete-callback cost is the larger of **1.10 times its measured mean**
+  and its **nearest-rank 90th percentile** in the actual qualification. Use
+  complete callbacks, including validation and transaction work.
+- Method-specific request cost is the **nearest-rank 95th percentile** of
+  the accepted predecessor's 244 request-to-settlement durations: **5.236931
+  seconds for HEAD**, **4.757418 for GET**. Derive these from the original
+  closed ledger, rather than accepting those numbers without provenance.
+- Every child includes **1.25 times the complete measured cold setup**,
+  from before initial validation through history replay and resource-session
+  initialization, plus **120 seconds closeout and 60 seconds contingency**.
+- Derive callback and method counts from the actual batch and implementation.
+  The per-child actual-sample audits add callbacks for every batch, in
+  addition to request/persistence guards, checkpoints and initial/final guards.
+  This overhead must not be priced as a single audit for the whole campaign.
+- Refuse production if any projected full batch exceeds **7,200 seconds**,
+  the combined projection fails the global review window, the qualification
+  parents/children have not closed normally, or the required **7,530-second**
+  child-launch margin is absent. Bind the exact qualification, timing vectors,
+  predecessor ledger, sources and recomputable assessment.
+
+This is a conservative descriptive operating projection with hard runtime
+limits, not a probabilistic completion guarantee. A refusal is evidence for
+a separately justified smaller partition; it does not justify weakening
+checks or changing an observed threshold to force launch.
