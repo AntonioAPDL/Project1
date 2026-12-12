@@ -4,6 +4,8 @@ Current follow-up, December 11: the [source-evidence reconciliation](parallel_so
 
 The [attempt-accounting core](nldas_coalesced_attempt_execution_20261211.md) and subsequent [monthly integration](nldas_monthly_campaign_execution_20261211.md) are now implemented and qualified offline. The latter composes the 333-month calendar, cumulative no-retry budgets, bounded native capture and independent daily replay. Its three-month fictional run is distinct from its 999-slot metadata-only fold. The next live-acquisition gate remains source-qualified scope, accepted representation/reuse rules and fresh joint storage admission; these offline results do not start historical retrieval or resolve pending scientific-source criteria.
 
+The [finite session follow-up](nldas_session_execution_20261211.md) now qualifies the actual authentication handoff, parent/request deadlines, fresh late-egress checks and reserved closeout. Its real held-source canary stops before credentials or session files. Provider eligibility, retained reuse, fresh joint admission and owned live-worker integration remain separate requirements; no earlier expired grant is renewed.
+
 
 **Plan for review — December 10, 2026, Pacific.** Repository baseline:
 `3cafee053189c9c77643fd8ac0febca7da490eef`, merged through PR #43.
