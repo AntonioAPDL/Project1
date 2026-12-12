@@ -2,6 +2,8 @@
 
 Current follow-up, December 11: the [source-evidence reconciliation](parallel_source_evidence_review_20261211.md) and [historical acquisition supplement](historical_acquisition_readiness_20261211.md) record what can proceed alongside the live metadata collector. Existing loaders and completed pilots are reused. The dated live observations below remain historical; consult the [current execution record](gefs_successor_execution_20261211.md) and durable controller records for collection progress.
 
+The next offline implementation is the [bounded NLDAS attempt-accounting core](nldas_coalesced_attempt_plan_20261211.md), with independent replay and synthetic failure checks. This does not start historical retrieval or resolve pending scientific-source criteria.
+
 
 **Plan for review — December 10, 2026, Pacific.** Repository baseline:
 `3cafee053189c9c77643fd8ac0febca7da490eef`, merged through PR #43.
@@ -26,12 +28,12 @@ Existing proofs remain reusable within their recorded scopes.
 | Gauge basin and regional interpretation | Current gauge-associated basin accepted; fixed GloFAS geographic candidate retained with representativeness flag | Product-network and historical production-map applicability within the claims actually made |
 | Verification discharge | Independent UTC integration and adopted quality policy: 719 eligible dates, 1,410 eligible origin–target pairs | Intersect with qualified forecast support for each comparison; do not use this table as historical training vintages |
 | Historical gauge input | Modern/legacy overlap and three diagnostic months checked | Full UTC history, source-specific quality interpretation and historical publication/revision evidence |
-| NLDAS precipitation and soil | Quantities, day operators, fixed regional-rule conformance, wet-day and January month retrieval verified | Positive historical cohort ancestry and publication evidence, older-prefix/seam checks and complete history |
+| NLDAS precipitation and soil | Quantities, day operators, fixed regional-rule conformance, wet-day/month retrieval and older-prefix boundary checks verified | Positive historical cohort ancestry and publication evidence, complete consumed history and full transition qualification |
 | CFS alternative | Regional rule, sampled physical quantities and product-level processing evidence | Exact parent/export membership and edition/publication claims across its three cohorts, including the transition |
 | Future GEFS weather | All 51 numerical candidates, 22,848 unique native fields; scalar mean/control reader available | Complete source-cohort, physical applicability and historical publication qualification; accepted release view |
 | Recent historical GEFS weather | Exact first-origin dependency calendar; finite metadata continuation prepared | Eligible rolling issues, full native support and acquisition cost beyond the small metadata sample |
 | NWM | Published v2.1.6 crosswalk maps gauge 11160500 to reach 17682474; corrected UTC path has complete 8×7 numerical support at all 51 origins | Old scalar archive's feature attribution; actual historical and forecast editions/publication and patch applicability |
-| GloFAS | 51 numerical forecast matrices, native interval arithmetic and fixed candidate evidence | Operational/historical numerical cohort correspondence, publication and unresolved boundary-cycle interpretation |
+| GloFAS | 51 numerical forecast matrices, native interval arithmetic and fixed candidate evidence; v3.4 web-only change distinguished from numerical production | Operational/historical numerical cohort correspondence, publication and production-map applicability |
 | Model readers | Shared physical/feature/product interfaces and earlier small qualifications exist | Thin accepted-source loader, last-origin composite-proof adapter and one real origin through nine readers, followed by 459 mappings for the first feature profile |
 
 **Dated live observation:** at approximately 16:56 Pacific on December 10, the
@@ -211,11 +213,13 @@ to the western candidate because its upstream-area number is closer. Exact
 observed/model catchment equality is not a prerequisite for statistical correction.
 
 Bind actual operational requests and hydrological selectors to their numerical
-cohorts, identify the consolidated historical v2.1/v3.1 editions and publication,
-and resolve the **December 14, 2022 issue-cycle** classification. A process number
-or operational implementation date is not the complete numerical/publication
-record. Use the existing source-edition register for shared evidence across
-origins. Preserve the qualified native 24-hour interval-start convention.
+cohorts, and identify the consolidated historical v2.1/v3.1 editions and
+publication. The December 14, 2022 v3.4 change affected the web product without
+changing numerical production; its exact web-release hour is not an additional
+numerical boundary requirement. A process number or operational implementation
+date is not the complete numerical/publication record. Use the existing
+source-edition register for shared evidence across origins. Preserve the
+qualified native 24-hour interval-start convention.
 
 ### 5.4 Gauge: separate training availability from verification quality
 
