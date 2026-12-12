@@ -13,11 +13,11 @@ from datetime import datetime,timezone
 from pathlib import Path
 BASE=Path('/data/muscat_data/jaguir26/project1_ucsc_phd_runtime')
 ROOT=BASE/'gefs_service_retry_20261211_r01'
-CONTROL=ROOT/'monitor/metadata_successor_r01'
+CONTROL=ROOT/'monitor/metadata_successor_r02'
 META=BASE/'common_input_release_20261209_r01/qualification_implementation_r01/rolling_gefs_metadata'
 HANDOFF=ROOT/'monitor/bounded_metadata_r02/closed_metadata_handoff.json'
-ROOT_PLAN_REF=dict(path='/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/gefs_postclosure_review_20261211/docs/model_audit/gefs_successor_execution_plan_20261211.md',bytes=8250,sha256='6a867eeaa0e6ffb0ed49255f7f884bea1ddb3be356d58741d363bc0ce535a6dc')
-RESOURCE_SOURCE=Path('/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/gefs_successor_resources_20261211/scripts/gefs_successor_resources.py')
+ROOT_PLAN_REF=dict(path='/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/gefs_successor_repair_20261211/docs/model_audit/gefs_successor_usage_repair_plan_20261211.md',bytes=6078,sha256='1705269ed5c5636be89f4c25e7a8859533c8e65b4fd0f41bf6fcdbf80dff18f5')
+RESOURCE_SOURCE=Path('/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/gefs_successor_r02_resources_20261211/scripts/gefs_successor_resources.py')
 INVENTORY_SOURCE=RESOURCE_SOURCE.with_name('gefs_successor_inventory.py')
 HANDOFF_SOURCE=dict(path='/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/gefs_continuation_readiness_20261211/scripts/prepare_gefs_metadata_handoff.py',bytes=29743,sha256='4be428361f26e945cac18f5e4f1c65b556f52ac59e684a348f819f879a69d280')
 CONTROLLER_LIBRARY=dict(path='/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/gefs_bounded_reader_recovery_20261211/scripts/continue_gefs_bounded_metadata.py',bytes=56130,sha256='ce683d4087e556e56e5ff19ce170a9abe975adeaf29559dc04449b030b583231')
@@ -408,7 +408,7 @@ AUTHORITY=dict(path='/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/gefs
 
 def output_path(number):
     need(type(number) is int and 1<=number<=7,'Exact finite successor batch ordinal required')
-    return META/('run=successor_metadata_r01_batch%02d'%number)
+    return META/('run=successor_metadata_r02_batch%02d'%number)
 
 def registry(prior_runs,output):
     """Three frozen physical runs plus a contiguous prefix of seven exact runs."""
@@ -507,8 +507,10 @@ def _plan_value(root_plan,resources_source,inventory_source):
         inventory=identity(Path(inventory_source).resolve()),historical_handoff=HANDOFF_SOURCE,
         controller_library=CONTROLLER_LIBRARY,acceptance=ACCEPTANCE)
     sources.pop('bounded_resources',None)
+    prior_failed=load(sources['resources'],'_successor_resources').failed_r01_qualification()
     index={r['task']['source_key']:i for i,r in enumerate(rows)}
-    return dict(kind='gefs_certificate_aware_successor_plan_v1',source=source,
+    return dict(prior_failed_qualification=prior_failed,prior_failed_successor_children=1,
+        total_successor_lineage_ceiling=9,original_bounded_children=3,total_lineage_ceiling=12,kind='gefs_certificate_aware_successor_plan_v1',source=source,
         root_plan=identity(Path(root_plan).resolve()),sources=sources,handoff=identity(HANDOFF),
         metadata_plan=p['metadata_plan'],resource_manifest=p['resource_manifest'],
         consumer_authorization=p['consumer_authorization'],old_authority=p['old_authority'],
@@ -554,6 +556,8 @@ def make_authority(plan_path,*,mode='qualification',qualification=None,timing=No
         plan=identity(plan_path),mode=mode,qualification=qualification,timing_assessment=timing,resource_authority=identity(resources(p).AUTHORITY),
         python_executable=sys.executable,review_utc=REVIEW.isoformat(),expires_utc=EXPIRY.isoformat(),
         maximum_total_children=8,maximum_production_children=7,maximum_qualification_children=1,
+        prior_failed_qualification=p['prior_failed_qualification'],prior_failed_successor_children=1,
+        total_successor_lineage_ceiling=9,original_bounded_children=3,total_lineage_ceiling=12,
         runtime=str(CONTROL),**FLAGS)
 
 def validate(authority_path,*,cleanup=False):
