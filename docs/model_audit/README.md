@@ -15,7 +15,7 @@ separate; zero of 51 complete common-input bundles is accepted.
 The [December 12 metadata closeout and next-stage plan](gefs_metadata_closeout_health_20261212.md)
 records all three batches completed at 07:15 PST and fresh independent replay of
 960 objects, 1,920 ranges and 1,896 settled requests. No metadata runs remain.
-Native extraction/reuse and scientific-source qualification are next; the
+The native stage above follows that closeout; the
 [bound health report](gefs_metadata_closeout_health_20261212.json) retains the
 closure evidence and conservative native-byte quote.
 
