@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Separate finite authority over the unchanged, cumulative storage allocation.
+"""Finite prospective authority with a dedicated24MiB ancillary supplement.
 
-The frozen predecessor is never patched, renewed or given transaction state.
-Its pure accounting and historical evidence functions remain the reference.
-Only the bootstrap publication may use its still-live admission routine. New
-metadata HTTP requires a separate qualified, source-bound controller grant.
+All predecessor data and obligations remain counted. The old64MiB verdict is
+preserved; only permitted metadata growth may use the new88MiB ancillary pool.
+Other quotas, the30GiB untouched reserve and full40GiB campaign reservation
+remain binding. No frozen module or old authority is changed.
 """
 from __future__ import annotations
 
@@ -24,7 +24,7 @@ import time
 
 BASE=Path('/data/muscat_data/jaguir26/project1_ucsc_phd_runtime')
 ROOT=BASE/'gefs_service_retry_20261211_r01'
-CONTROL=ROOT/'monitor/metadata_successor_r02'
+CONTROL=ROOT/'monitor/metadata_capacity_r01'
 AUTHORITY=CONTROL/'resource.authorization.json'
 REVIEW='2026-12-12T20:00:00+00:00'
 EXPIRES='2026-12-12T21:00:00+00:00'
@@ -40,14 +40,16 @@ ACCEPTANCE_SOURCE=dict(path='/data/muscat_data/jaguir26/project1_ucsc_phd_worktr
     bytes=28762,sha256='e82e411fdf95a16b634696cd9c6cf150889e242633ab7a0c58cfc647dd65f417')
 R01_ROOT_PLAN_REF=dict(path='/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/gefs_postclosure_review_20261211/docs/model_audit/gefs_successor_execution_plan_20261211.md',
     bytes=8250,sha256='6a867eeaa0e6ffb0ed49255f7f884bea1ddb3be356d58741d363bc0ce535a6dc')
-ROOT_PLAN_REF=dict(path='/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/gefs_successor_repair_20261211/docs/model_audit/gefs_successor_usage_repair_plan_20261211.md',
-    bytes=6078,sha256='1705269ed5c5636be89f4c25e7a8859533c8e65b4fd0f41bf6fcdbf80dff18f5')
+ROOT_PLAN_REF=dict(path='/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/gefs_metadata_capacity_20261211/docs/model_audit/gefs_metadata_capacity_plan_20261211.md',
+    bytes=9701,sha256='fe9d473afebcbe7686c2d1aab1a005fd90477b0d673237713df95d2643dc7fbb')
+CAPACITY_BASELINE_REF=dict(path='/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_service_retry_20261211_r01/monitor/bounded_metadata_r02/closed_inventory_benchmark.json',
+    bytes=71652,sha256='db8cc2b0d8b99797393e0bfa506d70553fe0064291ceaf1cf4a58f48b78dd51d')
 R01_CONTROL=ROOT/'monitor/metadata_successor_r01'
 R01_CONTROL_ROWS=(('plan.json', 15879, '2a31f29051cce2e022ee9e835f6481264d8729de7d3ad3aa8b2497fbca51b4cf'), ('qualification.authority.json', 1712, '906c744e1d9bce69fc3518687b0b170c310d186656819fd9016d11b8eba2c325'), ('qualification.child.diagnostic.json', 5837, '78d6ffc0bed848a2c746da7d43c5fd35d42d1185bfeaa50dabe636e690e6ef26'), ('qualification.child.exit.json', 2029, 'a5a4077e52c92ad69f4d5f83150e89ce430a6323e47d13ea047aac336c7dab60'), ('qualification.child.intent.json', 1175, 'e9a06ff97b2936644d8d29dae67a3f5acce24a22a5a330308c6ca7be1a7ac94e'), ('qualification.child.launch.json', 1222, 'db481d9e418cbecd1c99069fd62b72e248653fb234414f6f8aa1d24392e679a7'), ('qualification.outer.exit.json', 6056, 'c26b4d9f3f88ced47c57a8f36e921244f0336e0515d8b56a8bfa37a509d85a15'), ('qualification.outer.intent.json', 1925, '8ba75d948f8298c351f59bd858e0ad7024bded4a8d9cc6d489926f74fb150353'), ('qualification.outer.launch.json', 1656, 'ece2a1755ccaf4f7e254316da88cff2b139339f4b555f32f8b36291f2f204984'), ('qualification.outer.stderr.bin', 0, 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855'), ('qualification.parent.receipt.json', 8029, '82b9639aa9dfcfc36f4af83380c02c9e41131d3c779b40ed7d47aeba86453465'), ('qualification.parent.started.json', 1567, 'f90f36f6bff9077ae1a74e87f91143feeadf5f5c2f61429b0f09396dc7b4730c'), ('resource.authorization.json', 5058, '67e3da5dfdaf98c5ac9202efc8624d2f7814e988a272c5941c7c0b751bd5481e'))
 R01_SOURCES=({'path': '/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/gefs_successor_controller_20261211/scripts/continue_gefs_successor_metadata.py', 'bytes': 76861, 'sha256': 'f7df7577e1345834743b01f8ec658bb792c9ed2dfb15123bbe3740bc554177ec'}, {'path': '/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/gefs_successor_resources_20261211/scripts/gefs_successor_resources.py', 'bytes': 21287, 'sha256': '8943e305872bac085aaebc2160e52f97cd87b14d4bca325c3211716bf48da15e'}, {'path': '/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/gefs_successor_resources_20261211/scripts/gefs_successor_inventory.py', 'bytes': 40706, 'sha256': '67625483e51ba3fb8cc2a91d5231714b7bddd3bafeead3d3d1856233afbca711'}, {'path': '/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/gefs_postclosure_review_20261211/scripts/supervise_gefs_successor_parent.py', 'bytes': 10175, 'sha256': '734732c905318d4411fa86ccb65c9d4dfa080064b066e5c5a0672b588711f488'})
 R01_PROCESSES=((2087393,1937061710),(2087719,1937067299),(2088182,1937072792))
 INVENTORY=Path(__file__).with_name('gefs_successor_inventory.py').resolve()
-CONTROLLER=Path('/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/gefs_successor_r02_controller_20261211/scripts/continue_gefs_successor_metadata.py')
+CONTROLLER=Path('/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/gefs_metadata_capacity_controller_20261211/scripts/continue_gefs_successor_metadata.py')
 HANDOFF=ROOT/'monitor/bounded_metadata_r02/closed_metadata_handoff.json'
 ACCEPTANCE=ROOT/'monitor/bounded_metadata_r02/bounded_metadata_clock.acceptance.json'
 OLD_AUTHORITY=ROOT/'resource.authorization.json'
@@ -57,6 +59,7 @@ FLAGS=dict(full_history_acquisition_authorized=False,fitting_authorized=False,
     old_authorities_mutated=False,original_campaign_allowances_renewed=False,
     metadata_HTTP_authorized_by_resource_authority=False)
 _OLD=None
+_CONTROLLERS={}
 
 
 def need(ok,message):
@@ -134,6 +137,14 @@ def _source_refs():
     return dict(resources=identity(Path(__file__).resolve()),inventory=identity(INVENTORY),controller=identity(CONTROLLER))
 
 
+def controller_module():
+    ref=identity(CONTROLLER);key=(ref['path'],ref['sha256'])
+    if key not in _CONTROLLERS:
+        spec=importlib.util.spec_from_file_location('_capacity_controller_history',CONTROLLER)
+        module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module);_CONTROLLERS[key]=module
+    return _CONTROLLERS[key]
+
+
 def _closed_pid(pid,ticks):
     try:fields=(Path('/proc')/str(pid)/'stat').read_text().rsplit(')',1)[1].split()
     except FileNotFoundError:return True
@@ -206,7 +217,9 @@ def _scope_fields(plan,plan_ref):
     old=frozen();sources=_source_refs()
     failed=failed_r01_qualification()
     need(plan['prior_failed_qualification']==failed,'Exact preserved failed r01 qualification required')
-    for ref in (DEFAULT_REFERENCE,HANDOFF_SOURCE,ACCEPTANCE_SOURCE,ROOT_PLAN_REF):checked(ref)
+    closed_r02=controller_module().closed_r02_qualification()
+    need(plan['prior_closed_r02_qualification']==closed_r02,'Exact preserved closed r02 qualification required')
+    for ref in (DEFAULT_REFERENCE,HANDOFF_SOURCE,ACCEPTANCE_SOURCE,ROOT_PLAN_REF,CAPACITY_BASELINE_REF):checked(ref)
     need(plan['root_plan']==ROOT_PLAN_REF,'Exact prospective root plan required')
     need(all(plan['sources'][key]==ref for key,ref in sources.items()),'New physical controller/resource sources differ')
     need(plan['handoff']==identity(HANDOFF,128*1024),'Fixed accepted handoff differs')
@@ -232,15 +245,18 @@ def _scope_fields(plan,plan_ref):
         and costs['body']<=128*MIB and costs['header']<=32*MIB,'Complete settled byte obligations required')
     return dict(kind=KIND,runtime=str(ROOT),control=str(CONTROL),source=sources['resources'],
         inventory=sources['inventory'],controller=sources['controller'],plan=plan_ref,root_plan=ROOT_PLAN_REF,
+        closed_capacity_baseline=CAPACITY_BASELINE_REF,
         predecessor_source=OLD_SOURCE,predecessor_authority=_historical(old),
         predecessor_expiry_utc=OLD_EXPIRES,default_inventory_reference=DEFAULT_REFERENCE,
-        accepted_handoff=plan['handoff'],acceptance=handoff['acceptance'],prior_failed_qualification=failed,
+        accepted_handoff=plan['handoff'],acceptance=handoff['acceptance'],prior_failed_qualification_sha256=hashlib.sha256(canonical(failed)).hexdigest(),
+        prior_closed_r02_qualification_sha256=hashlib.sha256(canonical(closed_r02)).hexdigest(),
         allocations=old.ALLOCATIONS,total_retained_bytes=sum(old.ALLOCATIONS.values()),
-        aggregate_ancillary_limit=232*MIB,review_utc=REVIEW,expires_utc=EXPIRES,
+        aggregate_ancillary_limit=256*MIB,prior_ancillary_limit=64*MIB,prospective_ancillary_limit=88*MIB,
+        additional_ancillary_allocation=24*MIB,review_utc=REVIEW,expires_utc=EXPIRES,
         minimum_free_bytes=old.MINIMUM_FREE,unchanged_campaign_limit=old.CAMPAIGN_LIMIT,
         unchanged_candidate_limit=old.CANDIDATE_LIMIT,scratch_reservation_bytes=old.SCRATCH,
         packet_lock_path=str(old.LOCK_PATH),packet_lock_wait_seconds=old.LOCK_TIMEOUT,
-        quota_scope='Same cumulative allocation, including every predecessor file; no fresh allocation or counter reset',
+        quota_scope='Explicit24MiB ancillary supplement for metadata only; every predecessor byte remains counted; no counter reset',
         evidence_cache_scope='One owned packet-lock transaction; no cross-transaction evidence cache',
         previous_metadata_attempts=254,remaining_first_pass_queries=1642,
         previous_metadata_body_bytes=costs['body'],previous_metadata_header_bytes=costs['header'],
@@ -248,8 +264,8 @@ def _scope_fields(plan,plan_ref):
         cumulative_metadata_attempt_limit=1896,discretionary_retry_capacity=0,
         cumulative_metadata_retained_limit=24*MIB,
         maximum_successor_qualification_children=1,maximum_successor_production_children=7,
-        maximum_successor_children=8,prior_failed_successor_children=1,total_successor_lineage_ceiling=9,
-        inherited_bounded_children=3,lineage_child_ceiling=12,
+        maximum_successor_children=8,prior_successor_qualification_children=2,total_successor_lineage_ceiling=10,
+        inherited_bounded_children=3,lineage_child_ceiling=13,
         old_clocks_retained_as_history=True,old_live_admission_called_by_successor=False,**FLAGS)
 
 
@@ -273,7 +289,8 @@ def bootstrap_plan(plan):
             'Exact prospective controller plan and clocks required')
         for key,limit in dict(maximum_production_children=7,maximum_qualification_children=1,maximum_total_children=8).items():
             need(type(plan.get(key)) is int and plan[key]==limit,'Exact prospective child ceilings required')
-        need(plan['caps']==dict(attempts=1896,body=128*MIB,header=32*MIB,retained=24*MIB,monitor=4*MIB)
+        need(plan['caps']==dict(attempts=1896,body=128*MIB,header=32*MIB,retained=24*MIB,monitor=4*MIB,
+            ancillary=88*MIB,aggregate_ancillary=256*MIB,supplement=24*MIB)
             and plan['retries_authorized'] is False and plan['qualification_grants_production'] is False,
             'Original lifetime caps and separate qualification grant required')
         need(now()<datetime.fromisoformat(OLD_EXPIRES),'Original bootstrap publication authority expired')
@@ -321,10 +338,43 @@ def admit(plan_ref):
     return result
 
 
+def capacity_decide(helper,prior,current,incoming=0,packet='control'):
+    helper.integer(incoming)
+    need(packet in helper.ALLOCATIONS and set(current['packets'])==set(helper.ALLOCATIONS),'Exact packet required')
+    need(prior['status']=='HISTORICAL_SCOPES_AND_NEW_ALLOCATION_VERIFIED'
+        and prior['aggregate_ancillary_limit']==224*helper.MIB and prior['unchanged_candidate_limit']==helper.CANDIDATE_LIMIT,
+        'Exact historical allocation required')
+    need(all(helper.integer(v)<=helper.ALLOCATIONS[k] for k,v in current['packets'].items())
+        and current['charged_bytes']==sum(current['packets'].values()),'Existing packet cap exceeded')
+    exposure=0 if incoming==0 else ((incoming+4095)//4096)*4096+helper.DIRECTORY_ALLOWANCE
+    need(current['packets'][packet]+exposure<=helper.ALLOCATIONS[packet],'Incoming packet cap exceeded')
+    need(prior['campaign_occupancy_measured'] is False and prior['campaign_credit_bytes']==0
+        and prior['full_campaign_reservation_preserved'] is True
+        and prior['unchanged_campaign_limit']==helper.CAMPAIGN_LIMIT,'Full unmeasured campaign reservation required')
+    extra=sum(helper.ALLOCATIONS.values());projected=helper.integer(prior['projected_candidate_upper_bound'])+extra
+    need(projected<=helper.CANDIDATE_LIMIT,'Combined candidate projection exceeds cap')
+    candidate=prior['candidate'];need(helper.integer(candidate['logical_bytes'])<=helper.CANDIDATE_LIMIT,'Logical candidate cap exceeded')
+    physical=helper.integer(current['allocated_bytes'])
+    need(physical<=current['charged_bytes'],'Physical allocation exceeds quota charge')
+    components=dict(untouched_free_reserve_bytes=helper.MINIMUM_FREE,unused_campaign_capacity_bytes=helper.CAMPAIGN_LIMIT,
+        unused_candidate_capacity_bytes=helper.CANDIDATE_LIMIT-helper.credit(candidate),scratch_bytes=helper.SCRATCH,
+        remaining_ancillary_bytes=helper.integer(prior['remaining_ancillary_bytes'])+extra-min(physical,extra),
+        incoming_physical_reservation_bytes=exposure)
+    required=sum(components.values())
+    need(helper.integer(prior['free_bytes'])>=required,'Dynamic unused-capacity free-space reserve does not fit')
+    return dict(status='ALLOW',packet=packet,incoming=incoming,usage=current,aggregate_ancillary_limit=256*helper.MIB,
+        additional_limit=extra,projected_candidate_upper_bound=projected,unchanged_candidate_limit=helper.CANDIDATE_LIMIT,
+        free_required=required,free_bytes=prior['free_bytes'],dynamic_physical_reservation=components,
+        policy_kind='explicit_metadata_ancillary_supplement_v1',campaign_occupancy_measured=False,campaign_credit_bytes=0,
+        full_campaign_reservation_preserved=True,HTTP_and_other_logical_limits_preserved=True,old_ancillary_limit=64*helper.MIB,new_ancillary_limit=88*helper.MIB,additional_ancillary_allocation=24*helper.MIB,
+        old_clocks_changed=False,old_authorities_renewed=False,snapshot_policy_decisions=prior['capacity_policy'],**FLAGS)
+
+
+
 class Helper:
     """Own prospective authority/transaction; forward only named pure operations."""
     _PURE=('integer','read_bound','checked','measure','credit','dedup_roots','combined_usage',
-        'packet_usage','validate_ancestor','decide')
+        'packet_usage','validate_ancestor')
     _CONSTANTS=('BASE','ROOT','MIB','GIB','ALLOCATIONS','MINIMUM_FREE','CAMPAIGN_LIMIT',
         'CANDIDATE_LIMIT','SCRATCH','DIRECTORY_ALLOWANCE','LOCK_TIMEOUT','LOCK_PATH',
         'CAMPAIGN','CAMPAIGN_CONFIG','FROZEN','FROZEN_SHA','OLD_AUTH','OLD_AUTH_SHA','_FROZEN')
@@ -370,6 +420,31 @@ class Helper:
                 yield
             finally:self._TRANSACTION=None;fcntl.flock(stream,fcntl.LOCK_UN)
 
+    def _capacity_inventory(self):
+        ref=identity(INVENTORY)
+        expected=_json(self.AUTHORITY,16384)['inventory']
+        need(ref==expected,'Prospective inventory policy changed')
+        key=(ref['path'],ref['sha256'])
+        if not hasattr(self,'_inventory_modules'):self._inventory_modules={}
+        if key not in self._inventory_modules:
+            spec=importlib.util.spec_from_file_location('_capacity_explicit_inventory',INVENTORY)
+            module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+            self._inventory_modules[key]=module
+        return self._inventory_modules[key]
+
+    def decide(self,prior,current,incoming=0,packet='control'):
+        report=capacity_decide(self,prior,current,incoming,packet)
+        self._last_capacity_report=report
+        return report
+
+    def capacity_summary(self):
+        report=getattr(self,'_last_capacity_report',None)
+        need(report is not None,'Actual capacity admission must precede its summary')
+        return dict(old_ancillary_limit=64*MIB,new_ancillary_limit=88*MIB,supplement=24*MIB,
+            aggregate_ancillary_limit=256*MIB,free_required=report['free_required'],free_bytes=report['free_bytes'],
+            physical_reservation_components=report['dynamic_physical_reservation'],
+            old_and_new_snapshot_verdicts=report['snapshot_policy_decisions'],all_old_bytes_remain_counted=True)
+
     def usage(self):
         return self.packet_usage(self.ROOT,self.ALLOCATIONS)
 
@@ -377,7 +452,7 @@ class Helper:
         need(self._TRANSACTION is not None and self._TRANSACTION['pid']==os.getpid(),'Owned new packet transaction required')
         row=os.fstat(self._TRANSACTION['fd']);current=self.LOCK_PATH.stat()
         need((row.st_dev,row.st_ino)==self._TRANSACTION['lock_identity']==(current.st_dev,current.st_ino),'Packet transaction changed')
-        if self._TRANSACTION['evidence'] is None:self._TRANSACTION['evidence']=self._old.inherited_evidence()
+        if self._TRANSACTION['evidence'] is None:self._TRANSACTION['evidence']=self._capacity_inventory().unowned_evidence(self)
         prior=self._TRANSACTION['evidence']
         for ref in prior.get('immutable_bindings',[]):checked(ref)
         return self.decide(dict(prior,free_bytes=shutil.disk_usage(self.BASE).free),
@@ -436,3 +511,109 @@ class Helper:
 
 
 def make_helper():return Helper()
+
+
+def storage_envelope(legacy_ancillary,outer_ancillary,metadata,monitor,candidate):
+    """Price the entire remaining logical quota; measurements need not recur."""
+    need(all(type(value) is int and value>=0 for value in
+        (legacy_ancillary,outer_ancillary,metadata,monitor,candidate)),'Typed full-scope storage measurements required')
+    need(metadata<=24*MIB and monitor<=4*MIB and metadata<=min(legacy_ancillary,outer_ancillary),
+        'Original metadata/monitor caps and nested membership remain binding')
+    pending=655360
+    return dict(pending_logical_bytes=pending,
+        nonmetadata_legacy_bytes=legacy_ancillary-metadata,nonmetadata_outer_bytes=outer_ancillary-metadata,
+        worst_case_inner_ancillary_bytes=legacy_ancillary-metadata+24*MIB+pending,
+        worst_case_outer_ancillary_bytes=outer_ancillary-metadata+24*MIB+pending,
+        worst_case_candidate_bytes=candidate+(24*MIB-metadata)+(4*MIB-monitor)+pending,
+        metadata_remaining_bytes=24*MIB-metadata,monitor_remaining_bytes=4*MIB-monitor)
+
+
+def prepare_storage_assessment(plan_ref,qualification_ref):
+    """One fresh complete-scope assessment after the new offline child closes."""
+    plan=_json(checked(plan_ref));controller=controller_module()
+    controller.qualification_proof(plan,qualification_ref,require_parent_closed=True)
+    helper=make_helper();report=helper.guard(0,packet='monitor');engine=helper._capacity_inventory()
+    manifest=helper.checked(plan['resource_manifest']);consumer=helper.checked(plan['consumer_authorization'])
+    base=helper.checked(plan['old_authority'])
+    additions=sorted(set(base['additional_preparation_roots']+[str(ROOT),str(BASE/'gefs_503_index_recovery_20261210_r01'),
+        str(BASE/'terminal_reconciliation_20261210_r01')]))
+    profile=dict(runtime=manifest['runtime'],output_root=str(controller.output_path(1)),
+        additional_retention_roots=additions,additional_ancillary_roots=additions,
+        additional_summary_roots=[],maximum_output_bytes=24*MIB)
+    outer,usage=engine._outer_decide(helper,profile,manifest,consumer,report,0)
+    policy=report['snapshot_policy_decisions'];monitor=helper.usage()['details']['monitor']['logical_bytes']
+    measured=dict(legacy_ancillary=policy['measured_ancillary_logical_bytes'],
+        outer_ancillary=usage['outer_ancillary']['logical_bytes'],metadata=usage['metadata']['logical_bytes'],
+        monitor=monitor,candidate=usage['outer_candidate']['logical_bytes'])
+    envelope=storage_envelope(**measured)
+    need(envelope['worst_case_inner_ancillary_bytes']<=88*MIB
+        and envelope['worst_case_outer_ancillary_bytes']<=88*MIB
+        and envelope['worst_case_candidate_bytes']<=helper.CANDIDATE_LIMIT,
+        'Complete remaining storage scope does not fit prospective limits')
+    value=dict(kind='gefs_complete_remaining_storage_assessment_v1',status='PASS_TOTAL_REMAINING_STORAGE_RESERVED',
+        source=identity(Path(__file__).resolve()),plan=plan_ref,qualification=qualification_ref,
+        root_plan=ROOT_PLAN_REF,resource_authority=identity(AUTHORITY),created_utc=now().isoformat(),
+        measured=measured,envelope=envelope,closed_baseline=engine.CLOSED_BASELINE_REF,
+        capacity_policy=helper.capacity_summary(),new_free_bytes=outer['free_bytes'],
+        new_free_required=outer['free_required'],physical_policy='Full unused88MiB+136MiB+32MiB=256MiB reservation; no campaign credit',
+        metadata_limit=24*MIB,monitor_limit=4*MIB,ancillary_limit=88*MIB,candidate_limit=4*1024**3,
+        campaign_reservation=40*1024**3,untouched_free_reserve=30*1024**3,
+        supplement=24*MIB,previous_metadata_attempts=254,remaining_queries=1642,attempt_limit=1896,
+        runtime_writes=0,HTTP_requests=0,grants_provider_access=False)
+    need(len(canonical(value))<=128*1024,'Compact whole-scope assessment required')
+    return value
+
+
+def validate_storage_assessment(ref,plan_ref,qualification_ref):
+    """Cheap immutable certificate checks; live scans remain in each guard."""
+    need(ref['path']==str(CONTROL/'storage.assessment.json'),'Exact counted storage assessment required')
+    value=_json(checked(ref),128*1024);plan=_json(checked(plan_ref));qualified=_json(checked(qualification_ref))
+    need(value['kind']=='gefs_complete_remaining_storage_assessment_v1'
+        and value['status']=='PASS_TOTAL_REMAINING_STORAGE_RESERVED'
+        and value['source']==plan['sources']['resources']==identity(Path(__file__).resolve())
+        and value['plan']==plan_ref and value['qualification']==qualification_ref
+        and value['root_plan']==ROOT_PLAN_REF and value['resource_authority']==identity(AUTHORITY),
+        'Source-bound whole-scope assessment differs')
+    expected=storage_envelope(**value['measured'])
+    initial=qualified['resource_checks']['initial_capacity_usage'];measured=value['measured']
+    initial_logical={key:initial[key]['logical_bytes'] for key in
+        ('legacy_ancillary','outer_ancillary','metadata','monitor','candidate')}
+    need(all(type(amount) is int and amount>=0 for amount in initial_logical.values()),
+        'Typed actual qualified initial storage required')
+    need(measured['legacy_ancillary']-measured['metadata']==initial_logical['legacy_ancillary']-initial_logical['metadata']
+        and measured['outer_ancillary']-measured['metadata']==initial_logical['outer_ancillary']-initial_logical['metadata']
+        and measured['candidate']-measured['metadata']-measured['monitor']==
+            initial_logical['candidate']-initial_logical['metadata']-initial_logical['monitor'],
+        'Whole-scope measurements differ from qualified closed nonmetadata/nonmonitor invariants')
+    need(canonical(value['envelope'])==canonical(expected) and expected['worst_case_inner_ancillary_bytes']<=88*MIB
+        and expected['worst_case_outer_ancillary_bytes']<=88*MIB
+        and expected['worst_case_candidate_bytes']<=4*1024**3,'Whole-scope storage arithmetic differs')
+    for key,limit in dict(metadata_limit=24*MIB,monitor_limit=4*MIB,ancillary_limit=88*MIB,
+        candidate_limit=4*1024**3,campaign_reservation=40*1024**3,untouched_free_reserve=30*1024**3,
+        supplement=24*MIB,previous_metadata_attempts=254,remaining_queries=1642,attempt_limit=1896,
+        runtime_writes=0,HTTP_requests=0).items():
+        need(type(value.get(key)) is int and value[key]==limit,'Original or prospective storage limits changed')
+    policy=value['capacity_policy'];components=policy['physical_reservation_components']
+    for key,limit in dict(old_ancillary_limit=64*MIB,new_ancillary_limit=88*MIB,supplement=24*MIB,
+        aggregate_ancillary_limit=256*MIB).items():
+        need(type(policy.get(key)) is int and policy[key]==limit,'Capacity-policy amount changed')
+    need(set(components)=={'untouched_free_reserve_bytes','unused_campaign_capacity_bytes',
+        'unused_candidate_capacity_bytes','scratch_bytes','remaining_ancillary_bytes','incoming_physical_reservation_bytes'}
+        and all(type(amount) is int and amount>=0 for amount in components.values()),'Exact physical reservation components required')
+    need(components['untouched_free_reserve_bytes']==30*1024**3
+        and components['unused_campaign_capacity_bytes']==40*1024**3 and components['scratch_bytes']==320*MIB
+        and components['incoming_physical_reservation_bytes']==0
+        and components['unused_candidate_capacity_bytes']<=4*1024**3
+        and components['remaining_ancillary_bytes']<=256*MIB,'Original full physical obligations changed')
+    need(type(value['new_free_required']) is int and type(value['new_free_bytes']) is int
+        and value['new_free_required']==sum(components.values())==policy['free_required']
+        and type(policy['free_bytes']) is int and policy['free_bytes']>=policy['free_required']
+        and value['new_free_bytes']>=value['new_free_required'] and value['grants_provider_access'] is False,
+        'Original full physical-free obligations must have passed')
+    need(policy['all_old_bytes_remain_counted'] is True
+        and policy['old_and_new_snapshot_verdicts']['old_measurements_or_limits_rewritten'] is False
+        and policy['old_and_new_snapshot_verdicts']['closed_baseline']==value['closed_baseline']==CAPACITY_BASELINE_REF,
+        'Old measurements and source-bound closed baseline must remain intact')
+    checked(value['closed_baseline']);checked(ROOT_PLAN_REF)
+    need(now()<datetime.fromisoformat(EXPIRES),'Prospective storage certificate expired')
+    return value

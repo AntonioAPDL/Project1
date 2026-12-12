@@ -23,8 +23,8 @@ import sys
 import time
 
 MIB = 1024**2
-CONTROL = Path('/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_service_retry_20261211_r01/monitor/metadata_successor_r02')
-CONTROLLER = Path('/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/gefs_successor_r02_controller_20261211/scripts/continue_gefs_successor_metadata.py')
+CONTROL = Path('/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_service_retry_20261211_r01/monitor/metadata_capacity_r01')
+CONTROLLER = Path('/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/gefs_metadata_capacity_controller_20261211/scripts/continue_gefs_successor_metadata.py')
 
 
 def need(ok, message):

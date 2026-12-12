@@ -272,3 +272,103 @@ returned **15,417 stdout bytes**, reproducing the full historical handoff and
 the new failed-attempt proof with the same seven-batch residual. No locks,
 runtime writes or network requests were permitted. The real callback
 qualification is still a separate gate.
+
+
+## Actual r02 qualification and independent storage diagnosis
+
+After PR 58 merged the interface repair, the actual repeated read-only replay
+and counted bootstrap completed successfully. The r02 runtime namespace is
+`gefs_service_retry_20261211_r01/monitor/metadata_successor_r02`:
+
+| Object | Bytes | SHA-256 |
+|---|---:|---|
+| `plan.json` | 21,927 | `368a50f7c63ddd9fecd188c2596ebb6f342bf9595246f52477a8335bd06db8f2` |
+| `resource.authorization.json` | 11,037 | `d0c0862ab41bc5f59041c81131d58b7b3bcca6298b4d920949e4f410aa2deda9` |
+| `qualification.authority.json` | 7,748 | `bb4a76f1447ed040c2b336d835074450e691760ee40a1ad865db04cac298caca` |
+| `qualification.parent.receipt.json` | 9,356 | `aede189c6bb10aff8acae417de482f77d143459203cc2e483e42a940fcf6b05e` |
+| `qualification.outer.cleanup.json` | 3,836 | `17aa3c31bb9d62f76fca9b8e876ce50c5b0ac6c4671bf22a67f6e37487d179c5` |
+
+The outer, parent and child identities were **2098829/1937181670**,
+**2099172/1937187374** and **2099512/1937192898** (PID/start ticks), respectively.
+Independent observation verified the same actual kernel limits and retained
+exclusive family/worker/campaign descriptors. The repaired default resource
+constructor and reference comparisons completed. The child entered the
+fixture function, but its first 512 KiB guard failed before fixture directory
+creation or local transport with `Dynamic unused-capacity free-space reserve
+does not fit`. It exited **1 at 17:12:27.590 Pacific**.
+
+The normal exit/diagnostic publications encountered that same free-space
+refusal. Preallocated parent cleanup retained the complete **2,130-byte** child
+stderr, SHA-256
+`30717e4cf802e6339280b4cd2b34c61cc7f9460d0c1ae26441254da342ce335b`.
+The outer closed with exit **2** and reserved `HOLD_EXIT_PUBLICATION` cleanup
+at **17:12:43.467**. All three exact process identities are independently
+confirmed closed. No simulated or real HTTP started, no new acquisition
+ledger exists, and there is no r02 qualification PASS or production grant.
+Accepted progress remains **137/960 records, 254 spent requests**.
+
+A separate pre-production audit found the metadata directory nested inside
+both original 64 MiB ancillary scopes: their saved headroom was only
+**629,813 / 1,132,304 bytes**, while the observed 128-record output suggests
+about **12.2 MB** for the remaining 823 records. The packet monitor is outside
+these two groups and remains separately counted. Raising only its allocation
+would not fix the nested metadata restriction.
+
+The [new prospective capacity plan](gefs_metadata_capacity_plan_20261211.md)
+therefore preserves both failed attempts and introduces an explicit 24 MiB
+metadata-only ancillary supplement, with new 88 MiB inner/outer and 256 MiB
+aggregate obligations. No original limit is silently patched. All other
+caps, full campaign reservation, source checks and timing requirements remain.
+Both fresh physical admission and a complete-remainder storage assessment
+must pass before production.
+
+A closed read-only diagnosis measured **76,994,945,024 free bytes** against
+**77,074,202,340 required**, a **79,257,316-byte** deficit under the original
+rules (512 KiB incoming plus directory exposure). Safe Git sparse checkout
+then recovered **337,346,560 bytes** across sixteen closed, clean metadata
+worktrees. Every retained script/document/configuration and root-file identity,
+commit and clean status was checked before and after. The reversible commands
+and results are in [the compaction record](gefs_checkout_compaction_20261211.json).
+The primary workspace, nested article, runtime evidence, data, fits and active
+capacity worktrees were untouched. This creates room without reducing any
+reserve; only a fresh actual guard can establish current admission.
+
+
+## Capacity implementation reviewed before admission
+
+The frozen prospective capacity plan is **9,701 bytes**, SHA-256
+`fe9d473afebcbe7686c2d1aab1a005fd90477b0d673237713df95d2643dc7fbb`.
+Resource commit `096ff76e53205feef934618c90095311f0e10956` and controller
+commit `b5aa0a00bd720951d49d1dda0cad22bd74e59034` were pushed and independently
+reviewed before any new runtime publication.
+
+| New physical source | Bytes | SHA-256 |
+|---|---:|---|
+| Capacity resource helper | 42,970 | `5218b183696304c565cbdc5449a0bea51ba77dbc651bfec0164006393c4ac9ce` |
+| Capacity inventory | 47,014 | `c1c222df97651050edfb080f5110b29cd953624fd72efa5b0fcd29a1b74b3a67` |
+| Capacity controller | 87,020 | `f086fdbb749bc8a77955d8f1ace3f5e556ef0d1c9a123f7603d448beb1127d71` |
+| Capacity outer wrapper | 10,182 | `d43d53707ada189903841989196416d78bf0e99fa2be1c20b1586d2c551722c4` |
+
+The integrated **178 tests passed in 69.37 seconds** (88 resource, 75
+controller, 15 outer). Independent review reproduced all 88 resource and 15
+outer tests plus 14 targeted controller cases. The default inventory class
+remains AST-equivalent; explicit policy changes cover only the prospective
+supplement, exact non-metadata bounds, preserved failures and separate storage
+certificate. The actual candidate resource authority is **5,809 bytes**:
+compact proof digests bind both full failure proofs retained in the plan,
+so the original **16 KiB** authority-reader bound remains unchanged.
+
+The actual read-only preparation exited **0** under the qualified interpreter,
+**512 MiB address space**, **300 CPU seconds** and **600 wall seconds**, with
+network/DNS, writes, locks and subprocesses prohibited by an audit hook. Its
+**20,445-byte** stdout candidate reproduced **823 records / 1,642 queries**,
+seven disjoint partitions, **254 inherited requests**, and the explicit
+**88 MiB / 256 MiB / 24 MiB supplement** limits. It preserves two earlier
+failed qualification children: eight currently permitted children, ten total
+successor children and thirteen total bounded lineage children. Preparation
+is not actual callback qualification or a production grant.
+
+All **50 protected objects / 394,047,041 bytes** were rehashed unchanged after
+the checkout compaction. The nested article remains clean at
+`b4a0b1f073dfb8658160ca4d98b8d29644b5c701`, and the primary workspace's existing
+`.gitignore` edit and untracked rejection-audit directory remain preserved.

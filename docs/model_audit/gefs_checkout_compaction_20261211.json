@@ -1,0 +1,161 @@
+{
+  "kind": "reversible_git_checkout_compaction_v1",
+  "started_epoch": 1797038442.2782195,
+  "retained_directories": [
+    "scripts",
+    "docs",
+    "config"
+  ],
+  "root_files_retained": true,
+  "primary_article_runtime_data_fits_untouched": true,
+  "free_before": 76994240512,
+  "worktrees": [
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/gefs_successor_resources_20261211",
+      "head": "f160cb2e20e30a06382f9198c2be4566521cee4f",
+      "retained_file_count": 3075,
+      "retained_identity_digest": "1b200d5bb02c18cc679b14651abe82bf8502c8a836263cb597b24f3d343bf81e",
+      "retained_identities_verified_unchanged": true,
+      "status_clean": true,
+      "restore_command": "git -C /data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/gefs_successor_resources_20261211 sparse-checkout disable"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/gefs_successor_controller_20261211",
+      "head": "205e1e46d13d3b30b48c41b322f38d8265d1696d",
+      "retained_file_count": 3074,
+      "retained_identity_digest": "25371741e190e5dc00eb517dda0c01c36b36142271e29126725becb778f1efca",
+      "retained_identities_verified_unchanged": true,
+      "status_clean": true,
+      "restore_command": "git -C /data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/gefs_successor_controller_20261211 sparse-checkout disable"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/gefs_successor_r02_resources_20261211",
+      "head": "511e3eed8eecd0a78e037fe2442961c99603d70c",
+      "retained_file_count": 3085,
+      "retained_identity_digest": "77776188920f81231bc661cd19c50f4aefae7de333e9df3609ae6c6ba9fdb2f3",
+      "retained_identities_verified_unchanged": true,
+      "status_clean": true,
+      "restore_command": "git -C /data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/gefs_successor_r02_resources_20261211 sparse-checkout disable"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/gefs_successor_r02_controller_20261211",
+      "head": "ccab2b9eb44a5d2f1cf1f1e12b5ccb3ba6c8ddb6",
+      "retained_file_count": 3085,
+      "retained_identity_digest": "2992d2c5dc1ed190ceb00dee3b44e509770f36ce6db6f1632b127a285a0cc957",
+      "retained_identities_verified_unchanged": true,
+      "status_clean": true,
+      "restore_command": "git -C /data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/gefs_successor_r02_controller_20261211 sparse-checkout disable"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/gefs_successor_repair_20261211",
+      "head": "dfab04d5f9bf801ed6c321eb88de2207c78ea74a",
+      "retained_file_count": 3086,
+      "retained_identity_digest": "5076b4e8b2290a29eaea04746db851c59898ee4a79c0304c6ffc76e172b0c167",
+      "retained_identities_verified_unchanged": true,
+      "status_clean": true,
+      "restore_command": "git -C /data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/gefs_successor_repair_20261211 sparse-checkout disable"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/gefs_postclosure_review_20261211",
+      "head": "d014f88e0832aba4e794a9650dc96a5d85dba751",
+      "retained_file_count": 3085,
+      "retained_identity_digest": "a2ec98b4524782609d2c6dc4e3d2fec525cd4626f2d8265a13635ea2b967a862",
+      "retained_identities_verified_unchanged": true,
+      "status_clean": true,
+      "restore_command": "git -C /data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/gefs_postclosure_review_20261211 sparse-checkout disable"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/gefs_postclosure_inventory_20261211",
+      "head": "9c43302133587b777e0db624e172c36cd83488ae",
+      "retained_file_count": 3075,
+      "retained_identity_digest": "011de8a79529db52615af32f5f43792204ada9ca6941c897d080290b67bee07c",
+      "retained_identities_verified_unchanged": true,
+      "status_clean": true,
+      "restore_command": "git -C /data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/gefs_postclosure_inventory_20261211 sparse-checkout disable"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/gefs_accounting_prototype_20261211",
+      "head": "2cc89aa2c7db50ccd4e83d05254b7ec8f57e9e28",
+      "retained_file_count": 3070,
+      "retained_identity_digest": "f3a047494ce6fa8ae921d3d028095db459c9d0770da956cb6b71d0ea4a793671",
+      "retained_identities_verified_unchanged": true,
+      "status_clean": true,
+      "restore_command": "git -C /data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/gefs_accounting_prototype_20261211 sparse-checkout disable"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/gefs_handoff_publication_20261211",
+      "head": "ffbef4856a30b421a41bb7d87e4db84a0fcb9f7f",
+      "retained_file_count": 3074,
+      "retained_identity_digest": "ab8a118ef87f4ad0e33252da64e714c8e55935042913739fbb438f362adc5336",
+      "retained_identities_verified_unchanged": true,
+      "status_clean": true,
+      "restore_command": "git -C /data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/gefs_handoff_publication_20261211 sparse-checkout disable"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/gefs_continuation_readiness_20261211",
+      "head": "c9516ebe46db0308eb378978229c9b125b39756f",
+      "retained_file_count": 3073,
+      "retained_identity_digest": "a7b5e02b7d9c21f43027e7dd8f68a1bc56cda2024e466601afa88485c094b9bb",
+      "retained_identities_verified_unchanged": true,
+      "status_clean": true,
+      "restore_command": "git -C /data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/gefs_continuation_readiness_20261211 sparse-checkout disable"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/gefs_bounded_reader_recovery_20261211",
+      "head": "fdfccfa86038b2a98de4f9e20d82fe6ba3adf7f0",
+      "retained_file_count": 3068,
+      "retained_identity_digest": "244c88fe4cf5de25fd840724eb1f1a1c45df2f588250271ebc6603b341c50474",
+      "retained_identities_verified_unchanged": true,
+      "status_clean": true,
+      "restore_command": "git -C /data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/gefs_bounded_reader_recovery_20261211 sparse-checkout disable"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/gefs_bounded_continuation_20261211",
+      "head": "d6334bf8f0e0ca7dce5d111b9ecf77755b1cd1e9",
+      "retained_file_count": 3062,
+      "retained_identity_digest": "f7e34a939c5535e717882f2978bd61395bdaf5881739db2a7fc8d5cad5a494be",
+      "retained_identities_verified_unchanged": true,
+      "status_clean": true,
+      "restore_command": "git -C /data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/gefs_bounded_continuation_20261211 sparse-checkout disable"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/gefs_service_retry_20261211",
+      "head": "b152569bf89058f7d3c498fa21fb8e790b0fa32b",
+      "retained_file_count": 3042,
+      "retained_identity_digest": "62e9a91dac5145093238bdec8fb5ef90785f7d43bc77c37242986a8dc6b549b5",
+      "retained_identities_verified_unchanged": true,
+      "status_clean": true,
+      "restore_command": "git -C /data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/gefs_service_retry_20261211 sparse-checkout disable"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/gefs_role_recovery_20261211",
+      "head": "af91f2544fc14e48389e8840a0e1c0739f8a30c0",
+      "retained_file_count": 3057,
+      "retained_identity_digest": "efb1f86e141e89ba3f4222f439f36aa81012fe66130f560da541fadef05f4d29",
+      "retained_identities_verified_unchanged": true,
+      "status_clean": true,
+      "restore_command": "git -C /data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/gefs_role_recovery_20261211 sparse-checkout disable"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/required_weather_20261211",
+      "head": "106a6219855fe239bb8c5cb462e72e61ed69cf0c",
+      "retained_file_count": 3051,
+      "retained_identity_digest": "a03cf5e1a30ef9ac727a96c5b1f75703b73980f9c78caaa34e57c4cf97e5784e",
+      "retained_identities_verified_unchanged": true,
+      "status_clean": true,
+      "restore_command": "git -C /data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/required_weather_20261211 sparse-checkout disable"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/flexible_space_20261211",
+      "head": "3429c579f4091a10d04a86b9e86ef21edbd93c4f",
+      "retained_file_count": 3031,
+      "retained_identity_digest": "62492907ba7eee4d78c5710cc6c6189a35d42ff97d0b13022b5d473c4751ca65",
+      "retained_identities_verified_unchanged": true,
+      "status_clean": true,
+      "restore_command": "git -C /data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/flexible_space_20261211 sparse-checkout disable"
+    }
+  ],
+  "free_after": 77331587072,
+  "finished_epoch": 1797038462.0111785,
+  "free_increase_bytes": 337346560
+}

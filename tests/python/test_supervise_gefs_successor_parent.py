@@ -207,10 +207,10 @@ def test_sigterm_raises_for_owned_parent_cleanup():
         m.terminate_owned_parent(15, None)
 
 
-def test_r02_only_changes_true_namespace_and_controller():
-    old = Path('/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/gefs_postclosure_review_20261211/scripts/supervise_gefs_successor_parent.py')
+def test_capacity_only_changes_true_namespace_and_controller():
+    old = Path('/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/gefs_successor_repair_20261211/scripts/supervise_gefs_successor_parent.py')
     raw = old.read_bytes()
-    assert hashlib.sha256(raw).hexdigest() == '734732c905318d4411fa86ccb65c9d4dfa080064b066e5c5a0672b588711f488'
+    assert hashlib.sha256(raw).hexdigest() == '01c65d049dac3ccd257a610d372330ea1f96c25a6f67d0ebe14175356b1c21f7'
     def normalize(source):
         tree = ast.parse(source)
         tree.body = [row for row in tree.body if not (isinstance(row, ast.Assign)
@@ -218,5 +218,5 @@ def test_r02_only_changes_true_namespace_and_controller():
             and row.targets[0].id in ('CONTROL', 'CONTROLLER'))]
         return ast.dump(tree, include_attributes=False)
     assert normalize(raw) == normalize(SOURCE.read_bytes())
-    assert m.CONTROL.name == 'metadata_successor_r02'
-    assert m.CONTROLLER.parent.parent.name == 'gefs_successor_r02_controller_20261211'
+    assert m.CONTROL.name == 'metadata_capacity_r01'
+    assert m.CONTROLLER.parent.parent.name == 'gefs_metadata_capacity_controller_20261211'

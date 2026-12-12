@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Default resource assembler for a separately authorized metadata successor.
+"""Explicit metadata ancillary capacity policy with the unchanged default inventory.
 
-The reference accounting, closure proofs, live owner verification and storage
-limits remain unchanged. Only this purpose and the actual new entry-point
-identity differ from the frozen default assembler. Old authorities stay bound
-historical evidence; the supplied new helper owns its prospective authority.
+The original64MiB snapshot and verdict are preserved. A separately authorized
+24MiB supplement permits only metadata growth within a new88MiB ancillary pool.
+All unrelated closure checks and quotas remain binding; the Inventory class,
+traversal, allocation measurements and immutable fingerprint are unchanged.
 """
 from datetime import datetime, timezone
 import os
@@ -16,15 +16,95 @@ import time
 
 BASE = Path('/data/muscat_data/jaguir26/project1_ucsc_phd_runtime')
 CAMPAIGN = BASE/'gefs_remaining_origins_20261208_r01'
-METADATA_SOURCE = Path('/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/gefs_successor_r02_controller_20261211/scripts/continue_gefs_successor_metadata.py')
+METADATA_SOURCE = Path('/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/gefs_metadata_capacity_controller_20261211/scripts/continue_gefs_successor_metadata.py')
 OLD_BRIDGE_REF = dict(
     path='/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/physical_input_readiness_20261210/scripts/bridge_gefs_terminal_acceptance.py',
     bytes=23684, sha256='e0c4ce4e7402fc1bd60a6ef875290bb658ca92f9fe2f4a2ae93f15145d9a664a')
 _ADAPTERS = {}
+CLOSED_BASELINE_REF=dict(path='/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_service_retry_20261211_r01/monitor/bounded_metadata_r02/closed_inventory_benchmark.json',
+    bytes=71652,sha256='db8cc2b0d8b99797393e0bfa506d70553fe0064291ceaf1cf4a58f48b78dd51d')
 
 
 def need(ok, message):
     if not ok: raise ValueError(message)
+
+
+def closed_capacity_baseline(helper):
+    need(helper.identity(CLOSED_BASELINE_REF['path'])==CLOSED_BASELINE_REF,'Closed capacity baseline changed')
+    value=helper.read_bound(CLOSED_BASELINE_REF['path'],128*1024)
+    return value['comparison']['inventory']['values']
+
+
+def nonmetadata_usage(helper,ancillary,metadata,*,file_only=False,group='legacy_ancillary'):
+    baseline=closed_capacity_baseline(helper);left=baseline[group];right=baseline['metadata']
+    if file_only:
+        measured=dict(logical_bytes=ancillary['logical_bytes']-metadata['logical_bytes'],
+            allocated_bytes=ancillary['allocated_bytes']-metadata['file_allocated_bytes'],
+            files=ancillary['files']-metadata['files'])
+        bound=dict(logical_bytes=left['logical_bytes']-right['logical_bytes'],
+            allocated_bytes=left['file_allocated_bytes']-right['file_allocated_bytes'],files=left['files']-right['files'])
+    else:
+        measured={key:ancillary[key]-metadata[key] for key in left}
+        bound={key:left[key]-right[key] for key in left}
+    need(all(type(value) is int and 0<=value<=bound[key] for key,value in measured.items()),
+        'Unrelated ancillary growth cannot borrow the metadata supplement')
+    return dict(measured=measured,closed_maximum=bound,group=group)
+
+
+def validate_snapshot_capacity(helper,snapshot,metadata=None,raw_ancillary=None):
+    """Preserve the old verdict and explicitly qualify only the new24MiB pool.
+
+    The original measurements and original64MiB limit are never rewritten.
+    Only its ancillary-cap failure and superseded physical-free reason may be
+    present; every other original closure, source, cap and error remains fatal.
+    """
+    try:
+        helper._FROZEN.validate_snapshot(snapshot);old=dict(status='PASS',error=None)
+    except ValueError as error:
+        old=dict(status='HOLD',error=str(error))
+    r=snapshot['resources'];limits=snapshot['limits'];future=snapshot['future_state'];growth=snapshot['growth']
+    need(snapshot['errors']==[] and set(snapshot['hard_cap_reasons'])<=
+        {'HOLD_FREE_SPACE_RESERVE','HOLD_HARD_ANCILLARY'},'Unrelated historical resource HOLD remains fatal')
+    need(limits['ancillary']==64*helper.MIB and limits['candidate']==helper.CANDIDATE_LIMIT
+        and limits['summaries']==16*helper.MIB,'Exact original limits must remain recorded')
+    need(all(type(r[key]['logical_bytes']) is int and r[key]['logical_bytes']>=0
+        for key in ('candidate','ancillary','summaries')),'Typed measured logical storage required')
+    need(r['candidate']['logical_bytes']<=helper.CANDIDATE_LIMIT and r['summaries']['logical_bytes']<=16*helper.MIB,
+        'Original candidate/summary cap remains binding')
+    need(r['ancillary']['logical_bytes']<=88*helper.MIB,'Prospective ancillary88MiB cap exceeded')
+    ancillary_held=r['ancillary']['logical_bytes']>64*helper.MIB
+    need(('HOLD_HARD_ANCILLARY' in snapshot['hard_cap_reasons'])==ancillary_held,
+        'Original ancillary-cap reason must match the actual unchanged measurement')
+    need((old['status']=='HOLD')==ancillary_held,'Unrelated original validator failure cannot be superseded')
+    need(future['closed_and_settled'] is True and future['processes_stopped_verified'] is True
+        and growth['candidate_native_growth_bound_known'] is True
+        and type(growth['candidate_native_growth_upper_bound_bytes']) is int
+        and growth['candidate_native_growth_upper_bound_bytes']==0,'Original future writer must be closed and settled')
+    need(snapshot['glofas']['closed_and_stopped_verified'] is True
+        and type(snapshot['glofas']['reservation_bytes']) is int and snapshot['glofas']['reservation_bytes']==0
+        and type(snapshot['terminal_reservation_bytes']) is int and snapshot['terminal_reservation_bytes']==0,
+        'Original GloFAS/terminal obligations remain binding')
+    metadata=helper.combined_usage([META]) if metadata is None else metadata
+    need(metadata['logical_bytes']<=24*helper.MIB,'Cumulative metadata24MiB cap remains binding')
+    unrelated=nonmetadata_usage(helper,r['ancillary'],metadata,file_only=True)
+    if raw_ancillary is not None:nonmetadata_usage(helper,raw_ancillary,metadata)
+    return dict(kind='explicit_metadata_ancillary_supplement_v1',old_verdict=old,
+        old_hard_cap_reasons=list(snapshot['hard_cap_reasons']),old_ancillary_limit=64*helper.MIB,
+        additional_ancillary_allocation=24*helper.MIB,new_ancillary_limit=88*helper.MIB,
+        new_verdict='PASS_ANCILLARY_POOL_ONLY_DYNAMIC_FREE_CHECK_STILL_REQUIRED',
+        measured_ancillary_logical_bytes=r['ancillary']['logical_bytes'],old_measurements_or_limits_rewritten=False,
+        unchanged_nonmetadata_ancillary=unrelated,closed_baseline=CLOSED_BASELINE_REF)
+
+
+def unowned_evidence(helper):
+    """Fresh bookkeeping admission with the original free-owner observation."""
+    module=helper._FROZEN
+    for level in ('recovery','source','qualified','shared'):
+        module=helper._FROZEN.load(module.FROZEN,'_capacity_unowned_'+level)
+    _,_,_,m,_,_=adapter_modules(helper,module)
+    auth,ref=m.read_json_status(m.AUTH)
+    need(ref['sha256']==m.AUTH_SHA,'Original terminal authority changed')
+    return inherited_evidence(helper,m.verified_json(auth['manifest']),None)
 
 
 def process_ticks():
@@ -138,7 +218,7 @@ def owned_snapshot(helper, physical, manifest, owned):
     errors = []
     try:
         state = original.verified_future_state(auth, manifest,
-            OwnerAuditorProxy(corrected, manifest, owned, helper.identity))
+            (corrected if owned is None else OwnerAuditorProxy(corrected, manifest, owned, helper.identity)))
     except (OSError, ValueError, KeyError, TypeError) as error:
         state = dict(processes=[], processes_stopped_verified=False, closed_and_settled=False,
             reason=str(error)[:240]); errors.append('HOLD_FUTURE_STATE_EVIDENCE')
@@ -184,7 +264,7 @@ def inherited_evidence(helper, manifest, owned):
         if level != 'physical':
             path = module.OLD_AUTH; module = helper._FROZEN.load(module.FROZEN, '_owned_retry_'+level)
     snapshot = owned_snapshot(helper, module, manifest, owned)
-    helper._FROZEN.validate_snapshot(snapshot)
+    policy=validate_snapshot_capacity(helper,snapshot)
     r = snapshot['resources']; terminal = helper.checked(snapshot['source_evidence'][2])
     original_manifest = helper.checked(terminal['manifest'])
     need(original_manifest == manifest, 'Historical accounting manifest differs from owned manifest')
@@ -203,13 +283,13 @@ def inherited_evidence(helper, manifest, owned):
     for path in [*helper.dedup_roots(roots), helper.CAMPAIGN]:
         while not path.exists(): path = path.parent
         need(path.stat().st_dev == device, 'Participating resource roots must share filesystem')
-    old_remaining = 64*helper.MIB-min(helper.integer(r['ancillary']['logical_bytes']),
+    old_remaining = 88*helper.MIB-min(helper.integer(r['ancillary']['logical_bytes']),
         helper.integer(r['ancillary']['allocated_bytes']))
     remaining = old_remaining+sum(a['total']-helper.credit(a['usage']) for a in ancestors)
     supplemental = sum(a['total'] for a in ancestors)
     need(supplemental == 136*helper.MIB, 'Exact historical supplemental allocation required')
-    projected = r['candidate']['logical_bytes']+(64*helper.MIB-r['ancillary']['logical_bytes'])+supplemental
-    return dict(status='HISTORICAL_NON_FREE_CONDITIONS_VERIFIED', aggregate_ancillary_limit=200*helper.MIB,
+    projected = r['candidate']['logical_bytes']+(88*helper.MIB-r['ancillary']['logical_bytes'])+supplemental
+    return dict(status='HISTORICAL_SCOPES_AND_NEW_ALLOCATION_VERIFIED', aggregate_ancillary_limit=224*helper.MIB,
         projected_candidate_upper_bound=projected, unchanged_candidate_limit=helper.CANDIDATE_LIMIT,
         remaining_ancillary_bytes=remaining, candidate=candidate, campaign_occupancy_measured=False,
         campaign_credit_bytes=0, full_campaign_reservation_preserved=True,
@@ -218,7 +298,7 @@ def inherited_evidence(helper, manifest, owned):
         immutable_bindings=[ref for a in ancestors for ref in a['immutable_bindings']]
             +snapshot['source_evidence']+[helper.identity(helper.CAMPAIGN_CONFIG)],
         original_free_hold_superseded=set(snapshot['hard_cap_reasons']) == {'HOLD_FREE_SPACE_RESERVE'},
-        old_expiry_values_retained_as_history=True, old_authorities_renewed=False)
+        old_expiry_values_retained_as_history=True, old_authorities_renewed=False,capacity_policy=policy)
 
 
 def guard_owned(helper, manifest, owned, incoming=0, packet='monitor'):
@@ -260,7 +340,7 @@ def _snapshot_measured(helper, physical, manifest, owned, inventory=None):
     errors = []
     try:
         state = original.verified_future_state(auth, manifest,
-            OwnerAuditorProxy(corrected, manifest, owned, helper.identity))
+            (corrected if owned is None else OwnerAuditorProxy(corrected, manifest, owned, helper.identity)))
     except (OSError, ValueError, KeyError, TypeError) as error:
         state = dict(processes=[], processes_stopped_verified=False, closed_and_settled=False,
             reason=str(error)[:240]); errors.append('HOLD_FUTURE_STATE_EVIDENCE')
@@ -307,7 +387,8 @@ def _inherited_measured(helper, manifest, owned, inventory=None, capture=None):
             path = module.OLD_AUTH; module = helper._FROZEN.load(module.FROZEN, '_owned_retry_'+level)
     snapshot = _snapshot_measured(helper, module, manifest, owned, inventory)
     if capture is not None: capture["snapshot"] = snapshot
-    helper._FROZEN.validate_snapshot(snapshot)
+    policy=validate_snapshot_capacity(helper,snapshot,metadata=None if inventory is None else inventory.full('metadata'),
+        raw_ancillary=None if inventory is None else inventory.full('legacy_ancillary'))
     r = snapshot['resources']; terminal = helper.checked(snapshot['source_evidence'][2])
     original_manifest = helper.checked(terminal['manifest'])
     need(original_manifest == manifest, 'Historical accounting manifest differs from owned manifest')
@@ -327,13 +408,13 @@ def _inherited_measured(helper, manifest, owned, inventory=None, capture=None):
     for path in [*helper.dedup_roots(roots), helper.CAMPAIGN]:
         while not path.exists(): path = path.parent
         need(path.stat().st_dev == device, 'Participating resource roots must share filesystem')
-    old_remaining = 64*helper.MIB-min(helper.integer(r['ancillary']['logical_bytes']),
+    old_remaining = 88*helper.MIB-min(helper.integer(r['ancillary']['logical_bytes']),
         helper.integer(r['ancillary']['allocated_bytes']))
     remaining = old_remaining+sum(a['total']-helper.credit(a['usage']) for a in ancestors)
     supplemental = sum(a['total'] for a in ancestors)
     need(supplemental == 136*helper.MIB, 'Exact historical supplemental allocation required')
-    projected = r['candidate']['logical_bytes']+(64*helper.MIB-r['ancillary']['logical_bytes'])+supplemental
-    return dict(status='HISTORICAL_NON_FREE_CONDITIONS_VERIFIED', aggregate_ancillary_limit=200*helper.MIB,
+    projected = r['candidate']['logical_bytes']+(88*helper.MIB-r['ancillary']['logical_bytes'])+supplemental
+    return dict(status='HISTORICAL_SCOPES_AND_NEW_ALLOCATION_VERIFIED', aggregate_ancillary_limit=224*helper.MIB,
         projected_candidate_upper_bound=projected, unchanged_candidate_limit=helper.CANDIDATE_LIMIT,
         remaining_ancillary_bytes=remaining, candidate=candidate, campaign_occupancy_measured=False,
         campaign_credit_bytes=0, full_campaign_reservation_preserved=True,
@@ -342,7 +423,7 @@ def _inherited_measured(helper, manifest, owned, inventory=None, capture=None):
         immutable_bindings=[ref for a in ancestors for ref in a['immutable_bindings']]
             +snapshot['source_evidence']+[helper.identity(helper.CAMPAIGN_CONFIG)],
         original_free_hold_superseded=set(snapshot['hard_cap_reasons']) == {'HOLD_FREE_SPACE_RESERVE'},
-        old_expiry_values_retained_as_history=True, old_authorities_renewed=False)
+        old_expiry_values_retained_as_history=True, old_authorities_renewed=False,capacity_policy=policy)
 
 
 META = BASE/'common_input_release_20261209_r01/qualification_implementation_r01/rolling_gefs_metadata'
@@ -502,8 +583,9 @@ def _outer_decide(helper,profile,manifest,consumer,report,incoming,inventory=Non
     values={name:(helper.combined_usage(roots) if inventory is None else inventory.full_for(roots))
         for name,roots in groups.items()}
     candidate,ancillary,summaries=[values[name] for name in ('outer_candidate','outer_ancillary','outer_summaries')]
+    nonmetadata_usage(helper,ancillary,values['metadata'],group='outer_ancillary')
     need(candidate['logical_bytes']+incoming<=helper.CANDIDATE_LIMIT,'Candidate4GiB cap exceeded')
-    need(ancillary['logical_bytes']+incoming<=64*helper.MIB,'Legacy ancillary64MiB cap exceeded')
+    need(ancillary['logical_bytes']+incoming<=88*helper.MIB,'Prospective ancillary88MiB cap exceeded')
     need(summaries['logical_bytes']<=16*helper.MIB,'Compact summary16MiB cap exceeded')
     need(values['output']['logical_bytes']+incoming<=24*helper.MIB,'Metadata output24MiB cap exceeded')
     need(values['metadata']['logical_bytes']+incoming<=24*helper.MIB,'Cumulative metadata24MiB cap exceeded')
@@ -555,6 +637,8 @@ class Resources:
             original_outer_scans_and_decisions=reference_finished-packet_finished)
         self.witnesses=[ref['path'] for ref in prior['immutable_bindings']]+[str(METADATA_SOURCE),str(Path(__file__).resolve())]
         index=self._inventory();snapshot=capture['snapshot']
+        self.initial_capacity_usage=dict(legacy_ancillary=index.full('legacy_ancillary'),outer_ancillary=index.full('outer_ancillary'),
+            metadata=index.full('metadata'),monitor=index.full('packet_monitor'),candidate=index.full('outer_candidate'))
         for name in ('candidate','ancillary','summaries'):
             need(index.legacy_resources(self._legacy_profile,manifest,consumer)[name]==snapshot['resources'][name],
                 'One-pass baseline differs from original file-only measurement')
@@ -616,7 +700,8 @@ class Resources:
         return report
 
     def qualification_summary(self):
-        return dict(kind='fresh_union_resource_qualification_v1',reference_seconds=self.reference_seconds,
+        return dict(kind='fresh_union_resource_qualification_v1',capacity_policy=self.helper.capacity_summary(),
+            initial_capacity_usage=self.initial_capacity_usage,reference_seconds=self.reference_seconds,
             reference_segment_seconds=self.reference_segments,guard_seconds=list(self.guard_seconds),
             guard_segment_seconds=list(self.guard_segments),initial_entries=self.initial_entries,
             initial_immutable_entries=self.initial_immutable_entries,
