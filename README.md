@@ -69,34 +69,35 @@ Run-scoped environment captures are the active reproducibility mechanism until
 the planned formal `renv` migration is complete.
 
 The current input-preparation stage follows the
-[bounded metadata continuation plan](docs/model_audit/gefs_bounded_continuation_plan_20261211.md)
-and its [execution record](docs/model_audit/gefs_bounded_continuation_execution_20261211.md),
-with the [historical-manifest reader amendment](docs/model_audit/gefs_bounded_reader_recovery_plan_20261211.md)
-and [recovery execution record](docs/model_audit/gefs_bounded_reader_recovery_execution_20261211.md).
-The first actual qualification stopped before HTTP because its generic reader
-rejected the larger historical resource manifest. The failure remains preserved.
-The precisely bound reader passed all 122 tests and the actual 512 MiB offline
-qualification. A separate **128-parent production run** is active; its first
-12 real parents passed the strict independent audit. The remaining 951-parent
-scope is not fully admitted: actual resource-check timings exceed the current
-two-hour allowance for that whole scope. See the execution record for measured
-costs, supervision, progress and the separately gated remaining work.
-The [prospective-clock verification plan](docs/model_audit/gefs_metadata_clock_acceptance_plan_20261211.md)
-addresses an inherited 4 p.m. final-auditor bound while preserving the current
-5:30 p.m. production grant and all original records. Its separate verifier
-is running as a bounded waiter; it requires complete producer/observer closure
-before writing its counted certificate. Final verification remains pending.
-The separate [closed-batch handoff plan](docs/model_audit/gefs_metadata_handoff_plan_20261211.md)
-and [execution record](docs/model_audit/gefs_metadata_handoff_execution_20261211.md)
-prepare the successor without changing the running batch. Its read-only tool
-distinguishes provisional progress from acceptance, replays all three closed
-ledgers and prepares a compact, non-executable remaining-scope manifest only
-after complete verification. Successful closeout would leave 823 parents and
-1,642 queries, inheriting 254 charged requests. An
-[isolated accounting experiment](docs/model_audit/gefs_inventory_mask_prototype_20261211.md)
-preserves exact accounting and fingerprints; production adoption requires a
-representative post-closure benchmark and actual resource qualification.
-All previous requests, cumulative caps and scientific/fitting gates remain.
+[postclosure review plan](docs/model_audit/gefs_postclosure_review_plan_20261211.md)
+and [actual execution record](docs/model_audit/gefs_postclosure_review_execution_20261211.md).
+The **128-parent batch is closed and independently accepted**: all 244 new
+requests returned HTTP 200 with zero uncertain charges. The original
+inherited-clock HOLD remains preserved alongside its separate
+[actual-grant acceptance](docs/model_audit/gefs_metadata_clock_acceptance_plan_20261211.md).
+The read-only handoff observer also completed successfully. The resulting
+**137/960 verified records** leave **823 records and 1,642 queries**, carrying
+all three ledgers and **254 charged requests**.
+
+The compact [handoff](docs/model_audit/gefs_metadata_handoff_execution_20261211.md)
+was saved immutably through the original counted resource guard. The
+[representative inventory benchmark](docs/model_audit/gefs_closed_inventory_benchmark_20261211.md)
+compares the isolated accounting candidate on actual closed trees; it is not
+complete resource-callback qualification. Its **0.410-second median paired
+saving** failed the fixed 0.5-second advancement criterion, so the default
+inventory is retained. The [finite successor plan](docs/model_audit/gefs_successor_execution_plan_20261211.md)
+specifies new source-bound qualification and bounded overnight supervision. A
+[successor contract](docs/model_audit/gefs_successor_collection_contract_20261211.md)
+specifies exact remaining modes, inherited costs, finite supervision and
+unchanged resource obligations. Another acquisition needs its appropriate
+qualification and a separate prospective finite authority. Scientific input
+eligibility and model fitting retain their separate requirements.
+
+The preceding [bounded continuation](docs/model_audit/gefs_bounded_continuation_plan_20261211.md)
+and [reader recovery](docs/model_audit/gefs_bounded_reader_recovery_execution_20261211.md)
+document the actual 512 MiB qualification, admitted scope and preserved earlier
+reader failure. The [parallel handoff preparation](docs/model_audit/gefs_metadata_handoff_execution_20261211.md)
+passed all 237 combined tests before this actual closeout.
 The preceding
 [strict role-format and retained-pilot recovery plan](docs/model_audit/gefs_role_compatibility_recovery_plan_20261211.md),
 with its [execution record](docs/model_audit/gefs_role_compatibility_recovery_execution_20261211.md).
