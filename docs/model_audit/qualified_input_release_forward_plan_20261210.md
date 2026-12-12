@@ -1,5 +1,8 @@
 # Next steps toward a qualified common input release
 
+Current follow-up, December 11: the [source-evidence reconciliation](parallel_source_evidence_review_20261211.md) and [historical acquisition supplement](historical_acquisition_readiness_20261211.md) record what can proceed alongside the live metadata collector. Existing loaders and completed pilots are reused. The dated live observations below remain historical; consult the [current execution record](gefs_successor_execution_20261211.md) and durable controller records for collection progress.
+
+
 **Plan for review — December 10, 2026, Pacific.** Repository baseline:
 `3cafee053189c9c77643fd8ac0febca7da490eef`, merged through PR #43.
 This document specifies future work; writing it launches no requests, accepts

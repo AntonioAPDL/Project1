@@ -1,0 +1,575 @@
+{
+  "accepted_for_model_inputs": false,
+  "cache_credit_bytes": 0,
+  "disposition": "PREPARATION_COMPLETE_ACQUISITION_HELD",
+  "fitting_authorized": false,
+  "full_bundle_attempts_cap": null,
+  "full_bundle_peak_disk_bytes_cap": null,
+  "full_bundle_response_body_bytes_cap": null,
+  "full_bundle_response_header_bytes_cap": null,
+  "full_bundle_retention_bytes_cap": null,
+  "full_history_acquisition_authorized": false,
+  "gauge": {
+    "derived_retention": "One shared UTC daily table and provenance/quality/availability masks; origin/model manifests reference it.",
+    "diagnostic_months": [
+      {
+        "body_bytes": 1473416,
+        "endpoint_summary_fields_present": false,
+        "exact_utc_query_checked": true,
+        "gzip_bytes": 91558,
+        "header_bytes": 1085,
+        "month": "january1993",
+        "native_bytes": 1473029,
+        "native_content_rehashed_here": false,
+        "native_descriptor": {
+          "gzip": {
+            "bytes": 91558,
+            "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/overnight_input_preparation_20261210_r01/usgs_month_r01/native.response.json.gz",
+            "sha256": "e264ac4c8935c7131e09978a7bf5841e36f82da2cdf6ebe0c54c16e9fcbc8f32"
+          },
+          "local_compression": "gzip9 mtime0; server requested identity; full native wire bytes remain charged",
+          "uncompressed_bytes": 1473029,
+          "uncompressed_sha256": "cc5325c84d58a9ee80ecc67cd5d97c344c8b52ebb96b0613a14b8f9f53d2f8bd"
+        },
+        "numerical_days": 31,
+        "points": 2977,
+        "strict_candidate_days": 31
+      },
+      {
+        "body_bytes": 1473982,
+        "endpoint_summary_fields_present": true,
+        "exact_utc_query_checked": true,
+        "gzip_bytes": 89555,
+        "header_bytes": 1085,
+        "month": "january2010",
+        "native_bytes": 1473603,
+        "native_content_rehashed_here": false,
+        "native_descriptor": {
+          "gzip": {
+            "bytes": 89555,
+            "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/physical_input_readiness_20261210_r01/gauge/201001/native.response.json.gz",
+            "sha256": "fe3ba5c5f30588768349e0f8fc534084deb61ab55dd08329b01479aee2e0dcaa"
+          },
+          "local_compression": "gzip9 mtime0; full native wire bytes charged",
+          "uncompressed_bytes": 1473603,
+          "uncompressed_sha256": "507660a3c006883d7c2a95b1bc3b6d47f0f3cba2e4594140168873946b471c05"
+        },
+        "numerical_days": 31,
+        "points": 2976,
+        "strict_candidate_days": 30
+      },
+      {
+        "body_bytes": 1474598,
+        "endpoint_summary_fields_present": true,
+        "exact_utc_query_checked": true,
+        "gzip_bytes": 90415,
+        "header_bytes": 1085,
+        "month": "december2022",
+        "native_bytes": 1474225,
+        "native_content_rehashed_here": false,
+        "native_descriptor": {
+          "gzip": {
+            "bytes": 90415,
+            "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/physical_input_readiness_20261210_r01/gauge/202212/native.response.json.gz",
+            "sha256": "1dc39d1e15a81635a282f5c1eb817e811ff318cd49055c3198a1a840a4fd245b"
+          },
+          "local_compression": "gzip9 mtime0; full native wire bytes charged",
+          "uncompressed_bytes": 1474225,
+          "uncompressed_sha256": "89a4690c5aeb07f4e66ed6803c4eed94e1f969a6f7ac58fb38075cb59bdddeba"
+        },
+        "numerical_days": 31,
+        "points": 2977,
+        "strict_candidate_days": 31
+      }
+    ],
+    "diagnostic_quality_policy_adopted": false,
+    "diagnostic_strict_candidate_days": 92,
+    "diagnostic_unique_days": 93,
+    "native_retention": "One immutable lossless gzip per exact native response; raw and gzip hashes; never discard original qualifier fields.",
+    "next_step": "Resolve training-edition/quality/publication and exact retained reuse; then enumerate a finite acquisition and jointly admit storage.",
+    "no_second_plaintext_native_disk_copy": true,
+    "pagination": {
+      "automatically_follow_next_link": false,
+      "initial_page_limit": 10000,
+      "preflight_feature_density_does_not_guarantee_completeness": true,
+      "qualified_resumption_and_duplicate_boundary_checks_required_before_paging": true,
+      "unexpected_next_link_or_incomplete_count": "HOLD_PRESERVE_NATIVE_NO_AUTOMATIC_CONTINUATION"
+    },
+    "publication_unknown_is_not_a_completed_training_observation": true,
+    "repeat_completed_month_pilot_recommended": false,
+    "scopes": [
+      {
+        "acquisition_authorized": false,
+        "full_component_peak_disk_bytes_cap": null,
+        "full_component_request_attempts_cap": null,
+        "full_component_response_body_bytes_cap": null,
+        "full_component_retention_bytes_cap": null,
+        "last_target": "2021-01-22",
+        "scenarios": [
+          {
+            "authentication_assumption": "Repeat the sampled public API route without added authentication; not a service guarantee",
+            "cadence_minutes": 15,
+            "calendar_days": 10249,
+            "duplicate_month_boundary_points": 336,
+            "duplicated_month_boundaries_are_charged": true,
+            "estimate_is_acquisition_authority": false,
+            "estimate_is_upper_bound": false,
+            "estimated_body_bytes": 487524290,
+            "estimated_gzip_native_bytes": 30270453,
+            "estimated_header_bytes": 365645,
+            "estimated_uncompressed_native_bytes": 487400971,
+            "historical_cadence_assumed_not_established": true,
+            "maximum_points_per_month": 2977,
+            "monthly_chunks": 337,
+            "monthly_requested_points_including_shared_midnights": 984241,
+            "omissions": [
+              "cadence changes or events denser than this scenario",
+              "pagination overlap/format changes",
+              "retries and new discovery",
+              "quality-policy resolution",
+              "derived output and scratch"
+            ],
+            "one_page_per_month_sufficient_if_dense": true,
+            "rate_basis": "Exact maximum observed per-point ratios across three retained diagnostic months",
+            "theoretical_page_requests_at_10000_points": 337,
+            "theoretical_pages_are_not_an_executable_pagination_inventory": true,
+            "unique_points_if_dense": 983905
+          },
+          {
+            "authentication_assumption": "Repeat the sampled public API route without added authentication; not a service guarantee",
+            "cadence_minutes": 5,
+            "calendar_days": 10249,
+            "duplicate_month_boundary_points": 336,
+            "duplicated_month_boundaries_are_charged": true,
+            "estimate_is_acquisition_authority": false,
+            "estimate_is_upper_bound": false,
+            "estimated_body_bytes": 1462239017,
+            "estimated_gzip_native_bytes": 90790629,
+            "estimated_header_bytes": 365645,
+            "estimated_uncompressed_native_bytes": 1461869143,
+            "historical_cadence_assumed_not_established": true,
+            "maximum_points_per_month": 8929,
+            "monthly_chunks": 337,
+            "monthly_requested_points_including_shared_midnights": 2952049,
+            "omissions": [
+              "cadence changes or events denser than this scenario",
+              "pagination overlap/format changes",
+              "retries and new discovery",
+              "quality-policy resolution",
+              "derived output and scratch"
+            ],
+            "one_page_per_month_sufficient_if_dense": true,
+            "rate_basis": "Exact maximum observed per-point ratios across three retained diagnostic months",
+            "theoretical_page_requests_at_10000_points": 337,
+            "theoretical_pages_are_not_an_executable_pagination_inventory": true,
+            "unique_points_if_dense": 2951713
+          },
+          {
+            "authentication_assumption": "Repeat the sampled public API route without added authentication; not a service guarantee",
+            "cadence_minutes": 1,
+            "calendar_days": 10249,
+            "duplicate_month_boundary_points": 336,
+            "duplicated_month_boundaries_are_charged": true,
+            "estimate_is_acquisition_authority": false,
+            "estimate_is_upper_bound": false,
+            "estimated_body_bytes": 7310527377,
+            "estimated_gzip_native_bytes": 453911687,
+            "estimated_header_bytes": 1827140,
+            "estimated_uncompressed_native_bytes": 7308678176,
+            "historical_cadence_assumed_not_established": true,
+            "maximum_points_per_month": 44641,
+            "monthly_chunks": 337,
+            "monthly_requested_points_including_shared_midnights": 14758897,
+            "omissions": [
+              "cadence changes or events denser than this scenario",
+              "pagination overlap/format changes",
+              "retries and new discovery",
+              "quality-policy resolution",
+              "derived output and scratch"
+            ],
+            "one_page_per_month_sufficient_if_dense": false,
+            "rate_basis": "Exact maximum observed per-point ratios across three retained diagnostic months",
+            "theoretical_page_requests_at_10000_points": 1684,
+            "theoretical_pages_are_not_an_executable_pagination_inventory": true,
+            "unique_points_if_dense": 14758561
+          }
+        ],
+        "scope": "FIRST_ORIGIN_ELIGIBLE_TRAINING_CALENDAR",
+        "start": "1993-01-01"
+      },
+      {
+        "acquisition_authorized": false,
+        "full_component_peak_disk_bytes_cap": null,
+        "full_component_request_attempts_cap": null,
+        "full_component_response_body_bytes_cap": null,
+        "full_component_retention_bytes_cap": null,
+        "last_target": "2023-01-22",
+        "scenarios": [
+          {
+            "authentication_assumption": "Repeat the sampled public API route without added authentication; not a service guarantee",
+            "cadence_minutes": 15,
+            "calendar_days": 10979,
+            "duplicate_month_boundary_points": 360,
+            "duplicated_month_boundaries_are_charged": true,
+            "estimate_is_acquisition_authority": false,
+            "estimate_is_upper_bound": false,
+            "estimated_body_bytes": 522248918,
+            "estimated_gzip_native_bytes": 32426510,
+            "estimated_header_bytes": 391685,
+            "estimated_uncompressed_native_bytes": 522116815,
+            "historical_cadence_assumed_not_established": true,
+            "maximum_points_per_month": 2977,
+            "monthly_chunks": 361,
+            "monthly_requested_points_including_shared_midnights": 1054345,
+            "omissions": [
+              "cadence changes or events denser than this scenario",
+              "pagination overlap/format changes",
+              "retries and new discovery",
+              "quality-policy resolution",
+              "derived output and scratch"
+            ],
+            "one_page_per_month_sufficient_if_dense": true,
+            "rate_basis": "Exact maximum observed per-point ratios across three retained diagnostic months",
+            "theoretical_page_requests_at_10000_points": 361,
+            "theoretical_pages_are_not_an_executable_pagination_inventory": true,
+            "unique_points_if_dense": 1053985
+          },
+          {
+            "authentication_assumption": "Repeat the sampled public API route without added authentication; not a service guarantee",
+            "cadence_minutes": 5,
+            "calendar_days": 10979,
+            "duplicate_month_boundary_points": 360,
+            "duplicated_month_boundaries_are_charged": true,
+            "estimate_is_acquisition_authority": false,
+            "estimate_is_upper_bound": false,
+            "estimated_body_bytes": 1566389126,
+            "estimated_gzip_native_bytes": 97257325,
+            "estimated_header_bytes": 391685,
+            "estimated_uncompressed_native_bytes": 1565992907,
+            "historical_cadence_assumed_not_established": true,
+            "maximum_points_per_month": 8929,
+            "monthly_chunks": 361,
+            "monthly_requested_points_including_shared_midnights": 3162313,
+            "omissions": [
+              "cadence changes or events denser than this scenario",
+              "pagination overlap/format changes",
+              "retries and new discovery",
+              "quality-policy resolution",
+              "derived output and scratch"
+            ],
+            "one_page_per_month_sufficient_if_dense": true,
+            "rate_basis": "Exact maximum observed per-point ratios across three retained diagnostic months",
+            "theoretical_page_requests_at_10000_points": 361,
+            "theoretical_pages_are_not_an_executable_pagination_inventory": true,
+            "unique_points_if_dense": 3161953
+          },
+          {
+            "authentication_assumption": "Repeat the sampled public API route without added authentication; not a service guarantee",
+            "cadence_minutes": 1,
+            "calendar_days": 10979,
+            "duplicate_month_boundary_points": 360,
+            "duplicated_month_boundaries_are_charged": true,
+            "estimate_is_acquisition_authority": false,
+            "estimate_is_upper_bound": false,
+            "estimated_body_bytes": 7831230369,
+            "estimated_gzip_native_bytes": 486242210,
+            "estimated_header_bytes": 1957340,
+            "estimated_uncompressed_native_bytes": 7829249457,
+            "historical_cadence_assumed_not_established": true,
+            "maximum_points_per_month": 44641,
+            "monthly_chunks": 361,
+            "monthly_requested_points_including_shared_midnights": 15810121,
+            "omissions": [
+              "cadence changes or events denser than this scenario",
+              "pagination overlap/format changes",
+              "retries and new discovery",
+              "quality-policy resolution",
+              "derived output and scratch"
+            ],
+            "one_page_per_month_sufficient_if_dense": false,
+            "rate_basis": "Exact maximum observed per-point ratios across three retained diagnostic months",
+            "theoretical_page_requests_at_10000_points": 1804,
+            "theoretical_pages_are_not_an_executable_pagination_inventory": true,
+            "unique_points_if_dense": 15809761
+          }
+        ],
+        "scope": "ALL_ORIGIN_UNION_INCLUDING_LATER_VERIFICATION",
+        "start": "1993-01-01"
+      }
+    ],
+    "scratch_and_worker_memory_must_be_admitted_separately": true
+  },
+  "inherited_clocks_changed": false,
+  "inherited_envelope_modified": false,
+  "joint_peak_disk": {
+    "actual_peak_bytes": null,
+    "formula": "existing retained allocated bytes + all still-binding unused reservations + new native/derived/control allocation including filesystem overhead + maximum concurrent scratch + in-flight uncertain exposure + minimum physical free-space reserve",
+    "fresh_actual_filesystem_admission_required": true,
+    "measured_old_campaign_reservation_released": false,
+    "reservations_must_be_deduplicated_by_identity": true,
+    "settled_native_bytes_not_double_counted": true
+  },
+  "kind": "historical_acquisition_readiness_supplement_v1",
+  "metadata_only": true,
+  "metadata_read_bytes": 497410,
+  "model_fits_started": 0,
+  "native_archives_decompressed": 0,
+  "native_arrays_read": 0,
+  "network_requests": 0,
+  "new_execution_expiry_utc": null,
+  "nldas_prefix": {
+    "alternatives": [
+      {
+        "actual_peak_disk_bytes": null,
+        "coalesced_aggregate_ledger_executor_implemented": false,
+        "exact_queries_native_metadata_and_independent_daily_replay_required": true,
+        "filesystem_directory_inode_metadata_bytes": null,
+        "new_full_history_executor_and_offline_failure_tests_still_required": true,
+        "old_reservations_and_free_space_still_required": true,
+        "policy": {
+          "acquisition_authorized": false,
+          "additional_authentication_attempts_cap": 0,
+          "alternative_not_additive": true,
+          "authentication_body_bytes_per_attempt_cap": 16384,
+          "authentication_retry_attempts_cap": 0,
+          "authentication_wire_headers_charged_but_only_sanitized_records_retained": true,
+          "base_authentication_attempts": 333,
+          "base_scientific_attempts": 666,
+          "completion_guaranteed": false,
+          "formulas": {
+            "attempts": "M + 2*M*(1+r) + 2*M*r",
+            "body": "16384*(M+2*M*r) + 65536*2*M*(1+r)",
+            "extra_authentication": "2*M*r",
+            "headers": "16384*attempts",
+            "science": "2*M",
+            "science_retries": "2*M*r"
+          },
+          "header_bytes_per_attempt_cap": 16384,
+          "months": 333,
+          "new_execution_expiry_utc": null,
+          "policy_status": "PROSPECTIVE_NOT_ADMITTED",
+          "private_authentication_bodies_retained": false,
+          "private_headers_or_credentials_retained": false,
+          "request_attempts_cap": 999,
+          "response_body_bytes_cap": 49102848,
+          "response_header_bytes_cap": 16367616,
+          "retry_policy": "Only failed science requests may use the selected retry slot; successful fields are reused. A fresh authentication is separately charged if needed; failed authentication stops that branch.",
+          "scenario": "NO_RETRY",
+          "science_body_bytes_per_attempt_cap": 65536,
+          "science_retry_attempts_cap": 0,
+          "storage": {
+            "actual_filesystem_allocation_and_metadata_must_pass_fresh_admission": true,
+            "aggregate_ledger_byte_cap_must_be_enforced": true,
+            "assumed_maximum_allocation_unit_bytes": 4096,
+            "basis": "PROPOSED_ABORT_CEILINGS_NOT_EMPIRICAL_SIZE_GUARANTEES",
+            "bounded_coalesced_ledger_required": true,
+            "closeout_bytes_reserved_within_fixed_control": 32768,
+            "compression_credit_bytes": 0,
+            "concurrent_scratch_bytes_cap": 262144,
+            "derived_output_bytes_cap": 43646976,
+            "fixed_control_bytes_cap": 262144,
+            "ledger_events_per_attempt_cap": 64,
+            "ledger_metadata_bytes_cap": 8183808,
+            "legacy_fragment_logger_not_assumed_to_fit": true,
+            "maximum_concurrent_scratch_files": 4,
+            "maximum_retained_files": 4361,
+            "metadata_bytes_per_event_cap": 1024,
+            "old_files_deleted_or_replaced": false,
+            "packet_plus_scratch_bytes_cap": 112369664,
+            "provisional_block_padding_bytes": 17879040,
+            "raw_nonprivate_response_body_bytes_cap": 43646976,
+            "representation_expansion_beyond_caps": "HOLD_REPRICE_BEFORE_FURTHER_WORK",
+            "retained_header_bytes_cap": 16367616,
+            "retained_packet_bytes_cap": 112107520,
+            "unassigned_retention_headroom_bytes": 0
+          }
+        },
+        "policy_content_scratch_plus_provisional_padding_bytes": 130248704,
+        "private_authentication_discarded_but_wire_cost_charged": true
+      },
+      {
+        "actual_peak_disk_bytes": null,
+        "coalesced_aggregate_ledger_executor_implemented": false,
+        "exact_queries_native_metadata_and_independent_daily_replay_required": true,
+        "filesystem_directory_inode_metadata_bytes": null,
+        "new_full_history_executor_and_offline_failure_tests_still_required": true,
+        "old_reservations_and_free_space_still_required": true,
+        "policy": {
+          "acquisition_authorized": false,
+          "additional_authentication_attempts_cap": 666,
+          "alternative_not_additive": true,
+          "authentication_body_bytes_per_attempt_cap": 16384,
+          "authentication_retry_attempts_cap": 0,
+          "authentication_wire_headers_charged_but_only_sanitized_records_retained": true,
+          "base_authentication_attempts": 333,
+          "base_scientific_attempts": 666,
+          "completion_guaranteed": false,
+          "formulas": {
+            "attempts": "M + 2*M*(1+r) + 2*M*r",
+            "body": "16384*(M+2*M*r) + 65536*2*M*(1+r)",
+            "extra_authentication": "2*M*r",
+            "headers": "16384*attempts",
+            "science": "2*M",
+            "science_retries": "2*M*r"
+          },
+          "header_bytes_per_attempt_cap": 16384,
+          "months": 333,
+          "new_execution_expiry_utc": null,
+          "policy_status": "PROSPECTIVE_NOT_ADMITTED",
+          "private_authentication_bodies_retained": false,
+          "private_headers_or_credentials_retained": false,
+          "request_attempts_cap": 2331,
+          "response_body_bytes_cap": 103661568,
+          "response_header_bytes_cap": 38191104,
+          "retry_policy": "Only failed science requests may use the selected retry slot; successful fields are reused. A fresh authentication is separately charged if needed; failed authentication stops that branch.",
+          "scenario": "ONE_SCIENCE_RETRY_WITH_SEPARATE_FRESH_AUTH_BUDGET",
+          "science_body_bytes_per_attempt_cap": 65536,
+          "science_retry_attempts_cap": 666,
+          "storage": {
+            "actual_filesystem_allocation_and_metadata_must_pass_fresh_admission": true,
+            "aggregate_ledger_byte_cap_must_be_enforced": true,
+            "assumed_maximum_allocation_unit_bytes": 4096,
+            "basis": "PROPOSED_ABORT_CEILINGS_NOT_EMPIRICAL_SIZE_GUARANTEES",
+            "bounded_coalesced_ledger_required": true,
+            "closeout_bytes_reserved_within_fixed_control": 32768,
+            "compression_credit_bytes": 0,
+            "concurrent_scratch_bytes_cap": 262144,
+            "derived_output_bytes_cap": 43646976,
+            "fixed_control_bytes_cap": 262144,
+            "ledger_events_per_attempt_cap": 64,
+            "ledger_metadata_bytes_cap": 19095552,
+            "legacy_fragment_logger_not_assumed_to_fit": true,
+            "maximum_concurrent_scratch_files": 4,
+            "maximum_retained_files": 9689,
+            "metadata_bytes_per_event_cap": 1024,
+            "old_files_deleted_or_replaced": false,
+            "packet_plus_scratch_bytes_cap": 188751872,
+            "provisional_block_padding_bytes": 39702528,
+            "raw_nonprivate_response_body_bytes_cap": 87293952,
+            "representation_expansion_beyond_caps": "HOLD_REPRICE_BEFORE_FURTHER_WORK",
+            "retained_header_bytes_cap": 38191104,
+            "retained_packet_bytes_cap": 188489728,
+            "unassigned_retention_headroom_bytes": 0
+          }
+        },
+        "policy_content_scratch_plus_provisional_padding_bytes": 228454400,
+        "private_authentication_discarded_but_wire_cost_charged": true
+      }
+    ],
+    "alternatives_not_additive": true,
+    "closing_support": "2020-09-26T00:00:00Z",
+    "end": "2020-09-25",
+    "historical_edition_and_publication_still_required": true,
+    "months": 333,
+    "scientific_source_adopted": false,
+    "start": "1993-01-01",
+    "target_days": 10130
+  },
+  "prior_spent_costs_reconciled_again": false,
+  "runtime_files_written": 0,
+  "runtime_locks_acquired": 0,
+  "schema_version": 1,
+  "small_file_identities": [
+    {
+      "bytes": 33823,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/source_evidence_resolution_20261210_r01/evidence/nwm_loader_r01/acquisition_followup_r01/prospective_envelopes.r01.json",
+      "sha256": "c6b0d2384023e6ef742ce30f66ff1e06b4f7c082c787b1b606be36d544392fde"
+    },
+    {
+      "bytes": 12070,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/overnight_input_preparation_20261210_r01/usgs_month_r01/receipt.json",
+      "sha256": "9d865e9ccdfc6c77f19ac3f7668d452be4a83bdc669da74fd741406e8e7f214f"
+    },
+    {
+      "bytes": 2327,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/physical_input_readiness_20261210_r01/gauge/201001/receipt.json",
+      "sha256": "1110f882e285f2c8ca5c57543fac2851863a6fc2f62e6f9d38c76c42159dc44d"
+    },
+    {
+      "bytes": 13587,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/physical_input_readiness_20261210_r01/gauge/array_qualifier_reconciliation_r01/receipt.json",
+      "sha256": "0f386f4eb6e7a8370233259353cc0d91f924c0da14b5b010637572aba8e93587"
+    },
+    {
+      "bytes": 4932,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/physical_input_readiness_20261210_r01/gauge/202212/receipt.json",
+      "sha256": "b92ebf3d0c6ad68d7279fe84d5df9b3f56a5262546ad754c2d9ee879c227bacf"
+    },
+    {
+      "bytes": 14144,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/source_shared_release_20261210_r01/history/verification_policy_r01/receipt.json",
+      "sha256": "c629f129f3aeae64b406c1444fcb1b7c4d7c382fcc087f7bfd0374babe9ac0f2"
+    },
+    {
+      "bytes": 1396,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/source_shared_release_20261210_r01/history/verification_policy_r01/independent_replay.json",
+      "sha256": "ce4ef3b8bffa0a406df49f0821f6e94b3e50cba522e7565502b49f65b3908172"
+    },
+    {
+      "bytes": 33302,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/source_evidence_resolution_20261210_r01/evidence/nwm_loader_r01/first_bundle_pricing.r01.json",
+      "sha256": "02980ca71faefa3fc72dbe9e708e7b96cf296caf61814f61a8d0b908cc94be4a"
+    },
+    {
+      "bytes": 19018,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/acquisition_envelope_nwm_inquiry_20261210/scripts/prepare_first_origin_acquisition_envelope.py",
+      "sha256": "28e3b9b8e35b889a87a7a85e80b1d343733639696b02dd833b98afc67ff463f3"
+    },
+    {
+      "bytes": 19018,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/parallel_evidence_acquisition_20261211/scripts/prepare_first_origin_acquisition_envelope.py",
+      "sha256": "28e3b9b8e35b889a87a7a85e80b1d343733639696b02dd833b98afc67ff463f3"
+    },
+    {
+      "bytes": 34737,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/nwm_loader_release_preparation_20261210/scripts/price_first_qualified_bundle.py",
+      "sha256": "4b71161f5b403e9c8ff31ddca00c36e041bd733693308549446bd78fe8ab7362"
+    },
+    {
+      "bytes": 34737,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/parallel_evidence_acquisition_20261211/scripts/price_first_qualified_bundle.py",
+      "sha256": "4b71161f5b403e9c8ff31ddca00c36e041bd733693308549446bd78fe8ab7362"
+    },
+    {
+      "bytes": 8231,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/overnight_input_preparation_20261210_r01/usgs.plan.json",
+      "sha256": "a6714558ade6ef7b525fa2a7c629de422050bb5379f7e2b6d5789032102e9dcb"
+    },
+    {
+      "bytes": 17383,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/parallel_evidence_acquisition_20261211/scripts/prepare_historical_acquisition_readiness.py",
+      "sha256": "5f93d4ba7964420d806ac9e579cbc215dea20c5cb6d1591b007c09229b0aa369"
+    }
+  ],
+  "source": {
+    "bytes": 17383,
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/parallel_evidence_acquisition_20261211/scripts/prepare_historical_acquisition_readiness.py",
+    "sha256": "5f93d4ba7964420d806ac9e579cbc215dea20c5cb6d1591b007c09229b0aa369"
+  },
+  "source_adopted": false,
+  "source_snapshot": {
+    "bytes": 33823,
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/source_evidence_resolution_20261210_r01/evidence/nwm_loader_r01/acquisition_followup_r01/prospective_envelopes.r01.json",
+    "sha256": "c6b0d2384023e6ef742ce30f66ff1e06b4f7c082c787b1b606be36d544392fde"
+  },
+  "unknown_cost_is_not_zero": true,
+  "verification_outcomes": {
+    "comparison_mask_final": false,
+    "native_archives_replayed_here": false,
+    "native_forecast_support_intersection_still_required": true,
+    "numerical_days": 721,
+    "numerical_pairs": 1414,
+    "origin_target_pairs": 1428,
+    "policy_adopted": true,
+    "policy_id": "approved_utc_discharge_allow_revised_exclude_estimated_v1",
+    "primary_days": 719,
+    "primary_pairs": 1410,
+    "role": "VERIFICATION_OUTCOMES_ONLY",
+    "strict_sensitivity_days": 718,
+    "strict_sensitivity_pairs": 1408,
+    "summary_references_checked_here": true,
+    "training_use_permitted": false,
+    "unique_dates": 729
+  },
+  "verification_scope": "Small summary/source identities and arithmetic only; no native archives, CSV data or large ledgers opened."
+}
