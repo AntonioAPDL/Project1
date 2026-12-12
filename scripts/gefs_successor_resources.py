@@ -135,9 +135,9 @@ def _historical(old):
     return identity(OLD_AUTHORITY)
 
 
-def expected_fields(plan_ref):
-    """Fresh bindings and caps only; does not execute predecessor admission."""
-    old=frozen();plan=_json(checked(plan_ref));sources=_source_refs()
+def _scope_fields(plan,plan_ref):
+    """Fresh bindings for either a proposed or already persisted compact plan."""
+    old=frozen();sources=_source_refs()
     for ref in (DEFAULT_REFERENCE,HANDOFF_SOURCE,ACCEPTANCE_SOURCE,ROOT_PLAN_REF):checked(ref)
     need(plan['root_plan']==ROOT_PLAN_REF,'Exact prospective root plan required')
     need(all(plan['sources'][key]==ref for key,ref in sources.items()),'New physical controller/resource sources differ')
@@ -182,6 +182,43 @@ def expected_fields(plan_ref):
         maximum_successor_qualification_children=1,maximum_successor_production_children=7,
         maximum_successor_children=8,inherited_bounded_children=3,lineage_child_ceiling=11,
         old_clocks_retained_as_history=True,old_live_admission_called_by_successor=False,**FLAGS)
+
+
+def expected_fields(plan_ref):
+    """Fresh bindings and caps only; does not execute predecessor admission."""
+    need(Path(plan_ref['path'])==CONTROL/'plan.json','Only the fixed successor plan is permitted')
+    return _scope_fields(_json(checked(plan_ref)),plan_ref)
+
+
+def bootstrap_plan(plan):
+    """Publish only the first compact plan, under the original live contract."""
+    path=CONTROL/'plan.json'
+    need(not path.exists() and not AUTHORITY.exists(),'Fresh successor plan must precede its authority')
+    raw=canonical(plan);need(len(raw)<=128*1024,'Compact first successor plan required')
+    ref=dict(path=str(path),bytes=len(raw),sha256=hashlib.sha256(raw).hexdigest())
+    binding=_scope_fields(plan,ref)
+    def protocol():
+        need(plan['kind']=='gefs_certificate_aware_successor_plan_v1'
+            and plan['source']==plan['sources']['controller'] and plan['runtime']==str(CONTROL)
+            and plan['review_utc']==REVIEW and plan['expires_utc']==EXPIRES,
+            'Exact prospective controller plan and clocks required')
+        for key,limit in dict(maximum_production_children=7,maximum_qualification_children=1,maximum_total_children=8).items():
+            need(type(plan.get(key)) is int and plan[key]==limit,'Exact prospective child ceilings required')
+        need(plan['caps']==dict(attempts=1896,body=128*MIB,header=32*MIB,retained=24*MIB,monitor=4*MIB)
+            and plan['retries_authorized'] is False and plan['qualification_grants_production'] is False,
+            'Original lifetime caps and separate qualification grant required')
+        need(now()<datetime.fromisoformat(OLD_EXPIRES),'Original bootstrap publication authority expired')
+    protocol();old=frozen()
+    with old.packet_lock():
+        target=old.target(path,'monitor');old.guard(len(raw),packet='monitor')
+        protocol()
+        need(canonical(plan)==raw and _scope_fields(plan,ref)==binding,
+            'First-plan source, root plan, handoff or content changed during guard')
+        target.parent.mkdir(parents=True,exist_ok=True)
+        need(now()<datetime.fromisoformat(OLD_EXPIRES),'Original expiry passed before first-plan publication')
+        with target.open('xb') as stream:stream.write(raw);stream.flush();os.fsync(stream.fileno())
+        need(identity(target)==ref,'Published first plan differs from counted bytes')
+    return ref
 
 
 def prepare_authority(plan_ref):

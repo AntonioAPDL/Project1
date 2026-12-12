@@ -52,6 +52,13 @@ def test_exact_default_assembler_ast_except_purpose_and_actual_entrypoint():
     assert r.identity(r.DEFAULT_REFERENCE['path'])==r.DEFAULT_REFERENCE
 
 
+def test_new_assembler_refuses_old_entrypoint_identity_before_any_fd_access():
+    old_entry='/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/gefs_bounded_reader_recovery_20261211/scripts/continue_gefs_bounded_metadata.py'
+    owned=dict(pid=os.getpid(),start_ticks=i.process_ticks(),source={'path':old_entry},fds={})
+    with pytest.raises(ValueError,match='source changed'):
+        i.verify_owned({},owned,lambda path:{'path':str(path)})
+
+
 def test_caps_root_lock_and_reference_decider_are_not_redefined():
     h=r.make_helper()
     assert h.ROOT==old.ROOT and h.LOCK_PATH==old.LOCK_PATH and h.ALLOCATIONS==old.ALLOCATIONS
@@ -174,13 +181,15 @@ def scope(monkeypatch,tmp_path):
         attempts_after_all_first_pass_queries=1896,discretionary_retry_capacity=0)
     cert=dict(status='ACCEPTED_UNDER_ORIGINAL_PRODUCTION_GRANT',source=r.ACCEPTANCE_SOURCE,
         cumulative_metadata_queries=254,remaining_missing_queries=1642)
-    plan_ref=dict(path='/plan',bytes=1,sha256='plan');plan=dict(sources=copy.deepcopy(refs),handoff=handoff_ref,root_plan=r.ROOT_PLAN_REF)
+    monkeypatch.setattr(r,'CONTROL',Path('/virtual/successor'))
+    plan_ref=dict(path='/virtual/successor/plan.json',bytes=1,sha256='plan')
+    plan=dict(sources=copy.deepcopy(refs),handoff=handoff_ref,root_plan=r.ROOT_PLAN_REF)
     monkeypatch.setattr(r,'HANDOFF',Path('/handoff'));monkeypatch.setattr(r,'ACCEPTANCE',Path('/acceptance'))
     monkeypatch.setattr(r,'_source_refs',lambda:refs)
     monkeypatch.setattr(r,'checked',lambda ref:Path(ref['path']))
     monkeypatch.setattr(r,'identity',lambda path,*args:handoff_ref if str(path)=='/handoff' else acceptance_ref)
     monkeypatch.setattr(r,'_historical',lambda _:dict(path='/old_authority',bytes=1,sha256='old'))
-    monkeypatch.setattr(r,'_json',lambda path,*args:plan if str(path)=='/plan' else handoff if str(path)=='/handoff' else cert)
+    monkeypatch.setattr(r,'_json',lambda path,*args:plan if str(path)==plan_ref['path'] else handoff if str(path)=='/handoff' else cert)
     monkeypatch.setattr(r,'frozen',lambda:old)
     return SimpleNamespace(ref=plan_ref,plan=plan,handoff=handoff,cert=cert)
 
@@ -265,6 +274,68 @@ def test_bootstrap_refuses_changes_or_expiry_during_original_guard(tmp_path,monk
         guard=lambda *args,**kwargs:changed.__setitem__(0,True)))
     with pytest.raises(ValueError):r.admit({'plan':'bound'})
     assert not path.exists()
+
+
+@pytest.fixture
+def first_plan(tmp_path,monkeypatch):
+    control=tmp_path/'successor';monkeypatch.setattr(r,'CONTROL',control)
+    monkeypatch.setattr(r,'AUTHORITY',control/'resource.authorization.json')
+    source={'path':'/source','bytes':1,'sha256':'fixed'}
+    plan=dict(kind='gefs_certificate_aware_successor_plan_v1',source=source,sources={'controller':source},
+        runtime=str(control),review_utc=r.REVIEW,expires_utc=r.EXPIRES,
+        maximum_production_children=7,maximum_qualification_children=1,maximum_total_children=8,
+        caps=dict(attempts=1896,body=128*r.MIB,header=32*r.MIB,retained=24*r.MIB,monitor=4*r.MIB),
+        retries_authorized=False,qualification_grants_production=False)
+    active=[False];calls=[];changed=[False]
+    @contextmanager
+    def lock():
+        active[0]=True
+        try:yield
+        finally:active[0]=False
+    def guard(incoming,*,packet):calls.append((incoming,packet,active[0]));changed[0]=True
+    monkeypatch.setattr(r,'frozen',lambda:SimpleNamespace(packet_lock=lock,target=lambda p,packet:p,guard=guard))
+    monkeypatch.setattr(r,'_scope_fields',lambda value,ref:dict(source=value['source'],plan=ref,static='bound'))
+    monkeypatch.setattr(r,'now',lambda:datetime.fromisoformat(r.OLD_EXPIRES)-timedelta(minutes=1))
+    return SimpleNamespace(plan=plan,control=control,calls=calls,changed=changed,active=active)
+
+
+def test_first_plan_bootstrap_is_counted_exact_and_exclusive(first_plan):
+    value=r.bootstrap_plan(first_plan.plan);path=first_plan.control/'plan.json'
+    assert value==r.identity(path)
+    assert first_plan.calls==[(len(r.canonical(first_plan.plan)),'monitor',True)]
+    assert json.loads(path.read_text())==first_plan.plan and not first_plan.active[0]
+    with pytest.raises(ValueError,match='Fresh successor plan'):r.bootstrap_plan(first_plan.plan)
+
+
+@pytest.mark.parametrize('failure',['clock','source','root_plan','content'])
+def test_first_plan_refuses_postguard_clock_source_rootplan_and_content_changes(first_plan,monkeypatch,failure):
+    if failure=='clock':
+        monkeypatch.setattr(r,'now',lambda:datetime.fromisoformat(r.OLD_EXPIRES)
+            if first_plan.changed[0] else datetime.fromisoformat(r.OLD_EXPIRES)-timedelta(minutes=1))
+    elif failure in ('source','root_plan'):
+        monkeypatch.setattr(r,'_scope_fields',lambda value,ref:{failure:'changed' if first_plan.changed[0] else 'original'})
+    else:
+        original=r._scope_fields
+        def binding(value,ref):
+            if first_plan.changed[0]:value['extra']='changed'
+            return original(value,ref)
+        # Mutate before the postguard canonical check through the protocol's
+        # source mapping access, with the original counted raw bytes unchanged.
+        class Changes(dict):
+            def __getitem__(self,key):
+                if first_plan.changed[0]:first_plan.plan['extra']='changed'
+                return super().__getitem__(key)
+        first_plan.plan['sources']=Changes(first_plan.plan['sources'])
+    with pytest.raises(ValueError):r.bootstrap_plan(first_plan.plan)
+    assert not (first_plan.control/'plan.json').exists() and not first_plan.active[0]
+
+
+@pytest.mark.parametrize('key,value',[('maximum_total_children',9),('expires_utc','2027-01-01T00:00:00+00:00'),
+    ('retries_authorized',True),('qualification_grants_production',True)])
+def test_first_plan_rejects_wrong_prospective_contract_before_counted_guard(first_plan,key,value):
+    first_plan.plan[key]=value
+    with pytest.raises(ValueError):r.bootstrap_plan(first_plan.plan)
+    assert first_plan.calls==[] and not (first_plan.control/'plan.json').exists()
 
 
 def test_compact_save_confined_and_fsync_inside_guarded_transaction(private_helper,tmp_path,monkeypatch):
