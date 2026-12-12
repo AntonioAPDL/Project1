@@ -1,5 +1,8 @@
 # Prospective acquisition limits for the first origin
 
+December 11 follow-up: see the [historical acquisition readiness supplement](historical_acquisition_readiness_20261211.md). It incorporates completed gauge diagnostics, preserves both inherited NLDAS alternatives and corrects acquired-point scenarios for repeated monthly boundaries. The pilot rows below describe the original prospective snapshot and do not instruct repetition of completed requests. Executed sources, snapshots and their original authorities remain preserved.
+
+
 The [offline builder](../../scripts/prepare_first_origin_acquisition_envelope.py)
 turns the retained [price snapshot](first_qualified_bundle_pricing_20261210.md)
 into conditional acquisition policies for January 23, 2021. It does not acquire

@@ -1,0 +1,67 @@
+{
+  "article_changed": false,
+  "kind": "parallel_provider_evidence_review_v1",
+  "model_fits_started": 0,
+  "new_provider_messages_sent": 0,
+  "new_scientific_data_requests": 0,
+  "new_substantive_scientific_replies_found": 0,
+  "next_page_token_present": false,
+  "observation_does_not_cover_future_mail": true,
+  "observation_recorded_utc": "2026-12-12T03:31:20+00:00",
+  "query": "after:2026/12/08 -in:sent -in:drafts -in:spam -in:trash -from:notifications@github.com (NLDAS OR \"DATAHELP-6314\" OR \"Historical NWM v2.0 reach association\" OR \"17682474\")",
+  "query_result_count": 3,
+  "raw_private_message_bodies_exported": false,
+  "research_messages": [
+    {
+      "date_utc": "2026-12-10T20:34:35+00:00",
+      "message_id": "1a261aa489d33729",
+      "new_scientific_cohort_answer": false,
+      "role": "PREVIOUSLY_REVIEWED_NASA_RECOVERY_RESPONSE",
+      "thread_id": "1a253e892e367744"
+    },
+    {
+      "date_utc": "2026-12-09T02:42:00+00:00",
+      "message_id": "1a258ade2587d290",
+      "new_scientific_cohort_answer": false,
+      "role": "NCAR_DATAHELP_6314_ACKNOWLEDGEMENT_ONLY",
+      "thread_id": "1a258ade2587d290"
+    },
+    {
+      "date_utc": "2026-12-08T14:36:42+00:00",
+      "message_id": "1a25615e72f93d54",
+      "new_scientific_cohort_answer": false,
+      "role": "NASA_RECOVERY_ACKNOWLEDGEMENT_ONLY",
+      "thread_id": "1a253e892e367744"
+    }
+  ],
+  "review_document": {
+    "bytes": 11962,
+    "path": "docs/model_audit/parallel_source_evidence_review_20261211.md",
+    "sha256": "1a31860277871076cc3ee5c06a669950f0eb88f83428ce1a848c15c1610c4dac"
+  },
+  "runtime_files_written": 0,
+  "schema_version": 1,
+  "sent_inquiries_verified": [
+    {
+      "date_utc": "2026-12-11T03:26:35+00:00",
+      "message_id": "1a263236bda89b96",
+      "role": "NASA_SCIENTIFIC_COHORT",
+      "sent_is_not_delivery_or_acceptance": true
+    },
+    {
+      "date_utc": "2026-12-11T06:28:17+00:00",
+      "message_id": "1a263c9c5efaf711",
+      "role": "NWM_V20_GAUGE_ASSOCIATION",
+      "sent_is_not_delivery_or_acceptance": true
+    }
+  ],
+  "source_decisions_promoted": 0,
+  "source_register_unchanged": {
+    "cohort_groups": 22,
+    "criterion_instances": 408,
+    "default_required_profiles": 11,
+    "hydrological_rows": 102,
+    "named_profiles": 15
+  },
+  "timezone": "America/Los_Angeles"
+}

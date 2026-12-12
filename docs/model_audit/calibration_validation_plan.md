@@ -1,3 +1,12 @@
+Current source-policy follow-up (December 11, 2026): see the
+[source-evidence review](parallel_source_evidence_review_20261211.md). The
+original-files-only decision described in the dated December 7 entries below
+was superseded for the approved older NLDAS prefix by the
+[provider-supported corresponding-edition policy](nldas_provider_response_assessment_20261210.md).
+Scientific cohort/publication and complete input qualification still require
+their own evidence. This navigation update selects no calibration settings
+and authorizes no fits.
+
 Current execution (7 December 2026): see the
 [daily comparison and readiness record](daily_weather_execution_20261207.md).
 Native daily extraction is qualified for four NLDAS days and two all-member
