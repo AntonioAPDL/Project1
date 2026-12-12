@@ -354,7 +354,7 @@ def test_request_timing_uses_actual_closed244_ledger(original):
 def test_authority_binds_exact_resource_authority_bytes(tmp_path,monkeypatch):
     control=tmp_path/'control';control.mkdir();monkeypatch.setattr(m,'CONTROL',control)
     resourcepath=control/'resource.authorization.json';put(resourcepath,dict(created_utc='original'))
-    p=dict(source={'fixture':True});planpath=control/'plan.json';put(planpath,p)
+    p=dict(source={'fixture':True},prior_failed_qualification={'fixture':'closedzeroHTTP'});planpath=control/'plan.json';put(planpath,p)
     monkeypatch.setattr(m,'resources',lambda p:SimpleNamespace(AUTHORITY=resourcepath))
     first=m.make_authority(planpath);put(resourcepath,dict(created_utc='rebound'))
     second=m.make_authority(planpath)
@@ -425,3 +425,30 @@ def test_bounded_json_reader_refuses_changed_raw_before_parse(tmp_path,monkeypat
     original=m.identity(path);monkeypatch.setattr(m,'identity',lambda p:original)
     path.write_text('{"value":2}')
     with pytest.raises(ValueError,match='bytes changed before parse'):m.read(path)
+
+
+def test_r02_preserves_every_unchanged_frozen_r01_algorithm_and_limit():
+    import ast
+    old_path=Path('/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/gefs_successor_controller_20261211/scripts/continue_gefs_successor_metadata.py')
+    assert m.identity(old_path)==dict(path=str(old_path),bytes=76861,sha256='f7df7577e1345834743b01f8ec658bb792c9ed2dfb15123bbe3740bc554177ec')
+    old=ast.parse(old_path.read_text());new=ast.parse(SOURCE.read_text())
+    allowed={'output_path','_plan_value','make_authority'}
+    before={x.name:ast.dump(x,include_attributes=False) for x in old.body if isinstance(x,(ast.FunctionDef,ast.ClassDef)) and x.name not in allowed}
+    after={x.name:ast.dump(x,include_attributes=False) for x in new.body if isinstance(x,(ast.FunctionDef,ast.ClassDef)) and x.name not in allowed}
+    assert before==after
+    assert m.ROOT==Path('/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_service_retry_20261211_r01')
+    assert m.CONTROL.name=='metadata_successor_r02' and m.output_path(1).name=='run=successor_metadata_r02_batch01'
+    assert m.REVIEW==datetime(2026,12,12,20,tzinfo=timezone.utc) and m.EXPIRY==datetime(2026,12,12,21,tzinfo=timezone.utc)
+
+
+def test_r02_authority_keeps_failed_child_in_lineage_without_new_http_allowance(tmp_path,monkeypatch):
+    control=tmp_path/'control';control.mkdir();monkeypatch.setattr(m,'CONTROL',control)
+    resourcepath=control/'resource.authorization.json';put(resourcepath,dict(fixture=True))
+    proof=dict(status='FAILED_OFFLINE_BEFORE_FIXTURE',new_HTTP_requests=0,prior_failed_successor_children=1)
+    planpath=control/'plan.json';put(planpath,dict(prior_failed_qualification=proof))
+    monkeypatch.setattr(m,'resources',lambda p:SimpleNamespace(AUTHORITY=resourcepath))
+    a=m.make_authority(planpath)
+    assert a['prior_failed_qualification']==proof and a['maximum_total_children']==8
+    assert a['prior_failed_successor_children']==1 and a['total_successor_lineage_ceiling']==9
+    assert a['original_bounded_children']==3 and a['total_lineage_ceiling']==12
+    assert a['old_allowances_reset'] is False and a['native_GRIB_GETs']==0
