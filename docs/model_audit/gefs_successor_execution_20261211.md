@@ -272,3 +272,63 @@ returned **15,417 stdout bytes**, reproducing the full historical handoff and
 the new failed-attempt proof with the same seven-batch residual. No locks,
 runtime writes or network requests were permitted. The real callback
 qualification is still a separate gate.
+
+
+## Actual r02 qualification and independent storage diagnosis
+
+After PR 58 merged the interface repair, the actual repeated read-only replay
+and counted bootstrap completed successfully. The r02 runtime namespace is
+`gefs_service_retry_20261211_r01/monitor/metadata_successor_r02`:
+
+| Object | Bytes | SHA-256 |
+|---|---:|---|
+| `plan.json` | 21,927 | `368a50f7c63ddd9fecd188c2596ebb6f342bf9595246f52477a8335bd06db8f2` |
+| `resource.authorization.json` | 11,037 | `d0c0862ab41bc5f59041c81131d58b7b3bcca6298b4d920949e4f410aa2deda9` |
+| `qualification.authority.json` | 7,748 | `bb4a76f1447ed040c2b336d835074450e691760ee40a1ad865db04cac298caca` |
+| `qualification.parent.receipt.json` | 9,356 | `aede189c6bb10aff8acae417de482f77d143459203cc2e483e42a940fcf6b05e` |
+| `qualification.outer.cleanup.json` | 3,836 | `17aa3c31bb9d62f76fca9b8e876ce50c5b0ac6c4671bf22a67f6e37487d179c5` |
+
+The outer, parent and child identities were **2098829/1937181670**,
+**2099172/1937187374** and **2099512/1937192898** (PID/start ticks), respectively.
+Independent observation verified the same actual kernel limits and retained
+exclusive family/worker/campaign descriptors. The repaired default resource
+constructor and reference comparisons completed. The child entered the
+fixture function, but its first 512 KiB guard failed before fixture directory
+creation or local transport with `Dynamic unused-capacity free-space reserve
+does not fit`. It exited **1 at 17:12:27.590 Pacific**.
+
+The normal exit/diagnostic publications encountered that same free-space
+refusal. Preallocated parent cleanup retained the complete **2,130-byte** child
+stderr, SHA-256
+`30717e4cf802e6339280b4cd2b34c61cc7f9460d0c1ae26441254da342ce335b`.
+The outer closed with exit **2** and reserved `HOLD_EXIT_PUBLICATION` cleanup
+at **17:12:43.467**. All three exact process identities are independently
+confirmed closed. No simulated or real HTTP started, no new acquisition
+ledger exists, and there is no r02 qualification PASS or production grant.
+Accepted progress remains **137/960 records, 254 spent requests**.
+
+A separate pre-production audit found the metadata directory nested inside
+both original 64 MiB ancillary scopes: their saved headroom was only
+**629,813 / 1,132,304 bytes**, while the observed 128-record output suggests
+about **12.2 MB** for the remaining 823 records. The packet monitor is outside
+these two groups and remains separately counted. Raising only its allocation
+would not fix the nested metadata restriction.
+
+The [new prospective capacity plan](gefs_metadata_capacity_plan_20261211.md)
+therefore preserves both failed attempts and introduces an explicit 24 MiB
+metadata-only ancillary supplement, with new 88 MiB inner/outer and 256 MiB
+aggregate obligations. No original limit is silently patched. All other
+caps, full campaign reservation, source checks and timing requirements remain.
+Both fresh physical admission and a complete-remainder storage assessment
+must pass before production.
+
+A closed read-only diagnosis measured **76,994,945,024 free bytes** against
+**77,074,202,340 required**, a **79,257,316-byte** deficit under the original
+rules (512 KiB incoming plus directory exposure). Safe Git sparse checkout
+then recovered **337,346,560 bytes** across sixteen closed, clean metadata
+worktrees. Every retained script/document/configuration and root-file identity,
+commit and clean status was checked before and after. The reversible commands
+and results are in [the compaction record](gefs_checkout_compaction_20261211.json).
+The primary workspace, nested article, runtime evidence, data, fits and active
+capacity worktrees were untouched. This creates room without reducing any
+reserve; only a fresh actual guard can establish current admission.

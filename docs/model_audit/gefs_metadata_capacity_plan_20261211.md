@@ -10,8 +10,9 @@ their limits in place or describe the new ancillary allowance as unchanged.
 
 The saved actual closed-tree inventory measured **66,479,051 ancillary bytes**
 in the original inner scope and **65,976,560** in the outer scope. Their
-64 MiB cap leaves only **629,813 / 1,132,304 bytes**, before subsequent monitor
-records. The actual 128-record output occupied **1,893,302 logical bytes**,
+64 MiB cap leaves only **629,813 / 1,132,304 bytes**. The current packet monitor
+is outside both scopes and remains separately charged. The actual 128-record
+output occupied **1,893,302 logical bytes**,
 about **14,791 per record**; scaling to 823 records suggests **12,173,340
 additional bytes**. A complete 128-record child cannot reasonably fit the
 remaining allowance. This is an allocation restriction, not evidence of an
@@ -21,8 +22,11 @@ The metadata directory is inside a common input root counted by both original
 ancillary scopes. Its separate **24 MiB** cap is nested; it provides no
 exemption from either 64 MiB check. Changing only the outer decision, silently
 excluding metadata, or issuing production on timing alone would be incorrect.
-The real repaired-controller qualification can proceed without acquisition;
-it does not establish full-scope storage readiness.
+The repaired-controller qualification actually stopped at its first fixture
+guard because the physical free-space reserve did not fit. Its constructor
+and reference comparisons had completed; neither simulated nor real HTTP had
+started. This separate physical reserve failure must also be resolved before
+another qualification or acquisition. There is no successful r02 qualification.
 
 ## Explicit prospective allowance
 
@@ -40,7 +44,11 @@ can only reduce that allowance. Combined permitted growth is **22,433,111
 bytes**, below the **25,165,824-byte** supplement. Later r01/r02 controls
 consume part of those existing allowances. The fresh final assessment must
 recompute them and include pending control publication and directory exposure.
-Fingerprints and exact dynamic roots continue to prohibit unrelated growth.
+Only metadata growth may use the supplement. Freeze each original ancillary
+scope's non-metadata occupancy to the bound closed inventory, using the same
+logical, allocated and entry measurements after subtracting its metadata
+union. The packet monitor remains separately bounded. Fingerprints and exact
+dynamic roots continue to prohibit unrelated growth.
 
 Reserve the full unused supplement in both physical free-space and candidate
 upper-bound projections. The prospective baseline is 88 MiB plus the original
@@ -52,10 +60,11 @@ unmeasured full 40 GiB campaign. The supplement does not increase the metadata
 ## Implementation and independent checks
 
 1. Use new physical capacity-policy resource/controller worktrees and
-   `monitor/metadata_capacity_r01`; preserve all r02 sources while its actual
-   qualification runs. Bind the failed r01 proof and the successful, fully
-   closed r02 qualification as historical evidence. No authority may invent
-   r02 success or treat an active owner as closed.
+   `monitor/metadata_capacity_r01`; preserve all r01/r02 sources. Bind both
+   failed qualifications as historical evidence, including the complete
+   2,130-byte r02 child trace, reserved parent/outer cleanup and exact three
+   closed process identities. No authority may invent r02 success or treat
+   an active owner as closed.
 2. Implement the new ancillary policy in both snapshot validation and outer
    decisions, as well as the bookkeeping helper used between children.
    Its guard must remain valid after 64 MiB is exceeded; delegation to an old
@@ -75,7 +84,7 @@ unmeasured full 40 GiB campaign. The supplement does not increase the metadata
 5. Preserve the 137 accepted records and all 254 requests. Keep the 823-record
    / 1,642-query residual and seven disjoint partitions. Current permissions
    remain one new qualification plus seven production children: eight. Count
-   the prior failed r01 qualification and completed r02 qualification as two
+   the prior failed r01 and failed r02 qualifications as two
    earlier successor children, for ten successor and thirteen total bounded
    lineage children. This is a finite prospective policy qualification, not
    an automatic HTTP retry or open-ended restart loop.
@@ -102,6 +111,28 @@ unmeasured full 40 GiB campaign. The supplement does not increase the metadata
    each next child, and exact accepted/provisional progress. Stop on any
    failure or deadline and retain complete bounded evidence. Document actual
    results, ETA, source/authority/process identities and integration.
+
+## Physical space and safe checkout compaction
+
+Before publication, compute the actual free-space deficit from the unchanged
+30 GiB reserve, full uncredited 40 GiB campaign, unused candidate capacity,
+scratch and all unused ancillary allocations. The new logical supplement
+increases this obligation; it does not create physical free space. Recheck
+after the proposed checkout compaction and before admission.
+
+Only redundant tracked checkout material in closed metadata worktrees may be
+removed through reversible Git sparse checkout. Preserve every bound physical
+source, plan and configuration path, all uncommitted/untracked files, and the
+worktree's commit identity. Retain scripts, documentation and configurations;
+record before/after filesystem free bytes and preserved source identities.
+Exclude active agents' worktrees, the primary workspace, article, runtime
+evidence, data and fits. Stop rather than remove unique material or reduce a
+reservation. If free space remains inadequate, do not qualify or launch.
+
+The original counted bootstrap expires at **18:00 Pacific on 11 December**.
+It must still pass its own original free-space guard before publishing the
+new policy. Missing this deadline requires a separately reviewed prospective
+bootstrap; changing an old clock or bypassing its guard is prohibited.
 
 ## Other limits and scientific scope remain
 
