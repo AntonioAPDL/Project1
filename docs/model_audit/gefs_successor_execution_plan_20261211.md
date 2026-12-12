@@ -26,6 +26,10 @@ with review **12 December 2026, 12:00 Pacific** (20:00 UTC), resource expiry
 case 7,500-second supervisors plus preparation; it is a maximum permission,
 not an assurance of completion. No child starts without its entire bounded
 window and closeout margin remaining. No authority is backdated.
+The exact successor process ceiling is **one offline qualification child plus
+at most seven production children: eight new children in total**. Preserve
+the three earlier bounded children (including the failed reader qualification)
+as historical spending, for at most eleven across that bounded lineage.
 
 ## Implementation and verification stages
 
