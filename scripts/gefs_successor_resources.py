@@ -11,6 +11,7 @@ from __future__ import annotations
 from contextlib import contextmanager
 from datetime import datetime,timezone
 import fcntl
+import base64
 import hashlib
 import importlib.util
 import json
@@ -23,7 +24,7 @@ import time
 
 BASE=Path('/data/muscat_data/jaguir26/project1_ucsc_phd_runtime')
 ROOT=BASE/'gefs_service_retry_20261211_r01'
-CONTROL=ROOT/'monitor/metadata_successor_r01'
+CONTROL=ROOT/'monitor/metadata_successor_r02'
 AUTHORITY=CONTROL/'resource.authorization.json'
 REVIEW='2026-12-12T20:00:00+00:00'
 EXPIRES='2026-12-12T21:00:00+00:00'
@@ -37,10 +38,16 @@ HANDOFF_SOURCE=dict(path='/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees
     bytes=29743,sha256='4be428361f26e945cac18f5e4f1c65b556f52ac59e684a348f819f879a69d280')
 ACCEPTANCE_SOURCE=dict(path='/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/gefs_bounded_reader_recovery_20261211/scripts/accept_gefs_bounded_metadata_clock.py',
     bytes=28762,sha256='e82e411fdf95a16b634696cd9c6cf150889e242633ab7a0c58cfc647dd65f417')
-ROOT_PLAN_REF=dict(path='/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/gefs_postclosure_review_20261211/docs/model_audit/gefs_successor_execution_plan_20261211.md',
+R01_ROOT_PLAN_REF=dict(path='/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/gefs_postclosure_review_20261211/docs/model_audit/gefs_successor_execution_plan_20261211.md',
     bytes=8250,sha256='6a867eeaa0e6ffb0ed49255f7f884bea1ddb3be356d58741d363bc0ce535a6dc')
+ROOT_PLAN_REF=dict(path='/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/gefs_successor_repair_20261211/docs/model_audit/gefs_successor_usage_repair_plan_20261211.md',
+    bytes=6078,sha256='1705269ed5c5636be89f4c25e7a8859533c8e65b4fd0f41bf6fcdbf80dff18f5')
+R01_CONTROL=ROOT/'monitor/metadata_successor_r01'
+R01_CONTROL_ROWS=(('plan.json', 15879, '2a31f29051cce2e022ee9e835f6481264d8729de7d3ad3aa8b2497fbca51b4cf'), ('qualification.authority.json', 1712, '906c744e1d9bce69fc3518687b0b170c310d186656819fd9016d11b8eba2c325'), ('qualification.child.diagnostic.json', 5837, '78d6ffc0bed848a2c746da7d43c5fd35d42d1185bfeaa50dabe636e690e6ef26'), ('qualification.child.exit.json', 2029, 'a5a4077e52c92ad69f4d5f83150e89ce430a6323e47d13ea047aac336c7dab60'), ('qualification.child.intent.json', 1175, 'e9a06ff97b2936644d8d29dae67a3f5acce24a22a5a330308c6ca7be1a7ac94e'), ('qualification.child.launch.json', 1222, 'db481d9e418cbecd1c99069fd62b72e248653fb234414f6f8aa1d24392e679a7'), ('qualification.outer.exit.json', 6056, 'c26b4d9f3f88ced47c57a8f36e921244f0336e0515d8b56a8bfa37a509d85a15'), ('qualification.outer.intent.json', 1925, '8ba75d948f8298c351f59bd858e0ad7024bded4a8d9cc6d489926f74fb150353'), ('qualification.outer.launch.json', 1656, 'ece2a1755ccaf4f7e254316da88cff2b139339f4b555f32f8b36291f2f204984'), ('qualification.outer.stderr.bin', 0, 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855'), ('qualification.parent.receipt.json', 8029, '82b9639aa9dfcfc36f4af83380c02c9e41131d3c779b40ed7d47aeba86453465'), ('qualification.parent.started.json', 1567, 'f90f36f6bff9077ae1a74e87f91143feeadf5f5c2f61429b0f09396dc7b4730c'), ('resource.authorization.json', 5058, '67e3da5dfdaf98c5ac9202efc8624d2f7814e988a272c5941c7c0b751bd5481e'))
+R01_SOURCES=({'path': '/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/gefs_successor_controller_20261211/scripts/continue_gefs_successor_metadata.py', 'bytes': 76861, 'sha256': 'f7df7577e1345834743b01f8ec658bb792c9ed2dfb15123bbe3740bc554177ec'}, {'path': '/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/gefs_successor_resources_20261211/scripts/gefs_successor_resources.py', 'bytes': 21287, 'sha256': '8943e305872bac085aaebc2160e52f97cd87b14d4bca325c3211716bf48da15e'}, {'path': '/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/gefs_successor_resources_20261211/scripts/gefs_successor_inventory.py', 'bytes': 40706, 'sha256': '67625483e51ba3fb8cc2a91d5231714b7bddd3bafeead3d3d1856233afbca711'}, {'path': '/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/gefs_postclosure_review_20261211/scripts/supervise_gefs_successor_parent.py', 'bytes': 10175, 'sha256': '734732c905318d4411fa86ccb65c9d4dfa080064b066e5c5a0672b588711f488'})
+R01_PROCESSES=((2087393,1937061710),(2087719,1937067299),(2088182,1937072792))
 INVENTORY=Path(__file__).with_name('gefs_successor_inventory.py').resolve()
-CONTROLLER=Path('/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/gefs_successor_controller_20261211/scripts/continue_gefs_successor_metadata.py')
+CONTROLLER=Path('/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/gefs_successor_r02_controller_20261211/scripts/continue_gefs_successor_metadata.py')
 HANDOFF=ROOT/'monitor/bounded_metadata_r02/closed_metadata_handoff.json'
 ACCEPTANCE=ROOT/'monitor/bounded_metadata_r02/bounded_metadata_clock.acceptance.json'
 OLD_AUTHORITY=ROOT/'resource.authorization.json'
@@ -127,6 +134,65 @@ def _source_refs():
     return dict(resources=identity(Path(__file__).resolve()),inventory=identity(INVENTORY),controller=identity(CONTROLLER))
 
 
+def _closed_pid(pid,ticks):
+    try:fields=(Path('/proc')/str(pid)/'stat').read_text().rsplit(')',1)[1].split()
+    except FileNotFoundError:return True
+    return int(fields[19])!=ticks or fields[0] in ('Z','X')
+
+
+def failed_r01_qualification():
+    """Exact closed failure history; no namespace or clock is reused as a grant.
+
+    Only the retired r01 namespace/output names are inspected. This remains
+    valid after a separately permitted r02 ledger appears. The fixed complete
+    stderr and source identity prove failure in the default constructor before
+    the offline fixture or any production path could run.
+    """
+    refs=[dict(path=str(R01_CONTROL/name),bytes=size,sha256=sha)
+        for name,size,sha in R01_CONTROL_ROWS]
+    need(R01_CONTROL==R01_CONTROL.resolve() and not R01_CONTROL.is_symlink()
+        and {path.name for path in R01_CONTROL.iterdir()}=={name for name,_,_ in R01_CONTROL_ROWS},
+        'Retired r01 namespace changed or was relaunched')
+    for ref in [*refs,*R01_SOURCES,R01_ROOT_PLAN_REF]:checked(ref)
+    values={Path(ref['path']).name:_json(ref['path'],128*1024) for ref in refs if ref['path'].endswith('.json')}
+    plan=values['plan.json'];authority=values['qualification.authority.json']
+    launch=values['qualification.child.launch.json'];exit_value=values['qualification.child.exit.json']
+    diagnostic=values['qualification.child.diagnostic.json'];outer=values['qualification.outer.exit.json']
+    parent=values['qualification.parent.receipt.json'];parent=parent.get('detail',parent)
+    need(plan['source']==R01_SOURCES[0] and plan['sources']['resources']==R01_SOURCES[1]
+        and plan['sources']['inventory']==R01_SOURCES[2] and authority['mode']=='qualification'
+        and authority['qualification'] is None,'Frozen r01 source or qualification scope changed')
+    need(exit_value['child']==launch and exit_value['exit_code']==1 and type(exit_value['exit_code']) is int
+        and exit_value['stop_reason'] is None and exit_value['qualification_only'] is True
+        and diagnostic['child']==launch and diagnostic['exit_code']==1,'Exact failed r01 child exit required')
+    raw=base64.b64decode(diagnostic['stderr_base64'],validate=True)
+    need(diagnostic['stderr_truncated'] is False and type(diagnostic['stderr_observed_bytes']) is int
+        and diagnostic['stderr_observed_bytes']==diagnostic['stderr_retained_bytes']==len(raw)==1480
+        and hashlib.sha256(raw).hexdigest()==diagnostic['stderr_retained_sha256']
+        and raw.endswith(b"AttributeError: 'Helper' object has no attribute 'usage'\n")
+        and b'line 548, in __init__' in raw,'Complete original missing-usage stderr must be preserved')
+    need(parent['status']=='HOLD_INDEPENDENT_REVIEW' and parent['completed_batch_numbers']==[]
+        and parent['child_failure_diagnostic']['diagnostic']==next(ref for ref in refs
+            if ref['path'].endswith('/qualification.child.diagnostic.json'))
+        and outer['status']=='HOLD_PARENT_FAILURE' and outer['exit_code']==2
+        and outer['parent']==values['qualification.outer.launch.json'],
+        'Original parent/outer HOLD and failure linkage must remain intact')
+    observed=(values['qualification.outer.intent.json']['process'],
+        values['qualification.parent.started.json']['process'],launch)
+    need(tuple((row['pid'],row['start_ticks']) for row in observed)==R01_PROCESSES
+        and all(_closed_pid(pid,ticks) for pid,ticks in R01_PROCESSES),'All retired r01 process identities must be closed')
+    meta=BASE/'common_input_release_20261209_r01/qualification_implementation_r01/rolling_gefs_metadata'
+    need(not any((meta/('run=successor_metadata_r01_batch%02d'%number)).exists() for number in range(1,8)),
+        'Failed r01 qualification must have no production output or ledger')
+    # Recheck every fixed byte after parsed claims and live process observations.
+    for ref in [*refs,*R01_SOURCES,R01_ROOT_PLAN_REF]:checked(ref)
+    return dict(kind='gefs_preserved_r01_pre_fixture_qualification_failure_v1',controls=refs,
+        sources=list(R01_SOURCES),root_plan=R01_ROOT_PLAN_REF,closed_processes=[dict(pid=pid,start_ticks=ticks,closed=True)
+            for pid,ticks in R01_PROCESSES],status='HOLD_PRESERVED_NOT_RETRIED',
+        failed_qualification_children=1,HTTP_requests=0,fixture_started=False,production_started=False,
+        original_stderr_complete=True,old_allowances_reset=False)
+
+
 def _historical(old):
     authority=_json(OLD_AUTHORITY,16384)
     need(all(type(authority.get(key)) is type(value) and authority.get(key)==value
@@ -138,6 +204,8 @@ def _historical(old):
 def _scope_fields(plan,plan_ref):
     """Fresh bindings for either a proposed or already persisted compact plan."""
     old=frozen();sources=_source_refs()
+    failed=failed_r01_qualification()
+    need(plan['prior_failed_qualification']==failed,'Exact preserved failed r01 qualification required')
     for ref in (DEFAULT_REFERENCE,HANDOFF_SOURCE,ACCEPTANCE_SOURCE,ROOT_PLAN_REF):checked(ref)
     need(plan['root_plan']==ROOT_PLAN_REF,'Exact prospective root plan required')
     need(all(plan['sources'][key]==ref for key,ref in sources.items()),'New physical controller/resource sources differ')
@@ -166,7 +234,7 @@ def _scope_fields(plan,plan_ref):
         inventory=sources['inventory'],controller=sources['controller'],plan=plan_ref,root_plan=ROOT_PLAN_REF,
         predecessor_source=OLD_SOURCE,predecessor_authority=_historical(old),
         predecessor_expiry_utc=OLD_EXPIRES,default_inventory_reference=DEFAULT_REFERENCE,
-        accepted_handoff=plan['handoff'],acceptance=handoff['acceptance'],
+        accepted_handoff=plan['handoff'],acceptance=handoff['acceptance'],prior_failed_qualification=failed,
         allocations=old.ALLOCATIONS,total_retained_bytes=sum(old.ALLOCATIONS.values()),
         aggregate_ancillary_limit=232*MIB,review_utc=REVIEW,expires_utc=EXPIRES,
         minimum_free_bytes=old.MINIMUM_FREE,unchanged_campaign_limit=old.CAMPAIGN_LIMIT,
@@ -180,7 +248,8 @@ def _scope_fields(plan,plan_ref):
         cumulative_metadata_attempt_limit=1896,discretionary_retry_capacity=0,
         cumulative_metadata_retained_limit=24*MIB,
         maximum_successor_qualification_children=1,maximum_successor_production_children=7,
-        maximum_successor_children=8,inherited_bounded_children=3,lineage_child_ceiling=11,
+        maximum_successor_children=8,prior_failed_successor_children=1,total_successor_lineage_ceiling=9,
+        inherited_bounded_children=3,lineage_child_ceiling=12,
         old_clocks_retained_as_history=True,old_live_admission_called_by_successor=False,**FLAGS)
 
 
@@ -300,6 +369,9 @@ class Helper:
                     lock_identity=(current.st_dev,current.st_ino),evidence=None)
                 yield
             finally:self._TRANSACTION=None;fcntl.flock(stream,fcntl.LOCK_UN)
+
+    def usage(self):
+        return self.packet_usage(self.ROOT,self.ALLOCATIONS)
 
     def preflight(self,incoming=0,*,packet='control'):
         need(self._TRANSACTION is not None and self._TRANSACTION['pid']==os.getpid(),'Owned new packet transaction required')
