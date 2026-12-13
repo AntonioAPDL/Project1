@@ -217,6 +217,386 @@
   "fitting_authorized": false,
   "input_release_promoted": false,
   "kind": "gefs_adapter_recovery_execution_v1",
+  "latest_observation": {
+    "accepted_daily_ranges": {
+      "log1p_ppt_mm": {
+        "maximum": 3.855555055250578,
+        "minimum": 0.0
+      },
+      "log1p_soil_m3_m3": {
+        "maximum": 0.28150983748662883,
+        "minimum": 0.09257918123700624
+      },
+      "ppt_mm": {
+        "maximum": 46.25483870967742,
+        "minimum": 0.0
+      },
+      "soil_m3_m3": {
+        "maximum": 0.32512903219653716,
+        "minimum": 0.09699999993847262
+      }
+    },
+    "accepted_daily_records": 72,
+    "accepted_fields": 1152,
+    "article_changed": false,
+    "eta": {
+      "interpretation": "Provisional; small production sample, variable archive latency, final full replay still required.",
+      "pacific_range": [
+        "2026-12-13T14:30:00-08:00",
+        "2026-12-13T15:00:00-08:00"
+      ],
+      "production_fields_per_second": 3.026173509755452,
+      "unchanged_rate_download_finish_pacific": "2026-12-13T14:33:33.659445-08:00"
+    },
+    "fitting_authorized": false,
+    "immutable_evidence": [
+      {
+        "bytes": 2087,
+        "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_dual_site_native_20261213_r03/H1.trial.json",
+        "sha256": "b50f9ec90b0e8177f4307118d7e22824db809976125e44b2fd781aff4fe19802"
+      },
+      {
+        "bytes": 2087,
+        "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_dual_site_native_20261213_r03/H2.trial.json",
+        "sha256": "a6af46677592e3965c9eb95e28c82b9c085c55c9607245eec3733149cb8e9c76"
+      },
+      {
+        "bytes": 2087,
+        "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_dual_site_native_20261213_r03/H4.trial.json",
+        "sha256": "442af0f50eed19801d00128a5ef11935e350840e543e09aaab5a2cdc3d071b4a"
+      },
+      {
+        "bytes": 2087,
+        "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_dual_site_native_20261213_r03/H8.trial.json",
+        "sha256": "6897b6c3849d923efb80b9adffd7c1e48607502a1a09b38a8bb86e3f3167b6d9"
+      },
+      {
+        "bytes": 1550,
+        "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_dual_site_native_20261213_r03/L1.trial.json",
+        "sha256": "bbffaadd6f79c78eeb0af4021e9e40972494ff30e269f131e7060e13a89b1a65"
+      },
+      {
+        "bytes": 1549,
+        "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_dual_site_native_20261213_r03/L2.trial.json",
+        "sha256": "a8bc91da68d0a08cb16b88ceb5c4d396e271d85feebf0ca93e370a775bb07089"
+      },
+      {
+        "bytes": 1550,
+        "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_dual_site_native_20261213_r03/L4.trial.json",
+        "sha256": "e476e255797c72dc2573b7652802b32a46b4f3c06da77828215dafa08f0fddda"
+      },
+      {
+        "bytes": 1550,
+        "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_dual_site_native_20261213_r03/L8.trial.json",
+        "sha256": "063ede7b62f77040acd563cd61295c81da23cd4f55e33a4a22a3f1cdfe111729"
+      },
+      {
+        "bytes": 3531,
+        "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_dual_site_native_20261213_r03/M4.trial.json",
+        "sha256": "a388ba6abfc8270bac00674a8a8bf31c9406d38a913e7af2d8ee94eb20c171ec"
+      },
+      {
+        "bytes": 3533,
+        "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_dual_site_native_20261213_r03/M8.trial.json",
+        "sha256": "3b299054a90336d8baa2b52ebccc7718a5ee8fe9398e917b598a65d38f91bbbb"
+      },
+      {
+        "bytes": 1991,
+        "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_dual_site_native_20261213_r03/H1-hummingbird.accepted.json",
+        "sha256": "d334e526e3729dc47890e1b7492ca25bab36d8a0fd566ac65d64e27cede3ed44"
+      },
+      {
+        "bytes": 1991,
+        "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_dual_site_native_20261213_r03/H2-hummingbird.accepted.json",
+        "sha256": "a27416faa0e7d841dade1ce886d68c85877f41920b0121af8ece66518888321f"
+      },
+      {
+        "bytes": 1991,
+        "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_dual_site_native_20261213_r03/H4-hummingbird.accepted.json",
+        "sha256": "8ffc687bca998830a7ab6a27a782276ca8373d0c0868897fdf40fede94790264"
+      },
+      {
+        "bytes": 1991,
+        "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_dual_site_native_20261213_r03/H8-hummingbird.accepted.json",
+        "sha256": "482ef577f3d2dc66cbe6c13e24a31d8c8162d179a812d1d64497a23dd50e7930"
+      },
+      {
+        "bytes": 1454,
+        "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_dual_site_native_20261213_r03/L1-local.accepted.json",
+        "sha256": "4eddc2558696d15888908cc1242d73389f8db85a20e882e4fd94702160209ca1"
+      },
+      {
+        "bytes": 1453,
+        "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_dual_site_native_20261213_r03/L2-local.accepted.json",
+        "sha256": "6a9cb24896cea9caaafa70a8230a9106d877a41fea1515a309cad97ae799261a"
+      },
+      {
+        "bytes": 1454,
+        "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_dual_site_native_20261213_r03/L4-local.accepted.json",
+        "sha256": "f855ab01d16a578aae6442f18fe659ba45fdbf32833ec21db79a34c6c446e42c"
+      },
+      {
+        "bytes": 1454,
+        "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_dual_site_native_20261213_r03/L8-local.accepted.json",
+        "sha256": "db7e750f7f69ef82950374206ed77d153f647133d317350c59d24985f538ad4a"
+      },
+      {
+        "bytes": 1987,
+        "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_dual_site_native_20261213_r03/M4-hummingbird.accepted.json",
+        "sha256": "40dd9c80a93abca2d6a7c71b4581ad472155174f4b38480e1a96494355fabce3"
+      },
+      {
+        "bytes": 1449,
+        "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_dual_site_native_20261213_r03/M4-local.accepted.json",
+        "sha256": "04360606be980f78f85790ec67552dcac1d3233b3f6e79c7c88abf6d77fc44e3"
+      },
+      {
+        "bytes": 1987,
+        "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_dual_site_native_20261213_r03/M8-hummingbird.accepted.json",
+        "sha256": "c42acfc929a06291d72f81a0e0ec323035abba61e6ef5a6d89ef0f88d1eb49b7"
+      },
+      {
+        "bytes": 1451,
+        "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_dual_site_native_20261213_r03/M8-local.accepted.json",
+        "sha256": "31e880e39365f12f812e6885c34ccaffb5968462e4f5e1743894f434c75f621e"
+      },
+      {
+        "bytes": 1455,
+        "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_dual_site_native_20261213_r03/P001-local.accepted.json",
+        "sha256": "7e79a39855961a89b1e4547512357c73f81036012d12ec45c7430626025e0038"
+      },
+      {
+        "bytes": 1453,
+        "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_dual_site_native_20261213_r03/P002-local.accepted.json",
+        "sha256": "fb40746f203cab646d76613c94ed63faa7d46964a8214e6a98202844ef31fab7"
+      },
+      {
+        "bytes": 1455,
+        "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_dual_site_native_20261213_r03/P003-local.accepted.json",
+        "sha256": "dc73f949707f811b0d460160608e8f31ec682f002c8b9fba13d2a263c3f14c04"
+      },
+      {
+        "bytes": 1455,
+        "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_dual_site_native_20261213_r03/P004-local.accepted.json",
+        "sha256": "1ea91d4170abd8ffeb30bbc99ce0ea891df84c10310c5f93069536ef82069695"
+      },
+      {
+        "bytes": 368,
+        "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_dual_site_native_20261213_r03/pilot.selection.json",
+        "sha256": "43a47d16d9abba701b1a52026c046e2d2a78915b3f66f6cc9cec101b553ebe07"
+      },
+      {
+        "bytes": 1113,
+        "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_dual_site_native_20261213_r03/admission.initial.json",
+        "sha256": "ecd10f9238a9019a7ce6884360bbe2c85bc8bdec59a5e1edf2f72240effe4316"
+      }
+    ],
+    "input_release_promoted": false,
+    "model_fits_started": 0,
+    "observed_pacific": "2026-12-13T13:42:32.367695-08:00",
+    "phase": "PRODUCTION",
+    "pilot_components_done": 12,
+    "pilot_trials_done": 10,
+    "pilot_trials_total": 10,
+    "processes": {
+      "watcher": {
+        "alive_at_observation": true,
+        "pid": 3038362,
+        "start_ticks": 1953127496
+      },
+      "worker": {
+        "alive_at_observation": true,
+        "pid": 3038352,
+        "start_ticks": 1953127480
+      }
+    },
+    "production_groups_done": 4,
+    "production_groups_remaining_including_inflight": 73,
+    "production_groups_total": 77,
+    "production_timings": [
+      {
+        "batch_id": "P001-local",
+        "fields": 128,
+        "seconds": 43.24626697972417
+      },
+      {
+        "batch_id": "P002-local",
+        "fields": 128,
+        "seconds": 40.732581615448
+      },
+      {
+        "batch_id": "P003-local",
+        "fields": 128,
+        "seconds": 48.33299347013235
+      },
+      {
+        "batch_id": "P004-local",
+        "fields": 128,
+        "seconds": 36.87872098386288
+      }
+    ],
+    "remote_capacity_checks": [
+      {
+        "demonstrated_bytes": 10150388,
+        "demonstrated_inodes": 137,
+        "evidence": {
+          "bytes": 1940,
+          "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_dual_site_native_20261213_r03/H1-hummingbird.capacity.json",
+          "sha256": "3e26394c6152bbc95a86cc1c6af0e547621fc5664a13fe6b9b8351064f8c7f10"
+        },
+        "evidence_method": "full_write_fsync_readback",
+        "slurm_job_id": "1064773",
+        "status": "PASS_BATCH_WRITE_CAPACITY",
+        "work_removed": true
+      },
+      {
+        "demonstrated_bytes": 10408747,
+        "demonstrated_inodes": 137,
+        "evidence": {
+          "bytes": 1952,
+          "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_dual_site_native_20261213_r03/H2-hummingbird.capacity.json",
+          "sha256": "6f3766ff250527d6352e7e56f16dd038dfe9b4485ebdd32a0f6acbf9604bff6a"
+        },
+        "evidence_method": "full_write_fsync_readback",
+        "slurm_job_id": "1064775",
+        "status": "PASS_BATCH_WRITE_CAPACITY",
+        "work_removed": true
+      },
+      {
+        "demonstrated_bytes": 10328799,
+        "demonstrated_inodes": 137,
+        "evidence": {
+          "bytes": 1938,
+          "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_dual_site_native_20261213_r03/H4-hummingbird.capacity.json",
+          "sha256": "441816870956d25cf24e56a681961d4e3d47b687e7a3e15440bc42d503f4cea2"
+        },
+        "evidence_method": "full_write_fsync_readback",
+        "slurm_job_id": "1064776",
+        "status": "PASS_BATCH_WRITE_CAPACITY",
+        "work_removed": true
+      },
+      {
+        "demonstrated_bytes": 10339742,
+        "demonstrated_inodes": 137,
+        "evidence": {
+          "bytes": 1951,
+          "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_dual_site_native_20261213_r03/H8-hummingbird.capacity.json",
+          "sha256": "d5d281e12721ee6afbe6885d65d378a702b47aca6f4474951be3f0bc63de1389"
+        },
+        "evidence_method": "full_write_fsync_readback",
+        "slurm_job_id": "1064779",
+        "status": "PASS_BATCH_WRITE_CAPACITY",
+        "work_removed": true
+      },
+      {
+        "demonstrated_bytes": 5266069,
+        "demonstrated_inodes": 73,
+        "evidence": {
+          "bytes": 1947,
+          "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_dual_site_native_20261213_r03/M4-hummingbird.capacity.json",
+          "sha256": "3d6acef440cc1da5883907ddda095240cf37301bfd6b0e5bad8e78b73f46b975"
+        },
+        "evidence_method": "full_write_fsync_readback",
+        "slurm_job_id": "1064784",
+        "status": "PASS_BATCH_WRITE_CAPACITY",
+        "work_removed": true
+      },
+      {
+        "demonstrated_bytes": 5245091,
+        "demonstrated_inodes": 73,
+        "evidence": {
+          "bytes": 1947,
+          "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_dual_site_native_20261213_r03/M8-hummingbird.capacity.json",
+          "sha256": "2de21fb4ca5b7c9888164ce7bb18991fe93c967ea35186fe3e737ad6c690db75"
+        },
+        "evidence_method": "full_write_fsync_readback",
+        "slurm_job_id": "1064786",
+        "status": "PASS_BATCH_WRITE_CAPACITY",
+        "work_removed": true
+      }
+    ],
+    "required_fields": 10416,
+    "selection": {
+      "local_workers": 4,
+      "mixed_production_enabled": false,
+      "predicted_mixed_seconds": 13515.734673490748,
+      "predicted_single_seconds": 2766.9229187276214,
+      "production_site": "local",
+      "prospective_minimum_benefit_seconds": 900,
+      "reason": "Measured end-to-end accepted throughput, including queue and return; smallest near-best worker count.",
+      "remote_qualified": true,
+      "remote_workers": 1
+    },
+    "source_adopted": false,
+    "status": "RUNNING_PRODUCTION",
+    "trial_timings": [
+      {
+        "fields": 64,
+        "name": "H1",
+        "seconds": 104.68296484276652,
+        "workers": 1
+      },
+      {
+        "fields": 64,
+        "name": "H2",
+        "seconds": 105.21852199733257,
+        "workers": 2
+      },
+      {
+        "fields": 64,
+        "name": "H4",
+        "seconds": 105.20462283492088,
+        "workers": 4
+      },
+      {
+        "fields": 64,
+        "name": "H8",
+        "seconds": 104.87011489272118,
+        "workers": 8
+      },
+      {
+        "fields": 64,
+        "name": "L1",
+        "seconds": 27.494389947503805,
+        "workers": 1
+      },
+      {
+        "fields": 64,
+        "name": "L2",
+        "seconds": 25.992709890007973,
+        "workers": 2
+      },
+      {
+        "fields": 64,
+        "name": "L4",
+        "seconds": 18.114061661064625,
+        "workers": 4
+      },
+      {
+        "fields": 64,
+        "name": "L8",
+        "seconds": 17.961162965744734,
+        "workers": 8
+      },
+      {
+        "fields": 64,
+        "name": "M4",
+        "seconds": 88.90867106243968,
+        "workers": 4
+      },
+      {
+        "fields": 64,
+        "name": "M8",
+        "seconds": 88.48271472007036,
+        "workers": 8
+      }
+    ],
+    "unaccepted_fields_including_inflight": 9264,
+    "uncertain_body_bytes": 0,
+    "uncertain_header_bytes": 0,
+    "whole_inherited_and_new_accepted_fields": 25920,
+    "whole_required_native_fields": 35184
+  },
   "metadata_downloads_repeated": false,
   "model_fits_started": 0,
   "native_store": "/home/jaguir26/project1_ucsc_phd_gefs_native_20261213_r03",

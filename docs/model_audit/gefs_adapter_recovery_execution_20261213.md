@@ -113,3 +113,66 @@ NLDAS history and full UTC gauge-history completion/qualification, source
 correspondence/publication evidence, then the first common no-fit bundle and
 all-origin schema checks. **Zero of 51 common scientific input bundles is
 accepted at this observation.** This change launches no calibration or refit.
+
+## Follow-up: 13:42:32 PST
+
+The repair was pushed and merged into main through
+[PR 78](https://github.com/AntonioAPDL/Project1/pull/78), merge
+`47cd91cd6772ba8840f3468f6b7a0dc4dcd0d692`. All 13 running frozen source files
+match main. Corrected-3 and the six named user files retain their original
+identities. The machine record's `latest_observation` binds the immutable trial,
+batch, capacity and admission receipts; its earlier launch observation remains.
+
+**All ten pilots passed and four of 77 production groups passed.** The worker
+and independent watcher were both physically alive with their original start
+ticks. The user's Slurm queue was empty after the six remote component jobs;
+production uses the local route.
+
+| Accepted pilot route | 1 worker | 2 workers | 4 workers | 8 workers |
+|---|---:|---:|---:|---:|
+| Local | 27.49 s | 25.99 s | 18.11 s | 17.96 s |
+| Hummingbird | 104.68 s | 105.22 s | 105.20 s | 104.87 s |
+| Mixed, combined worker count | — | — | 88.91 s (2+2) | 88.48 s (4+4) |
+
+Each trial comprises 64 fields on four preassigned complete days. Times include
+independent acceptance; remote/mixed times include staging, Slurm, capacity
+proof, transfer and local replay. These are actual end-to-end measurements on
+different preassigned date strata, not controlled estimates of an intrinsic
+machine speed ratio. The policy selected **four local workers**, whose rate is
+within 1% of eight workers. The proposed mixed route was slower, so it received
+no production allocation. Hummingbird remains technically qualified; no speedup
+is inferred from its greater available resources.
+
+| Progress at this observation | Accepted | Remaining |
+|---|---:|---:|
+| Pilot trials / component batches | 10/10; 12/12 | 0 |
+| Production groups | 4/77 | 73, including the next in-flight group |
+| New native packet fields | 1,152/10,416 | 9,264 unaccepted, including in-flight requests |
+| New daily records | 72/651 | 579 |
+| Entire inherited + new native domain | 25,920/35,184 | 9,264 |
+| Scientific common bundles | 0/51 | 51; separate history/source/release gates |
+
+All accepted spending has **zero uncertain body and header bytes**, and the
+accepted actual field identifiers form a disjoint subset. All six remote
+capacity proofs passed using complete bounded writes/fsync/readback and removed
+only their owned scratch. They made zero HTTP requests. Their receipts retain
+the explicit absence of administrative quota/future-capacity claims.
+
+The first four 128-field production groups took 43.25, 40.73, 48.33 and 36.88
+seconds, an aggregate **3.03 accepted fields/s**. Continuing at that measured
+rate implies collection around **14:33 PST**, followed by the complete final
+replay. The provisional completion range is **14:30–15:00 PST December 13**;
+it is based on a small production sample and may change with archive latency.
+This supersedes the older serial reference as the current ETA.
+
+The accepted 72-day subset has precipitation between 0 and 46.25484 mm and
+volumetric soil water between 0.097 and 0.325129. The physical values and their
+finite `log(1+x)` transforms are retained together. These are technical range
+summaries, not forecast-skill or calibration results. The entire packet still
+requires final union verification and physical closure; a running worker does
+not mean the common model-input bundles are ready for fitting.
+
+The finite worker and independent watcher continue in the background. No new
+fitting, article replacement, source adoption or input-release permission is
+created by this observation. Follow the runtime receipts before proceeding to
+the separately documented NLDAS/gauge and common-bundle stages.
