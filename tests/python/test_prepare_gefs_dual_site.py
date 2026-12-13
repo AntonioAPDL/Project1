@@ -74,7 +74,7 @@ def bound_parent_fixture(tmp_path):
             index.write_bytes(raw)
             parent = dict(size=80, etag='"generation"', last_modified='Thu, 10 Feb 2022 04:10:35 GMT')
             selected = literal.selected_ranges(item, raw, parent['size'])
-            record = dict(source_key=item['source_key'], task=item, native_cache_bytes=0,
+            record = dict(kind='rolling_gefs_parent_metadata_inventory', task=item, native_cache_bytes=0,
                 parent=parent, index_payload=m.identity(index), ranges=selected,
                 selected_native_bytes=40, **m.FLAGS)
             references[item['source_key']] = write(tmp_path/(stem+'.json'), record)
@@ -95,6 +95,30 @@ def test_expanded_late_calendar_not_first_packet_hardcoded(tmp_path):
     assert {f['target_date'] for f in fields} == {'2022-12-25'}
     assert sum(f['range']['end']-f['range']['start']+1 for f in fields) == 320
     assert all(f['ancestral_exact_GET_attempts'] == 0 for f in fields)
+
+
+def test_actual_producer_contract_has_no_top_level_key(tmp_path):
+    rows, references, days = bound_parent_fixture(tmp_path)
+    for ref in references.values():
+        record = m.read(ref['path'])
+        assert 'source_key' not in record
+        assert m.parent_source_key(record) == record['task']['source_key']
+    assert len(m.build_fields(rows, references, literal, Counter(), expected_days=days)) == 16
+
+
+@pytest.mark.parametrize('change,category', [
+    (lambda r:r.pop('task'), 'PARENT_TASK_SCHEMA'),
+    (lambda r:r.update(task=[]), 'PARENT_TASK_SCHEMA'),
+    (lambda r:r['task'].pop('source_key'), 'PARENT_SOURCE_KEY_REQUIRED'),
+    (lambda r:r['task'].update(source_key=1), 'PARENT_SOURCE_KEY_REQUIRED'),
+    (lambda r:r['task'].update(url='https://different.invalid/'), 'PARENT_SOURCE_URL_KEY'),
+    (lambda r:r.update(source_key='different'), 'PARENT_SOURCE_KEY_ALIAS'),
+])
+def test_invalid_actual_parent_contract_refused(change, category):
+    record = dict(task=task('2022-12-25', 'control', 54))
+    change(record)
+    with pytest.raises(m.Hold, match=category):
+        m.parent_source_key(record)
 
 
 def test_missing_field_is_not_whole_day():

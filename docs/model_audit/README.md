@@ -1,5 +1,13 @@
 # Model theory and implementation audit
 
+The [December 13 adapter recovery plan](gefs_adapter_recovery_plan_20261213.md)
+and [actual execution record](gefs_adapter_recovery_execution_20261213.md)
+implement the accepted-metadata contract repair and a mandatory full-domain
+offline preparation check. The check passed with **10,416 fields / 651 days,
+1,272 batch validations and zero HTTP**. A fresh supervised r03 successor
+launched at **13:26 PST**; use its receipts for live progress and completion.
+Both failed predecessors and all scientific release/fitting gates are preserved.
+
 The [December 13 midday health review and restart plan](gefs_dual_site_health_20261213_midday.md)
 records complete accepted metadata and a **01:42 PST native-adapter HOLD** before
 any new native request. All collection jobs are closed; waiting cannot advance

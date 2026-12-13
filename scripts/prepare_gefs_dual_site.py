@@ -190,6 +190,19 @@ def validate_task(task, target_date):
          'Expanded task source, target, variables or consumer identity differs')
 
 
+def parent_source_key(record):
+    """Read the actual producer contract, never invent a top-level alias."""
+    need(type(record) is dict and type(record.get('task')) is dict,
+         'PARENT_TASK_SCHEMA_REQUIRED')
+    task = record['task']
+    key = task.get('source_key')
+    need(type(key) is str and bool(key), 'PARENT_SOURCE_KEY_REQUIRED')
+    need(task.get('url') == BASE_URL+key, 'PARENT_SOURCE_URL_KEY_MISMATCH')
+    need('source_key' not in record or record['source_key'] == key,
+         'PARENT_SOURCE_KEY_ALIAS_MISMATCH')
+    return key
+
+
 def _ledger(reference, evidence):
     path = checked(reference)
     evidence[str(path)] = reference
@@ -261,7 +274,7 @@ def build_fields(rows, references, engine, ancestry, *, expected_days):
         reference = references[key]
         record = read(checked(reference))
         _flags(record)
-        need(record['source_key'] == key and record['task'] == task
+        need(parent_source_key(record) == key and record['task'] == task
              and type(record['native_cache_bytes']) is int and record['native_cache_bytes'] == 0,
              'Accepted parent task or cache differs')
         parent = record['parent']
@@ -393,9 +406,10 @@ def build_manifest(recovery_root):
     receipts = []
     for reference in handoff['completed_parent_records']:
         value, _ = get(reference=reference)
-        need(value['source_key'] not in references and value['source'] == handoff['old_source']
+        key = parent_source_key(value)
+        need(key not in references and value['source'] == handoff['old_source']
              and value['plan'] == plan_ref, 'Duplicate or substituted inherited parent')
-        references[value['source_key']] = reference
+        references[key] = reference
     need(len(references) == 2863, 'Exact inherited complete parent partition required')
     need(final['chunks'] == accepted['chunks'] and len(final['chunks']) == len(authority['groups']) == 11,
          'Complete immutable recovery chunk domain required')

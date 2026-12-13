@@ -37,7 +37,8 @@ SOURCES=('run_gefs_dual_site.py','gefs_parallel_native.py','prepare_gefs_dual_si
          'gefs_hummingbird.py','qualify_gefs_dual_site.py','qualify_gefs_native_daily.py',
          'gefs_mean_control_math.py','run_gefs_native_packet.py',
          'gefs_hummingbird_sftp.py','prepare_gefs_dual_site_handoff.py',
-         'gefs_hummingbird_capacity.py')
+         'gefs_hummingbird_capacity.py','prepare_gefs_failed_preparation_handoff.py',
+         'qualify_gefs_dual_site_preparation.py')
 POLICY_REASON=('The new numerical packet is stored on the separately measured /home filesystem. '
     'Its finite payload/control reservation is additional to closed metadata and native evidence; '
     'a prospective 5 GiB joint logical ceiling preserves all closed 4 GiB checks and spent allowances.')
@@ -145,6 +146,8 @@ def predecessor_usage(a):
     if ref is None:return dict(logical_bytes=0,allocated_bytes=0)
     import prepare_gefs_dual_site_handoff as handoff
     checked(ref)
+    if read(ref['path']).get('kind')=='gefs_closed_preparation_failure_handoff_v1':
+        import prepare_gefs_failed_preparation_handoff as handoff
     return handoff.verify_handoff(ref)['aggregate']
 
 
@@ -233,6 +236,7 @@ def authority(path):
          and a['old_allowances_reset'] is False,'CAMPAIGN_SCOPE_CHANGED')
     predecessor_usage(a)
     if a.get('remote_configuration') is not None:checked(a['remote_configuration'])
+    need(a.get('requires_composed_preflight') is True,'COMPOSED_PREFLIGHT_POLICY_REQUIRED')
     return a,root,store
 
 
@@ -314,6 +318,7 @@ def prepare(root,store,qualification,remote_config=None,zero_issuance_handoff=No
         remote_configuration=None if remote is None else identity(root/'remote.configuration.json'),
         remote_disposition='UNAVAILABLE_AUTHENTICATION_OR_CONFIGURATION' if remote is None else 'QUALIFIED',
         remote_preparation_implemented=True,scientific_source_adoption_authorized=False,
+        requires_composed_preflight=True,
         remote_fixture_package=identity(root/'hummingbird.fixture.package'/'package.json'),
         **engine.FLAGS)
     return new(root/'campaign.authority.json',value)
@@ -431,6 +436,52 @@ def load_closed_resources(manifest):
     except BaseException:
         for handle in locks:handle.close()
         raise
+
+
+def preparation_layout(partition,byid,remote):
+    """One pure layout/reservation calculation shared by preflight and worker."""
+    jobs=[];deferred=[]
+    for item in partition['pilots']:
+        if not item['enabled']:
+            deferred.append(dict(name='fallback-'+item['name'],field_ids=item['field_ids']))
+        else:
+            for site in ('local','hummingbird'):
+                ids=item['sites'][site]
+                if ids:
+                    jobs.append(dict(name=item['name']+'-'+site,site=site,ids=ids,trial=item['name'],
+                        workers=item['local_workers'] if site=='local' else item['remote_workers'],pilot=True))
+    tails=partition['production']+deferred
+    estimates=[engine.minimum_storage(dict(fields=[byid[k] for k in item['ids']]))
+               for item in jobs+[{**x,'ids':x['field_ids']} for x in tails]]
+    margin=128*MIB+(320*MIB if remote else 0)
+    return jobs,deferred,tails,sum(x['allocated_bytes'] for x in estimates)+margin,\
+        sum(x['logical_bytes'] for x in estimates)+margin
+
+
+def composed_preflight(a,root):
+    """No native grant without a real, source-bound whole-domain preparation."""
+    proof=read(root/'campaign.preflight.json')
+    need(proof.get('status')=='PASS_COMPOSED_NATIVE_PREPARATION'
+         and proof.get('authority')==identity(root/'campaign.authority.json')
+         and proof.get('sources')==a['sources'] and proof.get('composed_preparation_passed') is True
+         and type(proof.get('actual_HTTP_requests')) is int and proof['actual_HTTP_requests']==0
+         and proof.get('network_and_child_audit_block') is True
+         and proof.get('source_adopted') is False and proof.get('model_fits_started')==0,
+         'ACTUAL_COMPOSED_PREFLIGHT_REQUIRED')
+    checked(proof['source'])
+    expected=next(ref for ref in a['sources']
+                  if Path(ref['path']).name=='qualify_gefs_dual_site_preparation.py')
+    need(proof['source']==expected,'COMPOSED_PREFLIGHT_IMPLEMENTATION_CHANGED')
+    return proof
+
+
+def error_category(error):
+    if isinstance(error,KeyError):
+        key=error.args[0] if error.args else None
+        import re
+        return 'PREPARATION_MISSING_FIELD:'+key if (type(key) is str
+            and re.fullmatch('[A-Za-z_][A-Za-z0-9_]{0,63}',key)) else 'PREPARATION_MISSING_FIELD'
+    return str(error) if isinstance(error,ValueError) else 'CAMPAIGN_EXECUTION_FAILURE'
 
 
 def choose_workers(pilots,site='local'):
@@ -777,10 +828,18 @@ def worker(path):
             ('recovery.launch.json','worker'),('recovery.watch.launch.json','watcher'))):
             need(time.time()<deadline and not STOP,'METADATA_CLOSURE_DEADLINE');time.sleep(5)
         phase='PREPARING_EXACT_NATIVE_DOMAIN';state(root,dict(phase=phase,accepted_fields=0))
+        preflight=composed_preflight(a,root) if a.get('requires_composed_preflight') else None
+        if preflight is not None:
+            need(read(root/'campaign.launch.json')['preflight']==identity(root/'campaign.preflight.json'),
+                 'LAUNCHED_PREFLIGHT_CHANGED')
         manifest=planning.build_manifest(METADATA)
         need(len(manifest['fields'])==a['maximum_requests']
              and manifest['summary']['selected_native_body_bytes']<=a['maximum_body_bytes'],
              'EXACT_NATIVE_DOMAIN_OR_BODY_RESERVATION_EXCEEDS_AUTHORITY')
+        if preflight is not None:
+            raw=engine.canonical(manifest)
+            need(dict(bytes=len(raw),sha256=hashlib.sha256(raw).hexdigest())==preflight['manifest']
+                 and manifest['summary']==preflight['summary'],'COMPOSED_PREFLIGHT_MANIFEST_CHANGED')
         new(root/'native.manifest.json',manifest)
         remote=a['remote_configuration'] is not None
         partition=planning.partition_manifest(manifest,remote)
@@ -792,26 +851,12 @@ def worker(path):
         byid={f['field_id']:f for f in manifest['fields']}
         # All pilot packets remain separate. Unavailable remote packets have
         # never been granted and receive an explicit zero-issuance disposition.
-        jobs=[];deferred=[];trials=[]
-        for item in partition['pilots']:
-            if not item['enabled']:
-                deferred.append(dict(name='fallback-'+item['name'],field_ids=item['field_ids']))
-            else:
-                for site in ('local','hummingbird'):
-                    ids=item['sites'][site]
-                    if ids:
-                        jobs.append(dict(name=item['name']+'-'+site,site=site,ids=ids,trial=item['name'],
-                            workers=item['local_workers'] if site=='local' else item['remote_workers'],pilot=True))
+        jobs,deferred,tails,remaining_a,remaining_l=preparation_layout(partition,byid,remote)
+        trials=[]
         if deferred:
             new(root/'remote.unissued.json',dict(status='NO_REMOTE_GRANT_OR_JOB_CREATED',
                 reason=a['remote_disposition'],field_ids=[k for x in deferred for k in x['field_ids']],
                 native_requests=0,reassigned_after_proof_of_zero_issuance=True))
-        tails=partition['production']+deferred
-        estimates=[]
-        for item in jobs+[{**x,'ids':x['field_ids']} for x in tails]:
-            estimates.append(engine.minimum_storage(dict(fields=[byid[k] for k in item['ids']])))
-        remaining_a=sum(x['allocated_bytes'] for x in estimates)+128*MIB+(320*MIB if remote else 0)
-        remaining_l=sum(x['logical_bytes'] for x in estimates)+128*MIB+(320*MIB if remote else 0)
         observation=admit(a,root,store,closed_usage,remaining_a,remaining_l)
         new(root/'admission.initial.json',observation)
         phase='PILOTS'
@@ -887,7 +932,7 @@ def worker(path):
             final_resources=admit(a,root,store,closed_usage,0,0),**engine.FLAGS)
     except BaseException as error:
         result=dict(status='HOLD',phase=phase,error_type=type(error).__name__,
-            category=str(error) if isinstance(error,ValueError) else 'CAMPAIGN_EXECUTION_FAILURE',
+            category=error_category(error),
             accepted=accepted,accepted_fields=sum(x['fields'] for x in accepted),
             remote_disposition=a['remote_disposition'],**engine.FLAGS)
     finally:
@@ -904,6 +949,7 @@ def launch(path):
     a,root,store=authority(path)
     need(time.time()<a['expires_epoch'] and not (root/'campaign.launch.json').exists(),
          'SPENT_OR_EXPIRED_CAMPAIGN')
+    proof=composed_preflight(a,root) if a.get('requires_composed_preflight') else None
     checked(a['qualification']);args=[sys.executable,'-B',str(root/'sources'/'run_gefs_dual_site.py'),
                                      '--authority',str(path),'--worker']
     out=(root/'campaign.stdout.log').open('xb');err=(root/'campaign.stderr.log').open('xb')
@@ -914,7 +960,8 @@ def launch(path):
         child=subprocess.Popen(args,stdin=subprocess.DEVNULL,stdout=out,stderr=err,
             start_new_session=True,env=env,preexec_fn=lambda:limits(True))
         witness=process(child.pid)
-        new(root/'campaign.launch.json',dict(worker=witness,utc=now(),deadline_epoch=a['expires_epoch']))
+        new(root/'campaign.launch.json',dict(worker=witness,utc=now(),deadline_epoch=a['expires_epoch'],
+            preflight=identity(root/'campaign.preflight.json') if proof is not None else None))
         watcher=subprocess.Popen([sys.executable,'-B',str(root/'sources'/'run_gefs_dual_site.py'),
             '--authority',str(path),'--watch'],stdin=subprocess.DEVNULL,
             stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,start_new_session=True,env=env,
