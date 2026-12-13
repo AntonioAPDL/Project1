@@ -78,11 +78,19 @@ release of 51 common model-input bundles. The next separate stages remain:
 
 1. Complete and qualify the conditional NLDAS history and full UTC gauge
    training history, retaining source edition/publication/quality conditions.
+   The [retained NLDAS reuse record](nldas_retained_reuse_execution_20261212.md)
+   preserves four responses/seven spent requests and the conditional residual
+   of 331 months, 10,074 dates and 993 requests. Bind that exact residual in a
+   fresh authority; do not rerun the original all-new 999-slot proposal.
 2. Resolve the NWM reach/version and other source-correspondence conditions;
    provider responses may change scientific admissibility, never silently
-   overwrite archived values.
+   overwrite archived values. The [physical-input record](physical_input_readiness_execution_20261210.md)
+   separates those requirements from completed technical preparation and the
+   scoped provider-equivalence amendment.
 3. Build the first common bundle and exercise all nine no-fit model mappings;
    then check boundary, seasonal and all 51 origins against one common schema.
+   Keep [verification outcomes](verification_gauge_preparation_plan_20261210.md)
+   separate from the gauge history eligible for training.
 4. Freeze compact outputs and the calibration/validation specification before
    any separately approved fitting experiment. Parameter selection and the
    eventual full-model refits remain outside this recovery.

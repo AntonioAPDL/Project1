@@ -7,11 +7,16 @@ offline preparation check. The check passed with **10,416 fields / 651 days,
 1,272 batch validations and zero HTTP**. A fresh supervised r03 successor
 launched at **13:26 PST**; use its receipts for live progress and completion.
 Both failed predecessors and all scientific release/fitting gates are preserved.
+The **13:42 PST follow-up** records all ten trials passed and 4/77 production
+groups accepted. Measured throughput selected four local workers; the remote
+route is qualified but slower on this workload. The current provisional
+completion range is **14:30–15:00 PST**, including final replay.
 
 The [December 13 midday health review and restart plan](gefs_dual_site_health_20261213_midday.md)
 records complete accepted metadata and a **01:42 PST native-adapter HOLD** before
-any new native request. All collection jobs are closed; waiting cannot advance
-them. A read-only diagnostic resolves the exact schema mismatch, reproduces the
+any new native request. At that observation all collection jobs were closed;
+waiting could not advance them. A read-only diagnostic resolves the exact schema
+mismatch, reproduces the
 full range/domain quote and defines the fresh successor and integration checks.
 No production repair or restart was performed by this health review.
 
@@ -19,9 +24,9 @@ The [December 13 Hummingbird continuation plan](gefs_hummingbird_continuation_pl
 and [actual qualification/launch record](gefs_hummingbird_continuation_execution_20261213.md)
 document successful remote retained-data qualification, 539 passing tests and
 the supervised dual-site successor launched at **00:26 PST**. It waits for
-metadata closeout, then measures disjoint pilots before selecting production
-workers. Use its runtime receipts for current progress; scientific release and
-model fitting remain separate.
+metadata closeout in that launch record; it subsequently stopped before native
+issuance, as the midday health review records. The recovery above supersedes
+that run. Scientific release and model fitting remain separate.
 
 The [local/Hummingbird acceleration plan](gefs_local_hummingbird_acceleration_plan_20261212.md)
 and its [execution record](gefs_dual_site_execution_20261212.md) describe the
