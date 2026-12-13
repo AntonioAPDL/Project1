@@ -1,5 +1,12 @@
 # Model theory and implementation audit
 
+The [local/Hummingbird acceleration plan](gefs_local_hummingbird_acceleration_plan_20261212.md)
+and its [execution record](gefs_dual_site_execution_20261212.md) describe the
+source-bound parallel numerical successor, retained-data equivalence checks,
+two-filesystem admission and independent supervision. Hummingbird's actual
+qualification remains conditional on access; local acquisition waits for
+accepted metadata closure. Use the runtime receipts for subsequent progress.
+
 The [finite GEFS recovery plan](gefs_expanded_recovery_plan_20261212.md) and
 [actual execution](gefs_expanded_recovery_execution_20261212.md) implement the
 evening recovery: 303 tests and actual offline qualification passed; a new
