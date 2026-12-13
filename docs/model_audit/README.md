@@ -1,5 +1,13 @@
 # Model theory and implementation audit
 
+The [December 13 postproduction health check and residual plan](gefs_native_closeout_health_plan_20261213.md)
+records a **14:30 PST retrieval HOLD**, after 75/77 production groups passed.
+Fresh offline replay verified **all 10,359 retained fields**; only **57 exact
+GETs** remain, including one retry and 56 first attempts. The worker/watcher
+are closed, so waiting cannot complete the packet. The prior clock ETA is
+superseded. The report defines a small cache-preserving continuation and final
+union verification; this health check launches no continuation or fit.
+
 The [December 13 adapter recovery plan](gefs_adapter_recovery_plan_20261213.md)
 and [actual execution record](gefs_adapter_recovery_execution_20261213.md)
 implement the accepted-metadata contract repair and a mandatory full-domain
@@ -9,8 +17,9 @@ launched at **13:26 PST**; use its receipts for live progress and completion.
 Both failed predecessors and all scientific release/fitting gates are preserved.
 The **13:42 PST follow-up** records all ten trials passed and 4/77 production
 groups accepted. Measured throughput selected four local workers; the remote
-route is qualified but slower on this workload. The current provisional
-completion range is **14:30–15:00 PST**, including final replay.
+route is qualified but slower on this workload. Its provisional
+**14:30–15:00 PST** completion estimate was subsequently superseded by the
+retrieval HOLD and health check above.
 
 The [December 13 midday health review and restart plan](gefs_dual_site_health_20261213_midday.md)
 records complete accepted metadata and a **01:42 PST native-adapter HOLD** before
