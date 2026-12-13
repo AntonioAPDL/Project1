@@ -1,5 +1,12 @@
 # Model theory and implementation audit
 
+The [December 12 evening health check and recovery plan](gefs_expanded_health_20261212_evening.md)
+records a storage-reserve HOLD at **18:37 PST**: 13/24 monthly metadata batches
+passed; 5,727/10,416 requests settled with zero uncertainty; 4,689 exact queries
+remain. Both processes are closed. Waiting alone cannot advance the collection.
+The report distinguishes actual free disk from reserved obligations and defines
+a prospective recovery without repeating spent requests or changing old evidence.
+
 The first 120-day GEFS native packet **closed and passed independent replay at
 11:18:29 PST on December 12**, with **1,920 fields / 120 daily records**. Its
 worker, watcher and closeout processes have physically closed. The
