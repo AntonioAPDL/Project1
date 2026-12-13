@@ -15,12 +15,17 @@ No successor is created or resumed by either function.
 from __future__ import annotations
 import argparse
 import hashlib
+import importlib.util
+import io
+import marshal
 import json
 import math
 import os
 from pathlib import Path
 import re
 import stat
+import sys
+import types
 
 MIB = 1024**2
 MAX_FILE = 64*MIB
@@ -161,6 +166,112 @@ def inventory(root):
                    directories=directories))
 
 
+
+def _cache_code_equal(actual, expected, source_path):
+    """Compare code without executing it, including metadata CodeType omits."""
+    budget = dict(nodes=0, literal_bytes=0)
+    def count(depth):
+        budget['nodes'] += 1
+        need(depth <= 128 and budget['nodes'] <= 200000, 'Bytecode structural bound exceeded')
+    def constant_key(value, depth):
+        count(depth)
+        kind = type(value)
+        if kind in (str, bytes):
+            budget['literal_bytes'] += len(value)
+            need(budget['literal_bytes'] <= 8*MIB, 'Bytecode literal bound exceeded')
+            return (kind.__name__, value)
+        if value is None or value is Ellipsis or kind in (bool, int):
+            return (kind.__name__, repr(value))
+        if kind is float:
+            return ('float', value.hex())
+        if kind is complex:
+            return ('complex', value.real.hex(), value.imag.hex())
+        if kind is tuple:
+            return ('tuple', tuple(constant_key(item, depth+1) for item in value))
+        if kind is frozenset:
+            return ('frozenset', tuple(sorted((constant_key(item, depth+1) for item in value), key=repr)))
+        need(False, 'Uncompiled bytecode constant type')
+    def equal(left, right, depth):
+        count(depth)
+        need(type(left) is type(right), 'Bytecode structural type changed')
+        if isinstance(right, types.CodeType):
+            need(left.co_filename == right.co_filename == str(source_path),
+                 'Bytecode compiled filename changed')
+            for name in dir(right):
+                if name.startswith('co_') and name != 'co_consts':
+                    expected_value = getattr(right, name)
+                    if not callable(expected_value):
+                        equal(getattr(left, name), expected_value, depth+1)
+            equal(left.co_consts, right.co_consts, depth+1)
+            need(left == right, 'Bytecode compilation differs from pinned source')
+        elif type(right) is tuple:
+            need(len(left) == len(right), 'Bytecode constant tuple changed')
+            for one, other in zip(left, right):
+                equal(one, other, depth+1)
+        else:
+            need(constant_key(left, depth+1) == constant_key(right, depth+1),
+                 'Bytecode compiled constant or metadata changed')
+    equal(actual, expected, 0)
+
+
+def validate_source_cache(source_root, source_refs):
+    """Qualify only optional normal timestamp caches of the pinned sources.
+
+    The header and literal file bounds precede marshal parsing. No cached code
+    is imported or executed. Hashes plus full inventory preserve all caches;
+    source registry and zero-issuance evidence retain their original meaning.
+    """
+    root = Path(source_root)
+    directory = root/'__pycache__'
+    if not directory.exists() and not directory.is_symlink():
+        return dict(directory=None, files=[], code_executed=False)
+    before = directory.lstat()
+    need(directory.resolve() == directory and stat.S_ISDIR(before.st_mode)
+         and not directory.is_symlink(), 'Only a regular source cache directory is allowed')
+    table = {Path(ref['path']).stem+'.'+sys.implementation.cache_tag+'.pyc':ref
+             for ref in source_refs}
+    paths = []
+    with os.scandir(directory) as stream:
+        for entry in stream:
+            need(len(paths) < len(table) and entry.name in table
+                 and entry.is_file(follow_symlinks=False) and not entry.is_symlink(),
+                 'Unknown or nonregular retained source bytecode cache')
+            paths.append(Path(entry.path))
+    need(_stamp(directory.lstat()) == _stamp(before), 'Source cache directory changed')
+    records = []
+    for path in sorted(paths):
+        reference = identity(path, MIB)
+        raw = path.read_bytes()
+        need(len(raw) == reference['bytes'] and len(raw) >= 16
+             and identity(path, MIB) == reference, 'Retained bytecode changed during read')
+        source_ref = table[path.name]
+        source_path = checked(source_ref)
+        source_stat = source_path.lstat()
+        need(raw[:4] == importlib.util.MAGIC_NUMBER
+             and int.from_bytes(raw[4:8], 'little') == 0
+             and int.from_bytes(raw[8:12], 'little') == int(source_stat.st_mtime) & 0xffffffff
+             and int.from_bytes(raw[12:16], 'little') == source_ref['bytes'] & 0xffffffff,
+             'Retained bytecode timestamp header differs from pinned source')
+        source = source_path.read_bytes()
+        need(identity(source_path) == source_ref, 'Pinned source changed during cache validation')
+        payload = io.BytesIO(raw[16:])
+        try:
+            cached = marshal.load(payload)
+            need(payload.tell() == len(raw)-16 and type(cached) is types.CodeType,
+                 'Retained bytecode payload or trailing bytes differ')
+            compiled = compile(source, str(source_path), 'exec', dont_inherit=True, optimize=0)
+            _cache_code_equal(cached, compiled, source_path)
+        except (EOFError, TypeError, ValueError, RecursionError) as error:
+            raise ValueError('Retained bytecode does not equal pinned source compilation') from None
+        need(identity(path, MIB) == reference and identity(source_path) == source_ref,
+             'Retained bytecode or source changed after structural validation')
+        records.append(dict(cache=reference, source=source_ref,
+                            structural_compilation_equal=True, timestamp_header_equal=True,
+                            absolute_nested_filenames_equal=True, code_executed=False))
+    need(_stamp(directory.lstat()) == _stamp(before), 'Source cache directory changed')
+    return dict(directory=dict(path=str(directory), stamp=_stamp(before)),
+                files=records, code_executed=False)
+
 def _validate(predecessor_root):
     root = Path(predecessor_root)
     authority_ref = identity(root/'campaign.authority.json')
@@ -185,7 +296,9 @@ def _validate(predecessor_root):
     need(controller['sha256'] == REVIEWED_CONTROLLER_SHA256,
          'Unreviewed waiting-worker control-flow identity')
     source_names = {p.name for p in (root/'sources').iterdir()}
-    need(source_names == SOURCES, 'Extra or missing predecessor source')
+    need(SOURCES <= source_names and source_names <= SOURCES | {'__pycache__'},
+         'Extra or missing predecessor source')
+    source_cache = validate_source_cache(root/'sources', a['sources'])
     names = {p.name for p in root.iterdir()}
     need(REQUIRED <= names and names <= ALLOWED_TOP, 'Post-wait or unknown execution artifact exists')
     with os.scandir(store) as stream:
@@ -291,10 +404,18 @@ def _validate(predecessor_root):
              'Original interpreter command differs from bounded preflight')
     control_inventory = inventory(root)
     store_inventory = inventory(store)
+    for ref in a['sources']:
+        checked(ref)
+    for record in source_cache['files']:
+        checked(record['cache'])
+    if source_cache['directory'] is not None:
+        need(_stamp(Path(source_cache['directory']['path']).lstat()) == source_cache['directory']['stamp'],
+             'Source cache directory changed after inventory')
     need(store_inventory['usage']['files'] == 0 and store_inventory['usage']['directories'] == 1,
          'Native namespace contains unaccounted entries')
     return dict(authority=authority_ref, source_contract=controller, proof=proof,
         process_witnesses=[worker, watcher], external_evidence=external,
+        retained_source_bytecode_cache=source_cache,
         control_inventory=control_inventory, store_inventory=store_inventory,
         zero_issuance_basis='REVIEWED_FROZEN_PHASE_ORDER_AND_ABSENT_POST_WAIT_CHECKPOINTS_AND_EMPTY_STORE')
 

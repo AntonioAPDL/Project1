@@ -1,11 +1,18 @@
 # Model theory and implementation audit
 
+The [December 13 Hummingbird continuation plan](gefs_hummingbird_continuation_plan_20261213.md)
+and [actual qualification/launch record](gefs_hummingbird_continuation_execution_20261213.md)
+document successful remote retained-data qualification, 539 passing tests and
+the supervised dual-site successor launched at **00:26 PST**. It waits for
+metadata closeout, then measures disjoint pilots before selecting production
+workers. Use its runtime receipts for current progress; scientific release and
+model fitting remain separate.
+
 The [local/Hummingbird acceleration plan](gefs_local_hummingbird_acceleration_plan_20261212.md)
 and its [execution record](gefs_dual_site_execution_20261212.md) describe the
-source-bound parallel numerical successor, retained-data equivalence checks,
-two-filesystem admission and independent supervision. Hummingbird's actual
-qualification remains conditional on access; local acquisition waits for
-accepted metadata closure. Use the runtime receipts for subsequent progress.
+initial parallel numerical successor, retained-data equivalence checks,
+two-filesystem admission and independent supervision. Their December 12
+observations precede the qualified Hummingbird continuation above.
 
 The [finite GEFS recovery plan](gefs_expanded_recovery_plan_20261212.md) and
 [actual execution](gefs_expanded_recovery_execution_20261212.md) implement the

@@ -80,6 +80,7 @@ def inspect_environment(output, importer=importlib.import_module):
     value = dict(kind='gefs_hummingbird_environment_v1',
         status='PASS_OFFLINE_SOFTWARE' if not errors else 'HOLD',
         job_id=job_id, host=socket.gethostname(), python_version=sys.version.split()[0],
+        interpreter_invocation=sys.executable,
         interpreter=file_identity(sys.executable, 64*MIB), source=file_identity(__file__, MIB),
         dependencies=dependencies, dependency_error_categories=errors,
         ssl_version=ssl.OPENSSL_VERSION, libc=list(platform.libc_ver()),

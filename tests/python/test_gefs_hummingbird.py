@@ -170,6 +170,26 @@ def test_named_strict_capability_probe_only():
     with pytest.raises(ValueError): m.capability_command(user='u;pwd')
 
 
+def test_actual_beegfs_path_and_private_mux_option_supported():
+    assert m.remote_path('/mnt/beegfs/home/jaguir26/gefs/qualification')
+    socket = '/home/jaguir26/.ssh/hb-codex-20261212-r01.sock'
+    options = m.ssh_options(socket)
+    assert 'ControlPath='+socket in options and 'ControlMaster=no' in options
+    assert '-S' not in options, 'Portable SSH/SFTP options must avoid SFTP -S program semantics'
+    assert 'BatchMode=yes' in options and 'StrictHostKeyChecking=yes' in options
+    args = m.capability_command(control_socket=socket)
+    assert 'ControlPath='+socket in args
+    args = m.remote_scheduler_command(m.submit_command('/mnt/beegfs/home/u/q.sbatch'), control_socket=socket)
+    assert 'ControlPath='+socket in args
+
+
+@pytest.mark.parametrize('path', ['/tmp/socket.sock','/home/u/.ssh/../other.sock',
+                                '/home/u/.ssh/sock;pwd.sock','/home/u/.ssh/socket',
+                                '/home/u/.ssh/a\nb.sock'])
+def test_control_socket_must_be_explicit_safe_private_path(path):
+    with pytest.raises(ValueError): m.ssh_options(path)
+
+
 def test_transfer_is_exact_package_not_home_or_delete(tmp_path):
     root, _ = fixture_package(tmp_path)
     args = m.transfer_command(root, remote_root='/hb/home/u/gefs/pilot')
@@ -324,3 +344,112 @@ value = dict(status='PASS_OFFLINE_FIXTURE', actual_HTTP_requests=0,
     output = Path(str(package_root)+'.output')
     assert json.loads((output/'qualification.final.json').read_text())['pythonpath_removed'] is True
     assert m.validate_fixture_return(output, expected_package_sha256=expected)['actual_HTTP_requests'] == 0
+
+
+def capacity_package(tmp_path):
+    source = tmp_path/'worker.py'; source.write_text('raise AssertionError("must be isolated")\n')
+    helper = SOURCE.parent/'gefs_hummingbird_capacity.py'
+    batch = write(tmp_path/'batch.input.json', dict(fields=[dict(field_id='a'*64)],
+        caps=dict(allocated_bytes=32*m.MIB), deadline_epoch=m.time.time()+1000))
+    root = tmp_path/'native-package'
+    manifest = m.prepare_remote_package([m.identity(source),m.identity(helper)],root,
+        batch_path=batch,entrypoint=source.name,arguments=['{OUTPUT_ROOT}'])
+    return root,manifest,m.read_json(root/'batch.json')
+
+
+def capacity_proof(root,batch,**changes):
+    result=dict(kind='gefs_hummingbird_batch_capacity_v1',status='PASS_BATCH_WRITE_CAPACITY',
+        batch_sha256=m.identity(root/'batch.json')['sha256'],requested_bytes=batch['caps']['allocated_bytes'],
+        requested_inodes=2*len(batch['fields'])+9,demonstrated_inodes=2*len(batch['fields'])+9,
+        demonstrated_bytes=batch['caps']['allocated_bytes'],work_removed=True,slurm_job_id='1234',actual_HTTP_requests=0,
+        source=m.identity(root/'sources/gefs_hummingbird_capacity.py'),
+        block_accounting_available=True,evidence_method='posix_block_allocation',
+        allocated_blocks_bytes=batch['caps']['allocated_bytes'])
+    result.update(changes);return result
+
+
+def test_native_capacity_is_isolated_and_source_bound_before_worker(tmp_path,monkeypatch):
+    root,manifest,batch=capacity_package(tmp_path);calls=[]
+    monkeypatch.setenv('SLURM_JOB_ID','1234')
+    def run(args,**kwargs):
+        calls.append((args,kwargs))
+        assert args[2]==str(root/'sources/gefs_hummingbird_capacity.py')
+        assert '--requested-bytes' in args and '--deadline-epoch' in args
+        assert kwargs['timeout']<=330
+        write(Path(str(root)+'.storage.capacity.json'),capacity_proof(root,batch))
+        return subprocess.CompletedProcess(args,0)
+    monkeypatch.setattr(m.subprocess,'run',run)
+    result=m._capacity_preflight(root,batch,manifest,{'PYTHONNOUSERSITE':'1'},
+        started=m.time.monotonic(),wall_seconds=900)
+    assert result['path']==str(root)+'.storage.capacity.json' and len(calls)==1
+    assert calls[0][1]['env']=={'PYTHONNOUSERSITE':'1'}
+
+
+@pytest.mark.parametrize('changes',[dict(status='HOLD'),dict(batch_sha256='b'*64),
+    dict(requested_bytes=1),dict(requested_inodes=1),dict(demonstrated_bytes=1),
+    dict(demonstrated_inodes=1),dict(work_removed=False),
+    dict(slurm_job_id='1235'),dict(actual_HTTP_requests=1),dict(actual_HTTP_requests=False),
+    dict(source=dict(path='/tmp/other',bytes=1,sha256='c'*64))])
+def test_native_capacity_changed_proof_refuses_archive_worker(tmp_path,monkeypatch,changes):
+    root,manifest,batch=capacity_package(tmp_path);monkeypatch.setenv('SLURM_JOB_ID','1234')
+    def run(args,**kwargs):
+        write(Path(str(root)+'.storage.capacity.json'),capacity_proof(root,batch,**changes))
+        return subprocess.CompletedProcess(args,0)
+    monkeypatch.setattr(m.subprocess,'run',run)
+    with pytest.raises(ValueError,match='Capacity proof binding'):
+        m._capacity_preflight(root,batch,manifest,{},started=m.time.monotonic(),wall_seconds=900)
+
+
+def test_native_capacity_failed_preflight_never_launches_engine(tmp_path,monkeypatch):
+    root,manifest,batch=capacity_package(tmp_path);calls=[]
+    monkeypatch.setenv('SLURM_JOB_ID','1234');monkeypatch.setenv('SLURM_RESTART_COUNT','0')
+    monkeypatch.setattr(m.resource,'setrlimit',lambda *a:None)
+    def run(args,**kwargs):calls.append(args);return subprocess.CompletedProcess(args,2)
+    monkeypatch.setattr(m.subprocess,'run',run)
+    with pytest.raises(ValueError,match='archive worker refused'):
+        m.run_package(root,m.identity(root/'package.json')['sha256'],1024,900)
+    assert len(calls)==1 and 'gefs_hummingbird_capacity.py' in calls[0][2]
+    assert not Path(str(root)+'.output').exists()
+
+
+def test_native_capacity_elapsed_time_debits_worker_deadline(tmp_path,monkeypatch):
+    root,manifest,batch=capacity_package(tmp_path);calls=[];clock=[10.0]
+    monkeypatch.setenv('SLURM_JOB_ID','1234');monkeypatch.setenv('SLURM_RESTART_COUNT','0')
+    monkeypatch.setattr(m.resource,'setrlimit',lambda *a:None)
+    monkeypatch.setattr(m.time,'monotonic',lambda:clock[0])
+    def probe(*args,**kwargs):clock[0]+=125;return {}
+    monkeypatch.setattr(m,'_capacity_preflight',probe)
+    def run(args,**kwargs):calls.append(kwargs);return subprocess.CompletedProcess(args,2)
+    monkeypatch.setattr(m.subprocess,'run',run)
+    with pytest.raises(ValueError,match='Compute worker failed'):
+        m.run_package(root,m.identity(root/'package.json')['sha256'],1024,900)
+    assert calls[0]['timeout']==745
+
+
+@pytest.mark.parametrize('size,remaining',[(321*m.MIB,900),(32*m.MIB,30)])
+def test_native_capacity_scope_or_deadline_refuses_child(tmp_path,monkeypatch,size,remaining):
+    root,manifest,batch=capacity_package(tmp_path);batch['caps']['allocated_bytes']=size
+    monkeypatch.setattr(m.subprocess,'run',lambda *a,**k:pytest.fail('No process may start'))
+    with pytest.raises(ValueError):m._capacity_preflight(root,batch,manifest,{},
+        started=m.time.monotonic(),wall_seconds=remaining)
+
+
+@pytest.mark.parametrize('change',[{},dict(actual_bytes_read_verified=1),
+    dict(actual_bytes_written=1),dict(full_write_readback_verified=False),
+    dict(block_accounting_available=True),dict(evidence_method='unproven')])
+def test_native_capacity_full_write_fallback_requires_complete_evidence(tmp_path,monkeypatch,change):
+    root,manifest,batch=capacity_package(tmp_path);monkeypatch.setenv('SLURM_JOB_ID','1234')
+    fallback=dict(block_accounting_available=False,evidence_method='full_write_fsync_readback',
+        actual_bytes_written=batch['caps']['allocated_bytes'],
+        actual_bytes_read_verified=batch['caps']['allocated_bytes'],
+        full_write_readback_verified=True,allocated_blocks_bytes=0)
+    fallback.update(change)
+    def run(args,**kwargs):
+        write(Path(str(root)+'.storage.capacity.json'),capacity_proof(root,batch,**fallback))
+        return subprocess.CompletedProcess(args,0)
+    monkeypatch.setattr(m.subprocess,'run',run)
+    if not change:
+        assert m._capacity_preflight(root,batch,manifest,{},started=m.time.monotonic(),wall_seconds=900)
+    else:
+        with pytest.raises(ValueError,match='allocation/write evidence'):
+            m._capacity_preflight(root,batch,manifest,{},started=m.time.monotonic(),wall_seconds=900)

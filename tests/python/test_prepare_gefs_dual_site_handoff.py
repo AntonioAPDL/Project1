@@ -238,3 +238,143 @@ def test_json_duplicate_keys_and_nonfinite_numbers_refused(tmp_path):
         path.write_bytes(raw)
         with pytest.raises(ValueError):
             m.read(path)
+
+
+def bytecode_cache(source, *, code=None, raw_payload=None):
+    import importlib.util
+    import marshal
+    import sys
+    directory=source.parent/'__pycache__';directory.mkdir(exist_ok=True)
+    path=directory/(source.stem+'.'+sys.implementation.cache_tag+'.pyc')
+    header=(importlib.util.MAGIC_NUMBER+b'\x00'*4
+            +(int(source.stat().st_mtime)&0xffffffff).to_bytes(4,'little')
+            +(source.stat().st_size&0xffffffff).to_bytes(4,'little'))
+    if raw_payload is None:
+        code=compile(source.read_bytes(),str(source),'exec',dont_inherit=True,optimize=0) if code is None else code
+        raw_payload=marshal.dumps(code)
+    path.write_bytes(header+raw_payload)
+    return path
+
+
+def cache_source(tmp_path, text='def outer(x):\n    def inner():\n        return x + 1\n    return inner\n'):
+    source=tmp_path/'gefs_parallel_native.py';source.write_text(text)
+    return source,[m.identity(source)]
+
+
+def test_optional_normal_cache_is_preserved_and_bound_into_handoff(predecessor):
+    p=predecessor;source=p.root/'sources'/'gefs_parallel_native.py'
+    cache=bytecode_cache(source);before=m.inventory(p.root)
+    ref=m.seal_handoff(p.root,p.output);value=m.read(ref['path'])
+    retained=value['evidence']['retained_source_bytecode_cache']
+    assert retained['code_executed'] is False and len(retained['files'])==1
+    assert retained['files'][0]['cache']==m.identity(cache)
+    assert retained['files'][0]['structural_compilation_equal'] is True
+    assert m.inventory(p.root)==before
+    assert m.verify_handoff(ref)['control']==before['usage']
+
+
+def test_no_cache_flow_records_empty_optional_cache_evidence(predecessor):
+    p=predecessor
+    ref=m.seal_handoff(p.root,p.output)
+    assert m.read(ref['path'])['evidence']['retained_source_bytecode_cache']==dict(
+        directory=None,files=[],code_executed=False)
+
+
+@pytest.mark.parametrize('change',['magic','flags','timestamp','size','trailing','not_code','malformed',
+                                  'filename','nested_filename','firstlineno','line_table','constant'])
+def test_bytecode_must_equal_exact_unoptimized_source_and_metadata(tmp_path,change):
+    import marshal
+    import types
+    source,refs=cache_source(tmp_path)
+    code=compile(source.read_bytes(),str(source),'exec',dont_inherit=True,optimize=0)
+    if change=='filename':code=code.replace(co_filename='/different/frozen/source.py')
+    elif change=='nested_filename':
+        constants=list(code.co_consts);index=next(i for i,x in enumerate(constants) if isinstance(x,types.CodeType))
+        constants[index]=constants[index].replace(co_filename='/different/nested.py')
+        code=code.replace(co_consts=tuple(constants))
+    elif change=='firstlineno':code=code.replace(co_firstlineno=code.co_firstlineno+1)
+    elif change=='line_table':
+        if hasattr(code,'co_linetable'):code=code.replace(co_linetable=b'\x00\x00')
+        else:code=code.replace(co_lnotab=b'\x00\x00')
+    elif change=='constant':
+        constants=list(code.co_consts);constants.append('uncompiled extra constant');code=code.replace(co_consts=tuple(constants))
+    path=bytecode_cache(source,code=code);raw=bytearray(path.read_bytes())
+    if change=='magic':raw[0]^=1
+    elif change=='flags':raw[4:8]=(1).to_bytes(4,'little')
+    elif change=='timestamp':raw[8:12]=(int(source.stat().st_mtime)+1).to_bytes(4,'little')
+    elif change=='size':raw[12:16]=(source.stat().st_size+1).to_bytes(4,'little')
+    elif change=='trailing':raw.extend(b'unaccounted-trailing-bytes')
+    elif change=='not_code':raw=raw[:16]+marshal.dumps(['not executable code'])
+    elif change=='malformed':raw=raw[:16]+b'?'
+    path.write_bytes(raw)
+    with pytest.raises(ValueError):m.validate_source_cache(source.parent,refs)
+
+
+@pytest.mark.parametrize('name',['unknown.cpython-39.pyc','gefs_parallel_native.cpython-38.pyc',
+                                  'gefs_parallel_native.cpython-39.opt-1.pyc','extra.txt'])
+def test_only_named_current_interpreter_timestamp_cache_names_allowed(tmp_path,name):
+    source,refs=cache_source(tmp_path);path=bytecode_cache(source)
+    if path.name==name:name='definitely-unknown.pyc'
+    path.rename(path.parent/name)
+    with pytest.raises(ValueError,match='Unknown or nonregular'):
+        m.validate_source_cache(source.parent,refs)
+
+
+@pytest.mark.parametrize('change',['cache_symlink','cache_hardlink','directory_symlink','subdirectory'])
+def test_cache_links_and_nested_directories_are_refused(tmp_path,change):
+    source,refs=cache_source(tmp_path);path=bytecode_cache(source)
+    if change=='cache_symlink':
+        outside=tmp_path/'outside.pyc';path.rename(outside);path.symlink_to(outside)
+    elif change=='cache_hardlink':os.link(path,tmp_path/'outside.pyc')
+    elif change=='directory_symlink':
+        directory=path.parent;directory.rename(tmp_path/'outside-directory');directory.symlink_to(tmp_path/'outside-directory')
+    else:(path.parent/'nested').mkdir()
+    with pytest.raises(ValueError):m.validate_source_cache(source.parent,refs)
+
+
+def test_cache_bound_is_checked_before_marshal_parsing(tmp_path,monkeypatch):
+    source,refs=cache_source(tmp_path);path=bytecode_cache(source)
+    path.write_bytes(b'x'*(m.MIB+1))
+    monkeypatch.setattr(m.marshal,'load',lambda _:pytest.fail('Oversized cache must never be unmarshalled'))
+    with pytest.raises(ValueError):m.validate_source_cache(source.parent,refs)
+
+
+def test_pinned_source_change_cannot_be_hidden_by_matching_cache_header(tmp_path):
+    source,refs=cache_source(tmp_path)
+    source.write_text('raise RuntimeError("never execute")\n')
+    bytecode_cache(source)
+    with pytest.raises(ValueError,match='evidence changed'):
+        m.validate_source_cache(source.parent,refs)
+
+
+def test_cache_byte_edit_during_structural_verification_is_refused(tmp_path,monkeypatch):
+    source,refs=cache_source(tmp_path);path=bytecode_cache(source)
+    original=m.marshal.load
+    def edited(stream):
+        result=original(stream);path.write_bytes(path.read_bytes()+b'changed')
+        return result
+    monkeypatch.setattr(m.marshal,'load',edited)
+    with pytest.raises(ValueError,match='changed after structural'):
+        m.validate_source_cache(source.parent,refs)
+
+
+def test_cache_modified_after_handoff_is_refused(predecessor):
+    p=predecessor;cache=bytecode_cache(p.root/'sources'/'gefs_parallel_native.py')
+    ref=m.seal_handoff(p.root,p.output)
+    cache.write_bytes(cache.read_bytes()+b'changed')
+    with pytest.raises(ValueError):m.verify_handoff(ref)
+
+
+def test_signed_zero_constant_does_not_pass_structural_numeric_equality(tmp_path):
+    source,refs=cache_source(tmp_path,'constant = -0.0\n')
+    code=compile(source.read_bytes(),str(source),'exec',dont_inherit=True,optimize=0)
+    changed=code.replace(co_consts=tuple(0.0 if type(value) is float else value for value in code.co_consts))
+    bytecode_cache(source,code=changed)
+    with pytest.raises(ValueError):m.validate_source_cache(source.parent,refs)
+
+
+def test_cache_validation_never_executes_pinned_source(tmp_path):
+    source,refs=cache_source(tmp_path,'raise RuntimeError("this source must never execute")\n')
+    bytecode_cache(source)
+    result=m.validate_source_cache(source.parent,refs)
+    assert len(result['files'])==1 and result['code_executed'] is False

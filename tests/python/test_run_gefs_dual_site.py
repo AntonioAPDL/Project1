@@ -584,6 +584,45 @@ def test_measured_mixed_saving_can_select_eight_combined_workers():
     assert allocation['predicted_single_seconds']-allocation['predicted_mixed_seconds'] >= 900
 
 
+@pytest.mark.skipif(sys.platform != 'linux', reason='Linux owned command and resource-limit contract')
+def test_actual_cleanup_command_runs_under_inherited_watcher_cpu_hard_limit(tmp_path):
+    """Lower limits only in a short child, then run the real command wrapper."""
+    code = '''
+import json,resource,sys
+from pathlib import Path
+def offline(event,args):
+    if event in ('socket.connect','socket.getaddrinfo','socket.gethostbyname'):
+        raise RuntimeError('No network in watcher cleanup fixture')
+sys.addaudithook(offline)
+sys.path.insert(0,sys.argv[1])
+import run_gefs_dual_site as runner
+runner.COMMAND_ROOT=Path(sys.argv[2])
+runner.limits(False)
+watcher=resource.getrlimit(resource.RLIMIT_CPU)
+assert watcher==(1200,1260)
+command=[sys.executable,'-B','-c',
+    'import json,resource; print(json.dumps(resource.getrlimit(resource.RLIMIT_CPU)))']
+status,output=runner.bounded_run(command,timeout=5)
+assert status==0, (status,output)
+print(json.dumps(dict(watcher=watcher,command=json.loads(output))))
+'''
+    child = REAL_POPEN([sys.executable, '-B', '-c', code, str(SCRIPTS), str(tmp_path)],
+        stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+        start_new_session=True)
+    try:
+        output, error = child.communicate(timeout=10)
+        assert child.returncode == 0, error.decode(errors='replace')
+        assert json.loads(output) == dict(watcher=[1200, 1260], command=[1260, 1260])
+        receipts = list(tmp_path.glob('command-*.launch.json'))
+        assert len(receipts) == 1
+        witness = m.read(receipts[0])['worker']
+        assert not m.alive(witness), 'Cleanup command must have physically closed'
+    finally:
+        if child.poll() is None:
+            os.killpg(child.pid, signal.SIGKILL)
+            child.wait(timeout=3)
+
+
 @pytest.mark.skipif(sys.platform != 'linux', reason='Linux prctl parent-death contract')
 def test_actual_batch_entry_closes_on_parent_sigkill_before_receipt(tmp_path):
     """Two tiny owned test processes; the batch transport is replaced by sleep."""
@@ -764,3 +803,126 @@ def test_exact_native_domain_and_body_cap_checked_before_partition_or_http(tmp_p
     assert result['category'] == 'EXACT_NATIVE_DOMAIN_OR_BODY_RESERVATION_EXCEEDS_AUTHORITY'
     assert result['accepted_fields'] == 0
     assert not (root/'partition.json').exists()
+
+
+def test_remote_extension_requires_closed_zero_issuance_receipt_before_preparation(tmp_path):
+    with pytest.raises(ValueError, match='CLOSED_ZERO_ISSUANCE_PREDECESSOR_REQUIRED_FOR_REMOTE_EXTENSION'):
+        m.prepare(tmp_path/'new-control', tmp_path/'new-native', tmp_path/'not-read-qualification',
+                  remote_config=tmp_path/'not-read-remote')
+    assert not (tmp_path/'new-control').exists() and not (tmp_path/'new-native').exists()
+
+
+def test_predecessor_is_reverified_and_its_usage_returned_without_zero_credit(tmp_path, monkeypatch):
+    import prepare_gefs_dual_site_handoff as handoff
+    ref = write(tmp_path/'handoff.json', dict(fixture_only=True))
+    measured = dict(logical_bytes=64*m.MIB, allocated_bytes=80*m.MIB, files=42, directories=5)
+    seen = []
+    monkeypatch.setattr(handoff, 'verify_handoff', lambda value:seen.append(value) or dict(aggregate=measured))
+    assert m.predecessor_usage(dict(zero_issuance_handoff=ref)) == measured
+    assert seen == [ref]
+    Path(ref['path']).write_text('{"changed":true}')
+    with pytest.raises(ValueError, match='BOUND_FILE_CHANGED'):
+        m.predecessor_usage(dict(zero_issuance_handoff=ref))
+    assert seen == [ref], 'Changed receipt must be refused before consuming its usage'
+
+
+def test_closed_predecessor_logical_debit_is_once_and_allocated_bytes_already_in_free_space(tmp_path, monkeypatch):
+    a, root, store, old, remaining_a, remaining_l, _ = admission_fixture(tmp_path, monkeypatch)
+    preserved = dict(logical_bytes=64*m.MIB, allocated_bytes=80*m.MIB)
+    monkeypatch.setattr(m, 'predecessor_usage', lambda _:preserved)
+    old['logical_bytes'] = a['joint_logical_cap_bytes']-10*m.MIB-200*m.MIB-remaining_l-preserved['logical_bytes']
+    result = m.admit(a, root, store, old, remaining_a, remaining_l)
+    assert result['preserved_zero_issuance_predecessor'] == preserved
+    assert result['data_free_bytes'] == result['data_required_bytes']
+    assert result['home_free_bytes'] == result['home_required_bytes']
+    preserved['allocated_bytes'] = 100*m.GIB
+    # Fresh observed free space already includes retained files. Recharging old
+    # physical allocation as *future* growth would double count this obligation.
+    assert m.admit(a, root, store, old, remaining_a, remaining_l)['home_required_bytes'] == result['home_required_bytes']
+    preserved['logical_bytes'] += 1
+    with pytest.raises(ValueError, match='PROSPECTIVE_JOINT_LOGICAL_CAP_FAILED'):
+        m.admit(a, root, store, old, remaining_a, remaining_l)
+
+
+def test_more_than_eight_days_is_refused_before_batch_or_authentication(tmp_path, monkeypatch):
+    a, _, _, _ = environment(tmp_path)
+    monkeypatch.setattr(m, 'remote_connection', lambda *_:pytest.fail('No auth before batch-size admission'))
+    with pytest.raises(ValueError, match='FINITE_EIGHT_DAY_BATCH_REQUIRED'):
+        m.batch_for(a, fields(9), 'oversized-batch', 'hummingbird', 4, time.time()+120)
+
+
+def test_unused_remote_socket_does_not_block_local_batch_after_pilot_selection(tmp_path, monkeypatch):
+    a, _, _, _ = environment(tmp_path)
+    a['remote_configuration'] = dict(path='/unused-expired-private-socket-reference')
+    calls = []
+    def unavailable(_):
+        calls.append(True)
+        raise ValueError('EXPIRED_REMOTE_FIXTURE_SOCKET')
+    monkeypatch.setattr(m, 'remote_connection', unavailable)
+    batch = m.batch_for(a, fields(), 'local-with-expired-unused-mux', 'local', 4, time.time()+120)
+    assert batch['site'] == 'local' and calls == []
+    with pytest.raises(ValueError, match='EXPIRED_REMOTE_FIXTURE_SOCKET'):
+        m.batch_for(a, fields(), 'remote-needs-live-mux', 'hummingbird', 4, time.time()+120)
+    assert calls == [True]
+
+
+def test_worst_case_eight_day_payload_and_block_padding_fit_finite_incoming_reserve():
+    rows = fields(8)
+    for row in rows:
+        row['range']['end'] = row['range']['start']+2*m.MIB-1
+    minimum = m.engine.minimum_storage(dict(fields=rows))
+    independent_logical = 128*2*m.MIB+128*48*1024+256*1024
+    independent_allocated = independent_logical+(3*128+16)*4096
+    assert minimum == dict(logical_bytes=independent_logical, allocated_bytes=independent_allocated)
+    assert independent_allocated < 320*m.MIB
+
+
+def test_mixed_component_timing_cannot_masquerade_as_single_site_benchmark():
+    records = [dict(pilot(4, 64), trial='L4'),
+               dict(pilot(4, 80, site='hummingbird'), trial='H4'),
+               dict(pilot(4, 1, count=32), trial='M8'),
+               dict(pilot(4, 32, site='hummingbird', count=32), trial='M8')]
+    trials = [dict(name='L4', fields=64, elapsed_seconds=64, combined_workers=4),
+              dict(name='H4', fields=64, elapsed_seconds=80, combined_workers=4),
+              dict(name='M8', fields=64, elapsed_seconds=32, combined_workers=8)]
+    result = m.select_allocation(records, trials, 10000)
+    assert result['predicted_single_seconds'] == 10000
+    assert result['predicted_mixed_seconds'] == 5000
+    assert result['production_site'] == 'mixed' and result['mixed_production_enabled'] is True
+
+
+def test_single_site_selection_uses_full_durable_trial_elapsed_time():
+    records = [dict(pilot(1, 1), trial='L1'), dict(pilot(2, 2), trial='L2'),
+               dict(pilot(1, 3, site='hummingbird'), trial='H1')]
+    trials = [dict(name='L1', fields=64, elapsed_seconds=128, combined_workers=1),
+              dict(name='L2', fields=64, elapsed_seconds=64, combined_workers=2),
+              dict(name='H1', fields=64, elapsed_seconds=256, combined_workers=1)]
+    result = m.select_allocation(records, trials, 10000)
+    assert result['local_workers'] == 2 and result['production_site'] == 'local'
+    assert result['predicted_single_seconds'] == 10000
+
+
+def test_fully_priced_dual_continuation_needs_six_gib_but_still_preserves_physical_floor(tmp_path, monkeypatch):
+    a, root, store, old, _, _, free = admission_fixture(tmp_path, monkeypatch)
+    a['remote_configuration'] = dict(fixture_only=True)
+    a['control_allocated_cap_bytes'] = 128*m.MIB
+    old['logical_bytes'] = 3_000_000_000
+    preserved = dict(logical_bytes=4*m.MIB, allocated_bytes=6*m.MIB)
+    monkeypatch.setattr(m, 'predecessor_usage', lambda _:preserved)
+    monkeypatch.setattr(m, 'usage', lambda path:
+        dict(logical_bytes=10*m.MIB, allocated_bytes=12*m.MIB) if Path(path) == root
+        else dict(logical_bytes=0, allocated_bytes=0))
+    remaining_logical = 2*m.GIB+512*m.MIB+128*m.MIB+320*m.MIB
+    remaining_allocated = remaining_logical+128*m.MIB
+    free[root] = 70*m.GIB+320*m.MIB+(128-12)*m.MIB
+    free[store] = 30*m.GIB+320*m.MIB+remaining_allocated
+    with pytest.raises(ValueError, match='PROSPECTIVE_JOINT_LOGICAL_CAP_FAILED'):
+        m.admit(a, root, store, old, remaining_allocated, remaining_logical)
+    a['joint_logical_cap_bytes'] = 6*m.GIB
+    result = m.admit(a, root, store, old, remaining_allocated, remaining_logical)
+    assert result['old_closed_logical_cap_bytes'] == 4*m.GIB
+    assert result['prospective_joint_logical_cap_bytes'] == 6*m.GIB
+    assert result['preserved_zero_issuance_predecessor'] == preserved
+    free[store] -= 1
+    with pytest.raises(ValueError, match='JOINT_VOLUME_RESERVE_FAILED'):
+        m.admit(a, root, store, old, remaining_allocated, remaining_logical)

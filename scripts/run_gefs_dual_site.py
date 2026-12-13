@@ -35,10 +35,16 @@ MIB=1024**2; GIB=1024**3
 METADATA=Path('/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_expanded_recovery_20261212_r01')
 SOURCES=('run_gefs_dual_site.py','gefs_parallel_native.py','prepare_gefs_dual_site.py',
          'gefs_hummingbird.py','qualify_gefs_dual_site.py','qualify_gefs_native_daily.py',
-         'gefs_mean_control_math.py','run_gefs_native_packet.py')
+         'gefs_mean_control_math.py','run_gefs_native_packet.py',
+         'gefs_hummingbird_sftp.py','prepare_gefs_dual_site_handoff.py',
+         'gefs_hummingbird_capacity.py')
 POLICY_REASON=('The new numerical packet is stored on the separately measured /home filesystem. '
     'Its finite payload/control reservation is additional to closed metadata and native evidence; '
     'a prospective 5 GiB joint logical ceiling preserves all closed 4 GiB checks and spent allowances.')
+DUAL_POLICY_REASON=('The dual-site continuation prices the full permitted 2 GiB native body quote, '
+    'derived/control records, a 320 MiB bounded incoming packet and the preserved zero-issuance '
+    'predecessor. Its prospective 6 GiB joint logical ceiling retains every closed 4/5 GiB '
+    'check, spent allowance and both measured filesystem reserves; no old authority is changed.')
 STOP=False
 COMMAND_ROOT=None
 COMMAND_NUMBER=itertools.count(1)
@@ -133,6 +139,82 @@ def source_refs(directory):
                  sha256=ref['sha256']) for name in SOURCES]
 
 
+def predecessor_usage(a):
+    """Preserved, physically closed bytes are part of the joint logical scope."""
+    ref=a.get('zero_issuance_handoff')
+    if ref is None:return dict(logical_bytes=0,allocated_bytes=0)
+    import prepare_gefs_dual_site_handoff as handoff
+    checked(ref)
+    return handoff.verify_handoff(ref)['aggregate']
+
+
+def capacity_evidence(proof,requested):
+    """Accept literal allocation or complete writes, fsync and verified reads.
+
+    BeeGFS may report zero blocks after a successful fallocate. Such a report
+    can pass only through the stronger complete-I/O evidence, while retaining
+    the literal unavailable block accounting in its receipt.
+    """
+    return ((proof.get('block_accounting_available') is True
+             and proof.get('evidence_method')=='posix_block_allocation'
+             and proof.get('allocated_blocks_bytes',0)>=requested)
+            or (proof.get('block_accounting_available') is False
+                and proof.get('evidence_method')=='full_write_fsync_readback'
+                and proof.get('actual_bytes_written',0)>=requested
+                and proof.get('actual_bytes_read_verified')==requested
+                and proof.get('full_write_readback_verified') is True))
+
+
+def remote_connection(a):
+    """A private, already authenticated session; no password fallback."""
+    config=read(checked(a['remote_configuration']))
+    import gefs_hummingbird_sftp as transport
+    need(config.get('transfer_host')=='hb.ucsc.edu','QUALIFIED_DIRECT_SFTP_ENDPOINT_REQUIRED')
+    need(config.get('control_socket')==config.get('control_socket_binding',{}).get('path'),
+         'BOUND_PRIVATE_CONTROL_SOCKET_REQUIRED')
+    transport.validate_control_socket(config['control_socket_binding'])
+    for key,status in (('software_report','PASS_OFFLINE_SOFTWARE'),
+                       ('qualified_storage','PASS_REMOTE_RESOURCE_ADMISSION')):
+        need(key in config,'BOUND_REMOTE_SOFTWARE_AND_STORAGE_EVIDENCE_REQUIRED')
+        report=read(checked(config[key]))
+        need(report.get('status')==status or (key=='qualified_storage'
+             and report.get('status')=='PASS_BOUNDED_CAPACITY_PROTOCOL'),
+             'REMOTE_SOFTWARE_OR_STORAGE_HOLD')
+        if key=='software_report':
+            need(report.get('actual_HTTP_requests')==0
+                 and report.get('interpreter_invocation',report.get('interpreter',{}).get('path'))
+                     ==config['python_executable']
+                 and all(name in report.get('dependencies',{}) for name in ('requests','eccodes')),
+                 'QUALIFIED_PRODUCTION_INTERPRETER_REQUIRED')
+        else:
+            need(report.get('native_retention_cap_bytes',report.get('native_retention_reserved_bytes',0))>=4*GIB
+                 and report.get('native_inode_reservation',0)>=30000
+                 and report.get('free_bytes_after_reservation',0)>=10*GIB
+                 and report.get('root')==config['remote_root'],
+                 'REMOTE_NATIVE_QUOTA_HEADROOM_REQUIRED')
+            if report['status']=='PASS_REMOTE_RESOURCE_ADMISSION':
+                need(report.get('user_quota_checked') is True,'REMOTE_NATIVE_QUOTA_HEADROOM_REQUIRED')
+            else:
+                probe=read(checked(report['capacity_qualification']))
+                need(report.get('quota_query_available') is False
+                     and report.get('per_batch_capacity_probe_required') is True
+                     and probe.get('status')=='PASS_BATCH_WRITE_CAPACITY'
+                     and probe.get('requested_bytes',0)>=32*MIB
+                     and probe.get('demonstrated_bytes')==probe.get('requested_bytes')
+                     and capacity_evidence(probe,probe.get('requested_bytes',0))
+                     and probe.get('requested_inodes',0)>=265
+                     and probe.get('demonstrated_inodes')==probe.get('requested_inodes')
+                     and probe.get('actual_HTTP_requests')==0
+                     and probe.get('quota_query_available') is False
+                     and probe.get('work_removed') is True,
+                     'QUALIFIED_PER_BATCH_CAPACITY_PROTOCOL_REQUIRED')
+                probe_source=probe['source']
+                actual=identity(Path(__file__).resolve().parent/'gefs_hummingbird_capacity.py')
+                need((actual['bytes'],actual['sha256'])==(probe_source['bytes'],probe_source['sha256']),
+                     'QUALIFIED_CAPACITY_IMPLEMENTATION_CHANGED')
+    return config
+
+
 def authority(path):
     a=read(path);need(a['kind']=='gefs_dual_site_campaign_v1')
     root=Path(a['root']);store=Path(a['store'])
@@ -146,15 +228,24 @@ def authority(path):
     need(root.stat().st_dev==a['data_device'] and store.stat().st_dev==a['home_device']
          and a['data_device']!=a['home_device'],'TWO_DISTINCT_BOUND_FILESYSTEMS_REQUIRED')
     need(a['metadata_root']==str(METADATA) and a['maximum_requests']==10416
-         and a['maximum_combined_workers']==8 and a['joint_logical_cap_bytes']==5*GIB
+         and a['maximum_combined_workers']==8 and a['joint_logical_cap_bytes']==(
+             6*GIB if a.get('remote_configuration') is not None else 5*GIB)
          and a['old_allowances_reset'] is False,'CAMPAIGN_SCOPE_CHANGED')
+    predecessor_usage(a)
+    if a.get('remote_configuration') is not None:checked(a['remote_configuration'])
     return a,root,store
 
 
-def prepare(root,store,qualification,remote_config=None):
+def prepare(root,store,qualification,remote_config=None,zero_issuance_handoff=None):
     root=Path(root).absolute();store=Path(store).absolute()
     need(root.parent.resolve()==root.parent and store.parent.resolve()==store.parent
          and not root.exists() and not store.exists(),'NEW_CAMPAIGN_NAMESPACES_REQUIRED')
+    predecessor=None
+    if zero_issuance_handoff is not None:
+        predecessor=identity(zero_issuance_handoff)
+        predecessor_usage(dict(zero_issuance_handoff=predecessor))
+    if remote_config is not None:
+        need(predecessor is not None,'CLOSED_ZERO_ISSUANCE_PREDECESSOR_REQUIRED_FOR_REMOTE_EXTENSION')
     q=read(qualification)
     need(q['status']=='PASS_OFFLINE_FIXTURE' and q['actual_HTTP_requests']==0
          and q['daily_equal'] is True and q['fields']==32
@@ -206,17 +297,20 @@ def prepare(root,store,qualification,remote_config=None):
              and {Path(x['path']).name:(x['bytes'],x['sha256']) for x in remote_q['source_refs']}
                  =={Path(x['path']).name:(x['bytes'],x['sha256']) for x in q['source_refs']},
              'REMOTE_NUMERICAL_SOURCE_OR_RESULT_CHANGED')
+        remote_connection(dict(remote_configuration=identity(remote_config)))
         new(root/'remote.configuration.json',remote)
     value=dict(kind='gefs_dual_site_campaign_v1',root=str(root),store=str(store),
         metadata_root=str(METADATA),metadata_authority=identity(METADATA/'recovery.authority.json'),
         sources=refs,qualification=identity(qualification),created_utc=now(),
         expires_epoch=time.time()+12*3600,maximum_requests=10416,maximum_combined_workers=8,
+        maximum_batch_fields=128,incoming_reservation_bytes=320*MIB if remote else 0,
         maximum_body_bytes=2*GIB,maximum_header_bytes=10416*engine.HEADER_RESERVE,
-        joint_logical_cap_bytes=5*GIB,
+        joint_logical_cap_bytes=(6 if remote else 5)*GIB,
         data_device=root.stat().st_dev,home_device=store.stat().st_dev,
         control_allocated_cap_bytes=128*MIB,scratch_reservation_bytes=320*MIB,
         data_free_floor_bytes=70*GIB,home_free_floor_bytes=30*GIB,
-        prospective_joint_cap_reason=POLICY_REASON,
+        prospective_joint_cap_reason=DUAL_POLICY_REASON if remote else POLICY_REASON,
+        zero_issuance_handoff=predecessor,
         remote_configuration=None if remote is None else identity(root/'remote.configuration.json'),
         remote_disposition='UNAVAILABLE_AUTHENTICATION_OR_CONFIGURATION' if remote is None else 'QUALIFIED',
         remote_preparation_implemented=True,scientific_source_adoption_authorized=False,
@@ -227,7 +321,13 @@ def prepare(root,store,qualification,remote_config=None):
 
 def limits(worker):
     resource.setrlimit(resource.RLIMIT_AS,(4*GIB,)*2)
-    resource.setrlimit(resource.RLIMIT_CPU,(21600,21720) if worker else (1200,1260))
+    cpu=(21600,21720) if worker else (1200,1260)
+    inherited_hard=resource.getrlimit(resource.RLIMIT_CPU)[1]
+    if inherited_hard!=resource.RLIM_INFINITY:
+        cpu=tuple(min(value,inherited_hard) for value in cpu)
+    # The independent watcher has a lower CPU ceiling. Its cleanup command
+    # child must retain that ceiling rather than attempting to raise it.
+    resource.setrlimit(resource.RLIMIT_CPU,cpu)
     resource.setrlimit(resource.RLIMIT_FSIZE,(32*MIB,)*2)
     resource.setrlimit(resource.RLIMIT_NOFILE,(256,)*2)
 
@@ -273,7 +373,9 @@ def owned_child(args,root,name,deadline):
 
 
 def batch_for(a,fields,name,site,workers,deadline):
+    need(0<len(fields)<=128,'FINITE_EIGHT_DAY_BATCH_REQUIRED')
     for ref in a.get('sources',[]):checked(ref)
+    if site=='hummingbird':remote_connection(a)
     batch=dict(kind='gefs_parallel_native_batch_v1',batch_id=name,site=site,fields=fields,
                deadline_epoch=deadline,source_refs=source_refs(Path(a['root'])/'sources'),
                campaign_authority_sha256=identity(Path(a['root'])/'campaign.authority.json')['sha256'],
@@ -297,17 +399,19 @@ def admit(a,root,store,closed_usage,remaining_allocated,remaining_logical):
     need(root.stat().st_dev==a['data_device'] and store.stat().st_dev==a['home_device']
          and a['data_device']!=a['home_device'],'BOUND_VOLUME_CHANGED')
     control=usage(root);native=usage(store)
+    predecessor=predecessor_usage(a)
     need(control['allocated_bytes']<=a['control_allocated_cap_bytes'],'CONTROL_CAP_EXCEEDED')
     data_required=a['data_free_floor_bytes']+a['scratch_reservation_bytes']+max(
         0,a['control_allocated_cap_bytes']-control['allocated_bytes'])
     home_required=a['home_free_floor_bytes']+a['scratch_reservation_bytes']+remaining_allocated
     data_free=shutil.disk_usage(root).free;home_free=shutil.disk_usage(store).free
     need(data_free>=data_required and home_free>=home_required,'JOINT_VOLUME_RESERVE_FAILED')
-    need(closed_usage['logical_bytes']+control['logical_bytes']+native['logical_bytes']
+    need(closed_usage['logical_bytes']+predecessor['logical_bytes']+control['logical_bytes']+native['logical_bytes']
          +remaining_logical<=a['joint_logical_cap_bytes'],'PROSPECTIVE_JOINT_LOGICAL_CAP_FAILED')
     return dict(data_free_bytes=data_free,data_required_bytes=data_required,
         home_free_bytes=home_free,home_required_bytes=home_required,control=control,native=native,
         closed_candidate=closed_usage,old_closed_logical_cap_bytes=4*GIB,
+        preserved_zero_issuance_predecessor=predecessor,
         prospective_joint_logical_cap_bytes=a['joint_logical_cap_bytes'],
         reason=a['prospective_joint_cap_reason'],**engine.FLAGS)
 
@@ -339,8 +443,8 @@ def choose_workers(pilots,site='local'):
 
 
 def run_local(a,batch,root,store):
-    name=batch['batch_id'];ref=new(root/'batches'/(name+'.json'),batch)
     started=time.monotonic()
+    name=batch['batch_id'];ref=new(root/'batches'/(name+'.json'),batch)
     owned_child([sys.executable,'-B',str(root/'sources'/'run_gefs_dual_site.py'),'--batch-worker',
         '--batch',ref['path'],'--output',str(store/name),'--workers',str(batch['caps']['maximum_workers'])],
         root,name,min(batch['deadline_epoch'],time.time()+batch['caps']['wall_seconds']+60))
@@ -352,7 +456,7 @@ def run_local(a,batch,root,store):
         final=identity(store/name/'batch.final.json'))
 
 
-def stage_verify(package_root,script_path,remote_root,user):
+def stage_verify(package_root,script_path,remote_root,user,control_socket=None):
     """Verify literal uploaded bytes with basic remote utilities before sbatch."""
     import gefs_hummingbird as hb
     package=hb.verify_package(package_root)
@@ -360,8 +464,8 @@ def stage_verify(package_root,script_path,remote_root,user):
               remote_root+'.sbatch':identity(script_path)['sha256']}
     expected.update({remote_root+'/'+m['path']:m['sha256'] for m in package['members']})
     command=shlex.join(['sha256sum','--',*expected])
-    code,text=bounded_run(['timeout','30','ssh','-o','BatchMode=yes','-o','StrictHostKeyChecking=yes',
-        '-o','ConnectTimeout=10',user+'@hbfeeder.ucsc.edu',command],35)
+    code,text=bounded_run(['timeout','30','ssh',*hb.ssh_options(control_socket),
+        user+'@hb.ucsc.edu',command],35)
     need(code==0,'REMOTE_STAGE_HASH_VERIFICATION_FAILED')
     actual={}
     for line in text.splitlines():
@@ -372,13 +476,13 @@ def stage_verify(package_root,script_path,remote_root,user):
     need(actual==expected,'REMOTE_STAGE_HASH_VERIFICATION_FAILED')
 
 
-def remote_cleanup(record,root,name):
+def remote_cleanup(record,root,name,control_socket=None):
     """Fresh ownership check before cancelling, followed by terminal evidence."""
     import gefs_hummingbird as hb
     result=dict(status='UNRESOLVED_HOLD',record=record,signals=[],started_utc=now())
     try:
         code,text=bounded_run(hb.remote_scheduler_command(hb.job_status_commands(record)[0],
-            user=record['user'],owned_record=record),35)
+            user=record['user'],owned_record=record,control_socket=control_socket),35)
         need(code==0,'REMOTE_CLEANUP_STATUS_UNAVAILABLE')
         lines=[x for x in text.splitlines() if x]
         if lines:
@@ -390,12 +494,13 @@ def remote_cleanup(record,root,name):
             observation=dict(job_id=cells[0],user=cells[1],job_name=cells[2],
                              state=cells[3],remote_root=cells[4])
             code,_=bounded_run(hb.remote_scheduler_command(hb.owned_cancel_command(record,observation),
-                user=record['user'],owned_record=record,observation=observation),35)
+                user=record['user'],owned_record=record,observation=observation,
+                control_socket=control_socket),35)
             need(code==0,'REMOTE_OWNED_CANCELLATION_FAILED');result['signals'].append('SCANCEL')
         deadline=time.time()+90
         while time.time()<deadline:
             code,text=bounded_run(hb.remote_scheduler_command(hb.job_status_commands(record)[1],
-                user=record['user'],owned_record=record),35)
+                user=record['user'],owned_record=record,control_socket=control_socket),35)
             need(code==0,'REMOTE_TERMINAL_STATUS_UNAVAILABLE')
             primary=[x.split('|') for x in text.splitlines() if x.split('|')[0]==record['job_id']]
             if primary and len(primary[0])>=8:
@@ -443,12 +548,35 @@ def verify_return_inventory(sidecar,batch):
     return names
 
 
+def verify_capacity_receipt(a,batch,path,job_id):
+    """Bind the remote pre-request write test without claiming a quota query."""
+    proof=read(path)
+    expected=next(ref for ref in a['sources']
+                  if Path(ref['path']).name=='gefs_hummingbird_capacity.py')
+    actual=proof.get('source',{})
+    need(proof.get('status')=='PASS_BATCH_WRITE_CAPACITY'
+         and proof.get('batch_sha256')==engine.digest(batch)
+         and proof.get('slurm_job_id')==job_id
+         and proof.get('requested_bytes')==batch['caps']['allocated_bytes']
+         and proof.get('demonstrated_bytes')==batch['caps']['allocated_bytes']
+         and capacity_evidence(proof,batch['caps']['allocated_bytes'])
+         and proof.get('requested_inodes')==2*len(batch['fields'])+9
+         and proof.get('demonstrated_inodes')==2*len(batch['fields'])+9
+         and proof.get('work_removed') is True and proof.get('actual_HTTP_requests')==0
+         and proof.get('quota_query_available') is False
+         and (actual.get('bytes'),actual.get('sha256'))==(expected['bytes'],expected['sha256']),
+         'REMOTE_PRE_REQUEST_CAPACITY_PROOF_FAILED')
+    return identity(path)
+
+
 def run_remote(a,batch,root,store):
     """Only a separately fixture-qualified remote configuration may submit jobs."""
     import gefs_hummingbird as hb
+    import gefs_hummingbird_sftp as transfer
     started=time.monotonic();record=None;completed=False
     need(not STOP and time.time()<batch['deadline_epoch'],'REMOTE_BATCH_EXPIRED')
-    config=read(checked(a['remote_configuration']));need(config['status']=='PASS_REMOTE_FIXTURE')
+    config=remote_connection(a);need(config['status']=='PASS_REMOTE_FIXTURE')
+    socket_path=config['control_socket']
     name=batch['batch_id'];batchref=new(root/'batches'/(name+'.json'),batch)
     package_root=root/'packages'/name;package_root.parent.mkdir(exist_ok=True)
     manifest=hb.prepare_remote_package(a['sources'],package_root,batch_path=Path(batchref['path']),
@@ -461,20 +589,18 @@ def run_remote(a,batch,root,store):
         wall_seconds=min(3600,batch['caps']['wall_seconds']+120),job_name='gefs-'+name)
     script_path=root/(name+'.sbatch');engine.write_new(script_path,script.encode())
     user=config['user'];hb.token(user,'user');hb.remote_path(remote_root)
-    ssh=['timeout','30','ssh','-o','BatchMode=yes','-o','StrictHostKeyChecking=yes',
-         '-o','ConnectTimeout=10',user+'@hbfeeder.ucsc.edu']
-    code,_=bounded_run(ssh+['mkdir -m 700 -- '+shlex.quote(remote_root)],35);need(code==0,'REMOTE_STAGE_MKDIR_FAILED')
-    code,_=bounded_run(hb.transfer_command(package_root,remote_root=remote_root,user=user),120)
-    need(code==0,'REMOTE_PACKAGE_TRANSFER_FAILED')
-    code,_=bounded_run(['timeout','60','scp','-o','BatchMode=yes','-o','StrictHostKeyChecking=yes',
-        str(script_path),user+'@hbfeeder.ucsc.edu:'+remote_root+'.sbatch'],65)
-    need(code==0,'REMOTE_SCRIPT_TRANSFER_FAILED')
-    stage_verify(package_root,script_path,remote_root,user)
+    upload=root/(name+'.upload.sftp')
+    engine.write_new(upload,transfer.render_upload(package_root,remote_root,script_path,
+        expected_package_sha256=identity(package_root/'package.json')['sha256']).encode())
+    code,_=bounded_run(transfer.sftp_command(upload,user,socket_path,timeout_seconds=120),125)
+    need(code==0,'REMOTE_PACKAGE_OR_SCRIPT_TRANSFER_FAILED')
+    stage_verify(package_root,script_path,remote_root,user,socket_path)
     need(not STOP and time.time()<batch['deadline_epoch'],'REMOTE_BATCH_EXPIRED_BEFORE_SUBMISSION')
     new(root/(name+'.submission.intent.json'),dict(job_name='gefs-'+name,remote_root=remote_root,
         package_sha256=hashlib.sha256(hb.canonical(manifest)).hexdigest(),deadline_epoch=batch['deadline_epoch']))
     try:
-        code,text=bounded_run(hb.remote_scheduler_command(hb.submit_command(remote_root+'.sbatch'),user=user),35)
+        code,text=bounded_run(hb.remote_scheduler_command(hb.submit_command(remote_root+'.sbatch'),
+            user=user,control_socket=socket_path),35)
         raw=text.strip();job_id=raw.split(';')[0]
         if job_id.isdigit():
             record=hb.owned_job_record(job_id,user=user,job_name='gefs-'+name,remote_root=remote_root,
@@ -486,7 +612,7 @@ def run_remote(a,batch,root,store):
             # squeue is the normal monitor; sacct is a terminal reconciliation,
             # not a high-frequency accounting-daemon polling loop.
             code,queued=bounded_run(hb.remote_scheduler_command(hb.job_status_commands(record)[0],
-                user=user,owned_record=record),35)
+                user=user,owned_record=record,control_socket=socket_path),35)
             need(code==0,'REMOTE_STATUS_UNAVAILABLE')
             if queued.strip():
                 cells=queued.strip().split('|')
@@ -495,7 +621,8 @@ def run_remote(a,batch,root,store):
                 time.sleep(min(60,max(0,batch['deadline_epoch']-time.time())))
                 continue
             command=hb.job_status_commands(record)[1]
-            code,text=bounded_run(hb.remote_scheduler_command(command,user=user,owned_record=record),35)
+            code,text=bounded_run(hb.remote_scheduler_command(command,user=user,owned_record=record,
+                control_socket=socket_path),35)
             need(code==0,'REMOTE_STATUS_UNAVAILABLE')
             primary=[line for line in text.splitlines() if line.split('|')[0]==record['job_id']]
             if primary:
@@ -509,16 +636,23 @@ def run_remote(a,batch,root,store):
         else:need(False,'REMOTE_DEADLINE_OR_STOP_REQUIRES_OWNED_RECONCILIATION')
         local_output=store/name
         need(not local_output.exists(),'SPENT_REMOTE_IMPORT_NAMESPACE')
-        rsync=['timeout','300','rsync','-rlt','--checksum','--safe-links','--protect-args',
-            '-e','ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=10']
         sidecar=Path(str(local_output)+'.return.json')
-        code,_=bounded_run(rsync+['--max-size=1m','--',
-            user+'@hbfeeder.ucsc.edu:'+remote_root+'.output.return.json',str(sidecar)],305)
+        capacity=root/(name+'.capacity.json')
+        receipt_batch=root/(name+'.receipt.sftp')
+        engine.write_new(receipt_batch,transfer.render_download([
+            (remote_root+'.storage.capacity.json',str(capacity)),
+            (remote_root+'.output.return.json',str(sidecar))]).encode())
+        code,_=bounded_run(transfer.sftp_command(receipt_batch,user,socket_path),305)
         need(code==0,'REMOTE_RETURN_RECEIPT_FAILED')
+        capacity_ref=verify_capacity_receipt(a,batch,capacity,record['job_id'])
         names=verify_return_inventory(sidecar,batch)
-        listing=root/(name+'.return.members');engine.write_new(listing,('\n'.join(names)+'\n').encode())
-        code,_=bounded_run(rsync+['--max-size=32m','--files-from='+str(listing),'--',
-            user+'@hbfeeder.ucsc.edu:'+remote_root+'.output/',str(local_output)+'/'],305)
+        local_output.mkdir(mode=0o700)
+        for parent in sorted({str(Path(n).parent) for n in names if str(Path(n).parent)!='.'}):
+            (local_output/parent).mkdir(mode=0o700,parents=True,exist_ok=True)
+        download=root/(name+'.return.sftp')
+        engine.write_new(download,transfer.render_download([
+            (remote_root+'.output/'+n,str(local_output/n)) for n in names]).encode())
+        code,_=bounded_run(transfer.sftp_command(download,user,socket_path),305)
         need(code==0,'REMOTE_RETURN_TRANSFER_FAILED')
         hb.validate_return(local_output,expected_batch_sha256=engine.digest(batch),
                            expected_field_ids=[f['field_id'] for f in batch['fields']])
@@ -527,9 +661,9 @@ def run_remote(a,batch,root,store):
         return dict(batch_id=name,site='hummingbird',workers=batch['caps']['maximum_workers'],
             fields=len(batch['fields']),elapsed_seconds=time.monotonic()-started,status=result['status'],
             batch=batchref,output=str(local_output),result=result,final=identity(local_output/'batch.final.json'),
-            slurm=record,remote_retained=True)
+            slurm=record,capacity=capacity_ref,remote_retained=True)
     finally:
-        if record is not None and not completed:remote_cleanup(record,root,name)
+        if record is not None and not completed:remote_cleanup(record,root,name,socket_path)
 
 
 def dispatch_group(a,jobs,root,store):
@@ -558,10 +692,15 @@ def dispatch_group(a,jobs,root,store):
 
 
 def select_allocation(records,trials,remaining_fields):
-    local=choose_workers(records,'local')
-    remote_records=[p for p in records if p['site']=='hummingbird']
-    remote=choose_workers(records,'hummingbird') if remote_records else 0
-    singles=[p for p in records if p['workers']==(local if p['site']=='local' else remote)
+    bytrial={t['name']:t for t in trials}
+    # A component measured during simultaneous operation is not a single-site
+    # experiment. Include durable trial acceptance consistently for both sites.
+    measurements=[dict(p,elapsed_seconds=bytrial.get(p.get('trial'),p)['elapsed_seconds'])
+                  for p in records if not p.get('trial','').startswith('M')]
+    local=choose_workers(measurements,'local')
+    remote_records=[p for p in measurements if p['site']=='hummingbird']
+    remote=choose_workers(measurements,'hummingbird') if remote_records else 0
+    singles=[p for p in measurements if p['workers']==(local if p['site']=='local' else remote)
              and p['elapsed_seconds']>0]
     best=max(singles,key=lambda p:p['fields']/p['elapsed_seconds'])
     single_rate=best['fields']/best['elapsed_seconds']
@@ -671,8 +810,8 @@ def worker(path):
         estimates=[]
         for item in jobs+[{**x,'ids':x['field_ids']} for x in tails]:
             estimates.append(engine.minimum_storage(dict(fields=[byid[k] for k in item['ids']])))
-        remaining_a=sum(x['allocated_bytes'] for x in estimates)+128*MIB+(512*MIB if remote else 0)
-        remaining_l=sum(x['logical_bytes'] for x in estimates)+128*MIB+(512*MIB if remote else 0)
+        remaining_a=sum(x['allocated_bytes'] for x in estimates)+128*MIB+(320*MIB if remote else 0)
+        remaining_l=sum(x['logical_bytes'] for x in estimates)+128*MIB+(320*MIB if remote else 0)
         observation=admit(a,root,store,closed_usage,remaining_a,remaining_l)
         new(root/'admission.initial.json',observation)
         phase='PILOTS'
@@ -833,7 +972,8 @@ def watch(path):
             if completed:continue
             if previous.exists():
                 remote.append(read(previous));continue
-            remote.append(remote_cleanup(read(path),root,name))
+            config=read(checked(a['remote_configuration']))
+            remote.append(remote_cleanup(read(path),root,name,config.get('control_socket')))
     final=root/'campaign.final.json'
     value=read(final) if final.exists() else dict(status='HOLD',category='FINAL_ABSENT')
     clean=not signals and not any(c['signals'] for c in children) and all(
@@ -848,6 +988,7 @@ def main():
     p.add_argument('--prepare',action='store_true');p.add_argument('--root',type=Path)
     p.add_argument('--store',type=Path);p.add_argument('--qualification',type=Path)
     p.add_argument('--remote-config',type=Path);p.add_argument('--authority',type=Path)
+    p.add_argument('--zero-issuance-handoff',type=Path)
     p.add_argument('--batch-worker',action='store_true');p.add_argument('--batch',type=Path)
     p.add_argument('--command-worker',action='store_true');p.add_argument('--command')
     p.add_argument('--output',type=Path);p.add_argument('--workers',type=int)
@@ -861,7 +1002,7 @@ def main():
         bind_owner();os.execvp(command[0],command)
     elif a.batch_worker:result=batch_worker(a.batch,a.output,a.workers)
     elif a.prepare:
-        result=prepare(a.root,a.store,a.qualification,a.remote_config)
+        result=prepare(a.root,a.store,a.qualification,a.remote_config,a.zero_issuance_handoff)
     elif a.launch:result=launch(a.authority)
     elif a.worker:result=worker(a.authority)
     elif a.watch:result=watch(a.authority)
