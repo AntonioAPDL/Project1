@@ -1,5 +1,23 @@
 # Model theory and implementation audit
 
+The [December 13 exact completion record](gefs_residual_and_history_execution_20261213.md)
+and [refined plan](gefs_residual_and_history_preparation_20261213.md) supersede
+the retrieval HOLD below. The final continuation passed at **15:33:56 PST**;
+its watcher confirmed physical closure without signals. The
+[independent final replay](gefs_exact_completion_20261213.json) passed at
+**15:35:56 PST**, freshly decoding **all 10,416 new native fields / 651 daily
+summaries**. **No GEFS requests remain** in this manifest. The 24,768 older
+inherited fields retain their prior certificates.
+
+The [remaining-history package](remaining_history_preparation_20261213.json)
+binds **993 NLDAS requests / 331 months** and **335 gauge query windows /
+10,188 dates**, reusing four NLDAS fields and 27 gauge objects. **59 focused
+tests pass.** Scientific edition/publication, gauge training eligibility,
+source matching, qualified live-history contracts and first physical-bundle
+verification still precede all 51 accepted bundles, calibration and approved
+replacement fits. The article and saved fits are unchanged. Earlier entries
+below describe dated preparation and HOLD states, not active collectors.
+
 The [December 13 postproduction health check and residual plan](gefs_native_closeout_health_plan_20261213.md)
 records a **14:30 PST retrieval HOLD**, after 75/77 production groups passed.
 Fresh offline replay verified **all 10,359 retained fields**; only **57 exact
