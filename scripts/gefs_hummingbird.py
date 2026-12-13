@@ -19,6 +19,7 @@ import shlex
 import stat
 import subprocess
 import sys
+import time
 
 MIB = 1024**2
 MAX_PACKAGE_BYTES = 64 * MIB
@@ -49,7 +50,7 @@ def relative(value):
 
 def remote_path(value):
     require(isinstance(value, str) and len(value) <= 350
-            and re.fullmatch(r'/(?:hb|home|scratch|data|usr|opt)/[A-Za-z0-9_./=-]+', value),
+            and re.fullmatch(r'/(?:hb|home|scratch|data|usr|opt|mnt/beegfs/home)/[A-Za-z0-9_./=-]+', value),
             'Explicit safe absolute remote path required')
     path = PurePosixPath(value)
     require(path.as_posix() == value and '..' not in path.parts,
@@ -276,13 +277,27 @@ def render_sbatch(package, *, remote_root, python_executable, partition, account
         f'--manifest-sha256 {manifest_hash} --memory-mib {memory_mib} --wall-seconds {wall_seconds}', ''])
 
 
-def capability_command(host='hb.ucsc.edu', user='jaguir26'):
+def ssh_options(control_socket=None):
+    """Pure options for a verified private multiplex socket; no connection."""
+    options = ['-o', 'BatchMode=yes', '-o', 'StrictHostKeyChecking=yes', '-o', 'ConnectTimeout=10']
+    if control_socket is not None:
+        require(isinstance(control_socket, str) and len(control_socket) <= 350
+                and re.fullmatch(r'/home/[A-Za-z0-9_.-]+/\.ssh/[A-Za-z0-9_.-]+\.sock', control_socket),
+                'Explicit private SSH control socket path required')
+        require(PurePosixPath(control_socket).as_posix() == control_socket
+                and '..' not in PurePosixPath(control_socket).parts, 'Control socket traversal refused')
+        # ControlPath via -o has the same meaning for SSH and SFTP. SFTP's -S
+        # instead names its SSH executable and must never receive a socket.
+        options = ['-o', 'ControlPath='+control_socket, '-o', 'ControlMaster=no'] + options
+    return options
+
+
+def capability_command(host='hb.ucsc.edu', user='jaguir26', control_socket=None):
     require(host in HOSTS, 'Only named Hummingbird endpoints allowed')
     token(user, 'user')
     # Builtins/basic scheduler discovery only; no application execution on login.
     command = 'hostname; command -v sbatch; command -v sinfo; command -v sacct; command -v scancel'
-    return ['timeout', '20', 'ssh', '-o', 'BatchMode=yes', '-o', 'StrictHostKeyChecking=yes',
-            '-o', 'ConnectTimeout=10', user+'@'+host, command]
+    return ['timeout', '20', 'ssh', *ssh_options(control_socket), user+'@'+host, command]
 
 
 def transfer_command(local_package, *, remote_root, host='hbfeeder.ucsc.edu', user='jaguir26'):
@@ -329,7 +344,7 @@ def job_status_commands(record):
 
 
 def remote_scheduler_command(command, *, host='hb.ucsc.edu', user='jaguir26',
-                             owned_record=None, observation=None):
+                             owned_record=None, observation=None, control_socket=None):
     """Wrap only helper-produced basic scheduler command vectors in strict SSH."""
     require(host == 'hb.ucsc.edu', 'Scheduler operations require the named login endpoint')
     token(user, 'user')
@@ -345,8 +360,7 @@ def remote_scheduler_command(command, *, host='hb.ucsc.edu', user='jaguir26',
             require(command == owned_cancel_command(owned_record, observation), 'Unowned cancellation refused')
         else:
             require(command in job_status_commands(owned_record), 'Unbound job query refused')
-    return ['timeout', '30', 'ssh', '-o', 'BatchMode=yes', '-o', 'StrictHostKeyChecking=yes',
-            '-o', 'ConnectTimeout=10', user+'@'+host, shlex.join(command)]
+    return ['timeout', '30', 'ssh', *ssh_options(control_socket), user+'@'+host, shlex.join(command)]
 
 
 def _return_members(root, expected_field_ids):
@@ -473,11 +487,78 @@ def validate_fixture_return(root, *, expected_package_sha256):
                 source_adopted=False, fitting_authorized=False)
 
 
+def _capacity_preflight(root, batch, manifest, environment, *, started, wall_seconds):
+    """Run the offline allocation proof in its own process before archive access.
+
+    The capacity CLI deliberately installs a permanent no-subprocess audit hook.
+    Isolating it preserves that restriction while allowing the subsequent engine
+    process only after a closed, source-bound proof has passed.
+    """
+    root = Path(root)
+    source = root/'sources/gefs_hummingbird_capacity.py'
+    source_ref = identity(source)
+    members = [x for x in manifest['members'] if x['path'] == 'sources/gefs_hummingbird_capacity.py']
+    require(len(members) == 1 and members[0]['role'] == 'source'
+            and members[0]['sha256'] == source_ref['sha256'], 'Packaged capacity source required')
+    fields = batch.get('fields')
+    allocated = batch.get('caps', {}).get('allocated_bytes')
+    require(type(fields) is list and 0 < len(fields) <= 128
+            and type(allocated) is int and 0 < allocated <= 320*MIB,
+            'Finite native capacity scope required')
+    batch_sha = identity(root/'batch.json')['sha256']
+    now = time.time()
+    remaining_wall = wall_seconds-30-(time.monotonic()-started)
+    remaining_batch = batch.get('deadline_epoch', 0)-now
+    timeout = min(330, remaining_wall, remaining_batch)
+    require(timeout > 1, 'No time remains for capacity proof')
+    deadline = min(now+300, batch['deadline_epoch'], now+remaining_wall)
+    probe_id = root.name+'.storage'
+    receipt = root.parent/(probe_id+'.capacity.json')
+    require(not receipt.exists() and not receipt.is_symlink(), 'Spent capacity receipt namespace')
+    command = [sys.executable, '-B', str(source), '--parent', str(root.parent),
+               '--probe-id', probe_id, '--requested-bytes', str(allocated),
+               '--inode-count', str(2*len(fields)+9), '--batch-sha256', batch_sha,
+               '--deadline-epoch', str(deadline)]
+    completed = subprocess.run(command, check=False, timeout=timeout, env=environment)
+    require(completed.returncode == 0, 'Capacity proof failed; archive worker refused')
+    identity(receipt, 32*1024)
+    proof = read_json(receipt)
+    require(proof.get('kind') == 'gefs_hummingbird_batch_capacity_v1'
+            and proof.get('status') == 'PASS_BATCH_WRITE_CAPACITY'
+            and proof.get('batch_sha256') == batch_sha
+            and proof.get('requested_bytes') == allocated
+            and proof.get('demonstrated_bytes') == allocated
+            and type(proof.get('demonstrated_inodes')) is int
+            and proof['demonstrated_inodes'] >= 2*len(fields)+9
+            and type(proof.get('requested_inodes')) is int
+            and proof['requested_inodes'] >= 2*len(fields)+9
+            and proof.get('work_removed') is True
+            and proof.get('slurm_job_id') == os.environ['SLURM_JOB_ID']
+            and type(proof.get('actual_HTTP_requests')) is int
+            and proof['actual_HTTP_requests'] == 0
+            and proof.get('source') == source_ref,
+            'Capacity proof binding changed; archive worker refused')
+    block_proof = (proof.get('block_accounting_available') is True
+                   and proof.get('evidence_method') == 'posix_block_allocation'
+                   and type(proof.get('allocated_blocks_bytes')) is int
+                   and proof['allocated_blocks_bytes'] >= allocated)
+    full_write_proof = (proof.get('block_accounting_available') is False
+                        and proof.get('evidence_method') == 'full_write_fsync_readback'
+                        and type(proof.get('actual_bytes_written')) is int
+                        and proof['actual_bytes_written'] >= allocated
+                        and type(proof.get('actual_bytes_read_verified')) is int
+                        and proof['actual_bytes_read_verified'] == allocated
+                        and proof.get('full_write_readback_verified') is True)
+    require(block_proof or full_write_proof, 'Capacity allocation/write evidence incomplete')
+    return identity(receipt)
+
+
 def run_package(root, manifest_sha256, memory_mib, wall_seconds):
     require(bool(os.environ.get('SLURM_JOB_ID')) and not os.environ.get('SLURM_RESTART_COUNT', '0').strip('0'),
             'One unrequeued Slurm allocation required; application execution on login refused')
     require(type(memory_mib) is int and 512 <= memory_mib <= 8192
             and type(wall_seconds) is int and 60 <= wall_seconds <= 14400, 'Finite compute limits required')
+    started = time.monotonic()
     manifest = verify_package(root, expected_manifest_sha256=manifest_sha256)
     output = Path(str(root)+'.output')
     require(not output.exists(), 'Spent output namespace cannot be resumed')
@@ -493,7 +574,13 @@ def run_package(root, manifest_sha256, memory_mib, wall_seconds):
     for key in ('PYTHONPATH', 'PYTHONHOME', 'PYTHONSTARTUP'):
         environment.pop(key, None)
     environment['PYTHONNOUSERSITE'] = '1'
-    completed = subprocess.run(command, check=False, timeout=max(1, wall_seconds-30), env=environment)
+    batch = read_json(Path(root)/'batch.json') if (Path(root)/'batch.json').exists() else None
+    if batch is not None:
+        _capacity_preflight(root, batch, manifest, environment, started=started, wall_seconds=wall_seconds)
+        verify_package(root, expected_manifest_sha256=manifest_sha256)
+    remaining = wall_seconds-30-(time.monotonic()-started)
+    require(remaining > 0, 'Compute wall deadline exhausted before archive worker')
+    completed = subprocess.run(command, check=False, timeout=remaining, env=environment)
     require(completed.returncode == 0, 'Compute worker failed; return remains unsealed')
     verify_package(root, expected_manifest_sha256=manifest_sha256)
     if (Path(root)/'batch.json').exists():

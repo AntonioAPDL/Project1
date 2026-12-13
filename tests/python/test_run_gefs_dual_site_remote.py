@@ -2,8 +2,10 @@
 from copy import deepcopy
 import importlib.util
 import json
+import os
 from pathlib import Path
 import shlex
+import socket
 import sys
 import threading
 
@@ -15,6 +17,7 @@ spec = importlib.util.spec_from_file_location('dual_site_remote_review', SCRIPTS
 m = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(m)
 import gefs_hummingbird as hb
+import gefs_hummingbird_sftp as sftp
 
 
 def setup(tmp_path, monkeypatch):
@@ -23,11 +26,32 @@ def setup(tmp_path, monkeypatch):
     config = dict(status='PASS_REMOTE_FIXTURE', user='jaguir26',
                   remote_root='/hb/home/jaguir26/gefs', python_executable='/usr/bin/python3',
                   partition='actual-partition', account='actual-account', cpus=2)
-    config_path = root/'remote.json'; m.new(config_path, config)
+    socket_parent = root/'mux'
+    socket_parent.mkdir(mode=0o700)
+    socket_path = socket_parent/'s'
+    channel = socket.socket(socket.AF_UNIX)
+    channel.bind(str(socket_path)); channel.close(); socket_path.chmod(0o600)
+    config.update(transfer_host='hb.ucsc.edu', control_socket=str(socket_path),
+                  control_socket_binding=sftp.socket_identity(socket_path))
+    software = root/'software.json'
+    m.new(software, dict(status='PASS_OFFLINE_SOFTWARE', actual_HTTP_requests=0,
+        interpreter=dict(path=config['python_executable']), dependencies=dict(requests='fixture', eccodes='fixture')))
+    storage = root/'storage.json'
+    m.new(storage, dict(status='PASS_REMOTE_RESOURCE_ADMISSION', user_quota_checked=True,
+        native_retention_reserved_bytes=4*m.GIB, native_inode_reservation=30000,
+        free_bytes_after_reservation=10*m.GIB, root=config['remote_root']))
+    config.update(software_report=m.identity(software), qualified_storage=m.identity(storage))
+    config_path = root/'remote.configuration.json'; m.new(config_path, config)
+    # Socket ownership is verified by the real SFTP helper. SSH's production
+    # path grammar is independently tested; permit only this private test path.
+    options = hb.ssh_options
+    monkeypatch.setattr(hb, 'ssh_options', lambda value=None:
+        ['-o', 'ControlPath='+value, '-o', 'ControlMaster=no']+options()
+        if value == str(socket_path) else options(value))
     authority = dict(remote_configuration=m.identity(config_path), sources=[m.identity(SCRIPTS/name) for name in m.SOURCES])
     batch = dict(batch_id='remote-case', site='hummingbird', fields=[{'field_id': 'a'*64}],
                  deadline_epoch=m.time.time()+3600,
-                 caps=dict(maximum_workers=2, wall_seconds=300))
+                 caps=dict(maximum_workers=2, wall_seconds=300, allocated_bytes=m.MIB))
     seen = []
     monkeypatch.setattr(hb, 'validate_return', lambda *args, **kwargs: seen.append(('return', args, kwargs)))
     monkeypatch.setattr(m, 'verify_return_inventory', lambda sidecar, batch: ['batch.json'], raising=False)
@@ -43,11 +67,58 @@ class Remote:
         self.root = root; self.store = store; self.batch = batch; self.scenario = scenario
         self.calls = []; self.cancelled = False; self.status_queries = 0
         self.queue_queries = 0
+        self.remote_directories = {'/hb/home/jaguir26/gefs'}
+        self.sftp_batches = []
 
     def __call__(self, argv, timeout=30):
         self.calls.append(list(argv))
         command = argv[-1] if argv else ''
         joined = ' '.join(argv)
+        if command.startswith('mkdir '):
+            self.remote_directories.add(shlex.split(command)[-1])
+            return 0, ''
+        if 'sftp' in argv:
+            text = Path(argv[argv.index('-b')+1]).read_text()
+            self.sftp_batches.append(text)
+            for line in text.splitlines():
+                cells = shlex.split(line)
+                cells[0] = cells[0].lstrip('@')
+                if cells[0] == 'mkdir':
+                    if cells[1] in self.remote_directories:
+                        return 1, 'Refuse existing remote directory'
+                    self.remote_directories.add(cells[1])
+                elif cells[0] == 'get':
+                    if '.output/' in cells[1] and self.scenario == 'return_failed':
+                        return 1, 'Simulated return interruption'
+                    local = Path(cells[2])
+                    if cells[1].endswith('.storage.capacity.json'):
+                        size = self.batch['caps']['allocated_bytes']
+                        source = m.identity(SCRIPTS/'gefs_hummingbird_capacity.py')
+                        source['path'] = '/hb/home/jaguir26/gefs/sources/gefs_hummingbird_capacity.py'
+                        proof = dict(status='PASS_BATCH_WRITE_CAPACITY', source=source,
+                            batch_sha256=m.engine.digest(self.batch), slurm_job_id='1234',
+                            requested_bytes=size, demonstrated_bytes=size, allocated_blocks_bytes=size,
+                            block_accounting_available=True, evidence_method='posix_block_allocation',
+                            requested_inodes=2*len(self.batch['fields'])+9,
+                            demonstrated_inodes=2*len(self.batch['fields'])+9,
+                            work_removed=True, actual_HTTP_requests=0, quota_query_available=False)
+                        if self.scenario == 'capacity_batch':proof['batch_sha256'] = '0'*64
+                        if self.scenario == 'capacity_blocks':proof['allocated_blocks_bytes'] = size-1
+                        if self.scenario == 'capacity_source':proof['source']['sha256'] = '0'*64
+                        if self.scenario in ('capacity_beegfs', 'capacity_beegfs_short_read'):
+                            proof.update(allocated_blocks_bytes=0, block_accounting_available=False,
+                                evidence_method='full_write_fsync_readback', actual_bytes_written=size,
+                                actual_bytes_read_verified=size, full_write_readback_verified=True)
+                        if self.scenario == 'capacity_beegfs_short_read':proof['actual_bytes_read_verified'] = size-1
+                        local.write_bytes(m.engine.canonical(proof))
+                    elif cells[1].endswith('.output.return.json'):
+                        local.write_text('{}\n')
+                    else:
+                        local.write_text('{}\n')
+                        final = self.store/self.batch['batch_id']/'batch.final.json'
+                        if not final.exists():
+                            m.new(final, dict(status='PASS_TECHNICAL_NATIVE_BATCH'))
+            return 0, ''
         if 'sha256sum' in command:
             if self.scenario == 'bad_hash': return 1, 'changed'
             lines = []
@@ -74,7 +145,7 @@ class Remote:
                 self.batch['deadline_epoch'] = 0
             if self.scenario == 'stop' and self.queue_queries == 1:
                 m.STOP = True
-            if self.scenario in ('completed', 'return_failed') and self.queue_queries >= 2:
+            if (self.scenario in ('completed', 'return_failed') or self.scenario.startswith('capacity_')) and self.queue_queries >= 2:
                 return 0, ''
             owner = 'other' if self.scenario == 'changed_owner' else 'jaguir26'
             state = 'RUNNING' if not self.cancelled else 'CANCELLED'
@@ -97,13 +168,6 @@ class Remote:
             if self.scenario == 'running':
                 return 0, '1234|jaguir26|gefs-remote-case|RUNNING|0:0|start|end|/hb/home/jaguir26/gefs/remote-case\n'
             return 0, '1234|jaguir26|gefs-remote-case|COMPLETED|0:0|start|end|/hb/home/jaguir26/gefs/remote-case\n'
-        if 'rsync' in argv and any('.output/' in arg for arg in argv):
-            if self.scenario == 'return_failed': return 1, ''
-            output = self.store/self.batch['batch_id']
-            output.mkdir(exist_ok=False)
-            m.new(output/'batch.final.json', dict(status='PASS_TECHNICAL_NATIVE_BATCH'))
-        if 'rsync' in argv and any(arg.endswith('.output.return.json') for arg in argv):
-            Path(str(self.store/self.batch['batch_id'])+'.return.json').write_text('{}\n')
         return 0, ''
 
 
@@ -124,6 +188,17 @@ def test_remote_submission_requires_package_and_script_hash_check_first(tmp_path
     queue_calls = [i for i, call in enumerate(remote.calls) if call[-1].startswith('squeue ')]
     accounting_calls = [i for i, call in enumerate(remote.calls) if call[-1].startswith('sacct ')]
     assert max(queue_calls) < min(accounting_calls), 'Accounting is terminal reconciliation after queue exit'
+    assert not any('rsync' in call or 'scp' in call for call in remote.calls)
+    uploads = [text for text in remote.sftp_batches if '@put ' in text]
+    assert len(uploads) == 1
+    package = m.read(root/'packages'/'remote-case'/'package.json')
+    assert sum(line.startswith('@put ') for line in uploads[0].splitlines()) == len(package['members'])+2
+    assert sum(line == '@mkdir "/hb/home/jaguir26/gefs/remote-case"' for line in uploads[0].splitlines()) == 1
+    assert not any(call[-1].startswith('mkdir ') for call in remote.calls), 'SFTP owns the new staging namespace'
+    downloads = [text for text in remote.sftp_batches if '@get ' in text]
+    assert len(downloads) == 2 and '.output.return.json' in downloads[0] and '.output/batch.json' in downloads[1]
+    assert '.storage.capacity.json' in downloads[0]
+    assert m.read(root/'remote-case.capacity.json')['quota_query_available'] is False
 
 
 @pytest.mark.parametrize('scenario', ['bad_hash', 'wrong_hash', 'missing_hash', 'duplicate_hash'])
@@ -321,3 +396,194 @@ def test_return_inventory_refuses_invalid_or_unpriced_transfer_before_payload(tm
     elif mutation == 'total': batch['caps']['logical_bytes'] = 1; receipt['batch_sha256'] = m.engine.digest(batch)
     path.write_bytes(m.engine.canonical(receipt))
     with pytest.raises(ValueError): m.verify_return_inventory(path, batch)
+
+
+def replace_config(a, root, config):
+    path = root/'remote.configuration.json'
+    path.write_bytes(m.engine.canonical(config))
+    a['remote_configuration'] = m.identity(path)
+
+
+def test_replaced_private_mux_socket_blocks_before_upload_or_job(tmp_path, monkeypatch):
+    a, batch, root, store, config, _ = setup(tmp_path, monkeypatch)
+    path = Path(config['control_socket'])
+    path.rename(path.with_name('old-socket'))
+    channel = socket.socket(socket.AF_UNIX)
+    channel.bind(str(path)); channel.close(); path.chmod(0o600)
+    remote = Remote(root, store, batch)
+    monkeypatch.setattr(m, 'bounded_run', remote)
+    with pytest.raises(ValueError, match='BOUND_CONTROL_SOCKET_CHANGED'):
+        m.run_remote(a, batch, root, store)
+    assert remote.calls == [] and not (root/'remote-case.slurm.json').exists()
+
+
+@pytest.mark.parametrize('proof,change', [
+    ('software_report', dict(status='HOLD')),
+    ('software_report', dict(actual_HTTP_requests=1)),
+    ('software_report', dict(interpreter=dict(path='/different/python'))),
+    ('software_report', dict(dependencies=dict(requests='fixture'))),
+    ('qualified_storage', dict(status='HOLD')),
+    ('qualified_storage', dict(user_quota_checked=False)),
+    ('qualified_storage', dict(native_retention_reserved_bytes=4*m.GIB-1)),
+    ('qualified_storage', dict(native_inode_reservation=29999)),
+    ('qualified_storage', dict(free_bytes_after_reservation=10*m.GIB-1)),
+    ('qualified_storage', dict(root='/different/remote/root')),
+])
+def test_wrong_remote_software_or_quota_evidence_refuses_before_transfer(tmp_path, monkeypatch, proof, change):
+    a, batch, root, store, config, _ = setup(tmp_path, monkeypatch)
+    path = Path(config[proof]['path'])
+    value = m.read(path); value.update(change)
+    path.write_bytes(m.engine.canonical(value)); config[proof] = m.identity(path)
+    replace_config(a, root, config)
+    remote = Remote(root, store, batch)
+    monkeypatch.setattr(m, 'bounded_run', remote)
+    with pytest.raises(ValueError):
+        m.run_remote(a, batch, root, store)
+    assert remote.calls == []
+
+
+def test_missing_remote_proof_cannot_be_replaced_by_pass_label(tmp_path, monkeypatch):
+    a, batch, root, store, config, _ = setup(tmp_path, monkeypatch)
+    del config['qualified_storage']
+    replace_config(a, root, config)
+    remote = Remote(root, store, batch)
+    monkeypatch.setattr(m, 'bounded_run', remote)
+    with pytest.raises(ValueError, match='SOFTWARE_AND_STORAGE_EVIDENCE_REQUIRED'):
+        m.run_remote(a, batch, root, store)
+    assert remote.calls == []
+
+
+def test_old_feeder_route_does_not_silently_replace_qualified_direct_host(tmp_path, monkeypatch):
+    a, batch, root, store, config, _ = setup(tmp_path, monkeypatch)
+    config['transfer_host'] = 'hbfeeder.ucsc.edu'
+    replace_config(a, root, config)
+    remote = Remote(root, store, batch)
+    monkeypatch.setattr(m, 'bounded_run', remote)
+    with pytest.raises(ValueError, match='QUALIFIED_DIRECT_SFTP_ENDPOINT_REQUIRED'):
+        m.run_remote(a, batch, root, store)
+    assert remote.calls == []
+
+
+@pytest.mark.parametrize('invocation_matches', [True, False])
+def test_qualified_venv_invocation_is_distinct_from_resolved_base_binary(tmp_path, monkeypatch, invocation_matches):
+    a, _, root, _, config, _ = setup(tmp_path, monkeypatch)
+    path = Path(config['software_report']['path'])
+    report = m.read(path)
+    report['interpreter']['path'] = '/resolved/base/python3'
+    report['interpreter_invocation'] = config['python_executable'] if invocation_matches else '/different/venv/python'
+    path.write_bytes(m.engine.canonical(report))
+    config['software_report'] = m.identity(path)
+    replace_config(a, root, config)
+    if invocation_matches:
+        assert m.remote_connection(a)['python_executable'] == config['python_executable']
+    else:
+        with pytest.raises(ValueError, match='QUALIFIED_PRODUCTION_INTERPRETER_REQUIRED'):
+            m.remote_connection(a)
+
+
+@pytest.mark.parametrize('scenario', ['capacity_batch', 'capacity_blocks', 'capacity_source', 'capacity_beegfs_short_read'])
+def test_tampered_pre_request_capacity_receipt_blocks_payload_return(tmp_path, monkeypatch, scenario):
+    a, batch, root, store, _, _ = setup(tmp_path, monkeypatch)
+    remote = Remote(root, store, batch, scenario)
+    monkeypatch.setattr(m, 'bounded_run', remote)
+    with pytest.raises(ValueError, match='REMOTE_PRE_REQUEST_CAPACITY_PROOF_FAILED'):
+        m.run_remote(a, batch, root, store)
+    downloads = [text for text in remote.sftp_batches if '@get ' in text]
+    assert len(downloads) == 1
+    assert not (store/'remote-case').exists()
+    assert not remote.cancelled, 'Completed remote payloads remain held for proof review'
+
+
+def capacity_protocol_config(a, root, config):
+    source = m.identity(SCRIPTS/'gefs_hummingbird_capacity.py')
+    source['path'] = '/hb/home/jaguir26/gefs/sources/gefs_hummingbird_capacity.py'
+    proof_path = root/'capacity.qualification.json'
+    m.new(proof_path, dict(status='PASS_BATCH_WRITE_CAPACITY', requested_bytes=32*m.MIB,
+        demonstrated_bytes=32*m.MIB, allocated_blocks_bytes=32*m.MIB,
+        block_accounting_available=True, evidence_method='posix_block_allocation',
+        requested_inodes=265, demonstrated_inodes=265, work_removed=True, actual_HTTP_requests=0,
+        quota_query_available=False, source=source))
+    storage_path = Path(config['qualified_storage']['path'])
+    storage = dict(status='PASS_BOUNDED_CAPACITY_PROTOCOL', quota_query_available=False,
+        user_quota_checked=False, per_batch_capacity_probe_required=True,
+        capacity_qualification=m.identity(proof_path), native_retention_cap_bytes=4*m.GIB,
+        native_inode_reservation=30000, free_bytes_after_reservation=10*m.GIB,
+        root=config['remote_root'])
+    storage_path.write_bytes(m.engine.canonical(storage))
+    config['qualified_storage'] = m.identity(storage_path)
+    replace_config(a, root, config)
+    return proof_path, storage_path
+
+
+def test_actual_bounded_capacity_protocol_qualifies_without_claiming_admin_quota(tmp_path, monkeypatch):
+    a, _, root, _, config, _ = setup(tmp_path, monkeypatch)
+    _, path = capacity_protocol_config(a, root, config)
+    result = m.remote_connection(a)
+    proof = m.read(result['qualified_storage']['path'])
+    assert proof['status'] == 'PASS_BOUNDED_CAPACITY_PROTOCOL'
+    assert proof['user_quota_checked'] is False and proof['quota_query_available'] is False
+    assert proof['per_batch_capacity_probe_required'] is True
+    assert result['qualified_storage'] == m.identity(path)
+
+
+@pytest.mark.parametrize('change', [dict(requested_bytes=32*m.MIB-1), dict(requested_inodes=264),
+    dict(work_removed=False), dict(source=dict(path='/remote/source.py', bytes=1, sha256='0'*64))])
+def test_insufficient_or_different_capacity_qualification_cannot_enable_protocol(tmp_path, monkeypatch, change):
+    a, _, root, _, config, _ = setup(tmp_path, monkeypatch)
+    proof_path, storage_path = capacity_protocol_config(a, root, config)
+    value = m.read(proof_path); value.update(change)
+    proof_path.write_bytes(m.engine.canonical(value))
+    storage = m.read(storage_path); storage['capacity_qualification'] = m.identity(proof_path)
+    storage_path.write_bytes(m.engine.canonical(storage))
+    config['qualified_storage'] = m.identity(storage_path)
+    replace_config(a, root, config)
+    with pytest.raises(ValueError):m.remote_connection(a)
+
+
+def complete_io_evidence(size):
+    return dict(allocated_blocks_bytes=0, block_accounting_available=False,
+        evidence_method='full_write_fsync_readback', actual_bytes_written=size,
+        actual_bytes_read_verified=size, full_write_readback_verified=True)
+
+
+def test_beegfs_complete_io_proof_retains_unavailable_block_and_quota_accounting(tmp_path, monkeypatch):
+    a, _, root, _, config, _ = setup(tmp_path, monkeypatch)
+    path, storage_path = capacity_protocol_config(a, root, config)
+    proof = m.read(path); proof.update(complete_io_evidence(proof['requested_bytes']))
+    path.write_bytes(m.engine.canonical(proof))
+    storage = m.read(storage_path); storage['capacity_qualification'] = m.identity(path)
+    storage_path.write_bytes(m.engine.canonical(storage))
+    config['qualified_storage'] = m.identity(storage_path)
+    replace_config(a, root, config)
+    assert m.remote_connection(a)['qualified_storage'] == m.identity(storage_path)
+    assert m.read(path)['allocated_blocks_bytes'] == 0
+    assert m.read(path)['quota_query_available'] is False
+    assert m.read(storage_path)['user_quota_checked'] is False
+
+
+def test_beegfs_complete_io_batch_receipt_allows_payload_return(tmp_path, monkeypatch):
+    a, batch, root, store, _, _ = setup(tmp_path, monkeypatch)
+    remote = Remote(root, store, batch, 'capacity_beegfs')
+    monkeypatch.setattr(m, 'bounded_run', remote)
+    result = m.run_remote(a, batch, root, store)
+    assert result['site'] == 'hummingbird' and result['remote_retained'] is True
+    proof = m.read(root/'remote-case.capacity.json')
+    assert proof['allocated_blocks_bytes'] == 0
+    assert proof['actual_bytes_read_verified'] == batch['caps']['allocated_bytes']
+    assert len([text for text in remote.sftp_batches if '@get ' in text]) == 2
+
+
+@pytest.mark.parametrize('change', [dict(full_write_readback_verified=False),
+    dict(full_write_readback_verified=None), dict(actual_bytes_written=1023),
+    dict(actual_bytes_read_verified=1023), dict(actual_bytes_read_verified=1025),
+    dict(evidence_method='posix_block_allocation'), dict(block_accounting_available=True)])
+def test_zero_reported_blocks_need_complete_verified_io_evidence(change):
+    proof = complete_io_evidence(1024); proof.update(change)
+    assert not m.capacity_evidence(proof, 1024)
+
+
+def test_literal_block_evidence_cannot_be_inferred_from_a_success_label():
+    assert not m.capacity_evidence(dict(status='PASS_BATCH_WRITE_CAPACITY',
+        allocated_blocks_bytes=1024), 1024)
+    assert m.capacity_evidence(dict(block_accounting_available=True,
+        evidence_method='posix_block_allocation', allocated_blocks_bytes=1024), 1024)

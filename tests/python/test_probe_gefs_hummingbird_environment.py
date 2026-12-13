@@ -31,6 +31,7 @@ def test_exact_production_dependencies_and_no_quota_inference(tmp_path, monkeypa
     output = tmp_path/'report.json'
     result = m.inspect_environment(output, importer)
     assert result['status'] == 'PASS_OFFLINE_SOFTWARE'
+    assert result['interpreter_invocation'] == sys.executable
     assert set(result['dependencies']) == {'requests','eccodes'}
     assert result['dependencies']['eccodes']['native_api_version'] == 'fixture-api'
     assert result['storage']['user_quota_checked'] is False

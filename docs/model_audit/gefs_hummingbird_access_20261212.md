@@ -1,187 +1,175 @@
-# Hummingbird access and bounded GEFS execution route
+# Hummingbird access and bounded GEFS qualification
 
-Date: December 12, 2026, America/Los_Angeles. This record belongs to the
+Updated December 13, 2026, America/Los_Angeles. This record belongs to the
 [local/Hummingbird acceleration plan](gefs_local_hummingbird_acceleration_plan_20261212.md).
+The original local-only campaign and its frozen sources remain unchanged.
 
-## Current observation
+## Observed access and scheduler
 
-A single bounded, noninteractive capability probe used the existing known-host
-trust configuration:
+The first strict noninteractive SSH probe returned 255 (authentication denied).
+A bounded public-key diagnostic on `jerez.be.ucsc.edu` showed that the existing
+Ed25519 key was offered but not accepted. The user subsequently established a
+password-authenticated SSH multiplex master privately. The private socket
+`/home/jaguir26/.ssh/hb-codex-20261212-r01.sock` was checked for ownership,
+permissions and a live master before reuse. No password, private key or
+Earthdata/GDEX credential is in a package, argument, receipt or repository.
 
-```sh
-timeout 20 ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=10 jaguir26@hb.ucsc.edu 'hostname; command -v sbatch; command -v sinfo; command -v sacct; command -v scancel'
+Basic remote commands established the following facts:
+
+| Item | Actual observation |
+|---|---|
+| Login/transfer endpoint | `hb.ucsc.edu`; SSH and direct SFTP work through the verified master |
+| Physical home | `/mnt/beegfs/home/jaguir26` |
+| Account/partition | `128x24` / `128x24`, QoS `normal`, cluster `hummingbird` |
+| System interpreter | `/usr/bin/python3.9`, CPython 3.9.25 on compute node `node-06` |
+| System requests | 2.25.1 |
+| System ecCodes | Missing; initial software qualification returned HOLD |
+| Filesystem free space | Large shared BeeGFS capacity; not evidence of an individual quota |
+| Administrative quota | Not established: standard quota gives no usable value; BeeGFS CLI cannot read its protected authentication configuration |
+
+The old `hbfeeder.ucsc.edu` name does not resolve. The current
+[UCSC guidance](https://hummingbird.ucsc.edu/getting-started/) explicitly supports
+SFTP to `hb.ucsc.edu` and requires Python/application execution through Slurm.
+A bounded retrieval retained the 90,865-byte page's SHA-256 and observation time
+in `current.ucsc.execution.transfer.policy.json`. No application has run on the
+login node. Protected site files were neither read nor bypassed.
+
+## Qualification jobs and evidence
+
+Public runtime receipts are retained under:
+
+```text
+/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_hummingbird_qualification_20261212_r01
 ```
 
-It returned exit **255**, `Permission denied
-(publickey,gssapi-keyex,gssapi-with-mic,password)`. No remote command ran. This
-does not establish whether the account itself is disabled, whether an allowed
-key is missing, or whether an interactive authentication step is required.
-No password, private key, Earthdata/GDEX token or home-directory contents were
-copied. No NOAA request or Slurm job was made. SSH associated the already trusted
-host with its address in the local known-hosts file; no unknown host key was
-manually accepted.
+1. Job **1064221**, `gefs-software-q-r01`, used one CPU, 2 GiB and five minutes.
+   The source-bound software probe closed with **HOLD** because ecCodes was
+   absent. Its actual HTTP count and installations were zero. Its original
+   reports and terminal failure remain preserved.
+2. A separately authorized offline bootstrap uses a new private namespace,
+   `/mnt/beegfs/home/jaguir26/gefs_env_20261212_r01`. Fourteen binary wheels were
+   selected for CPython 3.9/Linux x86-64 and verified against official PyPI
+   metadata, exact response lengths and published SHA-256 values. Their total
+   compressed payload is **99,545,718 bytes**; all public metadata/wheel response
+   bodies total **100,045,228 bytes**. No Hummingbird package download is needed.
+   The exact prospective unpack/install peak is **691,698,824 bytes**, which
+   justifies the authorized **768 MiB** environment/wheels/temporary cap.
+   The local wheelhouse preserves the local free-space floor and all priced
+   native-growth/return reservations.
+3. Job **1064222**, `gefs-env-q-r01`, uses two CPUs, 2 GiB and 15 minutes, no
+   requeue/mail, one numerical-library thread and a new private venv. Its
+   staged source/wheel hashes were checked before submission. Installation uses
+   offline binary wheels with `--no-index --require-hashes --no-deps`, no cache,
+   no bytecode and no implicit retry. It then probes the exact venv with user
+   packages and import overrides disabled, followed by a bounded **32 MiB /
+   265-inode** write-capacity protocol. This job does not request GEFS data.
+   Its original monitor expected the wrong job-name literal and refused the
+   identity mismatch without cancelling any job. A separate source-bound
+   recovery monitor tracks the script-proven actual name and the same job ID;
+   no resubmission or namespace reuse occurred.
 
-The user subsequently demonstrated a successful **interactive password login**
-as `jaguir26@hb.ucsc.edu`. This confirms account access, while leaving unattended
-key authentication unqualified. The user was asked to authorize the existing
-public key privately from `jerez`; no password is needed in the implementation.
-The banner reports maintenance December 28–31, with draining beginning December
-23 at 17:00 PST. Those dates do not conflict with this finite December 12–13
-preparation, but later jobs must respect the announced shutdown.
+The bootstrap authority, source freeze, staged inventory and monitoring
+receipts are `bootstrap.authority.json`, `bootstrap.stage.json`,
+`environment.bootstrap.py`, `bootstrap.controller.py` and
+`bootstrap.recovery.*.json`. Official-wheel provenance is
+`wheelhouse/wheelhouse.accepted.json`; the wheel payloads/lock are outside Git
+at `/home/jaguir26/project1_ucsc_phd_gefs_hb_wheels_20261212_r01`.
+The bootstrap closed FAILED at 00:03:31 PST. Installation and its exact venv
+software probe **passed**; the overall bootstrap **HOLD** arose only from the
+capacity protocol. BeeGFS returned from `posix_fallocate`, but `st_blocks` did not
+demonstrate allocation. This is not evidence of a quota denial. The immutable
+HOLD and scratch remain preserved. `bootstrap.software.accepted.json` separately
+binds the passed software report without relabelling the failed bootstrap.
+The corrected capacity protocol requires bounded full zero writes, fsync and
+complete readback if block accounting cannot demonstrate allocation; it records
+the actual evidence method and keeps quota/future-capacity claims false.
+No reinstall or wheel redownload was required.
 
-Consequently the actual partition, account, queue, quota, compute-node software,
-outbound network and `hbfeeder` transfer path remain **unqualified**. Local
-eligible work need not wait for this route. Access must be configured through
-the university's permitted method before another capability check; credentials
-are entered privately, never in a repository, job argument or chat.
+4. Job **1064225**, `gefs-fixture-q-r01`, used two CPUs, 4 GiB and ten minutes
+   and closed **COMPLETED, 0:0**. It first created the actual private production
+   parent `/mnt/beegfs/home/jaguir26/gefs_dual_site_native_20261213_r02` and passed
+   the corrected **32 MiB / 265-inode** protocol in 1.66 seconds. Exactly
+   33,554,432 bytes were written, fsynced and read back; all 265 requested inodes
+   were demonstrated and the exact owned scratch was removed. BeeGFS reported
+   only 2,048 allocated bytes, so the receipt correctly uses
+   `full_write_fsync_readback` and leaves administrative quota unverified.
+   The unchanged original 32-field package then passed with workers 1 and 4.
+   The returned closed inventory and every member hash were verified locally;
+   both local independent decodes/replays passed all 32 fields. Both two-day
+   daily outputs equal the original accepted reference exactly, with SHA-256
+   `762d40acfae261b2114e645b8ed98ecbd82bcb8796b37ee71f2dc9dfbed877b2`.
+   All actual weather HTTP counts remain zero.
 
-## Implemented route
+The final accepted result is `fixture.final.json`, the real capacity receipt is
+`fixture.capacity.returned.json`, and the prospective storage admission is
+`qualified_storage.json`. The closed fixture return is
+`/home/jaguir26/project1_ucsc_phd_gefs_hb_fixture_return_20261213_r01`, with its
+sibling `.return.json` inventory. `PASS_BOUNDED_CAPACITY_PROTOCOL` means that a
+32 MiB write/readback protocol passed and must be repeated for every future
+batch's exact allocation; it does not imply a 4 GiB quota or reservation.
+The 4 GiB and 30,000-inode values are finite campaign accounting caps.
 
-[`gefs_hummingbird.py`](../../scripts/gefs_hummingbird.py) provides offline
-helpers rather than a remote service or a login-node application executor:
+Direct public-key authentication was subsequently repaired and independently
+verified; all prior authorized keys were preserved. Its public receipt is
+`public_key.authorization.json`. The original user-established multiplex master
+remains untouched. A separate source-bound master was verified for the finite
+successor campaign, with a 13-hour idle lifetime and private socket
+`/home/jaguir26/.ssh/hb-codex-20261213-r02.sock`. Its binding is in
+`remote.configuration.r02.json`, independently accepted against actual software,
+fixture and storage evidence. The earlier unadopted configuration remains
+preserved; its socket and the user's original master were not changed. No password or private-key bytes are copied.
 
-- `prepare_remote_package`: copies only explicit source references, the fixed
-  verification runner, an optional immutable batch and declared retained native
-  fixtures. The portable manifest binds every member's length and SHA-256;
-  private home files are never discovered. Admission is at most 128 members and
-  64 MiB, with a 16 MiB individual-member cap.
-- `render_sbatch`: requires actual account, partition, absolute interpreter and
-  remote package paths. It bounds one job to 1–8 CPUs, 512–8192 MiB, 1 minute–4
-  hours and 32 MiB per output file, disables requeue and mail, and sets numerical
-  library threads to one. These are helper ceilings, not grants to use all of
-  them. The coordinator's separate site grant controls HTTP workers.
-- The packaged runner verifies the complete frozen package before application
-  execution, refuses login execution without a Slurm allocation and refuses a
-  requeued allocation. It uses a new output namespace, bounded child execution,
-  process limits and no shell expansion of application arguments.
-- Basic scheduler command vectors permit exact job queries and cancellation
-  only after the recorded user, job ID, job name and working directory match a
-  current observation. The helper itself sends no command.
-- Transfer command generation uses the named `hbfeeder.ucsc.edu` route with
-  strict noninteractive SSH, explicit package membership, checksums and safe
-  paths. It has no deletion flag. This route is prepared, not access-qualified.
-- Successful outputs receive an immutable **sibling** `<output>.return.json`
-  inventory, leaving the core's exact output file set untouched. Incoming
-  numerical files, batch identity, successful final receipt and every file hash
-  must match. Fixture-only returns require `PASS_OFFLINE_FIXTURE` and exactly
-  zero actual HTTP requests. Independent local native replay is still required;
-  transfer acceptance does not adopt a source or authorize fitting.
+## Compute and return controls
 
-The application source set is explicit: `gefs_parallel_native.py`,
-`qualify_gefs_native_daily.py`, `gefs_mean_control_math.py` and
-`run_gefs_native_packet.py`; fixture qualification additionally includes the
-dedicated offline qualifier. No automatic dependency discovery or package
-installation is performed on login. Application scripts execute through Slurm,
-as required by the [UCSC execution guidance](https://hummingbird.ucsc.edu/getting-started/).
+[`gefs_hummingbird.py`](../../scripts/gefs_hummingbird.py) freezes only explicit
+public sources, declared native fixtures and an optional canonical batch. Every
+member is length/SHA-bound; broad home copies, dependency discovery and secret
+files are excluded. Slurm rendering requires actual account/partition and
+literal physical paths, sets a working directory, disables requeue/mail, bounds
+CPU/memory/wall/file sizes and keeps library threads at one. Execution requires
+an unrequeued Slurm allocation. Scheduler operations are limited to the exact
+recorded job; cancellation requires a fresh matching user/name/work-directory
+observation.
 
-## Remaining qualification sequence
+The original 32 retained-field fixture package is immutable. It must run through
+Slurm using the qualified interpreter, compare workers 1 and 4, return closed
+outputs and a sibling inventory, and pass independent local replay and exact
+daily-value comparison. This fixture performs zero weather HTTP requests.
 
-1. Establish permitted access. Discover bounded scheduler/account/storage
-   capabilities using basic commands; verify the transfer endpoint separately.
-2. Freeze and stage the explicit offline fixture package. Submit one finite
-   Slurm qualification job only after the coordinator's package admission.
-3. Return the closed fixture outputs and sidecar inventory. Verify SHA-256,
-   software environment and independent numerical equivalence locally.
-4. Admit disjoint, metadata-qualified NOAA pilot fields and a finite outbound
-   allowance. Only that pilot establishes compute-node NOAA access and useful
-   throughput, including queue, transfer and verification time.
-5. Use remote production only if its measured completion benefit passes the
-   common plan's criterion. Failure of this route must not duplicate issued
-   NOAA tasks or stop an otherwise qualified local route.
+Administrative quota is explicitly **unverified**. The prospective native route
+instead performs a fresh, isolated offline allocation proof before each batch.
+The proof requests the batch's exact allocated-byte cap and at least `2*n+9`
+inodes, fsyncs and checks allocated blocks, and removes only its exact owned
+scratch files. The parent wrapper requires the same source, batch SHA, job ID,
+byte/inode scope, zero HTTP and successful scratch removal before starting the
+HTTP-capable engine. Probe time debits the job's remaining wall allowance. This
+shows bounded write capacity at that instant; it does not establish a quota or
+reserve future campaign capacity. The whole-domain native retention and inode
+reservation and the shared-filesystem floor remain separate from this batch
+test; the reservation is not a measured administrative quota.
 
-## Supplementary post-login qualification
+Native core outputs retain their exact `2*n+5` file inventory. The capacity
+receipt is a separate sibling, `<remote_root>.storage.capacity.json`, returned
+and independently checked before native bodies. A closed return is followed by
+independent local decoding of every native message. It neither adopts a source
+nor authorizes model fitting.
 
-The user subsequently reported a successful interactive password login. This
-does not establish unattended access from the project server. Authorization of
-the existing public SSH key is pending; no further SSH probe has been made in
-this supplementary preparation. Never put an account password into a command,
-script, job log, package or chat. The following sequence waits for confirmation
-that the private terminal setup completed.
+## Remaining admission gates
 
-1. Repeat the existing bounded capability command, then the same basic probe to
-   `hbfeeder.ucsc.edu`. A `255` exit is an authentication/transport obstruction;
-   a missing utility after successful hostname output is a different result.
-   Do not install software or run Python on either login endpoint.
-2. Run bounded basic discovery on `hb.ucsc.edu`: `hostname`, `id -un`, `pwd -P`,
-   and `command -v` for `sbatch`, `sinfo`, `squeue`, `sacct`, `sacctmgr`, `quota`,
-   `python3` and `module`. Read actual associations and visible partitions using
-   `timeout 10 sinfo -h -o '%P|%a|%l|%D'` and `timeout 10 sacctmgr -nP show assoc
-   where user=jaguir26 format=Cluster,Account,Partition,QOS,DefaultQOS`. Use an
-   outer 45-second SSH timeout and retain bounded public output. Query only the
-   user's existing jobs. Read `quota -s`, `df -Pk .` and `df -Pi .` at the actual
-   home/storage location. Missing quota evidence stays missing; global free
-   filesystem space is not a substitute for user quota. Inspect module names
-   with site-provided discovery if no suitable interpreter path is apparent.
-3. Create a new private remote qualification directory under a verified storage
-   path. Stage only the supplementary
-   [`probe_gefs_hummingbird_environment.py`](../../scripts/probe_gefs_hummingbird_environment.py)
-   and one fixed, source-hashed Slurm script. This probe is separate from the
-   existing campaign's frozen eight-source package and changes no authority.
-   Use the discovered account/partition, one CPU, 2 GiB, five minutes, no requeue,
-   no mail, an explicit working directory and one numerical-library thread.
-   Verify the uploaded script/source with basic `sha256sum` before submission.
-4. Execute the software probe **through Slurm** using an explicit interpreter
-   path and a new report filename. It checks Python 3.9 or newer, `requests`,
-   ecCodes Python/native API and SSL, binds interpreter/source identities, and
-   reports filesystem bytes/inodes while explicitly leaving quota unqualified.
-   It forbids network, DNS and subprocess use, installs nothing, and reports
-   dependency failures by exception category without copying configuration
-   text. The frozen fixture by itself does not exercise `requests`, because
-   its transport uses retained bytes. This supplementary check closes that gap.
-5. If software and storage pass, stage the already prepared immutable fixture
-   package: five numerical sources, the controller support sources, the fixed
-   runner, 32 retained native messages and `fixture.json`. The fixed invocation
-   is `--fixture {PACKAGE_ROOT}/fixtures/fixture.json --output {OUTPUT_ROOT}`.
-   Use the same interpreter/environment intended for acquisition, at least
-   2 GiB and a wall allowance above the qualifier's 330-second CPU hard limit;
-   a 4 GiB, ten-minute job provides bounded headroom. No weather request occurs.
-6. Record the exact job ID/user/name/working directory and source hashes, use
-   `squeue` no more than once per minute, and use `sacct` for terminal closure.
-   Return only closed outputs and their sibling inventory. Verify the inventory,
-   all native hashes, both local independent replays, original daily values and
-   installed software evidence before constructing a source-bound remote
-   qualification record. A manually supplied PASS label is insufficient.
-7. Before granting actual GEFS pilot work, admit remote byte/inode quota and
-   local return peaks, then identify a **provably unissued** disjoint task set.
-   A local-only authority is immutable. Do not enable remote workers by editing
-   its configuration while it is running. A later handoff must close/reconcile
-   the old grant and prove the exact unspent complement, or leave the current
-   campaign local and retain the qualified Hummingbird route for later work.
+The offline software, write/readback protocol, direct transfer, Slurm execution
+and original retained-data numerical qualification have passed. The initial
+software HOLD and bootstrap HOLD remain preserved as spent observations.
 
-Unresolved until these observations are obtained: unattended login/transfer,
-actual Slurm account and partition, usable Python/ecCodes/requests environment,
-user storage quota, return route, compute-node NOAA access and end-to-end
-benefit. No new external-data request is part of the software or native-fixture
-qualification jobs.
-
-## Actual post-authorization observations, 23:27–23:29 PST
-
-After the user confirmed the public-key setup, two new bounded capability
-probes still failed. Their causes differ:
-
-- `hb.ucsc.edu`: authentication denied. A single explicit Ed25519 diagnostic
-  confirmed the client is `jerez.be.ucsc.edu` and offered public fingerprint
-  `SHA256:XwHW2ZVtrNFT8SMC/meNHun8Y6DG4vjwt5ij4xbo3Ho`. The server advertises
-  Ed25519 but did not accept this key. Signing was never reached. Thus default
-  identity ordering and a private-key passphrase prompt do not explain this
-  particular refusal. Server-side authorization or permission/policy remains
-  unresolved; no remote account files were inspected.
-- `hbfeeder.ucsc.edu`: DNS resolution failed. This is not an authentication
-  result and does not establish a problem with the user's account.
-
-Public sanitized receipts are retained under
-`/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_hummingbird_qualification_20261212_r01`.
-The newly generated verbose diagnostic was reduced to public authentication
-decisions/fingerprint and its byte count/hash, then that temporary raw file was
-removed. No Slurm job, weather-archive request, installation or model fitting
-occurred.
-
-A fresh bounded retrieval of the current
-[UCSC getting-started guidance](https://hummingbird.ucsc.edu/getting-started/)
-supports SFTP directly to `hb.ucsc.edu` and confirms that Python/application
-execution belongs in Slurm. Its 90,865-byte HTML identity and retrieval time are
-in `current.ucsc.execution.transfer.policy.json`. The 2021 transfer-host guidance
-used by the initial plan is therefore superseded for this preparation. A future
-remote adapter should use the currently supported, verified transfer endpoint;
-the existing frozen local-only campaign is unchanged. Actual storage paths and
-scheduler/software availability still require successful access and observation.
+1. Admit a new source-bound successor authority, preserving the local-only
+   predecessor and proving its zero-issuance handoff. Bind the actual software,
+   closed fixture, storage protocol and private transport identities. Retain
+   finite remote/site/global worker, response, retention and filesystem floors.
+2. Wait for accepted metadata closeout. Grant only provably unissued,
+   metadata-qualified, disjoint fields. Each remote batch must repeat the exact
+   allocation/write proof before any weather access.
+3. Use the first native remote batch to establish compute-node archive access
+   and measured end-to-end benefit, including queue, transfer and independent
+   local decode. The offline fixture makes no outbound-archive throughput claim.
+4. Continue the qualified local route if remote admission, transport or the
+   measured benefit fails. Never duplicate an issued request or replace model
+   fits/article results through this qualification.
