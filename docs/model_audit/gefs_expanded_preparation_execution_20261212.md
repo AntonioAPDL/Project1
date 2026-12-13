@@ -1,5 +1,11 @@
 # Expanded GEFS preparation: execution and handoff
 
+**Later status:** collection stopped at **18:37 PST December 12** on a
+storage-reserve HOLD. The [evening health check](gefs_expanded_health_20261212_evening.md)
+replays the completed evidence and defines the exact recovery. Thirteen monthly
+batches passed; 4,689 metadata queries remain. The running-state observations
+and ETA below are preserved as their original dated record.
+
 This implements the [audited preparation plan](gefs_expanded_preparation_plan_20261212.md)
 from baseline main `c1f25bcc9c04d5af2014be04b1e429bd76990f8f`.
 The accompanying [machine report](gefs_expanded_preparation_execution_20261212.json)
