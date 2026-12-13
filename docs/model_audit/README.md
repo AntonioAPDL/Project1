@@ -1,5 +1,13 @@
 # Model theory and implementation audit
 
+The [finite GEFS recovery plan](gefs_expanded_recovery_plan_20261212.md) and
+[actual execution](gefs_expanded_recovery_execution_20261212.md) implement the
+evening recovery: 303 tests and actual offline qualification passed; a new
+supervised 4,689-query continuation launched at **19:59 PST December 12**.
+The original HOLD and all spent requests remain unchanged. The finite resource
+proof preserves all hard limits and the 30/40 GiB reserves. Use the dated
+execution record and subsequent runtime receipts for current progress.
+
 The [December 12 evening health check and recovery plan](gefs_expanded_health_20261212_evening.md)
 records a storage-reserve HOLD at **18:37 PST**: 13/24 monthly metadata batches
 passed; 5,727/10,416 requests settled with zero uncertainty; 4,689 exact queries

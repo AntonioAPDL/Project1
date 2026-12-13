@@ -1,0 +1,481 @@
+{
+  "article_changed": false,
+  "article_head": "b4a0b1f073dfb8658160ca4d98b8d29644b5c701",
+  "baseline_main": "b48a1cf87ee8f6d883d04324d3dc6f1a4131bb92",
+  "branch": "audit/gefs-expanded-recovery-20261212",
+  "collection": {
+    "accepted_group_refs": [],
+    "accepted_recovery_groups": 0,
+    "costs_at_observation": {
+      "body_bytes": 120601,
+      "header_bytes": 17572,
+      "requests": 45,
+      "settled": 44,
+      "uncertain_body_bytes": 0,
+      "uncertain_header_bytes": 0
+    },
+    "deadline_utc": "2026-12-13T11:59:30.766146+00:00",
+    "heartbeat": {
+      "article_changed": false,
+      "authority": {
+        "bytes": 15351,
+        "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_expanded_recovery_20261212_r01/recovery.authority.json",
+        "sha256": "5326f25f74dce4f69ba8bd3d316a161ed49eaafd5571af0c1021a5ae28e78814"
+      },
+      "chunk": "2022-02",
+      "chunk_deadline_epoch": 1797137980.4821107,
+      "fitting_authorized": false,
+      "historical_publication_proven": false,
+      "input_release_promoted": false,
+      "model_fits_started": 0,
+      "native_GRIB_GETs": 0,
+      "native_acquisition_authorized": false,
+      "old_allowances_reset": false,
+      "source_adopted": false,
+      "source_editions_qualified": false,
+      "utc": "2026-12-13T03:59:49.386131+00:00"
+    },
+    "in_flight_at_observation": 1,
+    "inherited_HEAD_first_parent": {
+      "index": {
+        "bytes": 5813,
+        "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_expanded_recovery_20261212_r01/metadata/chunk=2022-02/indexes/7d7d651c929fdc1c36d57fdc06893cf0e183f459125037a503f2ecc34f755e9a.idx",
+        "sha256": "0881b074eeb5fa3f2fa1df42827e443cbc5d6ca1030ff87f5cbb57c0454ddec6"
+      },
+      "parent": {
+        "etag": "\"f766538dc4e70e628e12f78136a36a62\"",
+        "last_modified": "Thu, 10 Feb 2022 04:10:35 GMT",
+        "size": 14910434
+      },
+      "record": {
+        "bytes": 4163,
+        "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_expanded_recovery_20261212_r01/metadata/chunk=2022-02/parents/7d7d651c929fdc1c36d57fdc06893cf0e183f459125037a503f2ecc34f755e9a.json",
+        "sha256": "96467d44367611dd6f068621a2cb8bb0bf5b4313fb08b0ec9997a1a7c92a5389"
+      },
+      "selected_native_bytes": 186126
+    },
+    "inherited_plus_new_settled": 5771,
+    "launched_utc": "2026-12-13T03:59:30.766101+00:00",
+    "ledgers": [
+      {
+        "costs": {
+          "body_bytes": 120601,
+          "header_bytes": 17572,
+          "requests": 45,
+          "settled": 44,
+          "uncertain_body_bytes": 0,
+          "uncertain_header_bytes": 0
+        },
+        "first_request": {
+          "at_utc": "2026-12-13T03:59:49.631204+00:00",
+          "body_reservation": 131072,
+          "event": "metadata_request",
+          "header_reservation": 16384,
+          "method": "GET",
+          "request_id": "1",
+          "url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20220210/00/atmos/pgrb2ap5/gec00.t00z.pgrb2a.0p50.f072.idx"
+        },
+        "last_event_utc": "2026-12-13T04:01:35.899144+00:00",
+        "mutable": true,
+        "observed_prefix_bytes": 109693,
+        "observed_prefix_sha256": "d5fed9d883805d0b2a5bfb3e24f03c7f554ffc41a629ea6b7583c20b3013a741",
+        "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_expanded_recovery_20261212_r01/metadata/chunk=2022-02/requests.jsonl"
+      }
+    ],
+    "processes": {
+      "watcher": {
+        "expected": {
+          "argv": [
+            "/home/jaguir26/python39/bin/python3",
+            "-B",
+            "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_expanded_recovery_20261212_r01/sources/run_gefs_expanded_recovery.py",
+            "--authority",
+            "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_expanded_recovery_20261212_r01/recovery.authority.json",
+            "--watch"
+          ],
+          "pid": 2763081,
+          "source": {
+            "bytes": 26231,
+            "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_expanded_recovery_20261212_r01/sources/run_gefs_expanded_recovery.py",
+            "sha256": "8be49ddae68ba8663db4acfc5e61dcfaa718713c4a034ef2f4944c2ebef95149"
+          },
+          "start_ticks": 1946843914
+        },
+        "kernel_limits": "Limit                     Soft Limit           Hard Limit           Units     \nMax cpu time              600                  660                  seconds   \nMax file size             4194304              4194304              bytes     \nMax data size             unlimited            unlimited            bytes     \nMax stack size            8388608              unlimited            bytes     \nMax core file size        0                    unlimited            bytes     \nMax resident set          unlimited            unlimited            bytes     \nMax processes             2061425              2061425              processes \nMax open files            128                  128                  files     \nMax locked memory         65536                65536                bytes     \nMax address space         2147483648           2147483648           bytes     \nMax file locks            unlimited            unlimited            locks     \nMax pending signals       2061425              2061425              signals   \nMax msgqueue size         819200               819200               bytes     \nMax nice priority         0                    0                    \nMax realtime priority     0                    0                    \nMax realtime timeout      unlimited            unlimited            us        \n",
+        "observed": {
+          "alive": true,
+          "argv": [
+            "/home/jaguir26/python39/bin/python3",
+            "-B",
+            "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_expanded_recovery_20261212_r01/sources/run_gefs_expanded_recovery.py",
+            "--authority",
+            "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_expanded_recovery_20261212_r01/recovery.authority.json",
+            "--watch"
+          ],
+          "exists": true,
+          "pid": 2763081,
+          "ppid": 1,
+          "start_ticks": 1946843914
+        }
+      },
+      "worker": {
+        "expected": {
+          "argv": [
+            "/home/jaguir26/python39/bin/python3",
+            "-B",
+            "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_expanded_recovery_20261212_r01/sources/run_gefs_expanded_recovery.py",
+            "--authority",
+            "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_expanded_recovery_20261212_r01/recovery.authority.json",
+            "--worker"
+          ],
+          "pid": 2763080,
+          "source": {
+            "bytes": 26231,
+            "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_expanded_recovery_20261212_r01/sources/run_gefs_expanded_recovery.py",
+            "sha256": "8be49ddae68ba8663db4acfc5e61dcfaa718713c4a034ef2f4944c2ebef95149"
+          },
+          "start_ticks": 1946843899
+        },
+        "kernel_limits": "Limit                     Soft Limit           Hard Limit           Units     \nMax cpu time              14400                14520                seconds   \nMax file size             33554432             33554432             bytes     \nMax data size             unlimited            unlimited            bytes     \nMax stack size            8388608              unlimited            bytes     \nMax core file size        0                    unlimited            bytes     \nMax resident set          unlimited            unlimited            bytes     \nMax processes             2061425              2061425              processes \nMax open files            128                  128                  files     \nMax locked memory         65536                65536                bytes     \nMax address space         2147483648           2147483648           bytes     \nMax file locks            unlimited            unlimited            locks     \nMax pending signals       2061425              2061425              signals   \nMax msgqueue size         819200               819200               bytes     \nMax nice priority         0                    0                    \nMax realtime priority     0                    0                    \nMax realtime timeout      unlimited            unlimited            us        \n",
+        "observed": {
+          "alive": true,
+          "argv": [
+            "/home/jaguir26/python39/bin/python3",
+            "-B",
+            "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_expanded_recovery_20261212_r01/sources/run_gefs_expanded_recovery.py",
+            "--authority",
+            "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_expanded_recovery_20261212_r01/recovery.authority.json",
+            "--worker"
+          ],
+          "exists": true,
+          "pid": 2763080,
+          "ppid": 1,
+          "start_ticks": 1946843899
+        }
+      }
+    },
+    "queries_not_yet_settled": 4645,
+    "status": "RUNNING",
+    "stderr_bytes_at_observation": 0
+  },
+  "conditional_eta_pacific": {
+    "basis": "4.5-6h after measured19:59:30PST launch; prior3.2-3.4s/query plus boundaries and independent closeout",
+    "earliest": "2026-12-13T00:30:00-08:00",
+    "guaranteed": false,
+    "latest": "2026-12-13T02:00:00-08:00",
+    "scope": "Remaining metadata and offline closeout only"
+  },
+  "fitting_authorized": false,
+  "frozen_sources": [
+    {
+      "bytes": 12140,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_expanded_recovery_20261212_r01/sources/audit_gefs_expanded_phase.py",
+      "sha256": "9098d7a859e6cad1dcefb10e17fe4cafb3b58a6c47937a61e8469a64d45bfe57"
+    },
+    {
+      "bytes": 4202,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_expanded_recovery_20261212_r01/sources/audit_gefs_expanded_recovery.py",
+      "sha256": "756a6d6337f123d899c8fe30105c86a9bdf26afdc7ff80569cf59a3065473a3a"
+    },
+    {
+      "bytes": 18185,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_expanded_recovery_20261212_r01/sources/gefs_expanded_recovery_resources.py",
+      "sha256": "7667b8170a34fd8dfa60f95fbaf18c81e59dc6512dbbe5dcde0d9c8711580fc8"
+    },
+    {
+      "bytes": 19152,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_expanded_recovery_20261212_r01/sources/guard_gefs_existing_parent.py",
+      "sha256": "bf1e502ea8e00b80ed896647ad3aad83f175f5c862e2ff9dcff3139f1674a780"
+    },
+    {
+      "bytes": 46120,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_expanded_recovery_20261212_r01/sources/inventory_rolling_gefs_metadata.py",
+      "sha256": "288a7cfe1560eb1650ac4c18ccb36eb4c116b678c662a5581d41e68ff41f2860"
+    },
+    {
+      "bytes": 24717,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_expanded_recovery_20261212_r01/sources/prepare_gefs_expanded_recovery.py",
+      "sha256": "f1f54c8e44eb352bbe57a941136be808905946443273360a6ea712fa93af435b"
+    },
+    {
+      "bytes": 32841,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_expanded_recovery_20261212_r01/sources/run_gefs_expanded_metadata.py",
+      "sha256": "b87267367ffbad32005792d737b28fd427201e2c6f9b3ac1c7ed4fefdf45d6a2"
+    },
+    {
+      "bytes": 26231,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_expanded_recovery_20261212_r01/sources/run_gefs_expanded_recovery.py",
+      "sha256": "8be49ddae68ba8663db4acfc5e61dcfaa718713c4a034ef2f4944c2ebef95149"
+    },
+    {
+      "bytes": 32880,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_expanded_recovery_20261212_r01/sources/run_gefs_native_packet.py",
+      "sha256": "ef98a213a30c1e0569acfae666bd7aeccbf4d40415db883fce919c92af5254bd"
+    },
+    {
+      "bytes": 13368,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_expanded_recovery_20261212_r01/sources/supervise_gefs_partial_batches.py",
+      "sha256": "77e53061c3c93d8dfca76ef449c0aa988ad67a08602c8f911e4c9af8312945ec"
+    }
+  ],
+  "future_outputs": [
+    "recovery.final.json",
+    "recovery.watch.final.json",
+    "recovery.accepted.json",
+    "native.quote.json"
+  ],
+  "handoff": {
+    "HEADs": 2344,
+    "complete_parents": 2863,
+    "completion_bytes": 1806,
+    "full_ancestry": {
+      "attempts": 222659,
+      "counts_sha256": "ba8f05fa5fb596a7a1f91ac9fd914e01a688fa9047b45232d24e0cb4c8f03cfe",
+      "distinct_keys": 220556
+    },
+    "index_GETs": 2345,
+    "manifest_bytes": 2803754,
+    "monthly_groups": 11,
+    "original_HOLD": {
+      "bytes": 7143,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_expanded_preparation_20261212_r01/remaining.final.json",
+      "sha256": "8c8d7e8becc36a6a6f6f2e17c864b4aa73b085ef87b05b0a97095bc220f0c079"
+    },
+    "original_watcher": {
+      "bytes": 651,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_expanded_preparation_20261212_r01/remaining.watch.final.json",
+      "sha256": "dccfabddb0ccf3d0ea7a3fd2069be3aba35230e441a9b0b9ca0b4eb4abfd5dbb"
+    },
+    "prior_costs": {
+      "body_bytes": 15773382,
+      "header_bytes": 2293066,
+      "requests": 5727,
+      "settled": 5727,
+      "uncertain_body_bytes": 0,
+      "uncertain_header_bytes": 0,
+      "unsettled_requests": 0
+    },
+    "remaining_parents": 2345,
+    "remaining_queries": 4689
+  },
+  "historical_publication_proven": false,
+  "input_release_promoted": false,
+  "kind": "gefs_expanded_recovery_execution_v1",
+  "model_fits_started": 0,
+  "native_GRIB_GETs": 0,
+  "native_acquisition_authorized": false,
+  "observed_pacific": "2026-12-12T20:01:36.032988-08:00",
+  "observed_utc": "2026-12-13T04:01:36.032988+00:00",
+  "old_HOLD_preserved": true,
+  "old_allowances_reset": false,
+  "preserved_user_files": {
+    ".gitignore": {
+      "bytes": 6500,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd/.gitignore",
+      "sha256": "390e61bb398f784653bf7997cf55fc6a0e56568e187f50e1003aa66c44a6fbea"
+    },
+    "docs/environmetrics_rejection_audit_20261107/audit.txt": {
+      "bytes": 19615,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd/docs/environmetrics_rejection_audit_20261107/audit.txt",
+      "sha256": "ba51b98d6541f35b3e406a03ef4b6bc691182544a7e18e03bf476fc3c1cb78c3"
+    },
+    "docs/environmetrics_rejection_audit_20261107/data_checks.json": {
+      "bytes": 11998,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd/docs/environmetrics_rejection_audit_20261107/data_checks.json",
+      "sha256": "4099ddfe4b3f12121358169390dfc6eebc9839f6b2cd23a0473fb71af0a03dee"
+    },
+    "docs/environmetrics_rejection_audit_20261107/validation_checks.json": {
+      "bytes": 25391,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd/docs/environmetrics_rejection_audit_20261107/validation_checks.json",
+      "sha256": "a1727a961d0aedffc9161c71fc8285fb10d81c32a38e1c38c33a7c2b9e7c225a"
+    },
+    "docs/environmetrics_rejection_audit_20261107/verify_data.py": {
+      "bytes": 3665,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd/docs/environmetrics_rejection_audit_20261107/verify_data.py",
+      "sha256": "40db1f084b2a04c7d909468bd7c5a91ae4a09412bc4a4f4b1ca308992eae4fa3"
+    },
+    "docs/environmetrics_rejection_audit_20261107/verify_validation.R": {
+      "bytes": 7830,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd/docs/environmetrics_rejection_audit_20261107/verify_validation.R",
+      "sha256": "eda83426cf906bdd0cde60d8157898caea3dc96dbd7b15ca88d27ec23ce38c37"
+    }
+  },
+  "prospective_policy_change_authorized_by_current_user_request": true,
+  "qualification": {
+    "actual_rlimits": {
+      "RLIMIT_AS": [
+        2147483648,
+        2147483648
+      ],
+      "RLIMIT_CPU": [
+        600,
+        660
+      ],
+      "RLIMIT_FSIZE": [
+        4194304,
+        4194304
+      ],
+      "RLIMIT_NOFILE": [
+        128,
+        128
+      ]
+    },
+    "network_requests": 0,
+    "process": {
+      "alive": true,
+      "argv": [
+        "/home/jaguir26/python39/bin/python3",
+        "-B",
+        "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_expanded_recovery_20261212_r01/sources/run_gefs_expanded_recovery.py",
+        "--authority",
+        "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_expanded_recovery_20261212_r01/recovery.authority.json",
+        "--qualify"
+      ],
+      "exists": true,
+      "pid": 2762944,
+      "ppid": 2565839,
+      "start_ticks": 1946839225
+    },
+    "process_physically_closed": true,
+    "process_usage": {
+      "cpu_system_seconds": 3.21981,
+      "cpu_user_seconds": 14.598423,
+      "peak_resident_kib": 1433812
+    },
+    "resource_after": {
+      "actual_old_bytes_removed": 0,
+      "actual_three_original_FLOCKs_required_for_hot_check": false,
+      "all_old_hard_caps_preserved": true,
+      "all_old_logical_and_ancestral_checks_reexecuted": true,
+      "campaign_credit_bytes": 0,
+      "candidate": {
+        "allocated_bytes": 3648475136,
+        "entries": 160514,
+        "file_allocated_bytes": 3448807424,
+        "files": 112449,
+        "logical_bytes": 3138819544
+      },
+      "components": {
+        "finite_recovery_future_physical_growth_bytes": 198090752,
+        "full_uncredited_campaign_reservation_bytes": 42949672960,
+        "scratch_reservation_bytes": 335544320,
+        "untouched_free_reserve_bytes": 32212254720
+      },
+      "controls": {
+        "allocated_bytes": 3235840,
+        "entries": 19,
+        "file_allocated_bytes": 3223552,
+        "files": 17,
+        "logical_bytes": 3182691
+      },
+      "current_chunk": null,
+      "elapsed_seconds": 8.142013259232044,
+      "entries": 160571,
+      "fitting_authorized": false,
+      "free_bytes": 76660461568,
+      "free_required": 75695562752,
+      "fresh_free_space_observed": true,
+      "fresh_recovery_inventory": true,
+      "full_closed_tree_revalidated": true,
+      "headroom_bytes": 964898816,
+      "incoming": 0,
+      "input_release_promoted": false,
+      "metadata": {
+        "allocated_bytes": 0,
+        "entries": 0,
+        "file_allocated_bytes": 0,
+        "files": 0,
+        "logical_bytes": 0
+      },
+      "model_fits_started": 0,
+      "native_GRIB_GETs_authorized": 0,
+      "network_authorized": false,
+      "old_additive_physical_verdict": "HOLD_ADDITIVE_RESERVE",
+      "old_allowances_reset": false,
+      "old_authorities_mutated": false,
+      "old_free_predicate_used_for_successor": false,
+      "old_physical_predicate_used_for_new_admission": false,
+      "pending_and_allocation_padding_inside_physical_cap": true,
+      "pending_physical_exposure_bytes": 0,
+      "policy_kind": "gefs_expanded_finite_successor_resources_v1",
+      "predecessor_resource_verdict": "HOLD_FREE_RESERVE_ONLY",
+      "recovery": {
+        "allocated_bytes": 3235840,
+        "entries": 19,
+        "file_allocated_bytes": 3223552,
+        "files": 17,
+        "logical_bytes": 3182691
+      },
+      "source_adopted": false,
+      "status": "ALLOW",
+      "whole_unused_candidate_capacity_not_a_new_write_authority": true
+    },
+    "status": "PASS"
+  },
+  "references": {
+    "handoff/completion.json": {
+      "bytes": 1806,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_expanded_recovery_20261212_r01/handoff/completion.json",
+      "sha256": "70dd5ca5019d71fc8145300f6128c0a6fdc4a61efd193248947f2f7b10d82f07"
+    },
+    "handoff/manifest.json": {
+      "bytes": 2803754,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_expanded_recovery_20261212_r01/handoff/manifest.json",
+      "sha256": "e81073973376cd67d524f7c805db919033812f025a5276ba6e122e9b50cadbe7"
+    },
+    "prelaunch.tests.xml": {
+      "bytes": 46722,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_expanded_recovery_20261212_r01/prelaunch.tests.xml",
+      "sha256": "832b4e34dcd936a4e3ebea293851109482ff69a670bde70c2a2cf6d929a9a058"
+    },
+    "qualification.json": {
+      "bytes": 5264,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_expanded_recovery_20261212_r01/qualification.json",
+      "sha256": "242b02e22ad8862a5c4505c91d2a2d5779204e1d3c433def13018cfe2924279f"
+    },
+    "recovery.authority.json": {
+      "bytes": 15351,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_expanded_recovery_20261212_r01/recovery.authority.json",
+      "sha256": "5326f25f74dce4f69ba8bd3d316a161ed49eaafd5571af0c1021a5ae28e78814"
+    },
+    "recovery.launch.json": {
+      "bytes": 922,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_expanded_recovery_20261212_r01/recovery.launch.json",
+      "sha256": "c000e6c38617b7100c67c1466efc7f26af4f8eb9be21428194d044222781eed6"
+    },
+    "recovery.resource_profile.json": {
+      "bytes": 71980,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_expanded_recovery_20261212_r01/recovery.resource_profile.json",
+      "sha256": "497ae04c0464e851672d2f3be9829ae1bed5a7315dded4ce14db9273e74e157b"
+    },
+    "recovery.watch.launch.json": {
+      "bytes": 651,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_expanded_recovery_20261212_r01/recovery.watch.launch.json",
+      "sha256": "f9261e959e477247a2ca2776eb6c1eb88e82149ead5d168e4f8b68d9547ce7d5"
+    }
+  },
+  "runtime_root": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_expanded_recovery_20261212_r01",
+  "scientific_bundles": {
+    "accepted": 0,
+    "total": 51
+  },
+  "source": {
+    "bytes": 26231,
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_expanded_recovery_20261212_r01/sources/run_gefs_expanded_recovery.py",
+    "sha256": "8be49ddae68ba8663db4acfc5e61dcfaa718713c4a034ef2f4944c2ebef95149"
+  },
+  "source_adopted": false,
+  "source_editions_qualified": false,
+  "tests": {
+    "errors": 0,
+    "existing": 189,
+    "failed": 0,
+    "junit": {
+      "bytes": 46722,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gefs_expanded_recovery_20261212_r01/prelaunch.tests.xml",
+      "sha256": "832b4e34dcd936a4e3ebea293851109482ff69a670bde70c2a2cf6d929a9a058"
+    },
+    "passed": 303,
+    "recovery": 114
+  }
+}

@@ -1,5 +1,11 @@
 # Expanded GEFS preparation: evening health check and recovery plan
 
+**Subsequent recovery:** a separately qualified continuation launched at
+**19:59 PST December 12**. The [recovery execution record](gefs_expanded_recovery_execution_20261212.md)
+documents the implemented resource correction, tests, offline qualification
+and live process evidence. The predecessor HOLD and the dated observations
+below remain unchanged; the successor has its own finite authority.
+
 Observation: **December 12, 2026, approximately 19:38 PST**. This supersedes
 the running-state observations in the earlier
 [execution record](gefs_expanded_preparation_execution_20261212.md).
