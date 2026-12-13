@@ -1,5 +1,12 @@
 # Model theory and implementation audit
 
+The [December 13 midday health review and restart plan](gefs_dual_site_health_20261213_midday.md)
+records complete accepted metadata and a **01:42 PST native-adapter HOLD** before
+any new native request. All collection jobs are closed; waiting cannot advance
+them. A read-only diagnostic resolves the exact schema mismatch, reproduces the
+full range/domain quote and defines the fresh successor and integration checks.
+No production repair or restart was performed by this health review.
+
 The [December 13 Hummingbird continuation plan](gefs_hummingbird_continuation_plan_20261213.md)
 and [actual qualification/launch record](gefs_hummingbird_continuation_execution_20261213.md)
 document successful remote retained-data qualification, 539 passing tests and
