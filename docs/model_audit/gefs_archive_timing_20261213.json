@@ -1,0 +1,184 @@
+{
+  "kind": "gefs_archive_timing_execution_receipt_v1",
+  "status": "COMPLETE_WITH_SCOPED_SCIENTIFIC_EXCEPTIONS",
+  "observed_utc": "2026-12-14T06:30:11.218651+00:00",
+  "observed_pacific": "2026-12-13T22:30:11.218651-08:00",
+  "baseline_main": "0fb4a5ced36c5c266ac14d695639ca92c2c1ec8e",
+  "summary": {
+    "path": "/home/jaguir26/project1_ucsc_phd_history_readiness_20261213_r01/gefs_source_timing_r01/audit_r01/summary.json",
+    "bytes": 2988,
+    "sha256": "80e359eb5ed893d24dd0f4d3e342e646a2685159c2c729f2611c12e29f3e418a"
+  },
+  "summary_values": {
+    "article_changed": false,
+    "artifacts": [
+      {
+        "bytes": 11626619,
+        "path": "/home/jaguir26/project1_ucsc_phd_history_readiness_20261213_r01/gefs_source_timing_r01/audit_r01/fields.jsonl.gz",
+        "sha256": "794429802f9f9ba8ac644c73d9cf112d6da85031377dad935164f497181694f1"
+      },
+      {
+        "bytes": 2838025,
+        "path": "/home/jaguir26/project1_ucsc_phd_history_readiness_20261213_r01/gefs_source_timing_r01/audit_r01/input_references.json.gz",
+        "sha256": "2c74993bb66a0b27aa76560307413f87c0bb651d2e0d42833fc406e0225e9ef0"
+      },
+      {
+        "bytes": 3992,
+        "path": "/home/jaguir26/project1_ucsc_phd_history_readiness_20261213_r01/gefs_source_timing_r01/audit_r01/origins.csv",
+        "sha256": "d931850deaa7fd79d3b82b6feafcb3f8cfae9813e39cb5ece27911be7ff4173b"
+      },
+      {
+        "bytes": 738681,
+        "path": "/home/jaguir26/project1_ucsc_phd_history_readiness_20261213_r01/gefs_source_timing_r01/audit_r01/parents.csv.gz",
+        "sha256": "546f83e519b1ace9d4911ad4383fb20e9e9c119a27842ce7acad9d345f791590"
+      }
+    ],
+    "bytes_read": 480886989,
+    "catalog": {
+      "bytes": 12576309,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/shared_history_integration_20261213_r01/gefs.catalog.final.json",
+      "sha256": "4e9d2e33e27aa44545668775703604260db6e133fda50a05d128268f69469421"
+    },
+    "distinct_forecast_view_fields": 22848,
+    "distinct_historical_view_fields": 13136,
+    "elapsed_seconds": 33.68101702257991,
+    "exact_deployed_executable_proven": false,
+    "field_counts_by_variable": {
+      "APCP": 17592,
+      "SOILW": 17592
+    },
+    "fields": 35184,
+    "fields_by_timing_evidence_basis": {
+      "frozen_parent_record_with_inherited_native_generation_verification": 10414,
+      "retained_HEAD_headers_with_inherited_native_generation_verification": 1902,
+      "retained_bound_parent_identity_with_inherited_native_generation_verification": 18,
+      "retained_closed_HEAD_events_with_inherited_native_generation_verification": 2,
+      "retained_range_GET_headers_and_native_hash": 22848
+    },
+    "fields_modified_after_earliest_deadline": 18,
+    "fields_modified_before_issue": 0,
+    "finished_utc": "2026-12-14T06:22:07.453585+00:00",
+    "first_publication_proven": false,
+    "fitting_authorized": false,
+    "forecast_native_hashes_matched": 22848,
+    "historical_public_permissions_proven": false,
+    "historical_publication_proven": false,
+    "inherited_historical_native_fields": 12336,
+    "input_documents": 29301,
+    "input_release_promoted": false,
+    "kind": "gefs_archive_object_timing_audit_v1",
+    "maximum_issue_to_modified_seconds": 5281541,
+    "minimum_timestamp_margin_seconds": -4936001,
+    "model_fits_started": 0,
+    "network_requests": 0,
+    "object_timestamp_evidence_complete": true,
+    "origins": 51,
+    "overlap_history_forecast_fields": 800,
+    "parents": 17592,
+    "parents_with_multipart_ETag": 5,
+    "producer_source": {
+      "bytes": 19142,
+      "path": "/home/jaguir26/project1_ucsc_phd_worktrees/history_readiness_20261213/scripts/audit_gefs_archive_timing.py",
+      "sha256": "e4844686fe34ec8c0c53a83eb182089160452d2764be91993483439db33d1643"
+    },
+    "raw_native_fields_redecoded_here": 0,
+    "source_adopted": false,
+    "status": "REVIEW_COMPLETE_METADATA_TIMING_ANOMALIES",
+    "timestamp_interpretation": "S3 creation/last-modification metadata; not first public availability. Multipart initiation exception retained."
+  },
+  "independent_readback": {
+    "path": "/home/jaguir26/project1_ucsc_phd_history_readiness_20261213_r01/gefs_source_timing_r01/independent_readback.json",
+    "bytes": 653,
+    "sha256": "207af6d39062ec66e5af00d6c88ee80e905a08c023517b8f6417985ecfc9741e"
+  },
+  "independent_values": {
+    "actual_file_reads": 29362,
+    "article_changed": false,
+    "bytes_read": 453225264,
+    "elapsed_seconds": 30.115099798887968,
+    "fields": 35184,
+    "fields_after_deadline": 18,
+    "fields_before_issue": 0,
+    "input_documents_hashed": 29301,
+    "input_release_promoted": false,
+    "model_fits_started": 0,
+    "network_requests": 0,
+    "origin_role_rows": 102,
+    "parents": 17592,
+    "source_adopted": false,
+    "status": "PASS_INDEPENDENT_METADATA_TIMING_REPLAY",
+    "summary": {
+      "bytes": 2988,
+      "path": "/home/jaguir26/project1_ucsc_phd_history_readiness_20261213_r01/gefs_source_timing_r01/audit_r01/summary.json",
+      "sha256": "80e359eb5ed893d24dd0f4d3e342e646a2685159c2c729f2611c12e29f3e418a"
+    }
+  },
+  "independent_reader": {
+    "path": "/home/jaguir26/project1_ucsc_phd_worktrees/history_readiness_20261213/docs/model_audit/gefs_archive_timing_20261213_reproduce.py",
+    "bytes": 14011,
+    "sha256": "d04d2fe052bb99f6096f1bdf5bc39668f6dbc3d8449e9e65fc0564e325ababc2"
+  },
+  "focused_test_source": {
+    "path": "/home/jaguir26/project1_ucsc_phd_worktrees/history_readiness_20261213/tests/python/test_gefs_archive_timing.py",
+    "bytes": 6758,
+    "sha256": "b3ef8f0dcd9beef542fadf5e0d89faafd3c47035db9dd0364154ec9c60e41b80"
+  },
+  "test_log": {
+    "path": "/home/jaguir26/project1_ucsc_phd_history_readiness_20261213_r01/gefs_source_timing_r01/unit_tests.log",
+    "bytes": 1859,
+    "sha256": "47725f24069eb9a726ba25824a9ef8aab98e93dbd4df91a63dc0751d7b35f06a"
+  },
+  "focused_tests_passed": 22,
+  "partial_claim": {
+    "path": "/home/jaguir26/project1_ucsc_phd_history_readiness_20261213_r01/gefs_source_timing_r01/gefs_timing.scoped_claim.json",
+    "bytes": 2131,
+    "sha256": "ac06e49b0ff5cccdb1674678dd1624cd454ce17f3175248fa80ea70e52b20c33"
+  },
+  "exception_table": {
+    "path": "/home/jaguir26/project1_ucsc_phd_worktrees/history_readiness_20261213/docs/model_audit/gefs_archive_timing_exceptions_20261213.csv",
+    "bytes": 2233,
+    "sha256": "47e4093cf9810c693f10137fa3cb2232e8f5438a35440f589e35dc500e5f4c63"
+  },
+  "health": {
+    "path": "/home/jaguir26/project1_ucsc_phd_history_readiness_20261213_r01/gefs_source_timing_r01/health.json",
+    "bytes": 1876,
+    "sha256": "f3b597049efc3ff8b19f93130330ac32c010ccd82c7058b8f28620dfd56a6127"
+  },
+  "contact": {
+    "provider": "USGS California Water Science Center",
+    "station": "11160500",
+    "parameter": "00060",
+    "status": "SENT_AFTER_EXPLICIT_USER_INSTRUCTION",
+    "draft": {
+      "path": "/home/jaguir26/project1_ucsc_phd_worktrees/history_readiness_20261213/docs/model_audit/usgs_training_vintage_inquiry_20261213.md",
+      "bytes": 2311,
+      "sha256": "8733fc09d5c0507601528a2c424fd685aed86d7dada19294bfcaf35d8ef97399"
+    },
+    "private_delivery_receipt": {
+      "path": "/home/jaguir26/project1_ucsc_phd_history_readiness_20261213_r01/gefs_source_timing_r01/usgs_sent_receipt.json",
+      "bytes": 585,
+      "sha256": "aea898da0b8d827576be73ced3927008ef167dfb95663eab066bd7f4cc030775"
+    }
+  },
+  "all_scientific_status_flags_preserved": true,
+  "accepted_complete_model_bundles": 0,
+  "required_origins": 51,
+  "new_scientific_data_downloads": 0,
+  "model_fits_started": 0,
+  "article_changed": false,
+  "failed_qualification_observations": [
+    "Unrecognized retained_bound_parent_identity receipt format; no packet written",
+    "Unrecognized inherited_closed_HEAD format; no packet written",
+    "Producer uncompressed relation buffer exceeded 768MiB; no packet written",
+    "Independent reader expanded relation/source documents exceeded 768MiB; final compact streaming reader passed under unchanged limit"
+  ],
+  "remaining_proposed_requests": {
+    "nldas_months": 331,
+    "nldas_request_slots": 993,
+    "gauge_windows": 335,
+    "gauge_missing_dates": 10188,
+    "total_request_slots": 1328,
+    "candidate_batches": 334,
+    "active_jobs": 0
+  }
+}
