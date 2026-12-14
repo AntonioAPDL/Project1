@@ -46,7 +46,9 @@ generated assets, and validation gates are final.
 
 Canonical documentation:
 
-- Current input-evidence work: [GEFS archive-date audit and next actions](docs/model_audit/gefs_archive_timing_execution_20261213.md),
+- Current input-evidence work: [GEFS exception recovery, native pilot and held overlay](docs/model_audit/gefs_exception_recovery_execution_20261213.md),
+  with its [bounded plan](docs/model_audit/gefs_exception_recovery_plan_20261213.md).
+- Prior [GEFS archive-date audit and next actions](docs/model_audit/gefs_archive_timing_execution_20261213.md),
   with the [bounded execution plan](docs/model_audit/source_timing_execution_plan_20261213.md).
 - `repro/run/REVISION_SOFTWARE_REPRODUCIBILITY_CONTRACT_20260615.md`
 - `docs/current_authority_refresh_runbook.md`
