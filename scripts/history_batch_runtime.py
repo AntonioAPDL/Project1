@@ -100,7 +100,7 @@ def validate(spec):
     required = {'kind', 'component', 'selection', 'preparation', 'source_view',
                 'analysis_context', 'credential_path', 'artifact_root', 'mode',
                 'tls_fixture', 'review_deadline', 'closeout_deadline', 'limits'}
-    need(type(spec) is dict and set(spec) == required and
+    need(type(spec) is dict and set(spec) in (required, required|{'collection_policy'}) and
          spec['kind'] == 'finite_history_batch_runtime_v1', 'Exact runtime contract required')
     c = json.loads(canonical(spec))
     need(c['mode'] in ('provider', 'loopback_tls'), 'Explicit connection mode required')
@@ -135,6 +135,16 @@ def validate(spec):
              and 1024 <= f['port'] <= 65535, 'Exact loopback fixture required')
         need(owned.identity(f['ca']['path']) == f['ca'], 'Changed explicit fixture CA')
     return c, p, plan
+
+
+def collection_review(spec, preparation):
+    held=source_review(document(spec['source_view']),spec['component'],
+                       fixture=spec['mode']=='loopback_tls')
+    if 'collection_policy' in spec:
+        import provisional_history_policy as policy
+        policy.permit(spec,preparation)
+        return held,True
+    return held,not held
 
 
 def usage(root):
@@ -183,8 +193,7 @@ def execute(spec):
     c, prep, plan = validate(spec)
     deadline, closeout = c['review_deadline'], c['closeout_deadline']
     def qualified(*args):
-        return not source_review(document(c['source_view']), c['component'],
-                                 fixture=c['mode'] == 'loopback_tls')
+        return collection_review(c,prep)[1]
     def guard(phase, context):
         return resource_guard(c, phase, context)
     def owner(*args):
@@ -236,7 +245,9 @@ def execute(spec):
                 gauge.request_once(task, b, connection_factory=connection))
     guard('BEFORE_CHILD_CLOSEOUT', dict(incoming_bytes=65536))
     raw = canonical(dict(kind='finite_history_batch_child_result_v1', result=result,
-        connection_mode=c['mode'], provider_service_qualified=False, **FLAGS))
+        connection_mode=c['mode'], provider_service_qualified=False,
+        provisional_collection='collection_policy' in c,
+        historical_availability_established=False, **FLAGS))
     need(len(raw) <= 65536, 'Child summary exceeded bound')
     owned._new(Path(c['artifact_root'])/'child.result.json', raw)
     return result
@@ -272,13 +283,14 @@ def supervise(spec):
     cleanup; an unreaped leader prevents PID reuse before group signalling.
     """
     c, prep, plan = validate(spec)
-    held = source_review(document(c['source_view']), c['component'], fixture=c['mode']=='loopback_tls')
+    held,collection_allowed = collection_review(c,prep)
     result = dict(kind='finite_history_batch_supervisor_v1', status='HOLD',
         component=c['component'], selection=c['selection'], spawned=False, cleanup_proven=False,
         held_profiles=held, request_slots=plan['request_count'], child=None,
+        provisional_collection='collection_policy' in c,historical_availability_established=False,
         child_scientific_output_qualified=False, provider_requests_observed=None,
         preserved_prior_spending=plan['preserved_prior_spending'], **FLAGS)
-    if held:
+    if not collection_allowed:
         result['failure_category'] = 'HOLD_SOURCE_QUALIFICATION'
         return result
     need(threading.current_thread() is threading.main_thread(), 'Main-thread ownership required')
@@ -305,8 +317,7 @@ def supervise(spec):
         created_root = True
         owned._new(root/'worker.request.json', raw)
         (root/'batch').mkdir(mode=0o700)
-        need(not source_review(document(c['source_view']), c['component'],
-             fixture=c['mode']=='loopback_tls'), 'Source decision changed before spawn')
+        need(collection_review(c,prep)[1], 'Collection permission changed before spawn')
         resource_guard(c, 'BEFORE_SPAWN', {})
         need(time.monotonic() < c['review_deadline'], 'Review deadline reached')
         state['spawning'] = True
