@@ -1,3 +1,14 @@
+Current post-collection follow-up (December 13, 2026): see the
+[post-GEFS readiness plan](post_gefs_readiness_plan_20261213.md) and its
+[execution record](post_gefs_readiness_execution_20261213.md). GEFS numerical
+collection and shared weather views are complete. Complete scientific input
+bundles, historical source decisions and a qualified live history configuration
+remain prerequisites. The newer diagnostic source view updates completed
+numerical scope without accepting scientific sources. A home-filesystem
+capacity proposal avoids adding historical payloads to the data filesystem;
+it is neither a live grant nor a fitting authorization. Candidate settings and
+assessment fitting density below remain proposals, not selected values.
+
 Current source-policy follow-up (December 11, 2026): see the
 [source-evidence review](parallel_source_evidence_review_20261211.md). The
 original-files-only decision described in the dated December 7 entries below

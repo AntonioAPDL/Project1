@@ -1,5 +1,17 @@
 # Model theory and implementation audit
 
+The [December 13 post-GEFS execution](post_gefs_readiness_execution_20261213.md)
+implements the [refined readiness plan](post_gefs_readiness_plan_20261213.md).
+The newer diagnostic source view reflects all **821 recent GEFS dates and 51
+forecast origins** while preserving unresolved scientific decisions. A priced
+home-filesystem route fits the observed capacity under a **2 GiB prospective
+retained envelope**, preserving the 30 GiB floor and existing data. **32 tests**,
+nine synthetic-fixture mappings, **51 source-HOLD checks**, and an
+[independent readback](post_gefs_readiness_20261213.json) passed. Collection and
+final model-input acceptance have separate prerequisites. No scientific download,
+live grant, fitting, source adoption or article edit occurred. Historical source
+evidence and live configuration still precede collection and accepted bundles.
+
 The [December 13 shared-history integration](shared_history_integration_execution_20261213.md)
 implements the [post-collection plan](shared_history_integration_plan_20261213.md).
 One shared GEFS catalog now covers **821 recent-history dates and 1,428 forecast
