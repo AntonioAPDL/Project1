@@ -1,0 +1,1337 @@
+{
+  "article_changed": false,
+  "catalog": {
+    "bytes": 233219,
+    "path": "/home/jaguir26/project1_ucsc_phd_provisional_history_20261214_r01/candidate.catalog.3242247.json",
+    "sha256": "24722dd1a87682a52be84c549c50533a9eff674041873eaae0069be23e08d04a"
+  },
+  "collection_complete": false,
+  "current_progress": {
+    "article_changed": false,
+    "batches_closed": 251,
+    "candidate_allocated_bytes": 50135040,
+    "completed_units": {
+      "gauge": 167,
+      "nldas": 331
+    },
+    "control_allocated_bytes": 22695936,
+    "fitting_authorized": false,
+    "held_components": [
+      "gauge"
+    ],
+    "kind": "provisional_history_progress_v1",
+    "model_fits_started": 0,
+    "new_costs": {
+      "attempts": 1161,
+      "body": 253762530,
+      "header": 1048816,
+      "uncertain_body": 4194304,
+      "uncertain_header": 0
+    },
+    "observed_utc": "2026-12-14T20:34:48.758742+00:00",
+    "prior_costs": {
+      "attempts": 7,
+      "body_wire_bytes": 60797,
+      "header_bytes": 5849,
+      "uncertain_body_bytes": 0,
+      "uncertain_header_bytes": 0
+    },
+    "prior_gauge_costs": {
+      "attempts": 27,
+      "body": 37563147,
+      "header": 29295,
+      "uncertain_body": 0,
+      "uncertain_header": 0
+    },
+    "remaining_units": {
+      "gauge": 168,
+      "nldas": 0
+    },
+    "source_adopted": false,
+    "total_units": {
+      "gauge": 335,
+      "nldas": 331
+    },
+    "training_use_permitted": false
+  },
+  "email": {
+    "message_id": "1a2762ef01b64f63",
+    "note": "Read separately through connected Gmail; this offline program does not verify email content or contact the provider.",
+    "received_pacific": "2026-12-14T12:11:41-08:00",
+    "url": "https://mail.google.com/mail/u/?authuser=jaguir26%40ucsc.edu#all/1a2762ef01b64f63"
+  },
+  "final_replay": {
+    "bytes": 24601,
+    "path": "/home/jaguir26/project1_ucsc_phd_history_readiness_20261213_r01/provisional_history_20261214_r02/independent.final.json",
+    "sha256": "e05f80fba3456c65fb7dd54c811a2fb7b08e045c5336ca8bb53e1c87421d54e2"
+  },
+  "gauge": {
+    "cause_counts_overlap": {
+      "gap_over_one_hour": 17,
+      "missing_end_midnight": 177,
+      "missing_start_midnight": 177,
+      "no_points": 51
+    },
+    "diagnostic_boundary_interpolation_feasible_days": [
+      "1997-09-30",
+      "1997-10-01",
+      "1997-10-02",
+      "1998-02-03",
+      "1998-02-04",
+      "1998-02-05",
+      "1998-02-06",
+      "1998-02-07",
+      "1998-02-08",
+      "1998-02-09",
+      "1998-02-10",
+      "1998-02-11",
+      "1998-02-12",
+      "1998-02-13",
+      "1998-02-14",
+      "1998-02-15",
+      "1998-02-16",
+      "1998-02-17",
+      "1998-02-18",
+      "1998-02-19",
+      "1998-02-20",
+      "1998-02-21",
+      "1998-02-22",
+      "1998-02-23",
+      "1998-02-24",
+      "1998-02-25",
+      "1998-02-26",
+      "1998-02-27",
+      "1998-02-28",
+      "1998-03-01",
+      "1998-03-02",
+      "1998-06-03",
+      "1998-06-04",
+      "1998-06-05",
+      "1998-06-06",
+      "1998-06-07",
+      "1998-06-08",
+      "1998-06-09",
+      "1998-06-10",
+      "1998-06-11",
+      "1998-06-12",
+      "1998-06-13",
+      "1998-06-14",
+      "1998-06-15",
+      "1998-06-16",
+      "1998-06-17",
+      "1998-06-18",
+      "1998-06-19",
+      "1998-06-20",
+      "1998-06-21",
+      "1998-06-22",
+      "1998-06-23",
+      "1998-06-24",
+      "1998-06-25",
+      "1998-06-26",
+      "1998-06-27",
+      "1998-06-28",
+      "1998-06-29",
+      "1998-06-30",
+      "1998-07-01",
+      "1998-07-02",
+      "1998-07-03",
+      "1998-07-04",
+      "1998-07-05",
+      "1998-07-06",
+      "1998-07-07",
+      "1998-07-08",
+      "1998-07-09",
+      "1998-07-10",
+      "1998-07-11",
+      "1998-07-12",
+      "1998-07-13",
+      "1998-07-14",
+      "1998-07-15",
+      "1998-07-16",
+      "1998-07-17",
+      "1998-07-18",
+      "1998-07-19",
+      "1998-07-20",
+      "1998-07-21",
+      "1998-07-22",
+      "1998-07-23",
+      "1998-07-24",
+      "1998-07-25",
+      "1998-07-26",
+      "1998-07-27",
+      "1998-07-28",
+      "1998-07-29",
+      "1998-07-30",
+      "1998-07-31",
+      "1998-08-01",
+      "1998-08-02",
+      "1998-08-03",
+      "1998-10-01",
+      "1998-10-02",
+      "1998-10-03",
+      "1998-10-04",
+      "1998-10-05",
+      "1998-10-06",
+      "1998-10-07",
+      "1998-10-08",
+      "1998-10-09",
+      "1998-10-10",
+      "1998-10-11",
+      "1998-10-12",
+      "1998-10-13",
+      "1998-10-14",
+      "1998-10-15",
+      "1998-10-16",
+      "1998-10-17",
+      "1998-10-18",
+      "1998-10-19",
+      "1998-10-20",
+      "1998-10-21",
+      "1998-10-22",
+      "1998-10-23",
+      "1998-10-24",
+      "1998-10-26",
+      "1998-10-27",
+      "1998-10-28",
+      "1998-10-29",
+      "1998-10-30",
+      "1998-10-31",
+      "1998-11-01",
+      "1998-11-02",
+      "1998-11-03",
+      "1998-11-04",
+      "1998-11-05",
+      "1998-11-06",
+      "1998-11-07",
+      "1998-11-08",
+      "1998-11-09",
+      "1998-11-10",
+      "1998-11-11",
+      "1998-11-12",
+      "1998-11-13",
+      "1998-11-14",
+      "1998-11-15",
+      "1998-11-16",
+      "1998-11-17",
+      "1998-11-18",
+      "1998-11-19",
+      "1998-11-20",
+      "1998-11-21",
+      "1998-11-22",
+      "1998-11-23",
+      "1998-11-24",
+      "1998-11-25",
+      "1998-11-26",
+      "1998-11-27",
+      "1998-11-28",
+      "1998-11-29",
+      "1998-11-30",
+      "1998-12-01",
+      "2021-06-04",
+      "2021-06-05",
+      "2022-07-23",
+      "2022-07-24",
+      "2022-08-03",
+      "2022-08-04"
+    ],
+    "diagnostic_is_adopted": false,
+    "diagnostic_still_incomplete_days": 112,
+    "incomplete_by_year": {
+      "1993": 1,
+      "1994": 1,
+      "1995": 4,
+      "1996": 5,
+      "1997": 37,
+      "1998": 161,
+      "1999": 1,
+      "2000": 1,
+      "2001": 4,
+      "2002": 2,
+      "2004": 8,
+      "2005": 39,
+      "2021": 4,
+      "2022": 4
+    },
+    "incomplete_days": 272,
+    "log1p_checks": "PASS",
+    "numerically_complete_days": 5601,
+    "queried_days": 5873,
+    "reasons_by_day": {
+      "1993-10-31": [
+        "gap_over_one_hour"
+      ],
+      "1994-10-30": [
+        "gap_over_one_hour"
+      ],
+      "1995-01-31": [
+        "missing_end_midnight"
+      ],
+      "1995-02-01": [
+        "no_points"
+      ],
+      "1995-02-02": [
+        "missing_start_midnight"
+      ],
+      "1995-10-29": [
+        "gap_over_one_hour"
+      ],
+      "1996-10-27": [
+        "gap_over_one_hour"
+      ],
+      "1996-11-17": [
+        "missing_end_midnight"
+      ],
+      "1996-11-18": [
+        "no_points"
+      ],
+      "1996-11-19": [
+        "no_points"
+      ],
+      "1996-11-20": [
+        "missing_start_midnight"
+      ],
+      "1997-01-08": [
+        "missing_end_midnight"
+      ],
+      "1997-01-09": [
+        "no_points"
+      ],
+      "1997-01-10": [
+        "no_points"
+      ],
+      "1997-01-11": [
+        "no_points"
+      ],
+      "1997-01-12": [
+        "no_points"
+      ],
+      "1997-01-13": [
+        "no_points"
+      ],
+      "1997-01-14": [
+        "no_points"
+      ],
+      "1997-01-15": [
+        "no_points"
+      ],
+      "1997-01-16": [
+        "missing_start_midnight"
+      ],
+      "1997-03-17": [
+        "missing_end_midnight"
+      ],
+      "1997-03-18": [
+        "no_points"
+      ],
+      "1997-03-19": [
+        "no_points"
+      ],
+      "1997-03-20": [
+        "no_points"
+      ],
+      "1997-03-21": [
+        "no_points"
+      ],
+      "1997-03-22": [
+        "no_points"
+      ],
+      "1997-03-23": [
+        "no_points"
+      ],
+      "1997-03-24": [
+        "no_points"
+      ],
+      "1997-03-25": [
+        "no_points"
+      ],
+      "1997-03-26": [
+        "no_points"
+      ],
+      "1997-03-27": [
+        "no_points"
+      ],
+      "1997-03-28": [
+        "no_points"
+      ],
+      "1997-03-29": [
+        "no_points"
+      ],
+      "1997-03-30": [
+        "no_points"
+      ],
+      "1997-03-31": [
+        "no_points"
+      ],
+      "1997-04-01": [
+        "missing_start_midnight"
+      ],
+      "1997-09-02": [
+        "gap_over_one_hour"
+      ],
+      "1997-09-30": [
+        "missing_end_midnight"
+      ],
+      "1997-10-01": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1997-10-02": [
+        "missing_start_midnight"
+      ],
+      "1997-10-17": [
+        "gap_over_one_hour"
+      ],
+      "1997-10-18": [
+        "missing_end_midnight"
+      ],
+      "1997-10-19": [
+        "no_points"
+      ],
+      "1997-10-20": [
+        "no_points"
+      ],
+      "1997-10-21": [
+        "no_points"
+      ],
+      "1997-10-22": [
+        "missing_start_midnight"
+      ],
+      "1997-10-26": [
+        "gap_over_one_hour"
+      ],
+      "1997-11-25": [
+        "gap_over_one_hour"
+      ],
+      "1998-02-03": [
+        "missing_end_midnight"
+      ],
+      "1998-02-04": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-02-05": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-02-06": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-02-07": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-02-08": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-02-09": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-02-10": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-02-11": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-02-12": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-02-13": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-02-14": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-02-15": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-02-16": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-02-17": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-02-18": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-02-19": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-02-20": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-02-21": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-02-22": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-02-23": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-02-24": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-02-25": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-02-26": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-02-27": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-02-28": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-03-01": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-03-02": [
+        "missing_start_midnight"
+      ],
+      "1998-03-31": [
+        "missing_end_midnight"
+      ],
+      "1998-04-01": [
+        "missing_start_midnight"
+      ],
+      "1998-04-08": [
+        "missing_end_midnight"
+      ],
+      "1998-04-09": [
+        "missing_start_midnight"
+      ],
+      "1998-06-02": [
+        "missing_end_midnight",
+        "gap_over_one_hour"
+      ],
+      "1998-06-03": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-06-04": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-06-05": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-06-06": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-06-07": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-06-08": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-06-09": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-06-10": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-06-11": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-06-12": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-06-13": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-06-14": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-06-15": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-06-16": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-06-17": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-06-18": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-06-19": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-06-20": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-06-21": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-06-22": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-06-23": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-06-24": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-06-25": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-06-26": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-06-27": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-06-28": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-06-29": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-06-30": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-07-01": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-07-02": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-07-03": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-07-04": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-07-05": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-07-06": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-07-07": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-07-08": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-07-09": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-07-10": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-07-11": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-07-12": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-07-13": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-07-14": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-07-15": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-07-16": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-07-17": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-07-18": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-07-19": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-07-20": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-07-21": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-07-22": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-07-23": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-07-24": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-07-25": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-07-26": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-07-27": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-07-28": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-07-29": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-07-30": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-07-31": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-08-01": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-08-02": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-08-03": [
+        "missing_start_midnight"
+      ],
+      "1998-10-01": [
+        "missing_end_midnight"
+      ],
+      "1998-10-02": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-10-03": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-10-04": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-10-05": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-10-06": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-10-07": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-10-08": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-10-09": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-10-10": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-10-11": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-10-12": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-10-13": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-10-14": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-10-15": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-10-16": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-10-17": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-10-18": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-10-19": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-10-20": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-10-21": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-10-22": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-10-23": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-10-24": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-10-25": [
+        "missing_start_midnight",
+        "missing_end_midnight",
+        "gap_over_one_hour"
+      ],
+      "1998-10-26": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-10-27": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-10-28": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-10-29": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-10-30": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-10-31": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-11-01": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-11-02": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-11-03": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-11-04": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-11-05": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-11-06": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-11-07": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-11-08": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-11-09": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-11-10": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-11-11": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-11-12": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-11-13": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-11-14": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-11-15": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-11-16": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-11-17": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-11-18": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-11-19": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-11-20": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-11-21": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-11-22": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-11-23": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-11-24": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-11-25": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-11-26": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-11-27": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-11-28": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-11-29": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-11-30": [
+        "missing_start_midnight",
+        "missing_end_midnight"
+      ],
+      "1998-12-01": [
+        "missing_start_midnight"
+      ],
+      "1998-12-02": [
+        "missing_end_midnight"
+      ],
+      "1998-12-03": [
+        "no_points"
+      ],
+      "1998-12-04": [
+        "no_points"
+      ],
+      "1998-12-05": [
+        "missing_start_midnight"
+      ],
+      "1999-10-31": [
+        "gap_over_one_hour"
+      ],
+      "2000-10-29": [
+        "gap_over_one_hour"
+      ],
+      "2001-01-12": [
+        "missing_end_midnight"
+      ],
+      "2001-01-13": [
+        "no_points"
+      ],
+      "2001-01-14": [
+        "missing_start_midnight"
+      ],
+      "2001-10-28": [
+        "gap_over_one_hour"
+      ],
+      "2002-03-05": [
+        "gap_over_one_hour"
+      ],
+      "2002-11-06": [
+        "gap_over_one_hour"
+      ],
+      "2004-06-03": [
+        "gap_over_one_hour"
+      ],
+      "2004-12-11": [
+        "missing_end_midnight"
+      ],
+      "2004-12-12": [
+        "no_points"
+      ],
+      "2004-12-13": [
+        "no_points"
+      ],
+      "2004-12-14": [
+        "missing_start_midnight"
+      ],
+      "2004-12-28": [
+        "missing_end_midnight"
+      ],
+      "2004-12-29": [
+        "no_points"
+      ],
+      "2004-12-30": [
+        "missing_start_midnight"
+      ],
+      "2005-01-01": [
+        "missing_end_midnight"
+      ],
+      "2005-01-02": [
+        "no_points"
+      ],
+      "2005-01-03": [
+        "missing_start_midnight"
+      ],
+      "2005-01-05": [
+        "gap_over_one_hour"
+      ],
+      "2005-01-06": [
+        "missing_end_midnight"
+      ],
+      "2005-01-07": [
+        "missing_start_midnight"
+      ],
+      "2005-01-10": [
+        "missing_end_midnight"
+      ],
+      "2005-01-11": [
+        "missing_start_midnight"
+      ],
+      "2005-02-28": [
+        "missing_end_midnight"
+      ],
+      "2005-03-01": [
+        "no_points"
+      ],
+      "2005-03-02": [
+        "missing_start_midnight"
+      ],
+      "2005-04-07": [
+        "missing_end_midnight"
+      ],
+      "2005-04-08": [
+        "missing_start_midnight"
+      ],
+      "2005-04-12": [
+        "missing_end_midnight"
+      ],
+      "2005-04-13": [
+        "no_points"
+      ],
+      "2005-04-14": [
+        "no_points"
+      ],
+      "2005-04-15": [
+        "no_points"
+      ],
+      "2005-04-16": [
+        "no_points"
+      ],
+      "2005-04-17": [
+        "no_points"
+      ],
+      "2005-04-18": [
+        "no_points"
+      ],
+      "2005-04-19": [
+        "no_points"
+      ],
+      "2005-04-20": [
+        "no_points"
+      ],
+      "2005-04-21": [
+        "no_points"
+      ],
+      "2005-04-22": [
+        "no_points"
+      ],
+      "2005-04-23": [
+        "no_points"
+      ],
+      "2005-04-24": [
+        "missing_start_midnight"
+      ],
+      "2005-04-28": [
+        "missing_end_midnight"
+      ],
+      "2005-04-29": [
+        "no_points"
+      ],
+      "2005-04-30": [
+        "no_points"
+      ],
+      "2005-05-01": [
+        "no_points"
+      ],
+      "2005-05-02": [
+        "no_points"
+      ],
+      "2005-05-03": [
+        "no_points"
+      ],
+      "2005-05-04": [
+        "missing_start_midnight"
+      ],
+      "2005-05-05": [
+        "missing_end_midnight"
+      ],
+      "2005-05-06": [
+        "missing_start_midnight"
+      ],
+      "2005-05-09": [
+        "missing_end_midnight"
+      ],
+      "2005-05-10": [
+        "missing_start_midnight"
+      ],
+      "2005-05-19": [
+        "missing_end_midnight"
+      ],
+      "2005-05-20": [
+        "missing_start_midnight"
+      ],
+      "2021-06-04": [
+        "missing_end_midnight"
+      ],
+      "2021-06-05": [
+        "missing_start_midnight"
+      ],
+      "2021-10-19": [
+        "missing_end_midnight"
+      ],
+      "2021-10-20": [
+        "missing_start_midnight"
+      ],
+      "2022-07-23": [
+        "missing_end_midnight"
+      ],
+      "2022-07-24": [
+        "missing_start_midnight"
+      ],
+      "2022-08-03": [
+        "missing_end_midnight"
+      ],
+      "2022-08-04": [
+        "missing_start_midnight"
+      ]
+    },
+    "values_changed": false
+  },
+  "kind": "history_health_and_nwm_reply_20261214",
+  "model_fits_started": 0,
+  "observed_pacific": "2026-12-14T12:34:48.676324-08:00",
+  "origins": {
+    "accepted_full_bundles": 0,
+    "calendar_assignment_is_not_native_version_verification": true,
+    "calendar_expected_versions": {
+      "v2.0": 6,
+      "v2.1": 32,
+      "v2.2": 13
+    },
+    "count": 51,
+    "weather_missing_days": {
+      "2021-01-23": 0,
+      "2021-02-07": 0,
+      "2021-02-22": 0,
+      "2021-03-09": 0,
+      "2021-03-24": 0,
+      "2021-04-08": 0,
+      "2021-04-23": 0,
+      "2021-05-08": 0,
+      "2021-05-23": 0,
+      "2021-06-07": 0,
+      "2021-06-22": 0,
+      "2021-07-07": 0,
+      "2021-07-22": 0,
+      "2021-08-06": 0,
+      "2021-08-21": 0,
+      "2021-09-05": 0,
+      "2021-09-20": 0,
+      "2021-10-05": 0,
+      "2021-10-20": 0,
+      "2021-11-04": 0,
+      "2021-11-12": 0,
+      "2021-11-19": 0,
+      "2021-12-04": 0,
+      "2021-12-19": 0,
+      "2021-12-21": 0,
+      "2022-01-03": 0,
+      "2022-01-18": 0,
+      "2022-02-02": 0,
+      "2022-02-17": 0,
+      "2022-03-04": 0,
+      "2022-03-19": 0,
+      "2022-04-03": 0,
+      "2022-04-18": 0,
+      "2022-05-03": 0,
+      "2022-05-11": 0,
+      "2022-05-18": 0,
+      "2022-06-02": 0,
+      "2022-06-17": 0,
+      "2022-07-02": 0,
+      "2022-07-17": 0,
+      "2022-08-01": 0,
+      "2022-08-16": 0,
+      "2022-08-31": 0,
+      "2022-09-15": 0,
+      "2022-09-30": 0,
+      "2022-10-15": 0,
+      "2022-10-30": 0,
+      "2022-11-14": 0,
+      "2022-11-29": 0,
+      "2022-12-14": 0,
+      "2022-12-25": 0
+    }
+  },
+  "processes_alive": {
+    "background.launch.json": false,
+    "monitor.background.r02.launch.json": false
+  },
+  "provider_requests_here": 0,
+  "replay_status": "PASS",
+  "replayed_batches": 251,
+  "shared_tables": {
+    "gauge": {
+      "bytes": 349716,
+      "path": "/home/jaguir26/project1_ucsc_phd_provisional_history_20261214_r01/gauge.candidates.1797240697250493.csv",
+      "sha256": "b7b327b70099f0ea9938fd882feddd1402708580bc2a07b606b8c69ab58606b0"
+    },
+    "weather": {
+      "bytes": 574850,
+      "path": "/home/jaguir26/project1_ucsc_phd_provisional_history_20261214_r01/weather.candidates.1797240697250493.csv",
+      "sha256": "773a7a6dd4d442f46d263738b7a090306c9a0e184014fcb742152af4cb6df1a4"
+    }
+  },
+  "source_adopted": false,
+  "storage_free_gib": {
+    "/data/muscat_data/jaguir26": 66.4820556640625,
+    "/home/jaguir26": 32.56877899169922
+  },
+  "successful_batches": 250,
+  "weather": {
+    "days": 10951,
+    "first": "1993-01-01",
+    "gefs_history_days": 821,
+    "last": "2022-12-25",
+    "log1p_checks": "PASS",
+    "missing_calendar_days": 0,
+    "nldas_prefix_days": 10130,
+    "precipitation_range_mm": [
+      0.0,
+      155.654
+    ],
+    "soil_range_m3_m3": [
+      0.04699999993847263,
+      0.33275
+    ]
+  }
+}

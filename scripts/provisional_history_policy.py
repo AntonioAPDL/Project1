@@ -25,6 +25,9 @@ def read(ref, maximum=4*MIB):
 def permit(spec, preparation):
     """Check the explicit owner-authorized scope, leaving source statuses intact."""
     ref=spec['collection_policy']; p=read(ref)
+    if p.get('kind') == 'gauge_history_continuation_permission_v1':
+        import gauge_continuation_policy
+        return gauge_continuation_policy.permit(spec, preparation, p)
     keys={'kind','created_utc','expires_utc','basis','preparation','source_view','candidate_root',
           'control_root','components','maximum_request_slots','maximum_body_reservations',
           'maximum_header_reservations','retained_envelope_bytes','control_cap_bytes',

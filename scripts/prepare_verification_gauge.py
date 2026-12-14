@@ -126,7 +126,8 @@ def request_once(item,budget,connection_factory=None):
             'User-Agent':'Project1-bounded-verification-gauge/1.0'})
         response=connection.getresponse();headers=dict(response.headers)
         selected={k:v for k,v in headers.items() if k.lower() in {'content-type','content-length',
-            'transfer-encoding','content-encoding','date','last-modified','etag','retry-after','location'}}
+            'transfer-encoding','content-encoding','date','last-modified','etag','retry-after','location',
+            'x-ratelimit-limit','x-ratelimit-remaining','x-ratelimit-reset'}}
         budget['event']('response_headers',url=item['url'],status=response.status,headers=selected)
         require(response.status==200 and not response.headers.get('Location') and
             not response.headers.get('Retry-After'),'HTTP failure, redirect or rate limit; stop without retry')
