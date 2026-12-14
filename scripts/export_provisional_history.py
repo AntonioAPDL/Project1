@@ -14,8 +14,9 @@ BASE=Path('/data/muscat_data/jaguir26/project1_ucsc_phd_runtime')
 OVERLAY=Path('/home/jaguir26/project1_ucsc_phd_history_readiness_20261213_r01/gefs_exception_recovery_r01/candidate_overlay.r02.json')
 
 
-def export(root, preparation):
+def export(root, preparation, *, additional_closeouts=(), output_root=None):
     root=Path(root);weather={};gauge={};refs=[];boundaries={};conflicts=[]
+    output_root=Path(output_root) if output_root is not None else root
     def insert(target,row):
         day=row['date']
         audit.need(day not in target or target[day]==row)
@@ -45,8 +46,9 @@ def export(root, preparation):
             # The native export does not manufacture a training quality policy.
             insert(gauge,r)
         refs.append(archive['gzip'])
-    for p in sorted(root.glob('*.closeout.json')):
-        r=json.loads(p.read_bytes())
+    records=[json.loads(p.read_bytes()) for p in sorted(root.glob('*.closeout.json'))]
+    records.extend(json.loads(audit.checked(ref)) for ref in additional_closeouts)
+    for r in records:
         if r['status']!='CANDIDATE_BATCH_REPLAYED':continue
         for x in r['daily']:
             value=dict(x)
@@ -67,7 +69,7 @@ def export(root, preparation):
     def table(name,values):
         rows=[values[k] for k in sorted(values)];out=io.StringIO(newline='')
         w=csv.DictWriter(out,fieldnames=list(rows[0]));w.writeheader();w.writerows(rows)
-        p=root/name;raw=out.getvalue().encode()
+        p=output_root/name;raw=out.getvalue().encode()
         with p.open('xb') as f:f.write(raw)
         return dict(path=str(p),bytes=len(raw),sha256=hashlib.sha256(raw).hexdigest())
     stamp=str(datetime.now().timestamp()).replace('.','')

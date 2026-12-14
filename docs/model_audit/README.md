@@ -1,5 +1,16 @@
 # Model theory and implementation audit
 
+The [December 14 midday health review and NWM reply](history_health_and_nwm_reply_20261214.md)
+supersedes the overnight running status below. **All 331 new NLDAS months are
+complete**; USGS stopped on HTTP 429 after **167/335 gauge windows**, leaving
+168 windows. Both jobs are closed, and the **251-batch independent review passed**
+while correctly reporting incomplete collection. The review diagnoses gauge
+midnight/cadence omissions, interprets Cosgrove's operational-version evidence,
+and specifies a paced successor and final input checks. No collector, fit or
+article change was launched by this review. The
+[read-only reproduction](history_health_and_nwm_reply_20261214_reproduce.py)
+and [snapshot](history_health_and_nwm_reply_20261214.json) preserve the evidence.
+
 The [December 14 provisional collection](provisional_history_execution_20261214.md)
 implements the owner-approved [candidate plan](provisional_history_plan_20261214.md).
 Both **real February 1993 pilots passed**, with 28 complete NLDAS weather days
