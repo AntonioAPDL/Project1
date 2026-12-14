@@ -1,5 +1,19 @@
 # Model theory and implementation audit
 
+The [December 13 shared-history integration](shared_history_integration_execution_20261213.md)
+implements the [post-collection plan](shared_history_integration_plan_20261213.md).
+One shared GEFS catalog now covers **821 recent-history dates and 1,428 forecast
+cases across 51 origins**, using 2,199 unique issue/target rows and 50 exact
+overlaps. The shared CSV has physical and log(1+x) values; all model views use
+row references. **45 focused tests**, **459 mixed-fixture input mappings** and
+**459 pure matrix-constructor checks** passed. The prepared NLDAS connection
+also passed inside the existing owned offline child; real source HOLD prevents
+launch. [Independent readback](shared_history_integration_20261213.json) confirms
+the exact 993/335 request schedules, artifact identities and source restrictions.
+No live history acquisition, calibration, fitting or article edit occurred.
+The live source-qualified configuration and complete physical bundles remain
+later work; the model checks use real weather with synthetic hydrological data.
+
 The [December 13 exact completion record](gefs_residual_and_history_execution_20261213.md)
 and [refined plan](gefs_residual_and_history_preparation_20261213.md) supersede
 the retrieval HOLD below. The final continuation passed at **15:33:56 PST**;
