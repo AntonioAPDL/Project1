@@ -1,0 +1,98 @@
+{
+  "bytes_read": 13137957,
+  "calculated_retention_upper_bytes": 1769897984,
+  "capacity_at_observation": "CAPACITY_FITS_AT_OBSERVATION",
+  "capacity_snapshot": {
+    "data_below_prior_campaign_floor": true,
+    "data_free_bytes": 74929762304,
+    "data_payload_growth_proposed_bytes": 0,
+    "existing_control_allocated_bytes": 8192,
+    "existing_worktree_allocated_bytes": 56127488,
+    "fresh_request_time_admission_required": true,
+    "future_obligation_bytes": 2561110016,
+    "live_admission_created": false,
+    "observed_free_bytes": 35170291712,
+    "observed_headroom_bytes": 396926976,
+    "old_reservations_or_files_modified": false,
+    "physical_storage_reserved": false,
+    "required_free_bytes": 34773364736,
+    "shared_home_data_device": false,
+    "status": "CAPACITY_FITS_AT_OBSERVATION",
+    "target_filesystem": "home",
+    "target_floor_bytes": 32212254720
+  },
+  "complete_scientific_bundles": 0,
+  "consumer": {
+    "bytes": 24079,
+    "path": "/home/jaguir26/project1_ucsc_phd_history_readiness_20261213_r01/final_r02/consumer_checks.r01.json",
+    "sha256": "c7b374a9c9ac69a4f8ca2e9ae52a1cb3715818731bada34b8d0b7c456ed5e0ad"
+  },
+  "distinct_bound_files_checked": 25,
+  "fitting_authorized": false,
+  "fixture_input_mappings": 9,
+  "kind": "post_gefs_readiness_independent_readback_v1",
+  "live_admission_created": false,
+  "model_fits_started": 0,
+  "original_native_decoding_repeated": false,
+  "passed_tests": 32,
+  "proposed_retained_envelope_bytes": 2147483648,
+  "protocol_review": {
+    "bytes": 2164,
+    "path": "/home/jaguir26/project1_ucsc_phd_history_readiness_20261213_r01/final_r02/protocol_review.r01.json",
+    "sha256": "0bf206777118ed1356f84baa0c0c4ec74bd080cf0d8973b67782253d71bf0fbf"
+  },
+  "publication": {
+    "bytes": 3405,
+    "path": "/home/jaguir26/project1_ucsc_phd_history_readiness_20261213_r01/final_r02/publication.r01.json",
+    "sha256": "200a52f859f591c177dd49488456bb2807846c06dfa9f212b619a26397dbc7f5"
+  },
+  "readiness_review": {
+    "bytes": 5472,
+    "path": "/home/jaguir26/project1_ucsc_phd_history_readiness_20261213_r01/final_r02/readiness.r01.json",
+    "sha256": "466e35f61c0cb8c4e5e33ce9b25439c4ad00749d1dadbc4ad3df7df219bf9c10"
+  },
+  "recorded_pacific": "2026-12-13T20:20:00.946317-08:00",
+  "registered_origins": 51,
+  "remaining_requests": 1328,
+  "resource_envelope": {
+    "authentication_material_retained": false,
+    "calculated_retention_upper_bytes": 1769897984,
+    "candidate_batches": 334,
+    "components": {
+      "block_and_small_file_allowance": 134217728,
+      "control_and_scientific_metadata": 33554432,
+      "derived_shared_tables": 33554432,
+      "gauge_ledgers": 21954560,
+      "gauge_native_gzip": 1427046400,
+      "nldas_intent_and_journal": 8134656,
+      "nldas_month_manifests": 21692416,
+      "nldas_science_native_gzip": 46096384,
+      "per_batch_closeout": 21889024,
+      "safe_headers": 21757952
+    },
+    "control_subcap_bytes": 33554432,
+    "gzip_expansion_policy": "Per gauge response body cap plus 64 KiB; per science NLDAS body cap plus 4 KiB; actual publications remain bounded",
+    "kind": "prospective_history_storage_envelope_v1",
+    "live_admission_created": false,
+    "physical_storage_reserved": false,
+    "requests": 1328,
+    "retained_envelope_bytes": 2147483648,
+    "scratch_bytes": 335544320,
+    "unknown_future_retries_or_pagination_included": false,
+    "worktree_cap_bytes": 134217728
+  },
+  "scientific_data_requests": 0,
+  "source_adopted": false,
+  "source_hold_canaries": 51,
+  "source_view": {
+    "bytes": 46412,
+    "path": "/home/jaguir26/project1_ucsc_phd_history_readiness_20261213_r01/final_r02/source_evidence_view.r03.json",
+    "sha256": "c8300e66d78c3fedbfc40885e5b15e0c71df1cdb20b9ad55c5464d7b5f527022"
+  },
+  "status": "PASS_PREPARATION_READBACK_SCIENTIFIC_SOURCE_EVIDENCE_HELD",
+  "tests": {
+    "bytes": 4765,
+    "path": "/home/jaguir26/project1_ucsc_phd_history_readiness_20261213_r01/final_r02/readiness.tests.xml",
+    "sha256": "f0666f7a1d6b4e18b30aaf64b2543afc0136136f40dbb37f13777edde62d53d5"
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "kind": "post_gefs_primary_document_review_v1",
+  "reviewed_utc": "2026-12-14T04:10:26Z",
+  "method": "Primary-document browser inspection; no retained scientific archive response and no provider message",
+  "raw_document_responses_retained": false,
+  "browser_transfer_bytes_measured": false,
+  "scientific_data_requests": 0,
+  "provider_messages_sent": 0,
+  "source_adopted": false,
+  "fitting_authorized": false,
+  "observations": [
+    {
+      "id": "nldas_2018_forcing_correction",
+      "urls": [
+        "https://ldas.gsfc.nasa.gov/faq/all",
+        "https://ldas.gsfc.nasa.gov/sites/default/files/ldas/nldas/issues/NLDAS2_fixed-precip_Feb2018.pdf"
+      ],
+      "scope": "FORA hourly precipitation, native valid hours 2018-02-19T13:00:00Z through 2018-02-21T12:00:00Z",
+      "finding": "NASA documents corrected precipitation files made available June 14, 2018. The contemporaneous notice says the land-surface models were not rerun then.",
+      "permitted_inference": "A correction published before the earliest January 2021 study deadline is not disqualified merely because it differs from the initial 2018 release.",
+      "not_established": "This does not identify all subsequent revisions or qualify the current full FORA/Noah prefix; it does not establish that the local gauge cell changed."
+    },
+    {
+      "id": "nldas_2016_forcing_quality_change",
+      "urls": [
+        "https://ldas.gsfc.nasa.gov/sites/default/files/ldas/nldas/issues/NLDAS-2_precip-dry-spots_CPC-QC-fix_2016-04-14.pdf"
+      ],
+      "scope": "Documented CPC precipitation quality-control change on April 6, 2016",
+      "finding": "NASA documents localized dry artifacts and an operational input quality-control change.",
+      "permitted_inference": "Retain the named historical quality context and check its geographic relevance when appropriate.",
+      "not_established": "The document does not show that the study cell was affected or that the present prefix changed after the study deadline. It does not authorize automatic removal or correction."
+    },
+    {
+      "id": "nldas_corresponding_format_equivalence",
+      "urls": [
+        "https://forum.earthdata.nasa.gov/viewtopic.php?t=6704",
+        "https://ldas.gsfc.nasa.gov/nldas/news/nldas-2-grib-1-files-no-longer-updated-1-august-2024"
+      ],
+      "scope": "GES DISC corresponding GRIB/NetCDF conversion, April 24, 2025 support reply and August 2024 format transition",
+      "finding": "Provider documentation corroborates format replacement and corresponding science equivalence.",
+      "permitted_inference": "Support the already approved format-equivalence criterion.",
+      "not_established": "These notices do not close the separate pre-January2021 scientific-edition/publication question."
+    }
+  ]
+}
