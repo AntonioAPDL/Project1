@@ -1,5 +1,19 @@
 # Model theory and implementation audit
 
+The [December 14 provisional collection](provisional_history_execution_20261214.md)
+implements the owner-approved [candidate plan](provisional_history_plan_20261214.md).
+Both **real February 1993 pilots passed**, with 28 complete NLDAS weather days
+and 28 complete UTC gauge means. **52 focused checks** passed. The finite
+331-month NLDAS / 335-window gauge collection is running with independent
+per-batch replay and a read-only completion monitor. The shared export passed
+against retained data and both real pilots, with 51 provisional origin views.
+The [receipt](provisional_history_20261214.json) and
+[read-only reproduction](provisional_history_20261214_reproduce.py) distinguish
+live progress from scientific acceptance. Historical edition/publication stays
+unresolved; no article, fit or training permission changed. This supersedes the
+earlier prohibition on candidate acquisition while preserving default source
+HOLD and final model-input acceptance requirements.
+
 The [December 13 historical-runtime execution](history_live_runtime_execution_20261213.md)
 implements the [finite collection plan](history_live_runtime_plan_20261213.md).
 **Seven owned children / nine actual local HTTPS operations** qualified the
