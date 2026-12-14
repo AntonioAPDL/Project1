@@ -1,0 +1,361 @@
+{
+  "kind": "gefs_exception_recovery_execution_receipt_v1",
+  "status": "COMPLETE_LOCAL_RECOVERY_AND_HELD_OVERLAY",
+  "baseline_main": "9a9583fa130e52793385310d38e3065820563ae7",
+  "observed_pacific": "2026-12-13T23:03:15.894683-08:00",
+  "independent_report": {
+    "path": "/home/jaguir26/project1_ucsc_phd_history_readiness_20261213_r01/gefs_exception_recovery_r01/independent_readback.r02.json",
+    "bytes": 8257,
+    "sha256": "6e906e38478b8129dc145c9db9ce7f0993f0b46b52a737adbb812f85e959dc12"
+  },
+  "independent_values": {
+    "accepted_complete_model_bundles": 0,
+    "article_changed": false,
+    "body_reservations": 6576282,
+    "bytes_read": 27533653,
+    "candidate_days_verified": 2,
+    "daily_comparison": [
+      {
+        "candidate_issue": "2021-02-03",
+        "candidate_log1p_ppt_mm": 0.0,
+        "candidate_log1p_soil_m3_m3": 0.21772891861271088,
+        "candidate_ppt_mm": 0.0,
+        "candidate_soil_m3_m3": 0.24325,
+        "original_issue": "2021-02-04",
+        "original_log1p_ppt_mm": 0.0,
+        "original_log1p_soil_m3_m3": 0.21873384282550964,
+        "original_ppt_mm": 0.0,
+        "original_soil_m3_m3": 0.2445,
+        "target_date": "2021-02-06"
+      },
+      {
+        "candidate_issue": "2021-03-03",
+        "candidate_log1p_ppt_mm": 1.8742804929160586,
+        "candidate_log1p_soil_m3_m3": 0.20817400001117087,
+        "candidate_ppt_mm": 5.516129032258065,
+        "candidate_soil_m3_m3": 0.23142741929331134,
+        "original_issue": "2021-03-04",
+        "original_log1p_ppt_mm": 1.9159733952147289,
+        "original_log1p_soil_m3_m3": 0.21231741765314643,
+        "original_ppt_mm": 5.7935483870967746,
+        "original_soil_m3_m3": 0.2365403225191178,
+        "target_date": "2021-03-06"
+      }
+    ],
+    "elapsed_seconds": 5.863237272948027,
+    "historical_public_access_proven": false,
+    "input_files": 273,
+    "input_release_promoted": false,
+    "kind": "gefs_exception_recovery_independent_replay_v1",
+    "mirror_generations": [
+      {
+        "created": "2021-03-04T04:03:25.753Z",
+        "fields": 2,
+        "generation": "1614830605725488",
+        "url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20210304/00/atmos/pgrb2ap5/geavg.t00z.pgrb2a.0p50.f054"
+      },
+      {
+        "created": "2021-03-04T04:08:30.029Z",
+        "fields": 2,
+        "generation": "1614830909996042",
+        "url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20210304/00/atmos/pgrb2ap5/geavg.t00z.pgrb2a.0p50.f060"
+      },
+      {
+        "created": "2021-03-04T04:08:59.346Z",
+        "fields": 2,
+        "generation": "1614830939325770",
+        "url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20210304/00/atmos/pgrb2ap5/geavg.t00z.pgrb2a.0p50.f066"
+      },
+      {
+        "created": "2021-03-04T04:13:42.814Z",
+        "fields": 2,
+        "generation": "1614831222780086",
+        "url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20210304/00/atmos/pgrb2ap5/geavg.t00z.pgrb2a.0p50.f072"
+      },
+      {
+        "created": "2021-03-04T03:58:32.957Z",
+        "fields": 2,
+        "generation": "1614830312924061",
+        "url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20210304/00/atmos/pgrb2ap5/gec00.t00z.pgrb2a.0p50.f054"
+      },
+      {
+        "created": "2021-03-04T04:03:43.949Z",
+        "fields": 2,
+        "generation": "1614830623929635",
+        "url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20210304/00/atmos/pgrb2ap5/gec00.t00z.pgrb2a.0p50.f060"
+      },
+      {
+        "created": "2021-03-04T04:03:30.559Z",
+        "fields": 2,
+        "generation": "1614830610524654",
+        "url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20210304/00/atmos/pgrb2ap5/gec00.t00z.pgrb2a.0p50.f066"
+      },
+      {
+        "created": "2021-03-04T04:08:30.387Z",
+        "fields": 2,
+        "generation": "1614830910356365",
+        "url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20210304/00/atmos/pgrb2ap5/gec00.t00z.pgrb2a.0p50.f072"
+      }
+    ],
+    "model_fits_started": 0,
+    "native_candidate_fields_redecoded": 32,
+    "network_requests": 0,
+    "observed_entity_bytes": 4530013,
+    "provisional_overlay": {
+      "accepted_for_model_inputs": false,
+      "base_catalog": {
+        "bytes": 12576309,
+        "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/shared_history_integration_20261213_r01/gefs.catalog.final.json",
+        "sha256": "4e9d2e33e27aa44545668775703604260db6e133fda50a05d128268f69469421"
+      },
+      "changed_history_targets": [
+        "2021-02-06"
+      ],
+      "changed_origin_histories": 50,
+      "forecast_cases_unchanged": 1428,
+      "forecast_views_unchanged": 51,
+      "input_release_promoted": false,
+      "kind": "held_shared_gefs_history_overlay_v1",
+      "mirror_evidence_fields": 16,
+      "remaining_unsupported_object_date_fields": 0,
+      "replacement_record": {
+        "core": {
+          "day_start_lead_hours": 72,
+          "log1p_ppt_mm": 0.0,
+          "log1p_soil_m3_m3": 0.21772891861271088,
+          "ppt_mm": 0.0,
+          "ppt_numerical_bound_mm": 0.4,
+          "record_id": "c4c15437493dd1794469dea0e781ea9e517d8a9865066ef577fc12f5986c2cf3",
+          "soil_m3_m3": 0.24325,
+          "soil_numerical_bound_m3_m3": 0.001000001907348633,
+          "source_fields_sha256": "b0954d106245d536eca78ba2d5ec8e54affe4b05536f8ebddecc89bf4195d02f",
+          "target_date": "2021-02-06",
+          "weather_issue_date": "2021-02-03"
+        },
+        "lineage": [
+          {
+            "asset": {
+              "bytes": 3919,
+              "path": "/home/jaguir26/project1_ucsc_phd_history_readiness_20261213_r01/gefs_exception_recovery_r01/candidate.2021-02-06.daily.json",
+              "sha256": "c919a6ba628c2d4b01913bd174c2d5de2bfa5d47abacc77384f72ca2480bd2c1"
+            },
+            "role": "history",
+            "row": 0
+          }
+        ],
+        "source_fields": [
+          {
+            "bytes": 91458,
+            "field_id": "0b6ac8d3596b047022e1c6d3cd381f909a44cfa97939b261bcc530b28b10c8db",
+            "sha256": "1b5d8755a4392dfcd548251f1e867e634fdfff08f3fc3257da3596ef871e5dae"
+          },
+          {
+            "bytes": 96815,
+            "field_id": "0ea2666c8e9f42c876e008f001f2b43a6370dcc08132d83b2e6a04d6d1d88a68",
+            "sha256": "810ed2df1b697c80f69fbb1341acead3d9352394765d4b9f73ccb75f99e6e286"
+          },
+          {
+            "bytes": 94277,
+            "field_id": "2fb8cede9a3b82cb850297cdd56189a226740a2f6871bf86ab1ae891dcf4762f",
+            "sha256": "1acb0006ea893c6c9a9c1bdb7d3c3cc5d6baa07025fa7f65541b52bbd559157a"
+          },
+          {
+            "bytes": 81221,
+            "field_id": "33deedcc15e3ce831bd0208e46ad17775cdb7fed5595da6f6336ce19890be2d6",
+            "sha256": "98922589a751c3f194c3951a58af23b25596f8521d158850288c004d98ec1653"
+          },
+          {
+            "bytes": 96793,
+            "field_id": "47111be8993e7a91b951d8fb3527a0145340eb35e956bc331b150f2b80a09582",
+            "sha256": "c44e1b4f64da788a542597c2be55f96b34b9faf41ae32882d09ed3808521b7f7"
+          },
+          {
+            "bytes": 96999,
+            "field_id": "50d14560d1de733d4792bca24be4c7dea575484a5fb4d34127b2f99b03c3f016",
+            "sha256": "2adc7a35781b8f598399678499930dea21bc8e4a4b9abaf7ceedfaeb66a7d238"
+          },
+          {
+            "bytes": 94235,
+            "field_id": "6f69970b21373bb73bc3d5b9766dce4fc9635e453073131302273cb880cd4980",
+            "sha256": "3c67f1d8892a4c0390b6971443aa257d148fe49396af58e521ac334878642de9"
+          },
+          {
+            "bytes": 94318,
+            "field_id": "728b434b3d6829cb003cce94da649658751af7e09a839584897b7a7b7520ca9f",
+            "sha256": "16114fd78647653d5a677e282bb44b4331e3d9f9e4f5d837d3fbceee3d7824b4"
+          },
+          {
+            "bytes": 90701,
+            "field_id": "747e44b52617d1c8a7e70619ffc7c3e55460e169c2917108f66f32fed953da97",
+            "sha256": "48c377f0dac8019174d418af5caebf0941baf21bc2b5de98ba52276c58c06b73"
+          },
+          {
+            "bytes": 94201,
+            "field_id": "87257bfba6cfe93f31f566588aeedabfdecc04e0d5c7afce6378b8659d703053",
+            "sha256": "f0871782d761dc8ad601808cf2f421e7ed060024b0a91ebec0c0ee3d63c2aded"
+          },
+          {
+            "bytes": 96890,
+            "field_id": "9097ef46cf8e97effc85834aaee3f358b37fb03ebffdb65c1b30b3f5fd3e63cd",
+            "sha256": "96e386a4bcadfde2d18615b00afbe3d7c7728be823369617e4e58e6abb1abaf1"
+          },
+          {
+            "bytes": 81632,
+            "field_id": "939d389e3f615dfb418411ab33fa4d4c7c92ced0d90905535f0f38bd44160d9b",
+            "sha256": "beaeee0d9408447d6254ec36c8766241fbf84542a3d0dea1f452269be20a3f5f"
+          },
+          {
+            "bytes": 92352,
+            "field_id": "c4eb833dee9b08871ac26e41572c81b583648e9d7d740a34a9ef3bd8bc4edc60",
+            "sha256": "62c77411700909753861480644d22a32973958b954fcb72c0d1cef079afc9645"
+          },
+          {
+            "bytes": 81493,
+            "field_id": "c5557a627139c33190bef3426ee7989e9d767e4025e6c3638dce22ac31ad36bb",
+            "sha256": "a2bc468172c6c5cb34bc09c1e7e8bdee2db2cfd79873b058a166ca9e3c0d6c91"
+          },
+          {
+            "bytes": 91082,
+            "field_id": "c96844ccf0045ec0c66e6aaad5e1ce616e21dfe5bbf75af27f02d88f5dab745f",
+            "sha256": "30ae6536a760d75ef9508a8bf08ab4d323de148a03fc3350025c707867720139"
+          },
+          {
+            "bytes": 80253,
+            "field_id": "d951ba09214fc79102435ae812304c61b0d7da65a2be2b679ef1a41a2ec6867e",
+            "sha256": "942238cbd2e95493f6d00c56c762b92dbb7f49d2a244372c94835e80031681ff"
+          }
+        ]
+      },
+      "replacement_record_index": 160,
+      "scientific_source_decision_required": true,
+      "source_adopted": false,
+      "source_field_count": 35184
+    },
+    "recovered_original_message_hashes": 16,
+    "recovered_parents": 8,
+    "request_methods": {
+      "GET": 100,
+      "HEAD": 16
+    },
+    "response_statuses": {
+      "200": 59,
+      "206": 48,
+      "400": 9
+    },
+    "runs": [
+      {
+        "bytes": 61354,
+        "path": "/home/jaguir26/project1_ucsc_phd_history_readiness_20261213_r01/gefs_exception_recovery_r01/final.json",
+        "sha256": "1f7795c0ef7c367e8ba79cd4316bedd2091c4550a68d8bdbae82346ba64f86e5"
+      },
+      {
+        "bytes": 40563,
+        "path": "/home/jaguir26/project1_ucsc_phd_history_readiness_20261213_r01/gefs_exception_recovery_r01/mirror_corrected_r02/final.json",
+        "sha256": "abb73218fc5b160722a8df67d87c9fd62ecec7befecc51a01e322986da509cf7"
+      },
+      {
+        "bytes": 2485,
+        "path": "/home/jaguir26/project1_ucsc_phd_history_readiness_20261213_r01/gefs_exception_recovery_r01/remaining_versions_r03/final.json",
+        "sha256": "56f579700f59f186142a38f80ba5d852f6f824db73550318171dd24cb513430b"
+      }
+    ],
+    "source_adopted": false,
+    "sources_verified": true,
+    "status": "PASS_INDEPENDENT_RECOVERY_AND_NATIVE_PILOT",
+    "uncertain_body_reservations": 0,
+    "unique_requests": 116
+  },
+  "overlay": {
+    "path": "/home/jaguir26/project1_ucsc_phd_history_readiness_20261213_r01/gefs_exception_recovery_r01/candidate_overlay.r02.json",
+    "bytes": 5551,
+    "sha256": "30579b485e1b265f1febf484fc1ede09302c76bffd9bb6e853d861ebe5131206"
+  },
+  "overlay_consumer": {
+    "path": "/home/jaguir26/project1_ucsc_phd_history_readiness_20261213_r01/gefs_exception_recovery_r01/overlay_consumer_checks.r02.json",
+    "bytes": 871,
+    "sha256": "d302284207c05658936eae44587c5580db31f9802fd2a397aee1d139f6471ced"
+  },
+  "scoped_source_handoff": {
+    "path": "/home/jaguir26/project1_ucsc_phd_history_readiness_20261213_r01/gefs_exception_recovery_r01/scoped_source_handoff.r02.json",
+    "bytes": 2060,
+    "sha256": "d9834ca6815c1f01276239c929ba7811c80da7462728b02455f50dca87df7abb"
+  },
+  "focused_tests_passed": 27,
+  "test_log": {
+    "path": "/home/jaguir26/project1_ucsc_phd_history_readiness_20261213_r01/gefs_exception_recovery_r01/unit_tests.final_r02.log",
+    "bytes": 2572,
+    "sha256": "d9c1b54d4e4a940bffee764fde8089c2582b7bec8c069c11df9b69368ed3530a"
+  },
+  "health": {
+    "path": "/home/jaguir26/project1_ucsc_phd_history_readiness_20261213_r01/gefs_exception_recovery_r01/health.final.json",
+    "bytes": 2033,
+    "sha256": "ba3e399ac4d316bcb99e4f39eaf931ff8b7a99d390c704de2b86ea24e7727b56"
+  },
+  "source_files": [
+    {
+      "path": "/home/jaguir26/project1_ucsc_phd_worktrees/history_readiness_20261213/scripts/recover_gefs_timing_exceptions.py",
+      "bytes": 17158,
+      "sha256": "197eae7aa96d982e30ec0d434e3a14f25a2febc69cec19e59933b6f916cc52ca"
+    },
+    {
+      "path": "/home/jaguir26/project1_ucsc_phd_worktrees/history_readiness_20261213/scripts/continue_gefs_mirror_metadata.py",
+      "bytes": 7160,
+      "sha256": "bf77d60137b49562b2a4912c60c369bc2198c0eedbb5bd396737f23dd2cc300e"
+    },
+    {
+      "path": "/home/jaguir26/project1_ucsc_phd_worktrees/history_readiness_20261213/scripts/inspect_remaining_gefs_version.py",
+      "bytes": 4992,
+      "sha256": "7aa91424fd18a52616412203a1535bda34005907ee081a607acd81be2923862f"
+    },
+    {
+      "path": "/home/jaguir26/project1_ucsc_phd_worktrees/history_readiness_20261213/scripts/gefs_history_overlay.py",
+      "bytes": 3210,
+      "sha256": "0fa377a7f0087d19151f21776432deff9c335c1579a5c1e5b974993111cf11ee"
+    },
+    {
+      "path": "/home/jaguir26/project1_ucsc_phd_worktrees/history_readiness_20261213/docs/model_audit/gefs_exception_recovery_20261213_reproduce.py",
+      "bytes": 14166,
+      "sha256": "954c480acea55d3e480e52ca80fa2a8227faa8ea21956e80e1fb2e36e990ef58"
+    },
+    {
+      "path": "/home/jaguir26/project1_ucsc_phd_worktrees/history_readiness_20261213/tests/python/test_gefs_exception_recovery.py",
+      "bytes": 10193,
+      "sha256": "95989fe86805e8d0ea5de76876af689881ceb751c3ba0b4d732f5290823bbb47"
+    }
+  ],
+  "provider_review": {
+    "query": "after:2026/12/10 {from:nasa.gov from:ucar.edu from:noaa.gov from:usgs.gov} -in:sent -in:drafts -in:trash -in:spam",
+    "results": 1,
+    "new_substantive_replies": 0,
+    "only_result": "Previously assessed December 10 NASA original-file recovery answer",
+    "pagination_remaining": false,
+    "new_messages_sent": 0
+  },
+  "source_view_unchanged": {
+    "path": "/home/jaguir26/project1_ucsc_phd_history_readiness_20261213_r01/final_r02/source_evidence_view.r03.json",
+    "bytes": 46412,
+    "sha256": "c8300e66d78c3fedbfc40885e5b15e0c71df1cdb20b9ad55c5464d7b5f527022"
+  },
+  "scientific_source_decisions_changed": false,
+  "article_changed": false,
+  "reference_fits_changed": false,
+  "remaining": {
+    "nldas_months": 331,
+    "nldas_request_slots": 993,
+    "gauge_windows": 335,
+    "gauge_missing_dates": 10188,
+    "total_proposed_request_slots": 1328,
+    "candidate_batches": 334,
+    "active_collection_jobs": 0,
+    "complete_scientific_bundles": 0,
+    "required_origins": 51
+  },
+  "next_conditions": [
+    "Scoped source-equivalence/publication decisions",
+    "Qualified live transport and source-specific pilot",
+    "Fresh physical admission",
+    "First complete real origin and nine-model checks",
+    "Full shared history and 51 accepted bundles",
+    "Parameter selection then separately approved reference-replacement fits"
+  ]
+}
