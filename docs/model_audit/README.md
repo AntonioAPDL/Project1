@@ -1,5 +1,20 @@
 # Model theory and implementation audit
 
+The [December 13 historical-runtime execution](history_live_runtime_execution_20261213.md)
+implements the [finite collection plan](history_live_runtime_plan_20261213.md).
+**Seven owned children / nine actual local HTTPS operations** qualified the
+unchanged NLDAS and gauge adapters, failure accounting and interruption cleanup;
+**30 focused tests** and independent replay of **86 public artifacts** passed.
+Both actual component source views still refuse provider collection. The
+[handoff](history_live_runtime_20261213.json) binds the exact first missing
+February 1993 pilots and **331 NLDAS months / 335 gauge windows**. No provider
+request, real credential read, article edit or fit occurred. There is no active
+package job to wait for. GEFS numerical completion and its separately held
+one-day fallback are recorded in the
+[exception recovery](gefs_exception_recovery_execution_20261213.md); do not
+repeat those downloads. Historical evidence and real pilot qualification remain
+before residual acquisition, scientific bundle acceptance and calibration.
+
 The [December 13 post-GEFS execution](post_gefs_readiness_execution_20261213.md)
 implements the [refined readiness plan](post_gefs_readiness_plan_20261213.md).
 The newer diagnostic source view reflects all **821 recent GEFS dates and 51
