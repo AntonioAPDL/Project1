@@ -1,5 +1,17 @@
 # Model theory and implementation audit
 
+The [December 14 paced gauge continuation](gauge_continuation_execution_20261214.md)
+implements the [refined plan](gauge_continuation_plan_20261214.md). The real
+January 2007 recovery pilot passed; the remaining single-window collection and
+independent monitor are running at a minimum 90-second cadence. **83 Python
+checks and three current R suites passed.** Old-plus-new export and independent
+UTC boundary averaging probes also passed. The
+[snapshot](gauge_continuation_20261214.json) and
+[read-only reproduction](gauge_continuation_20261214_reproduce.py) track actual
+progress. Cosgrove's operational version dates are retained as
+[scoped evidence](nwm_operational_reply_20261214.json); reach questions remain
+pending. No article or full-data fit changed.
+
 The [December 14 midday health review and NWM reply](history_health_and_nwm_reply_20261214.md)
 supersedes the overnight running status below. **All 331 new NLDAS months are
 complete**; USGS stopped on HTTP 429 after **167/335 gauge windows**, leaving
