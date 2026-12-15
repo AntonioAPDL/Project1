@@ -1,59 +1,22 @@
-Current post-collection follow-up (December 13, 2026): see the
-[post-GEFS readiness plan](post_gefs_readiness_plan_20261213.md) and its
-[execution record](post_gefs_readiness_execution_20261213.md). GEFS numerical
-collection and shared weather views are complete. Complete scientific input
-bundles, historical source decisions and a qualified live history configuration
-remain prerequisites. The newer diagnostic source view updates completed
-numerical scope without accepting scientific sources. A home-filesystem
-capacity proposal avoids adding historical payloads to the data filesystem;
-it is neither a live grant nor a fitting authorization. Candidate settings and
-assessment fitting density below remain proposals, not selected values.
-
-Current source-policy follow-up (December 11, 2026): see the
-[source-evidence review](parallel_source_evidence_review_20261211.md). The
-original-files-only decision described in the dated December 7 entries below
-was superseded for the approved older NLDAS prefix by the
-[provider-supported corresponding-edition policy](nldas_provider_response_assessment_20261210.md).
-Scientific cohort/publication and complete input qualification still require
-their own evidence. This navigation update selects no calibration settings
-and authorizes no fits.
-
-Current execution (7 December 2026): see the
-[daily comparison and readiness record](daily_weather_execution_20261207.md).
-Native daily extraction is qualified for four NLDAS days and two all-member
-GEFS days. The user requires recovered original editions for older NLDAS;
-current NetCDF extraction does not authorize historical input adoption.
-
-Current staged sequence (7 December 2026): see the
-[weather comparison through refitting plan](weather_comparison_to_refit_plan_20261207.md).
-It organizes the source, algorithm, statistical and resource decisions below;
-candidate grids and fitting budgets remain proposals for agreement.
-
-Latest input qualification (7 December 2026): see the
-[authenticated NLDAS execution record](nldas_authenticated_access_execution_20261207.md).
-Owner authorization resolved the agreement-related access rejection; four
-native metadata responses and four tiny point neighborhoods now qualify for
-their declared extraction checks. Source adoption, historical editions,
-complete daily comparisons and unavailable-observation inference remain open.
-The preceding [UTC gauge and source qualification](historical_input_qualification_execution_20261207.md)
-retains its separate bounded evidence.
-The preceding input/output preparation is documented in the
-[earlier execution record](calibration_next_stage_execution_20261207.md).
-The user accepted qualification of the previous day's 00 UTC GEFS issue,
-retaining the 23:59 UTC deadline, all 31 members and the same target dates.
-This candidate does not replace the released inputs or qualify the historical
-weather/discharge recipe. New compact exports also distinguish retained
-summaries from plotting support and bind the actual direct-model identity.
-
-Latest structural status (7 December 2026): see the
-[direct-plus-transfer execution report](direct_regression_transfer_execution.md).
-The nine active variants now have an opt-in implementation and bounded checks.
-This does not select priors/discounts, qualify newly reconstructed weather
-sources, authorize full-history fitting or replace article results.
+Current review (December 15, 2026): see the [preparation closeout](precalibration_decision_review_20261215.md)
+and the [calibration recommendation for discussion](calibration_recommendation_20261215.md).
+These are the current navigation and proposed decision sequence; no calibration
+protocol is agreed. Numerical collection for 51 origins and bounded synthetic
+fit-to-compact production are complete. Scientific source acceptance and a
+qualified real-data production method remain prerequisites. The
+[input release](input_completion_execution_20261215.md) and
+[synthetic execution](precalibration_qualification_execution_20261215.md) give
+the actual completed scope and limitations. Earlier dated records are retained
+in their linked execution reports; their incomplete-task descriptions do not
+supersede these later results. The owner-approved NLDAS equivalence criterion,
+mean/control weather representation, selected NWM reach 17682474, and
+historical publication policy remain unchanged. Numerical candidates are not
+accepted scientific bundles. Candidate settings and budgets below remain
+proposals, not active run configurations.
 
 # Calibration and validation with compact model outputs
 
-Date: 7 December 2026, America/Los_Angeles.
+Original plan: 7 December 2026, America/Los_Angeles. Implementation status reconciled December 15, 2026.
 
 **New scope:** the user requests direct covariate regression in addition to
 transfer effects in all nine variants. The [extension plan](direct_regression_transfer_extension_plan.md)
@@ -101,11 +64,11 @@ fit states retained only for explicitly selected diagnostic or restart needs.
 | Historical start | 1993-01-01, selected for every Gaussian and quantile variant | Use the same start in calibration and assessment; do not revert to older 2010 or 1987 plans |
 | Input registration | 51 origins, with the original 28 releases preserved | Use the strict catalogue and its saved-file qualification receipt |
 | Expanded calendar | 47 regular 15-day origins plus four original off-grid cases, 51 unique dates | Preparation includes 23 additional dates; decide fitting density before assessment |
-| Forecast covariates | Daily GEFS member data and arithmetic means have a strict issued-input consumer | Require complete qualified files; do not require future realized covariates or an unused climate component |
+| Forecast covariates | Complete issued GEFS provider perturbed-mean/control composites have a strict typed consumer | Preserve their physical-scale representation; do not describe them as retained individual-member paths or propagated weather uncertainty |
 | Historical products | Prepared cutoff-specific retrospective versions and documented NWM issued-forecast fills | Preserve parent records, dates and the four approved historical exceptions; independently qualify publication availability before study reuse |
 | Inference | Qualified Gaussian corrections and bounded quantile/optimization evidence exist | Freeze the chosen numerical methods before selection; decide explicitly whether to adopt the structured scale and skewness factor |
 | Reference results | Existing fits and article remain the current references | New study outputs have separate identities and locations until an approved replacement |
-| Storage | Compact readers, scoring, figures and forecast finalizers are implemented; automatic fit producers still require qualification | No existing file is selected for deletion; do not run the old queue assuming it saves compact outputs |
+| Storage | Compact readers, scoring, finalizers, masked verification and bounded synthetic fit producers are qualified | Real-data production and full-history memory costs remain unqualified; no existing output is selected for deletion |
 
 The earlier audit snapshot predates implementation. The preparation release
 launches no model fits; its runtime monitor tracks data retrieval, input
@@ -221,11 +184,11 @@ before fixing each historical endpoint. Where the required historical release
 cannot be recovered or supported, retain that status as unresolved and prepare
 a source or missing-data treatment for review; do not substitute the current
 finalized series while asserting historical availability.
-A common T-1 endpoint alone does not resolve publication delays. The current
-consumer blocks any history ending before T until the state/covariate bridge
-has been qualified (`R/calibration/input_contract.R`); no such bridge is yet
-qualified. Existing GEFS archives contain issue-day weather values, but these
-do not establish a complete state bridge or resolve months of soil-data delay.
+A common T-1 endpoint alone does not resolve publication delays. The qualified shared-input consumers retain state T with gauge likelihood
+ending at T−1 and explicit source-specific observation masks. Bounded actual
+synthetic fits exercise those paths. This is not qualification of an arbitrary
+bridge over a source publication delay or missing covariate interval. Existing
+GEFS issue-day weather values do not by themselves resolve those other cases.
 The policy is agreed; its source-specific implementation is pending. No new
 data recipe is adopted here.
 
@@ -457,10 +420,10 @@ component comparisons separately when they are needed to isolate a component.
    inference method, scoring target and output capabilities. Separate
    preserved existing defaults from deliberately selected new controls.
 2. **Prepare inputs and compact consumers.** This preparation is now covered
-   by its separate implementation report and release evidence. Complete the
-   required GEFS origins and 1993 views. Define a
-   versioned output schema, then qualify its reader, scorer, scientific
-   summaries and completion checks using existing small outputs. Keep
+   by its separate implementation report and release evidence. Reuse the completed
+   51-origin numerical release and bounded compact-output evidence. Complete
+   source acceptance and real-data method qualification; do not repeat the
+   finished collection or synthetic consumer campaign. Keep
    calibration, assessment, illustrations and failures explicitly role-tagged;
    selection reads listed approved run IDs rather than discovering convenient
    directories or falling back to old reference runs.
@@ -473,10 +436,12 @@ component comparisons separately when they are needed to isolate a component.
    capability before an expensive run. Reuse existing unchanged component
    evidence instead of repeating every earlier audit. No new fit or test is
    authorized by writing this plan.
-4. **Measure an authorized pilot list.** Measure a Gaussian M-T1 fit and an
-   exAL M-T1 constituent on the agreed 1993-start history, after their routes
-   are ready and approved. Add a tail constituent only if needed to estimate
-   the actual bottleneck. Record wall time, iterations, peak memory, scratch
+4. **Measure an authorized pilot list.** First qualify a named Gaussian M-T1 fit and an
+   exAL M-T1 constituent on a 2010-start real-data diagnostic subset, after
+   their source assumptions, routes and limits are ready and approved. Add a
+   tail constituent if needed and cover every variant before production
+   promotion. Any later 1993-start cost pilot is a separate explicitly
+   approved stage; it is not the default diagnostic run. Record wall time, iterations, peak memory, scratch
    and retained bytes by route. Do not extrapolate exAL cost from a Gaussian
    pilot or bounded synthetic component speedups. A pilot-only approval
    covers only its listed cases.
@@ -870,12 +835,12 @@ they do not guarantee the same fitted solution.
 
 ## 9 Preparation and remaining production qualification
 
-The completed preparation does not qualify the newly requested direct-effect
-model. Mathematical specification and small structural checks can proceed
-alongside weather-source qualification; enlarged-model production qualification
-must precede model-parameter selection and full-history pilots. This is an
-explicit scope change requested after the preparation release, not a failure
-of that earlier release.
+The direct-plus-transfer model now has bounded structural, missing-observation
+and actual synthetic fit-to-compact qualification across all nine variants.
+The December 15 execution supersedes the earlier incomplete-task description.
+Real-data production support, approximation accuracy, scientific source
+acceptance and full-history resource qualification remain separate prerequisites
+for selection and full replacement fits.
 
 The compact consumer/finalizer implementation is documented in the
 [execution report](calibration_preparation_execution.md). It is not an automatic
@@ -943,7 +908,7 @@ configuration or permission to fit.
 | Primary scoring | Proposed: raw-scale seven-level WIS with 50:50 lead-group weights | Fix final predictive quantile source, estimator, scale/transform order, companion estimators and practical/numerical tie rules |
 | Baselines | Point-mass persistence, seasonal climatology, one established fixed postprocessor | Fix seasonal window, postprocessor lead pooling/support, chronological fitting and raw-ensemble member sensitivity |
 | Numerical failures | No silent omission or parameter changes; bounded cold retries are allowed | Fix retry/initialization and failure eligibility rules, recording every attempt and charging it to the budget |
-| Compact release | Forecast/score replay, predictive plots, explicit endpoint summaries and numerical status have bounded qualification | Complete automatic producer qualification; keep restart/resynthesis false unless demonstrated; list exceptional diagnostics |
+| Compact release | Forecast/score replay, predictive plots, masked verification and automatic producers have bounded synthetic qualification | Qualify real-data production; keep restart/resynthesis false unless demonstrated; list exceptional diagnostics |
 | Assessment and resources | Proposed: common 15-day assessment, with a 30-day cost fallback | Use measured Gaussian/exAL pilot costs to choose density and approve the explicit run/storage list before assessment results |
 
 The remaining work is decision closure and the focused production qualification
