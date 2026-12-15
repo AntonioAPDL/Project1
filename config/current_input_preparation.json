@@ -1,0 +1,48 @@
+{
+  "article_changed": false,
+  "calibration_decisions": {
+    "bytes": 4476,
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/common_input_candidate_20261215_r01/calibration.decisions.json",
+    "sha256": "6b1ba3a515e80c9225e0284497ca01a6c1b837de81a755cd56514651af6c7b28"
+  },
+  "fitting_authorized": false,
+  "input_review_pdf": {
+    "bytes": 487824,
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/common_input_candidate_20261215_r01/plots_r02/all_51_input_candidates_log1p.pdf",
+    "sha256": "0cc61cd678720f50a83a1a2a479e813d50ced77fc49a27ddf3cc34b5de5d4892"
+  },
+  "kind": "current_common_input_preparation_v1",
+  "mapping_checks": {
+    "bytes": 82303,
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/common_input_candidate_20261215_r01/model_mapping.json",
+    "sha256": "0fa8c523ced6bd5b6301d034dc63bb42fc109038c1ae196c6ea12a463330c891"
+  },
+  "model_fits_started": 0,
+  "numerical_release": {
+    "bytes": 443269,
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/common_input_candidate_20261215_r01/release.json",
+    "sha256": "4c4370e22767db3df72552b90950fb21f5fb7522e6e244397f01c075cf1d8de7"
+  },
+  "nwm_independent_readback": {
+    "bytes": 920,
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/nwm_completion_20261215_r01/independent.final.json",
+    "sha256": "f02b876a15c434a455b8c572d32a25dbc2b1fcf846a4867764fdb6587189dad0"
+  },
+  "origin_count": 51,
+  "previous_preparation": "config/completed_input_handoff_20261214.json",
+  "schema_version": 1,
+  "selected_nwm_reach": 17682474,
+  "source_accepted_origin_count": 0,
+  "source_adopted": false,
+  "source_guard_checks": {
+    "bytes": 10545,
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/common_input_candidate_20261215_r01/source_gates.json",
+    "sha256": "ec87623a45c4046f2cd662b3e02cdfa16853d3731ea3a78359a4b629032cca5d"
+  },
+  "source_view": {
+    "bytes": 66713,
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/common_input_candidate_20261215_r01/source_evidence_view.json",
+    "sha256": "d58604554acf434b9a7e946bf5933b12928abaef689f8825508a8747cc0d6f2f"
+  },
+  "status": "NUMERICAL_INPUTS_COMPLETE_SOURCE_ACCEPTANCE_PENDING"
+}

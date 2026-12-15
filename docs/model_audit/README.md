@@ -1,5 +1,18 @@
 # Model theory and implementation audit
 
+The [December 15 input-completion report](input_completion_execution_20261215.md)
+is the current preparation status. **All 197,416 NWM objects, all 51 selected-reach
+forecast matrices and all 1,455 historical fill days are complete.** Independent
+readback, 918 common model-input maps, source-guard checks and the 51-page
+log(1+x) input review passed. Use
+[`config/current_input_preparation.json`](../../config/current_input_preparation.json)
+or `python3 scripts/check_current_input_preparation.py` for the current release.
+No acquisition job remains. Scientific source decisions, calibration choices
+and production fitting remain separate; no model fit or article change occurred.
+The [plan](input_completion_plan_20261215.md) and
+[execution identities](input_completion_execution_20261215.json) preserve the
+diagnosis, targeted correction, publication-test evidence and remaining work.
+
 The [December 14 completed-collection review](gauge_collection_closeout_20261214.md)
 supersedes all earlier running estimates: **331/331 NLDAS months and 335/335
 gauge windows are complete**, with zero collection jobs remaining. Independent

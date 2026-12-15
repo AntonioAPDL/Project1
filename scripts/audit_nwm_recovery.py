@@ -51,7 +51,23 @@ def verify_point(row):
     p=row['point'];parent=row['parent']
     insist(p['issue_utc']==issue and p['valid_utc']==valid and p['member']==member and p['expected_version']==version,'RETURN_TIME_VERSION')
     insist(p['feature_id']==17682474 and isinstance(p['index'],int) and 0<=p['index']<4000000,'RETURN_FEATURE')
-    insist(p['native_attributes']['NWM_version_number']==version,'RETURN_NATIVE_VERSION')
+    native_version=version
+    exception=p.get('native_version_exception')
+    if exception is not None:
+        insist(exception.get('kind')=='nwm_pinned_native_edition_candidate_v1'
+            and exception.get('key')==row['key'] and issue=='2022-06-01T12:00:00+00:00'
+            and valid.startswith('2022-06-02T') and version==exception.get('calendar_version')=='v2.1'
+            and exception.get('native_version')=='v2.2' and exception.get('parent')==parent
+            and exception.get('scientific_acceptance') is False,'RETURN_NATIVE_EXCEPTION_SCOPE')
+        reference=exception['evidence'];path=Path(reference['path'])
+        insist(path.is_file() and not path.is_symlink() and path.stat().st_size==reference['bytes']
+            and path.stat().st_size<=2*1024**2 and sha(path)==reference['sha256'],'RETURN_NATIVE_EXCEPTION_EVIDENCE')
+        insist(row.get('source_adopted') is False and row.get('accepted_for_model_inputs') is False
+            and row.get('fitting_authorized') is False,'RETURN_NATIVE_EXCEPTION_NOT_ADOPTED')
+        native_version='v2.2'
+    insist(p['native_attributes']['NWM_version_number']==native_version,'RETURN_NATIVE_VERSION')
+    if version!='v1.2':insist(p['native_attributes'].get('model_configuration')=='medium_range'
+        and p['native_attributes'].get('model_output_type')=='channel_rt','RETURN_CONFIGURATION')
     insist(p['units'] in ('m3 s-1','m3/s','m^3 s^-1') and p['scale']>0 and math.isfinite(p['offset']),'RETURN_UNITS_PACKING')
     insist(float(p['packed_value'])*p['scale']+p['offset']==p['value_cms'] and p['value_cms']>=0 and math.isfinite(p['value_cms']),'RETURN_PHYSICAL_FLOW')
     insist(math.log1p(p['value_cms'])==p['log1p_value'],'RETURN_LOG1P')
@@ -97,6 +113,11 @@ def verify_control(control,row):
         p=row['point'];pos=p['index'];insist(int(f['feature_id'][pos])==17682474,'CONTROL_ID')
         ds=f['streamflow'];raw=ds[pos].item();a=float(np.asarray(ds.attrs.get('scale_factor',1)).item());b=float(np.asarray(ds.attrs.get('add_offset',0)).item())
         insist(raw==p['packed_value'] and a==p['scale'] and b==p['offset'] and float(raw)*a+b==p['value_cms'],'CONTROL_NATIVE_DECODE')
+        for name in ('NWM_version_number','model_configuration','model_output_type'):
+            if name not in p['native_attributes']:continue
+            if name=='NWM_version_number' and p['expected_version']=='v1.2':continue
+            value=np.asarray(f.attrs[name]).item();value=value.decode() if isinstance(value,bytes) else str(value)
+            insist(value==p['native_attributes'][name],'CONTROL_NATIVE_EDITION_CONFIGURATION')
         for name,expected in [('model_initialization_time',p['issue_utc']),('model_output_valid_time',p['valid_utc'])]:
             v=np.asarray(f.attrs[name]).item();v=v.decode() if isinstance(v,bytes) else str(v)
             d=datetime.fromisoformat(v.replace('_','T').replace('Z','+00:00').replace(' UTC','+00:00'))
@@ -125,7 +146,12 @@ def verify_batch(manifest_path,output):
         else:insist(ev['event']=='settled' and key in active,'JOURNAL_SETTLEMENT');active.remove(key);settled.add(key)
     insist(not active and settled==set(rows),'JOURNAL_UNSETTLED')
     controls=[]
-    for c in lines(output/'controls.jsonl.gz',256*1024**2):
+    # Each acquired object is bounded to 8 MiB of native blocks. Base64 plus
+    # metadata fits a 12 MiB control envelope; read one line at a time. A fixed
+    # 256 MiB sampled-control cap cannot hold a 169-object all-control batch.
+    count_controls=sum(t.get('control') is True for t in manifest['tasks'])
+    control_limit=min(2*1024**3,max(256*1024**2,count_controls*12*1024**2))
+    for c in lines(output/'controls.jsonl.gz',control_limit):
         key=c['task']['key'];insist(key in rows and expected[key].get('control') is True,'UNEXPECTED_CONTROL')
         if rows[key]['status']=='PASS_NATIVE_POINT':controls.append(verify_control(c,rows[key]))
     return rows,dict(status='PASS_INDEPENDENT_BATCH',points=len(rows),native_controls=len(controls),costs=totals,

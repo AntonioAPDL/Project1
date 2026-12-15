@@ -18,6 +18,7 @@ import sys
 import time
 
 import audit_nwm_recovery as independent
+import nwm_candidate_checkpoint as checkpoint
 
 
 def check(ok,message):
@@ -27,9 +28,9 @@ def check(ok,message):
 def verify(root):
     root=Path(root);config=json.loads((root/'campaign.json').read_bytes())
     check(config['source_adopted'] is False and config['fitting_authorized'] is False,'NO_SOURCE_OR_FIT_APPROVAL')
-    c=sqlite3.connect('file:'+str(root/'state.sqlite')+'?mode=ro',uri=True);c.row_factory=sqlite3.Row;c.execute('BEGIN')
+    c=checkpoint.connect(root);c.execute('BEGIN')
     states=dict(c.execute('SELECT state,COUNT(*) FROM tasks GROUP BY state').fetchall());check(sum(states.values())==197416,'FULL_NATIVE_DOMAIN')
-    all_records=0;versions=Counter();generation_after_issue=0
+    all_records=0;versions=Counter();calendar_versions=Counter();generation_after_issue=0;edition_exceptions=0
     for row in c.execute("SELECT key,record FROM tasks WHERE state='COMPLETE'"):
         record=json.loads(row['record']);check(row['key']==record['key'],'POINT_KEY_IDENTITY');independent.verify_point(record)
         if record.get('reused_evidence'):
@@ -38,7 +39,9 @@ def verify(root):
             item=next(p for p in items if p['selected'].get('key',p['selected'].get('url','').split('/national-water-model/')[-1])==row['key'])
             check(item['discharge_cms']==record['point']['value_cms'] and item['packed_value']==record['point']['packed_value']
                   and item['scale_factor']==record['point']['scale'] and item['generation']==record['parent']['generation'],'REUSED_NATIVE_VALUE')
-        versions[record['point']['expected_version']]+=1;all_records+=1
+        versions[record['point']['native_attributes']['NWM_version_number']]+=1
+        calendar_versions[record['point']['expected_version']]+=1
+        edition_exceptions+=int('native_version_exception' in record['point']);all_records+=1
         created=datetime.fromtimestamp(int(record['parent']['generation'])/1e6,tz=timezone.utc)
         issued=datetime.fromisoformat(record['point']['issue_utc'])
         if created>issued.replace(hour=23,minute=59,second=0):generation_after_issue+=1
@@ -83,7 +86,7 @@ def verify(root):
             check(dates and dates[0]=='1993-01-01' and len(dates)==len(set(dates)) and all((datetime.fromisoformat(b)-datetime.fromisoformat(a)).days==1 for a,b in zip(dates,dates[1:])),'HISTORY_CALENDAR')
     controls=0;batches=0
     for row in c.execute("SELECT id,manifest,report FROM batches WHERE state='CLOSED'"):
-        _,report=independent.verify_batch(row['manifest'],root/'batches'/row['id']/'out');controls+=report['native_controls'];batches+=1
+        _,report=independent.verify_batch(row['manifest'],Path(row['manifest']).parent/'out');controls+=report['native_controls'];batches+=1
     complete_origins=[]
     for origin in sorted({g[0] for g in forecast_expected}):
         subset={g:v for g,v in forecast_expected.items() if g[0]==origin}
@@ -99,6 +102,7 @@ def verify(root):
     return dict(status='PASS_COMPLETE_NUMERICAL_CANDIDATE_SOURCE_HELD' if full else 'PASS_PARTIAL_NUMERICAL_READBACK',states=states,
         complete_native_points=all_records,total_native_objects=197416,complete_forecast_member_days=len(forecast_expected),
         complete_forecast_origins=len(complete_origins),complete_history_fill_days=len(hd),native_version_counts=dict(versions),
+        operational_calendar_counts=dict(calendar_versions),pinned_native_edition_candidate_exceptions=edition_exceptions,
         closed_batches_replayed=batches,native_controls_redecoded=controls,
         generation_after_issue_day_deadline=generation_after_issue,generation_time_is_not_publication_time=True,
         native_retention_scope='All-object metadata/scalar checks plus retained native controls; other national chunks were transient.',
