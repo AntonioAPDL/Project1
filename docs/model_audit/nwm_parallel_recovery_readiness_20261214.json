@@ -1,0 +1,114 @@
+{
+  "accepted_for_model_inputs": false,
+  "article_changed": false,
+  "baseline_main": "31329a6d1c2a99d472c754284d16ff449316cda0",
+  "billable_cloud_queries": 0,
+  "fitting_authorized": false,
+  "hummingbird": {
+    "account": "128x24",
+    "host": "hb",
+    "idle_nodes": 15,
+    "individual_quota_established": false,
+    "mixed_nodes": 3,
+    "new_jobs_submitted": 0,
+    "nwm_environment_qualified": false,
+    "partition": "128x24",
+    "partition_cpus": 432,
+    "partition_up": true,
+    "preempt_mode": "CANCEL",
+    "public_key_ssh_status": "PASS",
+    "qos": "normal",
+    "remote_observed_pacific": "2026-12-14T22:29:20-08:00",
+    "remote_observed_utc": "2026-12-15T06:29:20Z",
+    "total_nodes": 18,
+    "user_jobs": 0
+  },
+  "input_handoff": {
+    "bytes": 1537,
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd/config/nwm_gauge_candidate_handoff_20261214.json",
+    "sha256": "46c52d8f0a0b43f6348cb670e7a39df410162373c319bef36bfd9ed42252dca1"
+  },
+  "inventory": {
+    "bytes": 5790,
+    "path": "/home/jaguir26/project1_ucsc_phd_nwm_gauge_candidate_20261214_r02/inventory.json",
+    "sha256": "d00376be7150d4d7e83fcc5bbfeaef916b1a9a6f27269f72e81348c3b0bd45fb"
+  },
+  "inventory_counts": {
+    "complete_candidate_matrices": 0,
+    "forecast_objects": 63168,
+    "history_fill_days": 1455,
+    "history_fill_objects": 141976,
+    "origins": 51,
+    "overlap_objects": 7728,
+    "unique_objects": 197416
+  },
+  "kind": "nwm_parallel_recovery_planning_readiness_v1",
+  "local": {
+    "affinity_cpus": 64,
+    "free_bytes": {
+      "/data/muscat_data/jaguir26": 69140168704,
+      "/home/jaguir26": 34907262976
+    },
+    "host": "jerez.be.ucsc.edu",
+    "load_average": [
+      10.63,
+      10.09,
+      9.76
+    ],
+    "logical_cpus": 64,
+    "memory_available_kib": 392677804,
+    "other_user_work_untouched": true
+  },
+  "model_fits_started": 0,
+  "new_scientific_data_requests": 0,
+  "observed_pacific": "2026-12-14T22:34:03.977727-08:00",
+  "outstanding": [
+    "Qualify actual historical subset coverage/equivalence or direct native cohort route",
+    "Qualify v1.2 historical native layout and Hummingbird NWM environment",
+    "Implement/test disjoint checkpointed workers and closed-return verification",
+    "Benchmark site/concurrency costs and admit finite production budget",
+    "Recover/verify all candidate matrices and historical fills",
+    "Resolve scientific source acceptance separately before calibration/fits"
+  ],
+  "plan": {
+    "bytes": 20419,
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd/docs/model_audit/nwm_parallel_recovery_plan_20261214.md",
+    "sha256": "a9d4c68147934186201b79ad3b0fec971dd63dae84a6e1010a0dd5a821dddb7b"
+  },
+  "plan_only": true,
+  "primary_sources": [
+    {
+      "url": "https://doi.org/10.1016/j.envsoft.2024.106123",
+      "use": "Potential operational NWM time-series route; study coverage and native equivalence still unqualified"
+    },
+    {
+      "url": "https://github.com/BYU-Hydroinformatics/api-nwm-gcp/blob/main/README.md",
+      "use": "Primary software documentation; API keys and deployment are not automatically available"
+    },
+    {
+      "url": "https://hummingbird.ucsc.edu/getting-started/draft-ucsc-shared-hpc-policies-and-guidelines/",
+      "use": "Compute-node execution/Slurm policy; direct web open unavailable this session, matching retained source review and indexed official page"
+    },
+    {
+      "url": "https://hummingbird.ucsc.edu/",
+      "use": "Published open-access CPU guidance; direct web open unavailable this session, indexed official page reviewed"
+    }
+  ],
+  "proposed": {
+    "full_campaign_hours": 72,
+    "full_campaign_transfer_budget": "REPRICE_AFTER_COHORT_QUALIFICATION",
+    "initial_workers_per_site": 4,
+    "launch_status": "PLAN_ONLY_NO_CONTROLLER_LAUNCHED",
+    "library_threads_per_worker": 1,
+    "max_global_active_http": 64,
+    "worker_levels_per_site": [
+      4,
+      8,
+      16,
+      32
+    ]
+  },
+  "provider_messages_sent": 0,
+  "reference_results_modified": false,
+  "source_adopted": false
+}
