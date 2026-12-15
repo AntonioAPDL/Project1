@@ -1,0 +1,85 @@
+{
+  "accepted_for_model_inputs": false,
+  "article_changed": false,
+  "article_head_preserved": "b4a0b1f073dfb8658160ca4d98b8d29644b5c701",
+  "complete_forecast_matrices": 0,
+  "decision": {
+    "bytes": 907,
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd/docs/model_audit/nwm_reach_candidate_decision_20261214.json",
+    "sha256": "968676ebf9b870512d9848d14a787697bae0f567fbb3667b05fef7a463474fa8"
+  },
+  "fitting_authorized": false,
+  "forecast_native_objects": 63168,
+  "future_bulk_download_started": false,
+  "historical_fill_native_objects": 141976,
+  "independent_readback": {
+    "bytes": 809,
+    "path": "/home/jaguir26/project1_ucsc_phd_nwm_gauge_candidate_20261214_r02/independent_readback.json",
+    "sha256": "011d2cc959eb35c578455b74ee95c8b7de0b7a1db6dc9cbd4b8602d2af30e398"
+  },
+  "independent_reader": {
+    "bytes": 7341,
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd/docs/model_audit/nwm_gauge_candidate_20261214_reproduce.py",
+    "sha256": "fac828f4803db324ca5233964e25970e14f11c8bfbaa4caa3ee321c020f0110c"
+  },
+  "inventory": {
+    "bytes": 5790,
+    "path": "/home/jaguir26/project1_ucsc_phd_nwm_gauge_candidate_20261214_r02/inventory.json",
+    "sha256": "d00376be7150d4d7e83fcc5bbfeaef916b1a9a6f27269f72e81348c3b0bd45fb"
+  },
+  "kind": "nwm_gauge_candidate_execution_v1",
+  "model_fits_started": 0,
+  "native_samples": [
+    {
+      "discharge_cms": 0.13999999687075615,
+      "generation": "1611424199210317",
+      "version": "v2.0"
+    },
+    {
+      "discharge_cms": 3.1199999302625656,
+      "generation": "1671992087590242",
+      "version": "v2.2"
+    },
+    {
+      "discharge_cms": 0.7199999839067459,
+      "generation": "1654195177685389",
+      "version": "v2.1"
+    }
+  ],
+  "origin_count": 51,
+  "partial_offline_inventory_preserved": "/home/jaguir26/project1_ucsc_phd_nwm_gauge_candidate_20261214_r01",
+  "pilot": {
+    "bytes": 31273,
+    "path": "/home/jaguir26/project1_ucsc_phd_nwm_gauge_candidate_20261214_r02/pilot/receipt.json",
+    "sha256": "ad7cb60907c75a511578a5eae625104f7a871e479e8d8ae2b587f8d85d4e7e7c"
+  },
+  "pilot_costs": {
+    "attempts": 14,
+    "body": 917504,
+    "header": 11402,
+    "uncertain_body": 0,
+    "uncertain_header": 0
+  },
+  "pilot_elapsed_seconds": 6.002865236252546,
+  "primary_alternative_access_lead": {
+    "api_data_queries": 0,
+    "coverage_and_equivalence_qualified": false,
+    "doi": "10.1016/j.envsoft.2024.106123",
+    "paid_cloud_queries": 0
+  },
+  "producer": {
+    "bytes": 21300,
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd/scripts/prepare_nwm_gauge_candidate.py",
+    "sha256": "0ebe88de5e2d5da7817b92817636ec6b0620c9b302d42cc026fce81d893601cf"
+  },
+  "protected_user_files_verified": 6,
+  "provider_messages_sent": 0,
+  "reference_results_modified": false,
+  "source_adopted": false,
+  "status": "PREPARATION_AND_PILOT_COMPLETE_SOURCE_HELD",
+  "tests": {
+    "command": "env PYTHONDONTWRITEBYTECODE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 /home/jaguir26/python39/bin/python3 -B -m pytest -q tests/python/test_prepare_nwm_gauge_candidate.py -p no:cacheprovider",
+    "passed": 18
+  },
+  "unique_native_objects": 197416
+}

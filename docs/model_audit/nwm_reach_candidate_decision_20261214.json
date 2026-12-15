@@ -1,0 +1,19 @@
+{
+  "kind": "nwm_owner_reach_preparation_decision_v1",
+  "owner_choice": "PREPARE_SEPARATE_GAUGE_MATCHED_CANDIDATE",
+  "decision_date_pacific": "2026-12-14",
+  "gauge_id": "11160500",
+  "selected_feature_id": 17682474,
+  "old_feature_id": 17684066,
+  "owner_answer": "Prepare gauge-matched reach 17682474 (Recommended)",
+  "basis": "Published v2.1.6 station crosswalk; version-specific applicability still requires verification.",
+  "crosswalk_doi": "https://doi.org/10.4211/hs.d154f19f762c4ee9b74be55f504325d3",
+  "scope": "Separate forecast and historical forecast-fill candidate for the new study. Preserve all existing inputs and article results.",
+  "version_correspondence_certified": false,
+  "historical_publication_certified": false,
+  "source_adopted": false,
+  "accepted_for_model_inputs": false,
+  "fitting_authorized": false,
+  "article_changed": false,
+  "reference_results_modified": false
+}
