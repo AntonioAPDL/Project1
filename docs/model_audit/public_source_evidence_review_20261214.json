@@ -1,0 +1,51 @@
+{
+  "kind": "scoped_public_source_document_review_v1",
+  "reviewed_date": "2026-12-14",
+  "primary_pages_read_with_web_tool": true,
+  "raw_document_bodies_retained": false,
+  "evidence_is_curated_interpretation_not_original_http_capture": true,
+  "GEFS": {
+    "sources": [
+      {"title": "NWS Service Change Notice 20-75, issued August 20, 2020", "url": "https://www.weather.gov/media/notification/pdf2/scn20-75gefs_v12_changes.pdf", "sections": ["opening implementation announcement", "E-1", "E-2", "E-3"]},
+      {"title": "NWS Service Change Notice 20-74, issued August 20, 2020", "url": "https://www.weather.gov/media/notification/pdf2/scn20-74model_timing_ncep.pdf", "sections": ["A: service timing", "B: downstream products"]}
+    ],
+    "supported_facts": [
+      "GEFS v12 implementation was announced for September 23, 2020, 12 UTC; nominal atmospheric membership is 30 perturbed forecasts and one control.",
+      "NCEP public-service directories include atmos/pgrb2ap5 with avg and c00 products, 0.5-degree fields and 00 UTC forecasts extending to 35 days.",
+      "The long-range output can follow the 384-hour products by up to 21 hours; service-arrival windows are approximate."
+    ],
+    "combined_interpretation": "These dated notices establish public operational dissemination of the relevant product family before the study. The existing complete object-time packet and recovery support the existence of the selected numerical generations by their consuming deadlines. Together they supply a concrete basis for a scoped operational-availability reconstruction; exact first-publication times or historical archive ACLs are not recovered. The current strict historical-availability policy is not silently replaced by an assumed release guarantee.",
+    "new_source_acceptance_decision": false,
+    "unresolved_question": "Review the correspondence between selected archive generations and the documented public dissemination stream, or explicitly approve that scoped reconstruction basis. Do not demand an original model binary or a checksum for every historical hour."
+  },
+  "USGS": {
+    "source": {"title": "USGS dataretrieval Python reference: get_time_series_revisions", "url": "https://doi-usgs.github.io/dataretrieval-python/reference/waterdata.html#dataretrieval.waterdata.get_time_series_revisions"},
+    "supported_facts": [
+      "The documented collection provides text explanations of changes to approved time series, associated with revised begin/end intervals.",
+      "Explanations before 2017 are not necessarily available online. The documented properties do not supply a revision-publication timestamp or previous observation values."
+    ],
+    "interpretation": "A finite station-specific probe can add revision context but cannot on its own recover complete pre-origin numerical editions. Empty or unavailable results do not certify stability."
+  },
+  "NLDAS": {
+    "sources": [
+      {"title": "NASA NLDAS News", "url": "https://ldas.gsfc.nasa.gov/nldas/nldas-news"},
+      {"title": "NASA NLDAS FAQ", "url": "https://ldas.gsfc.nasa.gov/faq/nldas"}
+    ],
+    "supported_facts": [
+      "NASA documents replacement on June 12, 2018 of 48 erroneous February 2018 FORA precipitation files; its news record states that the land-surface simulations were not corrected for that event.",
+      "NASA separately documents the August 2022-March 2024 rerun, outside the consumed prefix."
+    ],
+    "interpretation": "Known pre-2021 corrections can be compatible with a 2021 information cutoff. Their existence rules out a blanket no-revisions statement, and the older-prefix cohort correspondence remains a scoped provider question. Rain and soil should not be assumed to have identical correction histories.",
+    "scientific_cohort_question_reopened_or_resent": false
+  },
+  "NWM": {
+    "interpretation": "Cosgrove's scoped operational dates and the retained reach correspondence remain current. The owner has not answered the new spatial-choice question. No new reach or forecast candidate is selected here."
+  },
+  "GloFAS": {
+    "interpretation": "Existing native UTC support, fixed-cell physical review, release/cycle interpretation and unresolved historical-edition/publication evidence are reused. No repetitive generic search or data download is indicated by this review."
+  },
+  "source_adopted": false,
+  "fitting_authorized": false,
+  "model_fits_started": 0,
+  "article_changed": false
+}
