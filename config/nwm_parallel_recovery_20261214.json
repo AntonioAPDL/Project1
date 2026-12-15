@@ -1,0 +1,25 @@
+{
+  "accepted_for_model_inputs": false,
+  "checkpoint_path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/nwm_recovery_20261214_r01/state.sqlite",
+  "deadline_pacific": "2026-12-17T22:56:21.308064-08:00",
+  "execution": {
+    "bytes": 6744,
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd/docs/model_audit/nwm_parallel_recovery_execution_20261214.json",
+    "sha256": "53962ed6c4d65a90e9733f5a104e0df2cf01b689f95b859941ec1b0ea551d5fb"
+  },
+  "final_independent_path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/nwm_recovery_20261214_r01/independent.final.json",
+  "fitting_authorized": false,
+  "health_path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/nwm_recovery_20261214_r01/health.json",
+  "kind": "running_nwm_point_preparation_handoff_v1",
+  "model_fits_started": 0,
+  "previous_handoff": "config/nwm_gauge_candidate_handoff_20261214.json",
+  "products_path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/nwm_recovery_20261214_r01/products",
+  "runtime_root": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/nwm_recovery_20261214_r01",
+  "selected_feature_id": 17682474,
+  "sessions": [
+    "nwm-recovery-20261214-r02",
+    "nwm-recovery-observer-20261214-r02"
+  ],
+  "source_adopted": false,
+  "status": "BACKGROUND_BENCHMARKS_AND_AUTOMATIC_RECOVERY_RUNNING"
+}
