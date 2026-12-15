@@ -192,10 +192,30 @@ def utc(value):
     return d.replace(tzinfo=timezone.utc) if d.tzinfo is None else d.astimezone(timezone.utc)
 
 
+def native_version_for(task, selected, parent):
+    """A pinned numerical candidate exception never changes the public calendar."""
+    exception=task.get('native_version_exception')
+    if exception is None:return selected['expected_version']
+    require(exception.get('kind')=='nwm_pinned_native_edition_candidate_v1'
+            and exception.get('key')==task['key']
+            and selected['issue_utc']=='2022-06-01T12:00:00+00:00'
+            and selected['valid_utc'].startswith('2022-06-02T')
+            and selected['expected_version']==exception.get('calendar_version')=='v2.1'
+            and exception.get('native_version')=='v2.2'
+            and exception.get('scientific_acceptance') is False,'NATIVE_EXCEPTION_SCOPE')
+    require(parent is not None and exception.get('parent')==parent,'NATIVE_EXCEPTION_PARENT')
+    evidence=exception.get('evidence',{});p=Path(evidence.get('path',''))
+    require(p.is_file() and not p.is_symlink() and p.stat().st_size==evidence.get('bytes')
+            and p.stat().st_size<=2*MIB and digest(p.read_bytes())==evidence.get('sha256'),
+            'NATIVE_EXCEPTION_EVIDENCE')
+    return exception['native_version']
+
+
 def decode(reader,task):
     import h5py
     import numpy as np
     s=selection(task['key']);index=task.get('index');actual={}
+    native_version=native_version_for(task,s,getattr(reader,'parent',None))
     with h5py.File(reader,'r',rdcc_nbytes=MIB) as h:
         ids,flow=h['feature_id'],h['streamflow']
         require(ids.ndim==flow.ndim==1 and ids.shape==flow.shape and 0<ids.size<=4000000
@@ -215,7 +235,7 @@ def decode(reader,task):
         else:
             for name in ('NWM_version_number','model_configuration','model_output_type'):
                 require(name in h.attrs,'NATIVE_VERSION_CONFIGURATION_REQUIRED');actual[name]=text_attr(h.attrs[name])
-            require(actual['NWM_version_number']==s['expected_version'] and actual['model_configuration']=='medium_range'
+            require(actual['NWM_version_number']==native_version and actual['model_configuration']=='medium_range'
                     and actual['model_output_type']=='channel_rt','NATIVE_VERSION_CONFIGURATION_MISMATCH')
         if 'ensemble_member_number' in h.attrs:require(int(text_attr(h.attrs['ensemble_member_number']))==s['member'],'NATIVE_MEMBER_MISMATCH')
         else:require(s['expected_version']=='v1.2' and s['member']==1,'NATIVE_MEMBER_REQUIRED')
@@ -233,8 +253,10 @@ def decode(reader,task):
             bounds=np.asarray(flow.attrs['valid_range']).reshape(-1);require(len(bounds)==2 and all(math.isfinite(float(x)) for x in bounds) and bounds[0]<=raw<=bounds[1],'PACKED_RANGE')
         scale=float(np.asarray(flow.attrs.get('scale_factor',1)).item());offset=float(np.asarray(flow.attrs.get('add_offset',0)).item())
         value=float(raw)*scale+offset;require(math.isfinite(scale) and scale>0 and math.isfinite(offset) and math.isfinite(value) and value>=0,'PHYSICAL_FLOW')
-        return dict(**s,native_attributes=actual,index=index,feature_id=17682474,packed_value=raw,scale=scale,offset=offset,
+        result=dict(**s,native_attributes=actual,index=index,feature_id=17682474,packed_value=raw,scale=scale,offset=offset,
                     value_cms=value,log1p_value=math.log1p(value),units=unit,shape=list(flow.shape),dtype=str(flow.dtype),chunks=flow.chunks)
+        if task.get('native_version_exception'):result['native_version_exception']=task['native_version_exception']
+        return result
 
 
 def independent_scalar(reader,index):
@@ -253,6 +275,7 @@ def extract(task):
     started=time.monotonic();transport=Transport(task['key'],started+120);parent=None;result=None;error=None;control=None;reader=None
     try:
         h,_=transport.request('HEAD');parent=dict(generation=h['x-goog-generation'],etag=h['ETag'],length=int(h['Content-Length']),last_modified=h['Last-Modified'])
+        if task.get('pinned_parent') is not None:require(parent==task['pinned_parent'],'RETRY_PARENT_CHANGED')
         reader=Ranges(transport,parent);result=decode(reader,task)
         check=independent_scalar(Ranges(None,parent,reader.cache),result['index']);require(check==result['value_cms'],'INDEPENDENT_SCALAR_MISMATCH')
         require(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss*1024<=768*MIB,'WORKER_RSS_CAP')

@@ -93,7 +93,8 @@ def return_fixture(tmp_path):
         v=h.create_dataset('streamflow',data=np.array([72],dtype='i4'));v.dims[0].attach_scale(ids)
         v.attrs.update(scale_factor=np.float32(.01),add_offset=0.)
         h.attrs.update(model_initialization_time='2022-06-02_12:00:00',model_output_valid_time='2022-06-03_00:00:00')
-    native=raw.getvalue();key=k(0);s=engine.selection(key);scale=float(np.float32(.01));point=dict(**s,index=0,feature_id=17682474,native_attributes={'NWM_version_number':'v2.1'},packed_value=72,scale=scale,offset=0.,value_cms=72*scale,log1p_value=__import__('math').log1p(72*scale),units='m3/s')
+        h.attrs.update(NWM_version_number='v2.1',model_configuration='medium_range',model_output_type='channel_rt')
+    native=raw.getvalue();key=k(0);s=engine.selection(key);scale=float(np.float32(.01));point=dict(**s,index=0,feature_id=17682474,native_attributes={'NWM_version_number':'v2.1','model_configuration':'medium_range','model_output_type':'channel_rt'},packed_value=72,scale=scale,offset=0.,value_cms=72*scale,log1p_value=__import__('math').log1p(72*scale),units='m3/s')
     parent=dict(generation='123',etag='"'+'a'*32+'"',length=len(native))
     headers={'x-goog-generation':'123','ETag':parent['etag'],'Content-Length':str(len(native)),'Content-Range':f'bytes 0-{len(native)-1}/{len(native)}'}
     requests=[dict(method='HEAD',status=200,headers=headers,body=0,header=200,uncertain_body=0,uncertain_header=0,error=None),
@@ -115,6 +116,22 @@ def test_independent_native_and_complete_batch(tmp_path):
     mp,out,row,control=return_fixture(tmp_path);rows,report=audit.verify_batch(mp,out)
     assert report['native_controls']==report['points']==1 and report['http_attempts']==2
     assert audit.verify_control(control,row)==k(0)
+
+
+def test_all_control_batch_has_a_finite_size_derived_envelope(tmp_path,monkeypatch):
+    mp,out,row,control=return_fixture(tmp_path)
+    manifest=json.loads(mp.read_text())
+    manifest['tasks'].extend(dict(key=k(i+1),control=True) for i in range(168))
+    mp.write_text(json.dumps(manifest))
+    close=json.loads((out/'closeout.json').read_text());close['manifest_sha256']=audit.sha(mp)
+    (out/'closeout.json').write_text(json.dumps(close))
+    original=audit.lines;limits=[]
+    def tracking(path,limit=128*1024**2):
+        if Path(path).name=='controls.jsonl.gz':limits.append(limit)
+        yield from original(path,limit)
+    monkeypatch.setattr(audit,'lines',tracking)
+    audit.verify_batch(mp,out)
+    assert limits==[169*12*1024**2] and limits[0]<2*1024**3
 
 
 def test_tampered_return_refused(tmp_path):
