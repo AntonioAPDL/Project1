@@ -1,0 +1,1052 @@
+{
+  "additional_boundary_complete_days": 177,
+  "article_changed": false,
+  "boundary_candidate": {
+    "bytes": 849048,
+    "path": "/home/jaguir26/project1_ucsc_phd_gauge_continuation_20261214_r01/gauge.boundary_interpolation.candidate.csv",
+    "sha256": "0123161e3fecdd00516e78247e75b73f4bed7ac2bee17bc6a8c3846dea6a77df"
+  },
+  "candidate_remaining_by_year": {
+    "1993": 1,
+    "1994": 1,
+    "1995": 4,
+    "1996": 5,
+    "1997": 34,
+    "1998": 10,
+    "1999": 1,
+    "2000": 1,
+    "2001": 4,
+    "2002": 2,
+    "2004": 8,
+    "2005": 39,
+    "2008": 5,
+    "2010": 1,
+    "2012": 3,
+    "2013": 4,
+    "2016": 3,
+    "2017": 5,
+    "2018": 2,
+    "2019": 3,
+    "2020": 4,
+    "2021": 2
+  },
+  "candidate_remaining_incomplete_days": 142,
+  "closed_batches_verified": 419,
+  "completion": {
+    "bytes": 92646,
+    "path": "/home/jaguir26/project1_ucsc_phd_gauge_continuation_20261214_r01/completion.json",
+    "sha256": "41c9407828838db27ba81567dfdd2e0c5452e26c71db85d3721acb91aad996d2"
+  },
+  "final_catalog": {
+    "bytes": 269858,
+    "path": "/home/jaguir26/project1_ucsc_phd_gauge_continuation_20261214_r01/candidate.catalog.json",
+    "sha256": "6cf2044f4470597f91ae491e4bef2cfa3b0a17f3bcccf583bd8c8cb03ab283ee"
+  },
+  "full_data_model_fits_started": 0,
+  "gauge_days": 10979,
+  "independent_final": {
+    "bytes": 88084,
+    "path": "/home/jaguir26/project1_ucsc_phd_gauge_continuation_20261214_r01/independent.final.json",
+    "sha256": "4e979f49ad4fbe82c46e5e98e0245e37c16c5f893491b96193b302d08c0f60b4"
+  },
+  "kind": "completed_history_health_review_20261214",
+  "native_replay_this_invocation": "PASS_ALL_419_CLOSEOUTS_AND_EXACT_CANDIDATE_REBUILD",
+  "numerical_verification_coverage": {
+    "boundary_candidate": {
+      "absent_cases": [
+        {
+          "date": "2021-10-19",
+          "lead": 14,
+          "origin": "2021-10-05"
+        },
+        {
+          "date": "2021-10-20",
+          "lead": 15,
+          "origin": "2021-10-05"
+        }
+      ],
+      "coverage_is_numerical_not_final_quality_eligibility": true,
+      "missing_28_day_cases": 2,
+      "missing_8_day_cases": 0,
+      "total_28_day_cases": 1428,
+      "total_8_day_cases": 408
+    },
+    "strict": {
+      "absent_cases": [
+        {
+          "date": "2021-06-04",
+          "lead": 27,
+          "origin": "2021-05-08"
+        },
+        {
+          "date": "2021-06-05",
+          "lead": 28,
+          "origin": "2021-05-08"
+        },
+        {
+          "date": "2021-06-04",
+          "lead": 12,
+          "origin": "2021-05-23"
+        },
+        {
+          "date": "2021-06-05",
+          "lead": 13,
+          "origin": "2021-05-23"
+        },
+        {
+          "date": "2021-10-19",
+          "lead": 14,
+          "origin": "2021-10-05"
+        },
+        {
+          "date": "2021-10-20",
+          "lead": 15,
+          "origin": "2021-10-05"
+        },
+        {
+          "date": "2022-07-23",
+          "lead": 21,
+          "origin": "2022-07-02"
+        },
+        {
+          "date": "2022-07-24",
+          "lead": 22,
+          "origin": "2022-07-02"
+        },
+        {
+          "date": "2022-07-23",
+          "lead": 6,
+          "origin": "2022-07-17"
+        },
+        {
+          "date": "2022-07-24",
+          "lead": 7,
+          "origin": "2022-07-17"
+        },
+        {
+          "date": "2022-08-03",
+          "lead": 17,
+          "origin": "2022-07-17"
+        },
+        {
+          "date": "2022-08-04",
+          "lead": 18,
+          "origin": "2022-07-17"
+        },
+        {
+          "date": "2022-08-03",
+          "lead": 2,
+          "origin": "2022-08-01"
+        },
+        {
+          "date": "2022-08-04",
+          "lead": 3,
+          "origin": "2022-08-01"
+        }
+      ],
+      "coverage_is_numerical_not_final_quality_eligibility": true,
+      "missing_28_day_cases": 14,
+      "missing_8_day_cases": 4,
+      "total_28_day_cases": 1428,
+      "total_8_day_cases": 408
+    }
+  },
+  "observation_policy_adopted": false,
+  "observed_pacific": "2026-12-14T18:09:17.920308-08:00",
+  "origin_views": [
+    {
+      "candidate_missing_training_days": 140,
+      "forecast_cases": [
+        {
+          "missing_cases": [],
+          "observation_rule": "strict"
+        },
+        {
+          "missing_cases": [],
+          "observation_rule": "boundary_candidate"
+        }
+      ],
+      "origin": "2021-01-23",
+      "strict_missing_training_days": 311
+    },
+    {
+      "candidate_missing_training_days": 140,
+      "forecast_cases": [
+        {
+          "missing_cases": [],
+          "observation_rule": "strict"
+        },
+        {
+          "missing_cases": [],
+          "observation_rule": "boundary_candidate"
+        }
+      ],
+      "origin": "2021-02-07",
+      "strict_missing_training_days": 311
+    },
+    {
+      "candidate_missing_training_days": 140,
+      "forecast_cases": [
+        {
+          "missing_cases": [],
+          "observation_rule": "strict"
+        },
+        {
+          "missing_cases": [],
+          "observation_rule": "boundary_candidate"
+        }
+      ],
+      "origin": "2021-02-22",
+      "strict_missing_training_days": 311
+    },
+    {
+      "candidate_missing_training_days": 140,
+      "forecast_cases": [
+        {
+          "missing_cases": [],
+          "observation_rule": "strict"
+        },
+        {
+          "missing_cases": [],
+          "observation_rule": "boundary_candidate"
+        }
+      ],
+      "origin": "2021-03-09",
+      "strict_missing_training_days": 311
+    },
+    {
+      "candidate_missing_training_days": 140,
+      "forecast_cases": [
+        {
+          "missing_cases": [],
+          "observation_rule": "strict"
+        },
+        {
+          "missing_cases": [],
+          "observation_rule": "boundary_candidate"
+        }
+      ],
+      "origin": "2021-03-24",
+      "strict_missing_training_days": 311
+    },
+    {
+      "candidate_missing_training_days": 140,
+      "forecast_cases": [
+        {
+          "missing_cases": [],
+          "observation_rule": "strict"
+        },
+        {
+          "missing_cases": [],
+          "observation_rule": "boundary_candidate"
+        }
+      ],
+      "origin": "2021-04-08",
+      "strict_missing_training_days": 311
+    },
+    {
+      "candidate_missing_training_days": 140,
+      "forecast_cases": [
+        {
+          "missing_cases": [],
+          "observation_rule": "strict"
+        },
+        {
+          "missing_cases": [],
+          "observation_rule": "boundary_candidate"
+        }
+      ],
+      "origin": "2021-04-23",
+      "strict_missing_training_days": 311
+    },
+    {
+      "candidate_missing_training_days": 140,
+      "forecast_cases": [
+        {
+          "missing_cases": [
+            {
+              "date": "2021-06-04",
+              "lead": 27
+            },
+            {
+              "date": "2021-06-05",
+              "lead": 28
+            }
+          ],
+          "observation_rule": "strict"
+        },
+        {
+          "missing_cases": [],
+          "observation_rule": "boundary_candidate"
+        }
+      ],
+      "origin": "2021-05-08",
+      "strict_missing_training_days": 311
+    },
+    {
+      "candidate_missing_training_days": 140,
+      "forecast_cases": [
+        {
+          "missing_cases": [
+            {
+              "date": "2021-06-04",
+              "lead": 12
+            },
+            {
+              "date": "2021-06-05",
+              "lead": 13
+            }
+          ],
+          "observation_rule": "strict"
+        },
+        {
+          "missing_cases": [],
+          "observation_rule": "boundary_candidate"
+        }
+      ],
+      "origin": "2021-05-23",
+      "strict_missing_training_days": 311
+    },
+    {
+      "candidate_missing_training_days": 140,
+      "forecast_cases": [
+        {
+          "missing_cases": [],
+          "observation_rule": "strict"
+        },
+        {
+          "missing_cases": [],
+          "observation_rule": "boundary_candidate"
+        }
+      ],
+      "origin": "2021-06-07",
+      "strict_missing_training_days": 313
+    },
+    {
+      "candidate_missing_training_days": 140,
+      "forecast_cases": [
+        {
+          "missing_cases": [],
+          "observation_rule": "strict"
+        },
+        {
+          "missing_cases": [],
+          "observation_rule": "boundary_candidate"
+        }
+      ],
+      "origin": "2021-06-22",
+      "strict_missing_training_days": 313
+    },
+    {
+      "candidate_missing_training_days": 140,
+      "forecast_cases": [
+        {
+          "missing_cases": [],
+          "observation_rule": "strict"
+        },
+        {
+          "missing_cases": [],
+          "observation_rule": "boundary_candidate"
+        }
+      ],
+      "origin": "2021-07-07",
+      "strict_missing_training_days": 313
+    },
+    {
+      "candidate_missing_training_days": 140,
+      "forecast_cases": [
+        {
+          "missing_cases": [],
+          "observation_rule": "strict"
+        },
+        {
+          "missing_cases": [],
+          "observation_rule": "boundary_candidate"
+        }
+      ],
+      "origin": "2021-07-22",
+      "strict_missing_training_days": 313
+    },
+    {
+      "candidate_missing_training_days": 140,
+      "forecast_cases": [
+        {
+          "missing_cases": [],
+          "observation_rule": "strict"
+        },
+        {
+          "missing_cases": [],
+          "observation_rule": "boundary_candidate"
+        }
+      ],
+      "origin": "2021-08-06",
+      "strict_missing_training_days": 313
+    },
+    {
+      "candidate_missing_training_days": 140,
+      "forecast_cases": [
+        {
+          "missing_cases": [],
+          "observation_rule": "strict"
+        },
+        {
+          "missing_cases": [],
+          "observation_rule": "boundary_candidate"
+        }
+      ],
+      "origin": "2021-08-21",
+      "strict_missing_training_days": 313
+    },
+    {
+      "candidate_missing_training_days": 140,
+      "forecast_cases": [
+        {
+          "missing_cases": [],
+          "observation_rule": "strict"
+        },
+        {
+          "missing_cases": [],
+          "observation_rule": "boundary_candidate"
+        }
+      ],
+      "origin": "2021-09-05",
+      "strict_missing_training_days": 313
+    },
+    {
+      "candidate_missing_training_days": 140,
+      "forecast_cases": [
+        {
+          "missing_cases": [],
+          "observation_rule": "strict"
+        },
+        {
+          "missing_cases": [],
+          "observation_rule": "boundary_candidate"
+        }
+      ],
+      "origin": "2021-09-20",
+      "strict_missing_training_days": 313
+    },
+    {
+      "candidate_missing_training_days": 140,
+      "forecast_cases": [
+        {
+          "missing_cases": [
+            {
+              "date": "2021-10-19",
+              "lead": 14
+            },
+            {
+              "date": "2021-10-20",
+              "lead": 15
+            }
+          ],
+          "observation_rule": "strict"
+        },
+        {
+          "missing_cases": [
+            {
+              "date": "2021-10-19",
+              "lead": 14
+            },
+            {
+              "date": "2021-10-20",
+              "lead": 15
+            }
+          ],
+          "observation_rule": "boundary_candidate"
+        }
+      ],
+      "origin": "2021-10-05",
+      "strict_missing_training_days": 313
+    },
+    {
+      "candidate_missing_training_days": 141,
+      "forecast_cases": [
+        {
+          "missing_cases": [],
+          "observation_rule": "strict"
+        },
+        {
+          "missing_cases": [],
+          "observation_rule": "boundary_candidate"
+        }
+      ],
+      "origin": "2021-10-20",
+      "strict_missing_training_days": 314
+    },
+    {
+      "candidate_missing_training_days": 142,
+      "forecast_cases": [
+        {
+          "missing_cases": [],
+          "observation_rule": "strict"
+        },
+        {
+          "missing_cases": [],
+          "observation_rule": "boundary_candidate"
+        }
+      ],
+      "origin": "2021-11-04",
+      "strict_missing_training_days": 315
+    },
+    {
+      "candidate_missing_training_days": 142,
+      "forecast_cases": [
+        {
+          "missing_cases": [],
+          "observation_rule": "strict"
+        },
+        {
+          "missing_cases": [],
+          "observation_rule": "boundary_candidate"
+        }
+      ],
+      "origin": "2021-11-12",
+      "strict_missing_training_days": 315
+    },
+    {
+      "candidate_missing_training_days": 142,
+      "forecast_cases": [
+        {
+          "missing_cases": [],
+          "observation_rule": "strict"
+        },
+        {
+          "missing_cases": [],
+          "observation_rule": "boundary_candidate"
+        }
+      ],
+      "origin": "2021-11-19",
+      "strict_missing_training_days": 315
+    },
+    {
+      "candidate_missing_training_days": 142,
+      "forecast_cases": [
+        {
+          "missing_cases": [],
+          "observation_rule": "strict"
+        },
+        {
+          "missing_cases": [],
+          "observation_rule": "boundary_candidate"
+        }
+      ],
+      "origin": "2021-12-04",
+      "strict_missing_training_days": 315
+    },
+    {
+      "candidate_missing_training_days": 142,
+      "forecast_cases": [
+        {
+          "missing_cases": [],
+          "observation_rule": "strict"
+        },
+        {
+          "missing_cases": [],
+          "observation_rule": "boundary_candidate"
+        }
+      ],
+      "origin": "2021-12-19",
+      "strict_missing_training_days": 315
+    },
+    {
+      "candidate_missing_training_days": 142,
+      "forecast_cases": [
+        {
+          "missing_cases": [],
+          "observation_rule": "strict"
+        },
+        {
+          "missing_cases": [],
+          "observation_rule": "boundary_candidate"
+        }
+      ],
+      "origin": "2021-12-21",
+      "strict_missing_training_days": 315
+    },
+    {
+      "candidate_missing_training_days": 142,
+      "forecast_cases": [
+        {
+          "missing_cases": [],
+          "observation_rule": "strict"
+        },
+        {
+          "missing_cases": [],
+          "observation_rule": "boundary_candidate"
+        }
+      ],
+      "origin": "2022-01-03",
+      "strict_missing_training_days": 315
+    },
+    {
+      "candidate_missing_training_days": 142,
+      "forecast_cases": [
+        {
+          "missing_cases": [],
+          "observation_rule": "strict"
+        },
+        {
+          "missing_cases": [],
+          "observation_rule": "boundary_candidate"
+        }
+      ],
+      "origin": "2022-01-18",
+      "strict_missing_training_days": 315
+    },
+    {
+      "candidate_missing_training_days": 142,
+      "forecast_cases": [
+        {
+          "missing_cases": [],
+          "observation_rule": "strict"
+        },
+        {
+          "missing_cases": [],
+          "observation_rule": "boundary_candidate"
+        }
+      ],
+      "origin": "2022-02-02",
+      "strict_missing_training_days": 315
+    },
+    {
+      "candidate_missing_training_days": 142,
+      "forecast_cases": [
+        {
+          "missing_cases": [],
+          "observation_rule": "strict"
+        },
+        {
+          "missing_cases": [],
+          "observation_rule": "boundary_candidate"
+        }
+      ],
+      "origin": "2022-02-17",
+      "strict_missing_training_days": 315
+    },
+    {
+      "candidate_missing_training_days": 142,
+      "forecast_cases": [
+        {
+          "missing_cases": [],
+          "observation_rule": "strict"
+        },
+        {
+          "missing_cases": [],
+          "observation_rule": "boundary_candidate"
+        }
+      ],
+      "origin": "2022-03-04",
+      "strict_missing_training_days": 315
+    },
+    {
+      "candidate_missing_training_days": 142,
+      "forecast_cases": [
+        {
+          "missing_cases": [],
+          "observation_rule": "strict"
+        },
+        {
+          "missing_cases": [],
+          "observation_rule": "boundary_candidate"
+        }
+      ],
+      "origin": "2022-03-19",
+      "strict_missing_training_days": 315
+    },
+    {
+      "candidate_missing_training_days": 142,
+      "forecast_cases": [
+        {
+          "missing_cases": [],
+          "observation_rule": "strict"
+        },
+        {
+          "missing_cases": [],
+          "observation_rule": "boundary_candidate"
+        }
+      ],
+      "origin": "2022-04-03",
+      "strict_missing_training_days": 315
+    },
+    {
+      "candidate_missing_training_days": 142,
+      "forecast_cases": [
+        {
+          "missing_cases": [],
+          "observation_rule": "strict"
+        },
+        {
+          "missing_cases": [],
+          "observation_rule": "boundary_candidate"
+        }
+      ],
+      "origin": "2022-04-18",
+      "strict_missing_training_days": 315
+    },
+    {
+      "candidate_missing_training_days": 142,
+      "forecast_cases": [
+        {
+          "missing_cases": [],
+          "observation_rule": "strict"
+        },
+        {
+          "missing_cases": [],
+          "observation_rule": "boundary_candidate"
+        }
+      ],
+      "origin": "2022-05-03",
+      "strict_missing_training_days": 315
+    },
+    {
+      "candidate_missing_training_days": 142,
+      "forecast_cases": [
+        {
+          "missing_cases": [],
+          "observation_rule": "strict"
+        },
+        {
+          "missing_cases": [],
+          "observation_rule": "boundary_candidate"
+        }
+      ],
+      "origin": "2022-05-11",
+      "strict_missing_training_days": 315
+    },
+    {
+      "candidate_missing_training_days": 142,
+      "forecast_cases": [
+        {
+          "missing_cases": [],
+          "observation_rule": "strict"
+        },
+        {
+          "missing_cases": [],
+          "observation_rule": "boundary_candidate"
+        }
+      ],
+      "origin": "2022-05-18",
+      "strict_missing_training_days": 315
+    },
+    {
+      "candidate_missing_training_days": 142,
+      "forecast_cases": [
+        {
+          "missing_cases": [],
+          "observation_rule": "strict"
+        },
+        {
+          "missing_cases": [],
+          "observation_rule": "boundary_candidate"
+        }
+      ],
+      "origin": "2022-06-02",
+      "strict_missing_training_days": 315
+    },
+    {
+      "candidate_missing_training_days": 142,
+      "forecast_cases": [
+        {
+          "missing_cases": [],
+          "observation_rule": "strict"
+        },
+        {
+          "missing_cases": [],
+          "observation_rule": "boundary_candidate"
+        }
+      ],
+      "origin": "2022-06-17",
+      "strict_missing_training_days": 315
+    },
+    {
+      "candidate_missing_training_days": 142,
+      "forecast_cases": [
+        {
+          "missing_cases": [
+            {
+              "date": "2022-07-23",
+              "lead": 21
+            },
+            {
+              "date": "2022-07-24",
+              "lead": 22
+            }
+          ],
+          "observation_rule": "strict"
+        },
+        {
+          "missing_cases": [],
+          "observation_rule": "boundary_candidate"
+        }
+      ],
+      "origin": "2022-07-02",
+      "strict_missing_training_days": 315
+    },
+    {
+      "candidate_missing_training_days": 142,
+      "forecast_cases": [
+        {
+          "missing_cases": [
+            {
+              "date": "2022-07-23",
+              "lead": 6
+            },
+            {
+              "date": "2022-07-24",
+              "lead": 7
+            },
+            {
+              "date": "2022-08-03",
+              "lead": 17
+            },
+            {
+              "date": "2022-08-04",
+              "lead": 18
+            }
+          ],
+          "observation_rule": "strict"
+        },
+        {
+          "missing_cases": [],
+          "observation_rule": "boundary_candidate"
+        }
+      ],
+      "origin": "2022-07-17",
+      "strict_missing_training_days": 315
+    },
+    {
+      "candidate_missing_training_days": 142,
+      "forecast_cases": [
+        {
+          "missing_cases": [
+            {
+              "date": "2022-08-03",
+              "lead": 2
+            },
+            {
+              "date": "2022-08-04",
+              "lead": 3
+            }
+          ],
+          "observation_rule": "strict"
+        },
+        {
+          "missing_cases": [],
+          "observation_rule": "boundary_candidate"
+        }
+      ],
+      "origin": "2022-08-01",
+      "strict_missing_training_days": 317
+    },
+    {
+      "candidate_missing_training_days": 142,
+      "forecast_cases": [
+        {
+          "missing_cases": [],
+          "observation_rule": "strict"
+        },
+        {
+          "missing_cases": [],
+          "observation_rule": "boundary_candidate"
+        }
+      ],
+      "origin": "2022-08-16",
+      "strict_missing_training_days": 319
+    },
+    {
+      "candidate_missing_training_days": 142,
+      "forecast_cases": [
+        {
+          "missing_cases": [],
+          "observation_rule": "strict"
+        },
+        {
+          "missing_cases": [],
+          "observation_rule": "boundary_candidate"
+        }
+      ],
+      "origin": "2022-08-31",
+      "strict_missing_training_days": 319
+    },
+    {
+      "candidate_missing_training_days": 142,
+      "forecast_cases": [
+        {
+          "missing_cases": [],
+          "observation_rule": "strict"
+        },
+        {
+          "missing_cases": [],
+          "observation_rule": "boundary_candidate"
+        }
+      ],
+      "origin": "2022-09-15",
+      "strict_missing_training_days": 319
+    },
+    {
+      "candidate_missing_training_days": 142,
+      "forecast_cases": [
+        {
+          "missing_cases": [],
+          "observation_rule": "strict"
+        },
+        {
+          "missing_cases": [],
+          "observation_rule": "boundary_candidate"
+        }
+      ],
+      "origin": "2022-09-30",
+      "strict_missing_training_days": 319
+    },
+    {
+      "candidate_missing_training_days": 142,
+      "forecast_cases": [
+        {
+          "missing_cases": [],
+          "observation_rule": "strict"
+        },
+        {
+          "missing_cases": [],
+          "observation_rule": "boundary_candidate"
+        }
+      ],
+      "origin": "2022-10-15",
+      "strict_missing_training_days": 319
+    },
+    {
+      "candidate_missing_training_days": 142,
+      "forecast_cases": [
+        {
+          "missing_cases": [],
+          "observation_rule": "strict"
+        },
+        {
+          "missing_cases": [],
+          "observation_rule": "boundary_candidate"
+        }
+      ],
+      "origin": "2022-10-30",
+      "strict_missing_training_days": 319
+    },
+    {
+      "candidate_missing_training_days": 142,
+      "forecast_cases": [
+        {
+          "missing_cases": [],
+          "observation_rule": "strict"
+        },
+        {
+          "missing_cases": [],
+          "observation_rule": "boundary_candidate"
+        }
+      ],
+      "origin": "2022-11-14",
+      "strict_missing_training_days": 319
+    },
+    {
+      "candidate_missing_training_days": 142,
+      "forecast_cases": [
+        {
+          "missing_cases": [],
+          "observation_rule": "strict"
+        },
+        {
+          "missing_cases": [],
+          "observation_rule": "boundary_candidate"
+        }
+      ],
+      "origin": "2022-11-29",
+      "strict_missing_training_days": 319
+    },
+    {
+      "candidate_missing_training_days": 142,
+      "forecast_cases": [
+        {
+          "missing_cases": [],
+          "observation_rule": "strict"
+        },
+        {
+          "missing_cases": [],
+          "observation_rule": "boundary_candidate"
+        }
+      ],
+      "origin": "2022-12-14",
+      "strict_missing_training_days": 319
+    },
+    {
+      "candidate_missing_training_days": 142,
+      "forecast_cases": [
+        {
+          "missing_cases": [],
+          "observation_rule": "strict"
+        },
+        {
+          "missing_cases": [],
+          "observation_rule": "boundary_candidate"
+        }
+      ],
+      "origin": "2022-12-25",
+      "strict_missing_training_days": 319
+    }
+  ],
+  "original_values_changed": false,
+  "processes_alive": {
+    "background.launch.json": false,
+    "monitor.launch.json": false
+  },
+  "progress": {
+    "article_changed": false,
+    "completed_gauge_windows": 335,
+    "completed_new_windows": 168,
+    "control_allocated_bytes": 22695936,
+    "cumulative_costs": {
+      "attempts": 1329,
+      "body": 496064297,
+      "header": 1231096,
+      "uncertain_body": 4194304,
+      "uncertain_header": 0
+    },
+    "fitting_authorized": false,
+    "held": [],
+    "historical_availability_established": false,
+    "kind": "paced_gauge_continuation_progress_v1",
+    "model_fits_started": 0,
+    "new_costs": {
+      "attempts": 168,
+      "body": 242301767,
+      "header": 182280,
+      "uncertain_body": 0,
+      "uncertain_header": 0
+    },
+    "observed_utc": "2026-12-15T02:09:17.486548+00:00",
+    "remaining_windows": 0,
+    "retained_allocated_bytes": 79032320,
+    "source_adopted": false,
+    "total_gauge_windows": 335,
+    "training_use_permitted": false
+  },
+  "provider_requests_here": 0,
+  "receipt_written_pacific": {
+    "completion.json": "2026-12-14T17:25:02.438037-08:00",
+    "independent.final.json": "2026-12-14T17:26:11.468273-08:00"
+  },
+  "scientific_full_bundles_accepted": 0,
+  "shared_tables": {
+    "gauge": {
+      "bytes": 662897,
+      "path": "/home/jaguir26/project1_ucsc_phd_gauge_continuation_20261214_r01/gauge.candidates.1797297897644409.csv",
+      "sha256": "fc9ecb8958e3d2ae7bbab0a4ac19043c002115d39bb8ab22a36eaa66d14d82bf"
+    },
+    "weather": {
+      "bytes": 574850,
+      "path": "/home/jaguir26/project1_ucsc_phd_gauge_continuation_20261214_r01/weather.candidates.1797297897644409.csv",
+      "sha256": "773a7a6dd4d442f46d263738b7a090306c9a0e184014fcb742152af4cb6df1a4"
+    }
+  },
+  "source_adopted": false,
+  "status": "PASS_COMPLETED_CANDIDATE_COLLECTION",
+  "strict_complete_days": 10660,
+  "weather_days": 10951
+}

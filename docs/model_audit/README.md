@@ -1,5 +1,17 @@
 # Model theory and implementation audit
 
+The [December 14 completed-collection review](gauge_collection_closeout_20261214.md)
+supersedes all earlier running estimates: **331/331 NLDAS months and 335/335
+gauge windows are complete**, with zero collection jobs remaining. Independent
+verification finished at **17:26 PST**; fresh native replay and exact candidate
+rebuild passed. The full gauge archive has **319 strict incomplete days**;
+bounded midnight interpolation makes 177 additional days numerically complete,
+leaving 142 absent. All 51 candidate views have complete query calendars.
+The [snapshot](gauge_collection_closeout_20261214.json) and
+[reproduction](gauge_collection_closeout_20261214_reproduce.py) support the
+source/observation acceptance and input-release plan. No fitting or article
+change occurred; scientific source acceptance remains separate.
+
 The [December 14 paced gauge continuation](gauge_continuation_execution_20261214.md)
 implements the [refined plan](gauge_continuation_plan_20261214.md). The real
 January 2007 recovery pilot passed; the remaining single-window collection and
