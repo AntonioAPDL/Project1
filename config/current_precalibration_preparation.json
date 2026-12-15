@@ -1,0 +1,14 @@
+{
+  "kind": "current_precalibration_preparation_v1",
+  "schema_version": 1,
+  "handoff": {
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/precalibration_qualification_20261215_r01/handoff.json",
+    "bytes": 111932,
+    "sha256": "6b0458919193ee2c6c6c51ec2cbf805ca8fadef6c19385c3f95e62ebbc3330e8"
+  },
+  "status": "PASS_AVAILABLE_PREPARATION_STOP_BEFORE_CALIBRATION",
+  "calibration_agreed": false,
+  "source_adopted": false,
+  "real_data_fits_started": 0,
+  "article_changed": false
+}
