@@ -1,0 +1,16 @@
+{
+  "kind": "current_quantile_iteration_diagnostic_v2",
+  "runtime": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_iteration_20261216_r02",
+  "campaign": {
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_iteration_20261216_r02/campaign.json",
+    "bytes": 7847,
+    "sha256": "3b8943250e155b1bce7b45024563091ac8b500059ebce3af19e4bceb89f163a0"
+  },
+  "previous_runtime": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/real_data_diagnostic_20261215_r01",
+  "origin": "2021-01-23",
+  "history_start": "2010-01-01",
+  "source_adopted": false,
+  "calibration_agreed": false,
+  "reference_replacement": false,
+  "purpose": "Bounded implemented-map numerical qualification; live counts and any hold are read from the runtime"
+}

@@ -34,12 +34,24 @@ qd_review_result <- function(result, receipt, campaign) {
     qd_need(length(result$factor_counts)>0L && all(is.finite(result$factor_counts)) &&
       all(result$factor_counts>0L), "Missing actual likelihood counts")
   }
+  witness_ok<-NULL
+  if(non_gaussian && identical(campaign$kind,"approved_quantile_iteration_diagnostic_v2")) {
+    mon<-result$iteration_observability
+    qd_need(isTRUE(mon$stopping_rule_changed) && identical(mon$policy,campaign$iteration_policy),
+      "Iteration monitoring policy differs")
+    qd_checked(mon$metrics);witness<-qd_read(qd_checked(mon$witness))
+    witness_ok<-isTRUE(witness$original_unchanged) && !isTRUE(witness$accepted_fit_replaced) &&
+      isTRUE(witness$theta_update) && !isTRUE(witness$frozen) && isTRUE(witness$scaled_map_screen)
+    qd_need(witness$original_iteration==result$iterations &&
+      witness$witness_iteration==result$iterations+1L,"Witness is not one additional sweep")
+  }
   list(forecast_finite=TRUE, inverse_transform_finite=raw_finite,
     covariance_relative_asymmetry=relative_asymmetry,
     covariance_minimum_eigenvalue=min(eigenvalues), covariance_check_passed=covariance_ok,
     observed_stopping_criteria_satisfied=isTRUE(result$converged),
     factor_quadrature_accepted=if(non_gaussian)isTRUE(result$factor_quadrature_accepted)else NA,
     warning_count=length(result$warnings),
+    copied_sweep_check_passed=witness_ok,
     final_state_factor_consistency=if(non_gaussian)NULL else result$consistency,
     posterior_accuracy_assessed=FALSE, production_fitting_qualified=FALSE)
 }
@@ -56,7 +68,11 @@ qd_build_report <- function(repo, runtime, output_dir) {
   for (id in names(state$completed)) {
     receipt <- qd_read(qd_checked(state$completed[[id]]$receipt))
     result <- readRDS(qd_checked(receipt$forecast))
-    qd_need(identical(result$input_refs[[1L]],qd_ref(file.path(runtime,"input.rds"))),
+    common_ref<-qd_ref(file.path(runtime,"input.rds"))
+    reused<-startsWith(id,"N-") && identical(campaign$kind,"approved_quantile_iteration_diagnostic_v2") &&
+      identical(state$completed[[id]]$receipt,campaign$reused_gaussian[[id]]) &&
+      identical(result$input_refs[[1L]]$sha256,common_ref$sha256)
+    qd_need(identical(result$input_refs[[1L]],common_ref) || reused,
       "Diagnostic did not use the common prepared input")
     invisible(lapply(result$input_refs,qd_checked))
     reviews[[id]] <- qd_review_result(result,receipt,campaign)

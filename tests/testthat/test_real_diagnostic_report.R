@@ -35,3 +35,22 @@ test_that("inverse-transform overflow remains visible without truncating tails",
   expect_false(do.call(qd_review_result,x)$inverse_transform_finite)
   expect_equal(x$result$forecast_log1p[1,1],1000)
 })
+test_that("a copied sweep must match the fit and remain an independent diagnostic", {
+  x<-review_fixture();x$result$iterations<-10L
+  x$campaign$kind<-"approved_quantile_iteration_diagnostic_v2"
+  policy<-tempfile();writeLines("declared numerical policy",policy)
+  metrics<-tempfile();writeLines("one recorded metric per completed sweep",metrics)
+  witness<-tempfile();record<-list(original_unchanged=TRUE,accepted_fit_replaced=FALSE,
+    theta_update=TRUE,frozen=FALSE,scaled_map_screen=TRUE,original_iteration=10L,witness_iteration=11L)
+  jsonlite::write_json(record,witness,auto_unbox=TRUE)
+  x$campaign$iteration_policy<-qd_ref(policy)
+  x$result$iteration_observability<-list(stopping_rule_changed=TRUE,policy=qd_ref(policy),
+    metrics=qd_ref(metrics),witness=qd_ref(witness))
+  expect_true(do.call(qd_review_result,x)$copied_sweep_check_passed)
+  record$theta_update<-FALSE;jsonlite::write_json(record,witness,auto_unbox=TRUE)
+  x$result$iteration_observability$witness<-qd_ref(witness)
+  expect_false(do.call(qd_review_result,x)$copied_sweep_check_passed)
+  record$witness_iteration<-12L;jsonlite::write_json(record,witness,auto_unbox=TRUE)
+  x$result$iteration_observability$witness<-qd_ref(witness)
+  expect_error(do.call(qd_review_result,x),"one additional sweep")
+})

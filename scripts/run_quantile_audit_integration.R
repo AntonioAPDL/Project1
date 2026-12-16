@@ -9,6 +9,7 @@ policy <- if(length(args0)>=7L) args0[[7]] else "short"
 factor_mode <- if(length(args0)>=8L) args0[[8]] else "legacy"
 diagnostic_manifest <- Sys.getenv("MODEL_REAL_DIAGNOSTIC_MANIFEST", "")
 diagnostic_mode <- nzchar(diagnostic_manifest)
+iteration_monitor <- identical(Sys.getenv("QUANTILE_ITERATION_MONITOR", "false"),"true")
 input_manifest_path <- file.path(fixture, if(diagnostic_mode) "driver_manifest.json" else "fixture_manifest.json")
 if(diagnostic_mode) {
   source(file.path(getwd(), "R/calibration/real_diagnostic.R"), local=TRUE)
@@ -85,6 +86,7 @@ e$source <- function(file,local=FALSE,...) {
       if(is.null(args$orders))args$orders<-shared_factor_orders
       if(is.null(args$tolerance))args$tolerance<-shared_factor_tolerance
       summary<-args[intersect(names(args),c("nn","p0","bounds","prior_bounds","family","source_id","iteration","orders","tolerance","Climate_Center"))]
+      if(iteration_monitor)summary$phase<-e$.audit_phase
       cat(jsonlite::toJSON(summary,auto_unbox=TRUE,digits=17,null="null"),"\n",file=file.path(out,"factor_coordinate_calls.jsonl"),append=TRUE)
       tryCatch(do.call(e$.shared_original_qfe_update,args),error=function(err) {
         saveRDS(args,file.path(out,"failed_factor_coordinate_arguments.rds"),compress="xz")
@@ -157,11 +159,21 @@ e$.audit_cpp <- function(original_path) {
       }
     }
 }
+if(iteration_monitor) {
+  stopifnot(phase=="fit", factor_mode=="structured_ig", nzchar(shared_input_path))
+  if(diagnostic_mode)stopifnot(identical(diagnostic_context$configuration$kind,"approved_quantile_iteration_diagnostic_v2"))
+  base::source(file.path(root,"R/calibration/quantile_iteration_monitor.R"),local=e)
+  checkpoints<-as.integer(strsplit(Sys.getenv("QUANTILE_ITERATION_CHECKPOINTS","150,200,300"),",",fixed=TRUE)[[1L]])
+  stopifnot(!anyNA(checkpoints),all(checkpoints>=1L),max(checkpoints)<=300L)
+  e$.qim_monitor<-e$qim_new(route,p0,out,checkpoints,
+    get0(".iteration_predict",environment(),inherits=TRUE))
+}
 e$.audit_local_nwis <- function(...) {
   x <- read.csv(file.path(fixture,"usgs.csv")); x$Date <- as.Date(x$Date)
   data.frame(Date=x$Date,X_00060_00003=x$discharge_cms/.0283168466)
 }
 e$.audit_capture <- function(label,ee) {
+  if(iteration_monitor && label=="loop_exit")e$.qim_frame<-ee
   names0 <- c("TT","TT_sub","J","p","ppx","iter","max_iter","gamsig_update_iters","FLAG","ELBO","seq.elbo",
               "new.theta.out","new.gamsig.out","new.uts.out","new.sts.out","new.uts.out_f","new.sts.out_f",
               "new.covs_list","GG","FF","X","X_f","ranges","num_mem","delta",".Random.seed")
@@ -268,6 +280,14 @@ adapt_body <- function(body) {
         x[[3]]<-as.call(c(list(as.name("{")),statements))
         substitutions[[length(substitutions)+1L]]<-list(kind="explicit_observed_objective_missing_only",route=route)
       }
+      if(iteration_monitor) {
+        e$.qim_body<-x[[3L]]
+        if(e$.qim_monitor$policy$mode=="scaled_map_v1")x[[2L]]<-quote(.qim_monitor$continue(environment()))
+        x[[3L]]<-as.call(c(as.list(x[[3L]]),list(quote(.qim_monitor$end(environment())))))
+        outbody<-c(outbody,list(quote(.qim_monitor$start(environment()))))
+        substitutions[[length(substitutions)+1L]]<-list(kind="iteration_observation_and_explicit_stopping_policy",
+          equations_changed=FALSE,stopping_policy=e$.qim_monitor$policy$mode)
+      }
       main_loops <<- main_loops+1L
       outbody <- c(outbody,list(quote(.audit_capture("initialization",environment())),quote(.audit_set_phase("loop"))))
       if(phase=="dispatch") {outbody <- c(outbody,list(quote(return(invisible(NULL))))); break}
@@ -305,6 +325,14 @@ record("adapter.qualification","pass","Three pinned compilations; one main loop;
 tryCatch(withCallingHandlers({
   for(x in adapted) eval(x,e)
   cap <- get0(".audit_latest",envir=e)
+  if(iteration_monitor && phase=="fit") {
+    stopifnot(e$.qim_monitor$rows==cap$iter)
+    cat("[iteration_witness_begin] accepted fit remains unchanged\n")
+    e$.audit_set_phase("witness")
+    e$qim_witness(e$.qim_frame,e$.qim_body,e$.qim_monitor,out)
+    e$.qim_frame<-NULL
+    cat("[iteration_witness_end] accepted fit remains unchanged\n")
+  }
   if(is.null(cap)) stop("No phase capture produced")
   if(phase!="dispatch") {
     stopifnot(!is.null(cap$new.theta.out$sm),all(is.finite(cap$new.theta.out$sm)),

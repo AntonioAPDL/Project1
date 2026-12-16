@@ -12,13 +12,16 @@ qd_checked <- function(ref) {
 qd_read <- function(path) jsonlite::read_json(path, simplifyVector = FALSE)
 
 qd_validate_campaign <- function(x) {
-  qd_need(identical(x$kind, "approved_bounded_real_diagnostic_v1") &&
+  observed <- identical(x$kind,"approved_quantile_iteration_diagnostic_v2")
+  if(observed)qd_need(identical(x$iteration_observability_approved,TRUE) &&
+    identical(x$one_sweep_witness_approved,TRUE),"Explicit iteration diagnostic scope required")
+  qd_need((identical(x$kind, "approved_bounded_real_diagnostic_v1") || observed) &&
     identical(x$diagnostic_only_archive_use_approved, TRUE) &&
     identical(x$structured_exact_candidate_approved, TRUE), "Explicit diagnostic approvals required")
   for (key in c("source_adopted", "calibration_agreed", "reference_replacement", "full_history_fitting"))
     qd_need(identical(x[[key]], FALSE), paste("Unsupported diagnostic scope:", key))
   qd_need(identical(x$history_start, "2010-01-01") && identical(x$origin, "2021-01-23") &&
-    x$history_rows == 4041 && x$max_iter >= 10 && x$max_iter <= 200 &&
+    x$history_rows == 4041 && x$max_iter >= 10 && x$max_iter <= (if(observed)300 else 200) &&
     x$n_draws >= 64 && x$n_draws <= 512, "Diagnostic calendar or limits differ")
   qd_need(identical(x$feature_recipe, "ppt_soil") && x$lambda == .97 &&
     x$discount == .9999 && x$c == 1 && x$epsilon == 365,
@@ -95,6 +98,17 @@ qd_quantile <- function(repo, runtime, variant, probability, out) {
     DIRECT_REGRESSION_PRIOR_VARIANCE = ".7", DIRECT_REGRESSION_DISCOUNT = ".9999",
     DIRECT_REGRESSION_U_FORECAST_RULE = "historical_discount")
   owner <- new.env(parent = globalenv()); captures <- new.env(parent = emptyenv())
+  observed <- identical(campaign$kind,"approved_quantile_iteration_diagnostic_v2")
+  Sys.setenv(QUANTILE_ITERATION_MONITOR=if(observed)"true"else"false")
+  if(observed) {
+    Sys.setenv(QUANTILE_ITERATION_POLICY=qd_checked(campaign$iteration_policy),
+      QUANTILE_ITERATION_CHECKPOINTS="150,200,300",
+      MODEL_AUDIT_NATIVE_BUILD_KEY=digest::digest(out,algo="sha256",serialize=FALSE))
+    owner$.iteration_predict<-function(frame)qd_predict_capture(list(
+      new.theta.out=get("new.theta.out",frame),new.gamsig.out=get("new.gamsig.out",frame),
+      local_scope=list(univ_covariate_state=get0("univ_covariate_state",frame,inherits=TRUE))),
+      owner,variant,probability,as.integer(campaign$n_draws))
+  }
   adapter_args <- c(route, family, "fit", normalizePath(fixture), out, as.character(probability),
     file.path(runtime, "quantile_policy.json"), "structured_ig")
   owner$commandArgs <- function(trailingOnly = FALSE) if (trailingOnly) adapter_args else base::commandArgs(FALSE)
@@ -119,32 +133,47 @@ qd_quantile <- function(repo, runtime, variant, probability, out) {
   cap <- get("loop_exit.rds", captures); scope <- cap$local_scope; theta <- cap$new.theta.out
   qd_need(identical(scope$shared_input_binding, context$input_binding) && cap$iter <= campaign$max_iter,
     "Actual quantile input or iteration limit differs")
-  result <- list(capture = cap, owner = owner, variant = variant, probability = probability)
-  n <- as.integer(campaign$n_draws)
-  location <- shared_quantile_location_draws(result, n_draws = n, seed = 4811L + round(probability*100))
-  factor <- cap$new.gamsig.out$factors[[1L]]
-  draws <- owner$e$qfe_draw(factor, n)
-  set.seed(5831L + round(probability*100)); predictive <- location
-  for (h in 1:28) for (i in seq_len(n)) predictive[i, h] <- exdqlm::rexal(1L, probability,
-    location[i, h], draws$sigma[i], draws$gamma[i])
-  qd_need(all(is.finite(predictive)), "Nonfinite predictive draws")
+  predictive <- qd_predict_capture(cap,owner,variant,probability,as.integer(campaign$n_draws))
   actual <- if (route == "U") scope$univ_covariate_state else theta$direct_regression_metadata
+  witness<-if(observed)qd_read(file.path(out,"witness.json"))else NULL
+  numerical_ok<-if(observed)isTRUE(owner$e$.qim_monitor$finished) &&
+    isTRUE(witness$scaled_map_screen) && isTRUE(witness$theta_update) && !isTRUE(witness$frozen)else identical(cap$FLAG,FALSE)
   list(kind = "real_diagnostic_forecast_worker_v1", variant = variant, probability = probability,
     forecast_log1p = predictive, binding = context$input_binding,
     endpoint_summaries = list(mean = as.numeric(theta$sm[, ncol(theta$sm)]),
       covariance = theta$sC[, , dim(theta$sC)[3]], sigma_mean = as.numeric(cap$new.gamsig.out$E.sigma),
       gamma_mean = as.numeric(cap$new.gamsig.out$E.gam)),
     model_specification = calibration_model_specification(actual), actual_controls = pc_controls(scope),
-    numerical_status = if (identical(cap$FLAG, FALSE)) "legacy_criteria_satisfied" else "iteration_cap",
-    converged = identical(cap$FLAG, FALSE), iterations = cap$iter,
+    numerical_status = if(observed){if(numerical_ok)"scaled_map_and_witness_checks_satisfied"else"scaled_map_or_witness_unresolved"}else
+      if (identical(cap$FLAG, FALSE)) "legacy_criteria_satisfied" else "iteration_cap",
+    converged = numerical_ok, iterations = cap$iter,
+    legacy_current_satisfied=if(observed)owner$e$.qim_monitor$last$legacy_current else identical(cap$FLAG,FALSE),
     stopping_diagnostics = scope[intersect(names(scope), c("crit_ELBO", "crit_state_norm_sq", "crit_sigma_exp",
       "crit_gamma_exp", "conv.check", "crit.elbo", "tol1", "tol2", "gamsig_update_iters"))],
     factor_quadrature_accepted = all(vapply(cap$new.gamsig.out$factors,
       function(f) isTRUE(f$payload$converged), FALSE)),
+    iteration_observability = if(observed)list(
+      metrics=qd_ref(file.path(out,"iteration_metrics.jsonl")),
+      witness=qd_ref(file.path(out,"witness.json")),
+      objective_classification="legacy_augmented_objective_with_native_state_proxy",
+      stopping_rule_changed=TRUE,policy=campaign$iteration_policy,
+      first_legacy_satisfied=owner$e$.qim_monitor$first_legacy_satisfied)else NULL,
     factor_ids = vapply(cap$new.gamsig.out$factors, function(f) f$factor_id, ""),
     factor_counts = vapply(cap$new.gamsig.out$factors, function(f) f$payload$statistics$N, 0),
     warnings = owner$warnings_seen, historical_draws_saved = FALSE, source_adopted = FALSE,
     calibration_agreed = FALSE, production_fitting_qualified = FALSE, exact_restart = FALSE)
+}
+
+
+qd_predict_capture <- function(cap,owner,variant,probability,n) {
+  result<-list(capture=cap,owner=owner,variant=variant,probability=probability)
+  location<-shared_quantile_location_draws(result,n_draws=n,seed=4811L+round(probability*100))
+  draws<-owner$e$qfe_draw(cap$new.gamsig.out$factors[[1L]],n)
+  set.seed(5831L+round(probability*100));predictive<-location
+  for(h in 1:28)for(i in seq_len(n))predictive[i,h]<-exdqlm::rexal(1L,probability,
+    location[i,h],draws$sigma[i],draws$gamma[i])
+  qd_need(all(is.finite(predictive)),"Nonfinite predictive draws")
+  predictive
 }
 
 qd_driver_context <- function(path, fixture, route, family, probability) {
@@ -155,6 +184,7 @@ qd_driver_context <- function(path, fixture, route, family, probability) {
   qd_need(identical(normalizePath(dirname(path)), normalizePath(fixture)), "Driver directory changed")
   campaign <- qd_read(qd_checked(context$campaign)); qd_validate_campaign(campaign)
   qd_checked(campaign$quantile_policy)
+  if(identical(campaign$kind,"approved_quantile_iteration_diagnostic_v2"))qd_checked(campaign$iteration_policy)
   expected <- paste0(if (family == "al") "AL" else "exAL", "-",
     switch(route, U = "U-T1", drop = "M-T0", keep = "M-T1"))
   qd_need(identical(context$variant, expected) && probability %in% cco_probabilities,

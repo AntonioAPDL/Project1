@@ -32,3 +32,28 @@ test_that("actual diagnostic evidence cannot be changed after binding", {
   expect_identical(qd_checked(ref), normalizePath(path))
   writeLines("changed", path); expect_error(qd_checked(ref), "Diagnostic reference changed")
 })
+test_that("iteration diagnostic extensions require a distinct bounded approval", {
+  x<-campaign_fixture();x$max_iter<-300
+  expect_error(qd_validate_campaign(x),"limits differ")
+  x$kind<-"approved_quantile_iteration_diagnostic_v2"
+  expect_error(qd_validate_campaign(x),"Explicit iteration diagnostic")
+  x$iteration_observability_approved<-TRUE;x$one_sweep_witness_approved<-TRUE
+  expect_silent(qd_validate_campaign(x))
+  x$max_iter<-301;expect_error(qd_validate_campaign(x),"limits differ")
+})
+test_that("extracted checkpoint sampler preserves the established predictive RNG sequence", {
+  owner<-new.env(parent=globalenv())
+  sys.source(file.path(normalizePath(testthat::test_path("..","..")),
+    "R/calibration/precalibration_producer.R"),owner)
+  sys.source(file.path(normalizePath(testthat::test_path("..","..")),
+    "R/calibration/real_diagnostic.R"),owner)
+  owner$shared_quantile_location_draws<-function(result,n_draws,seed){
+    set.seed(seed);matrix(runif(n_draws*28),n_draws,28)}
+  fit<-list(probability=.05,variant="exAL-U-T1",capture=list(
+    new.gamsig.out=list(factors=list("fixture"))),owner=list(e=list(
+      qfe_draw=function(factor,n)list(sigma=runif(n,.8,1.2),gamma=rep(0,n)))))
+  old<-owner$pc_quantile_predict(fit)
+  new<-owner$qd_predict_capture(fit$capture,fit$owner,fit$variant,fit$probability,64L)
+  expect_identical(new,old$forecast_log1p)
+  expect_identical(.Random.seed,old$rng_after)
+})

@@ -1,0 +1,113 @@
+{
+  "kind": "quantile_iteration_execution_snapshot_v1",
+  "created_utc": "2026-12-16T21:27:11.832674+00:00",
+  "campaign": {
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_iteration_20261216_r02/campaign.json",
+    "bytes": 7847,
+    "sha256": "3b8943250e155b1bce7b45024563091ac8b500059ebce3af19e4bceb89f163a0"
+  },
+  "source_snapshot": {
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_iteration_20261216_r02/source_snapshot.json",
+    "bytes": 82518,
+    "sha256": "341c5a43ae3b0ed0e97403825e80117446d3708040ac92bc9cdddde1ad7fefe1"
+  },
+  "fixture_proof": {
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_iteration_20261216_r02/fixture_proof.json",
+    "bytes": 1671,
+    "sha256": "963a84dd69a81a68f02d32cfb77451829933f0575189a91e3cdeb5b7c5c69eab"
+  },
+  "additional_route_receipts": [
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/iteration_route_fixtures_20261216_r01/AL-U-T1_4/receipt.json",
+      "bytes": 3085,
+      "sha256": "4c95e86735edc8c48b852322b560e5d7f5c70fb79ca2af08d8d624d7f3c43b93"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/iteration_route_fixtures_20261216_r01/AL-M-T0_4/receipt.json",
+      "bytes": 5134,
+      "sha256": "0f352cb2b17bac565d0c9bab9d798b8548e6023d33dc400e8be6bc8214549152"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/iteration_route_fixtures_20261216_r01/exAL-M-T0_4/receipt.json",
+      "bytes": 5322,
+      "sha256": "a207be06ff4db71622babadbd4f732ef9b9abafcac4025f831c2814b7b86e8b4"
+    }
+  ],
+  "startup_review": {
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_iteration_20261216_r02/reviews/startup/report.json",
+    "bytes": 6485,
+    "sha256": "7000ea081709383b8c92bac0b9dce73a759e6cd881e3f87f6310554d7058f197"
+  },
+  "test_outputs": [
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_iteration_20261216_r02/logs/focused_python_tests.txt",
+      "bytes": 99,
+      "sha256": "b0d254e12070077fe02f9dec715c74b9a1cc2306f6f6ef5184e6c7e9c3845cf9"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_iteration_20261216_r02/logs/focused_R_tests.txt",
+      "bytes": 834,
+      "sha256": "c6e9062b64a869510ad5bd9eda9d998b5089250b3df4224af6703d2d1c85343e"
+    }
+  ],
+  "python_tests_passed": 20,
+  "R_assertions_passed": 72,
+  "actual_small_fits_passed": 9,
+  "health": {
+    "status": "PILOTS_RUNNING",
+    "quantile_returned": 0,
+    "quantile_total": 42,
+    "quantile_remaining": 42,
+    "scaled_checks_satisfied": 0,
+    "gaussian_reused": 3,
+    "active": {
+      "exAL-U-T1.q05": {
+        "pid": 38931,
+        "started_utc": "2026-12-16T21:21:31.594155+00:00",
+        "process_group_alive": true,
+        "process_group_rss_bytes": 797143040,
+        "hard_worker_deadline_pacific": "2026-12-16T15:21:31.594155-08:00",
+        "completed_sweeps": 52,
+        "last_scaled_screen": false,
+        "phase": "iteration"
+      },
+      "AL-M-T1.q05": {
+        "pid": 38938,
+        "started_utc": "2026-12-16T21:21:31.640765+00:00",
+        "process_group_alive": true,
+        "process_group_rss_bytes": 1021063168,
+        "hard_worker_deadline_pacific": "2026-12-16T15:21:31.640765-08:00",
+        "completed_sweeps": 53,
+        "last_scaled_screen": false,
+        "phase": "iteration"
+      },
+      "exAL-M-T1.q05": {
+        "pid": 38945,
+        "started_utc": "2026-12-16T21:21:31.734534+00:00",
+        "process_group_alive": true,
+        "process_group_rss_bytes": 949923840,
+        "hard_worker_deadline_pacific": "2026-12-16T15:21:31.734534-08:00",
+        "completed_sweeps": 15,
+        "last_scaled_screen": false,
+        "phase": "iteration"
+      }
+    },
+    "failures": [],
+    "retained_bytes": 235273910,
+    "source_adopted": false,
+    "calibration_agreed": false,
+    "checked_pacific": "2026-12-16T13:27:11.934007-08:00",
+    "supervisor_alive": true,
+    "origin": "2021-01-23",
+    "history_start": "2010-01-01",
+    "posterior_accuracy_assessed": false,
+    "calibration_selection_started": false,
+    "reference_replacement": false,
+    "integrity_checks_passed": true,
+    "note": "A worker deadline is a safety limit, not a promised completion time."
+  },
+  "article_repository_unchanged": true,
+  "source_adopted": false,
+  "calibration_agreed": false,
+  "reference_replacement": false
+}
