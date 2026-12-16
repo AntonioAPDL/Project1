@@ -1,0 +1,217 @@
+{
+  "checked_pacific": "2026-12-16T13:42:00.493875-08:00",
+  "status": "PILOTS_RUNNING",
+  "quantile_returned": 1,
+  "quantile_remaining": 41,
+  "active": 2,
+  "queued": 39,
+  "gaussian_reused": 3,
+  "trace_reviews": {
+    "AL-M-T1.q05": {
+      "iterations": 222,
+      "latest": {
+        "mean_sd_rms": 8.17166210258373e-05,
+        "mean_sd_max": 0.000216237998753084,
+        "covariance_relative_max": 1.81630936400342e-06,
+        "sigma_relative": 1.02438747398015e-07,
+        "gamma_scaled": 0,
+        "consumed_factor_moments": 1.29339080912032e-07,
+        "latent_relative": 9.99875321182943e-05
+      },
+      "threshold_ratios": {
+        "mean_sd_rms": 0.8171662102583729,
+        "mean_sd_max": 0.216237998753084,
+        "covariance_relative_max": 0.0181630936400342,
+        "sigma_relative": 0.00102438747398015,
+        "gamma_scaled": 0.0,
+        "consumed_factor_moments": 0.00129339080912032,
+        "latent_relative": 0.0999875321182943
+      },
+      "change_over_last_25": {
+        "mean_sd_rms": 0.29800050549432006,
+        "mean_sd_max": 0.28887085902678267,
+        "covariance_relative_max": 0.2883066675928751,
+        "sigma_relative": 0.3378870917792395,
+        "gamma_scaled": null,
+        "consumed_factor_moments": 0.3511081128568928,
+        "latent_relative": 0.30340070725693974
+      },
+      "largest_threshold_excesses": [
+        "mean_sd_rms",
+        "mean_sd_max",
+        "latent_relative"
+      ],
+      "total_passing_sweeps": 5,
+      "latest_pass": true,
+      "source_counts": [
+        4014,
+        5469,
+        4097
+      ],
+      "legacy_current": false,
+      "health_flags": {
+        "inverse_moment_flagged_sweeps": 173,
+        "nonfinite_state_sweeps": 0,
+        "latest_frozen": "FALSE",
+        "maximum_inverse_moment": 14181.0491067269,
+        "last_history_nonfinite_slots": 27
+      },
+      "timing": {
+        "elapsed_seconds": 1126.988253492862,
+        "meaning": "Completed worker wall time; no refit"
+      }
+    },
+    "exAL-M-T1.q05": {
+      "iterations": 71,
+      "latest": {
+        "mean_sd_rms": 0.114580020573533,
+        "mean_sd_max": 0.345359838944534,
+        "covariance_relative_max": 0.0084691637217525,
+        "sigma_relative": 0.00503657382444311,
+        "gamma_scaled": 0.00865817076780973,
+        "consumed_factor_moments": 0.0116657642784826,
+        "latent_relative": 0.0641980585707217
+      },
+      "threshold_ratios": {
+        "mean_sd_rms": 1145.8002057353299,
+        "mean_sd_max": 345.359838944534,
+        "covariance_relative_max": 84.691637217525,
+        "sigma_relative": 50.3657382444311,
+        "gamma_scaled": 86.5817076780973,
+        "consumed_factor_moments": 116.657642784826,
+        "latent_relative": 64.1980585707217
+      },
+      "change_over_last_25": {
+        "mean_sd_rms": 0.36376498609299557,
+        "mean_sd_max": 0.37542655045739404,
+        "covariance_relative_max": 0.3567459019469696,
+        "sigma_relative": 0.31245430146231973,
+        "gamma_scaled": 0.2687998448312878,
+        "consumed_factor_moments": 0.2996440342393566,
+        "latent_relative": 0.34152365091821163
+      },
+      "largest_threshold_excesses": [
+        "mean_sd_rms",
+        "mean_sd_max",
+        "consumed_factor_moments"
+      ],
+      "total_passing_sweeps": 0,
+      "latest_pass": false,
+      "source_counts": [
+        4014,
+        5469,
+        4097
+      ],
+      "legacy_current": false,
+      "health_flags": {
+        "inverse_moment_flagged_sweeps": 0,
+        "nonfinite_state_sweeps": 0,
+        "latest_frozen": "FALSE",
+        "maximum_inverse_moment": 1699.85528852403,
+        "last_history_nonfinite_slots": 27
+      },
+      "timing": {
+        "elapsed_seconds": 1228.759341,
+        "mean_seconds_per_sweep_including_setup": 17.306469591549295,
+        "estimated_300_sweep_time_pacific": "2026-12-16T14:48:03.675411-08:00",
+        "meaning": "Extrapolation to iteration cap, not a convergence prediction"
+      }
+    },
+    "exAL-U-T1.q05": {
+      "iterations": 233,
+      "latest": {
+        "mean_sd_rms": 0.000587847927892632,
+        "mean_sd_max": 0.00148649857416843,
+        "covariance_relative_max": 3.82315192018379e-05,
+        "sigma_relative": 3.50306697418796e-05,
+        "gamma_scaled": 6.62082923021945e-05,
+        "consumed_factor_moments": 8.77183673821143e-05,
+        "latent_relative": 0.000588315815035915
+      },
+      "threshold_ratios": {
+        "mean_sd_rms": 5.87847927892632,
+        "mean_sd_max": 1.48649857416843,
+        "covariance_relative_max": 0.382315192018379,
+        "sigma_relative": 0.350306697418796,
+        "gamma_scaled": 0.6620829230219449,
+        "consumed_factor_moments": 0.877183673821143,
+        "latent_relative": 0.588315815035915
+      },
+      "change_over_last_25": {
+        "mean_sd_rms": 0.5684805252470074,
+        "mean_sd_max": 0.5773176800713017,
+        "covariance_relative_max": 0.5761531297620087,
+        "sigma_relative": 0.565529912632272,
+        "gamma_scaled": 0.5648609628787756,
+        "consumed_factor_moments": 0.5653381838854181,
+        "latent_relative": 0.5684593422331989
+      },
+      "largest_threshold_excesses": [
+        "mean_sd_rms",
+        "mean_sd_max",
+        "consumed_factor_moments"
+      ],
+      "total_passing_sweeps": 0,
+      "latest_pass": false,
+      "source_counts": [
+        4014
+      ],
+      "legacy_current": true,
+      "timing": {
+        "elapsed_seconds": 1228.89972,
+        "mean_seconds_per_sweep_including_setup": 5.274247725321888,
+        "estimated_300_sweep_time_pacific": "2026-12-16T13:47:53.868473-08:00",
+        "meaning": "Extrapolation to iteration cap, not a convergence prediction"
+      }
+    }
+  },
+  "checkpoint_parity": {
+    "AL-M-T1.q05": {
+      "iteration": 150,
+      "all_finite": true,
+      "exact_forecast_parity": true,
+      "maximum_absolute_difference": 0
+    },
+    "exAL-U-T1.q05": {
+      "iteration": 150,
+      "all_finite": true,
+      "exact_forecast_parity": true,
+      "maximum_absolute_difference": 0
+    }
+  },
+  "completed_quantile_reviews": {
+    "AL-M-T1.q05": {
+      "iterations": 222,
+      "numerical_status": "scaled_map_and_witness_checks_satisfied",
+      "legacy_current_satisfied": false,
+      "checks": {
+        "forecast_finite": true,
+        "inverse_transform_finite": true,
+        "covariance_relative_asymmetry": 0,
+        "covariance_minimum_eigenvalue": 1.2678e-10,
+        "covariance_check_passed": true,
+        "observed_stopping_criteria_satisfied": true,
+        "factor_quadrature_accepted": true,
+        "warning_count": 0,
+        "copied_sweep_check_passed": true,
+        "final_state_factor_consistency": {},
+        "posterior_accuracy_assessed": false,
+        "production_fitting_qualified": false
+      }
+    }
+  },
+  "campaign_bytes_verified": true,
+  "posterior_accuracy_assessed": false,
+  "calibration_agreed": false,
+  "verification_read": false,
+  "audit_manifest": {
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_iteration_health_20261216_r03/manifest.json",
+    "bytes": 5086,
+    "sha256": "8ab03d36135ddf07c8818da823b6bcf42a455d10283fb98e90592de9f8e7aa3f"
+  },
+  "reproduction_source": {
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/quantile_health_20261216/docs/model_audit/quantile_iteration_health_20261216_reproduce.py",
+    "bytes": 9237,
+    "sha256": "6b7dcff17b58d0d595247a03d86bebf0cc7c548ea669e319d32803fc2fd4d33f"
+  }
+}
