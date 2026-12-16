@@ -1,5 +1,11 @@
 # Model theory and implementation audit
 
+The [December 16 pilot health review](quantile_iteration_health_20261216.md)
+records the first passing quantile pilot, two exact real-data checkpoint
+comparisons, remaining numerical checks and California-time estimates. Its
+[frozen replay](quantile_iteration_health_20261216_reproduce.py) uses no fitting
+or verification outcomes. Live progress remains in the checker linked below.
+
 The current numerical stage is the
 [December 16 quantile iteration qualification](quantile_iteration_qualification_20261216.md).
 The [execution record](quantile_iteration_execution_20261216.md) distinguishes
