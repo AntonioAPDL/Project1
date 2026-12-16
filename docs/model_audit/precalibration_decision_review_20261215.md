@@ -1,5 +1,7 @@
 # Preparation closeout before calibration decisions
 
+> Subsequent implementation: the owner approved a bounded current-archive numerical diagnostic and the structured/exact candidate. See the [diagnostic execution and monitoring record](real_data_diagnostic_execution_20261215.md). The planning choices below remain unadopted; statements about zero real-data diagnostic fits describe the earlier preparation snapshot.
+
 Reviewed December 15, 2026, America/Los_Angeles. This is the current navigation
 and decision review. It complements the [completed numerical release](input_completion_execution_20261215.md)
 and [completed synthetic qualification](precalibration_qualification_execution_20261215.md).

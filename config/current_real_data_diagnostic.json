@@ -1,0 +1,20 @@
+{
+  "kind": "current_bounded_real_diagnostic_v1",
+  "runtime": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/real_data_diagnostic_20261215_r01",
+  "campaign": {
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/real_data_diagnostic_20261215_r01/campaign.json",
+    "bytes": 6215,
+    "sha256": "62787e15710f858ca49e6d85fdc12d7af9080fea6ebdec8d7bb40e0ec45aa54f"
+  },
+  "supervisor_setup": {
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/real_data_diagnostic_20261215_r01/supervisor_setup.json",
+    "bytes": 86296,
+    "sha256": "8efbcd0508a65e2bc3d1b944b7445afd024a710a63ddeb6abc9a11c429f5f07e"
+  },
+  "origin": "2021-01-23",
+  "history_start": "2010-01-01",
+  "source_adopted": false,
+  "calibration_agreed": false,
+  "reference_replacement": false,
+  "purpose": "Approved numerical diagnostics only; live counts are read from the runtime"
+}
