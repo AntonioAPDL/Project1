@@ -1,0 +1,209 @@
+{
+  "kind": "calibration_calendar_description_not_selection_config",
+  "date": "2026-12-15",
+  "origin_register": {
+    "bytes": 66713,
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/common_input_candidate_20261215_r01/source_evidence_view.json",
+    "sha256": "d58604554acf434b9a7e946bf5933b12928abaef689f8825508a8747cc0d6f2f"
+  },
+  "preparation_pointer": {
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd/config/current_input_preparation.json",
+    "bytes": 2231,
+    "sha256": "a4453840e49dacc3f73c56366cdc5dd43003b3a7dc7ea3ee46ec81d17e1fe526"
+  },
+  "operational_calendar": {
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd/docs/model_audit/nwm_operational_reply_20261214.json",
+    "bytes": 2498,
+    "sha256": "4424b15472d83f6e6ef58a0edccb45caf720a3f77138e0970415ce658225776c"
+  },
+  "season_definition": {
+    "wet_months": [
+      11,
+      12,
+      1,
+      2,
+      3,
+      4
+    ],
+    "dry_months": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "adopted": false,
+    "basis": "Provisional descriptive calendar supported by USGS basin climatology; not a predicted-rain label or selected threshold."
+  },
+  "calibration_rows": [
+    {
+      "origin": "2021-01-23",
+      "role": "calibration",
+      "provisional_season": "wet_Nov_Apr",
+      "documentary_calendar_NWM_version": "v2.0"
+    },
+    {
+      "origin": "2021-02-07",
+      "role": "calibration",
+      "provisional_season": "wet_Nov_Apr",
+      "documentary_calendar_NWM_version": "v2.0"
+    },
+    {
+      "origin": "2021-02-22",
+      "role": "calibration",
+      "provisional_season": "wet_Nov_Apr",
+      "documentary_calendar_NWM_version": "v2.0"
+    },
+    {
+      "origin": "2021-03-09",
+      "role": "calibration",
+      "provisional_season": "wet_Nov_Apr",
+      "documentary_calendar_NWM_version": "v2.0"
+    },
+    {
+      "origin": "2021-03-24",
+      "role": "calibration",
+      "provisional_season": "wet_Nov_Apr",
+      "documentary_calendar_NWM_version": "v2.0"
+    },
+    {
+      "origin": "2021-04-08",
+      "role": "calibration",
+      "provisional_season": "wet_Nov_Apr",
+      "documentary_calendar_NWM_version": "v2.0"
+    },
+    {
+      "origin": "2021-04-23",
+      "role": "calibration",
+      "provisional_season": "wet_Nov_Apr",
+      "documentary_calendar_NWM_version": "v2.1"
+    },
+    {
+      "origin": "2021-05-08",
+      "role": "calibration",
+      "provisional_season": "dry_May_Oct",
+      "documentary_calendar_NWM_version": "v2.1"
+    },
+    {
+      "origin": "2021-05-23",
+      "role": "calibration",
+      "provisional_season": "dry_May_Oct",
+      "documentary_calendar_NWM_version": "v2.1"
+    },
+    {
+      "origin": "2021-06-07",
+      "role": "calibration",
+      "provisional_season": "dry_May_Oct",
+      "documentary_calendar_NWM_version": "v2.1"
+    },
+    {
+      "origin": "2021-06-22",
+      "role": "calibration",
+      "provisional_season": "dry_May_Oct",
+      "documentary_calendar_NWM_version": "v2.1"
+    },
+    {
+      "origin": "2021-07-07",
+      "role": "calibration",
+      "provisional_season": "dry_May_Oct",
+      "documentary_calendar_NWM_version": "v2.1"
+    },
+    {
+      "origin": "2021-07-22",
+      "role": "calibration",
+      "provisional_season": "dry_May_Oct",
+      "documentary_calendar_NWM_version": "v2.1"
+    },
+    {
+      "origin": "2021-08-06",
+      "role": "calibration",
+      "provisional_season": "dry_May_Oct",
+      "documentary_calendar_NWM_version": "v2.1"
+    },
+    {
+      "origin": "2021-08-21",
+      "role": "calibration",
+      "provisional_season": "dry_May_Oct",
+      "documentary_calendar_NWM_version": "v2.1"
+    },
+    {
+      "origin": "2021-09-05",
+      "role": "calibration",
+      "provisional_season": "dry_May_Oct",
+      "documentary_calendar_NWM_version": "v2.1"
+    },
+    {
+      "origin": "2021-09-20",
+      "role": "calibration",
+      "provisional_season": "dry_May_Oct",
+      "documentary_calendar_NWM_version": "v2.1"
+    },
+    {
+      "origin": "2021-10-05",
+      "role": "calibration",
+      "provisional_season": "dry_May_Oct",
+      "documentary_calendar_NWM_version": "v2.1"
+    },
+    {
+      "origin": "2021-10-20",
+      "role": "calibration",
+      "provisional_season": "dry_May_Oct",
+      "documentary_calendar_NWM_version": "v2.1"
+    },
+    {
+      "origin": "2021-11-04",
+      "role": "calibration",
+      "provisional_season": "wet_Nov_Apr",
+      "documentary_calendar_NWM_version": "v2.1"
+    },
+    {
+      "origin": "2021-11-19",
+      "role": "calibration",
+      "provisional_season": "wet_Nov_Apr",
+      "documentary_calendar_NWM_version": "v2.1"
+    }
+  ],
+  "cross_counts": [
+    {
+      "season": "dry_May_Oct",
+      "documentary_calendar_NWM_version": "v2.1",
+      "origins": 12
+    },
+    {
+      "season": "wet_Nov_Apr",
+      "documentary_calendar_NWM_version": "v2.0",
+      "origins": 6
+    },
+    {
+      "season": "wet_Nov_Apr",
+      "documentary_calendar_NWM_version": "v2.1",
+      "origins": 3
+    }
+  ],
+  "calibration_total_origins": 21,
+  "proposed_screening_origins": [
+    "2021-01-23",
+    "2021-03-24",
+    "2021-05-23",
+    "2021-07-22",
+    "2021-09-20",
+    "2021-11-19"
+  ],
+  "proposed_screening_season_counts": {
+    "wet_Nov_Apr": 3,
+    "dry_May_Oct": 3
+  },
+  "target_calendar": {
+    "horizon_days": 28,
+    "origin_target_occurrences": 588,
+    "distinct_target_dates": 328,
+    "distinct_dates_are_independent_events": false
+  },
+  "native_edition_or_publication_claim_created": false,
+  "NWM_calendar_versus_native_test_day_distinction_preserved": true,
+  "calibration_agreed": false,
+  "model_fits_launched": 0,
+  "source_adopted": false,
+  "article_changed": false
+}
