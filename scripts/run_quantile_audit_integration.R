@@ -7,6 +7,14 @@ fixture <- normalizePath(args0[[4]]); out <- args0[[5]]
 p0 <- if(length(args0)>=6L) as.numeric(args0[[6]]) else .5
 policy <- if(length(args0)>=7L) args0[[7]] else "short"
 factor_mode <- if(length(args0)>=8L) args0[[8]] else "legacy"
+diagnostic_manifest <- Sys.getenv("MODEL_REAL_DIAGNOSTIC_MANIFEST", "")
+diagnostic_mode <- nzchar(diagnostic_manifest)
+input_manifest_path <- file.path(fixture, if(diagnostic_mode) "driver_manifest.json" else "fixture_manifest.json")
+if(diagnostic_mode) {
+  source(file.path(getwd(), "R/calibration/real_diagnostic.R"), local=TRUE)
+  diagnostic_context <- qd_driver_context(diagnostic_manifest, fixture, route, family, p0)
+  stopifnot(phase=="fit", factor_mode=="structured_ig", !identical(policy,"short"))
+}
 capture_mode <- Sys.getenv("MODEL_AUDIT_CAPTURE_MODE", "full")
 stopifnot(capture_mode %in% c("full", "compact"))
 stopifnot(factor_mode %in% c("legacy", "structured_ig"))
@@ -19,10 +27,10 @@ record <- function(id,status,detail,metric=NULL) {
   jsonlite::write_json(list(rows=rows,warnings=warnings_seen),file.path(out,"evidence.json"),pretty=TRUE,auto_unbox=TRUE,null="null",na="null")
 }
 sha <- function(path) strsplit(system2("sha256sum",shQuote(path),stdout=TRUE)," ")[[1]][1]
-origin <- jsonlite::read_json(file.path(fixture,"fixture_manifest.json"))$origin
+origin <- jsonlite::read_json(input_manifest_path)$origin
 common <- c(ENVIRONMETRICS_LIBS_ONLY="1",UNIFIED_LEGACY_FIT_INPUT_SCALE="log1p_cms",
-            QUANTILE_SCALE_FACTOR_MODE=factor_mode,QUANTILE_FACTOR_SCOPE="synthetic",
-            QUANTILE_SYNTHETIC_MANIFEST=file.path(fixture,"fixture_manifest.json"),
+            QUANTILE_SCALE_FACTOR_MODE=factor_mode,QUANTILE_FACTOR_SCOPE=if(diagnostic_mode)"diagnostic_real"else"synthetic",
+            QUANTILE_SYNTHETIC_MANIFEST=if(diagnostic_mode)""else input_manifest_path,
             DISC_BASE_SEED="20261206",UNIV_BASE_SEED="20261206",UNIV_SEED="20261206",
             UNIFIED_ANALYSIS_SCALE_FIT_INTERNAL="log1p_cms",UNIFIED_TRANSFORM_POLICY="log1p_only",
             UNIFIED_COVARIATE_FEATURES_CSV=file.path(fixture,"features.csv"))
@@ -60,6 +68,11 @@ e <- new.env(parent=globalenv())
 e$source <- function(file,local=FALSE,...) {
   target <- if(is.environment(local)) local else if(isTRUE(local)) parent.frame() else e
   ans <- base::source(file,local=target,...)
+  if(diagnostic_mode && basename(file)=="quantile_driver_hooks.R") {
+    # A separate, identity-bound diagnostic guard. The old synthetic guard and
+    # all factor mathematics remain unchanged in their original module.
+    e$qph_guard <- function(history_rows, route) qd_factor_guard(history_rows, route, diagnostic_context)
+  }
   if(nzchar(shared_input_path) && basename(file)=="quantile_driver_hooks.R") {
     e$.shared_original_qfe_update <- e$qfe_update
     e$.shared_original_qsc_as_legacy <- e$qsc_as_legacy
@@ -111,13 +124,16 @@ if (nzchar(shared_input_path)) {
   # The opt-in adapter changes only the already separate data-loading call.
   # Its object must be part of the same hash-checked synthetic fixture.
   shared_input_path <- normalizePath(shared_input_path, mustWork=TRUE)
-  fixture_spec <- jsonlite::read_json(file.path(fixture,"fixture_manifest.json"), simplifyVector=TRUE)
+  fixture_spec <- jsonlite::read_json(input_manifest_path, simplifyVector=TRUE)
+  expected_hash <- if(diagnostic_mode) fixture_spec$files[[basename(shared_input_path)]]$sha256 else
+    unname(fixture_spec$files[[basename(shared_input_path)]])
   stopifnot(identical(dirname(shared_input_path), fixture),
     basename(shared_input_path) %in% names(fixture_spec$files),
-    identical(sha(shared_input_path), unname(fixture_spec$files[[basename(shared_input_path)]])))
+    identical(sha(shared_input_path), expected_hash))
   shared_input <- readRDS(shared_input_path)
-  stopifnot(identical(shared_input$kind,"shared_quantile_synthetic_input"),
-    is.list(shared_input$legacy_frame), identical(shared_input$synthetic_fixture,TRUE))
+  stopifnot(identical(shared_input$kind,if(diagnostic_mode)"shared_quantile_real_diagnostic_input_v1"else"shared_quantile_synthetic_input"),
+    is.list(shared_input$legacy_frame), identical(shared_input$synthetic_fixture,!diagnostic_mode))
+  if(diagnostic_mode)stopifnot(identical(shared_input$input_binding,diagnostic_context$input_binding))
   e$.audit_shared_inputs <- function(...) list(legacy_frame=shared_input$legacy_frame)
   Sys.setenv(CALIBRATION_INPUT_SPEC=shared_input_path)
   substitutions[[length(substitutions)+1L]]<-list(kind="explicit_shared_factor_quadrature_refinement",
@@ -186,7 +202,7 @@ rewrite <- function(x,path="top") {
     if (nzchar(shared_input_path) && head==".calibration_input_env$calibration_quantile_load_opt_in") {
       shared_input_calls <<- shared_input_calls+1L
       substitutions[[length(substitutions)+1L]] <<- list(path=path,
-        kind="hash_checked_synthetic_shared_input_frame", input_sha256=sha(shared_input_path))
+        kind=if(diagnostic_mode)"hash_checked_real_diagnostic_input_frame"else"hash_checked_synthetic_shared_input_frame", input_sha256=sha(shared_input_path))
       return(quote(.audit_shared_inputs()))
     }
     if(shared_mask_mode && head=="colMeans" && length(x)==2L && identical(x[[2]],as.name("y")))
@@ -282,7 +298,8 @@ stopifnot(count_cpp==3L,main_loops==1L,count_nwis==if(route=="U")0L else 1L)
 if (nzchar(shared_input_path)) stopifnot(shared_input_calls==1L)
 execpath <- file.path(out,"executed_adapter.R"); writeLines(vapply(adapted,function(x)paste(deparse(x,width.cutoff=500),collapse="\n"),""),execpath)
 jsonlite::write_json(list(original=script,original_sha256=sha(script),executed_sha256=sha(execpath),substitutions=substitutions,
-                         captures=c("initialization","loop_exit","after_sampling"),fixture_sha256=sha(file.path(fixture,"fixture_manifest.json"))),
+                         captures=c("initialization","loop_exit","after_sampling"),fixture_sha256=sha(input_manifest_path),
+                         real_diagnostic=diagnostic_mode,source_adopted=FALSE),
                      file.path(out,"adapter_manifest.json"),pretty=TRUE,auto_unbox=TRUE)
 record("adapter.qualification","pass","Three pinned compilations; one main loop; explicit allowed I/O/capture substitutions")
 tryCatch(withCallingHandlers({

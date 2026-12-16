@@ -1,5 +1,7 @@
 # Seasonal calibration and real-data qualification: current discussion plan
 
+> Subsequent implementation: the owner approved a bounded current-archive numerical diagnostic and the structured/exact candidate. See the [diagnostic execution and monitoring record](real_data_diagnostic_execution_20261215.md). The planning choices below remain unadopted; statements about zero real-data diagnostic fits describe the earlier preparation snapshot.
+
 Date: December 15, 2026. **Planning only.** No statistical specification,
 season boundary, regime rule, parameter grid, calibration objective or fitting
 budget is adopted by this document. No model is fitted or article changed.
