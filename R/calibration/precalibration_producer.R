@@ -52,7 +52,7 @@ pc_make_fixture <- function(repo, out, variant) {
 # Its complete small numerical scope exists in RAM, but no sampled historical
 # paths or full fit workspace are written by this mode.
 pc_quantile_fit <- function(repo, fixture, out, variant, probability,
-    capture = c("memory", "disk_reference")) {
+    capture = c("memory", "disk_reference"), policy="short", expected_iterations=4L) {
   capture <- match.arg(capture)
   pc_require(variant %in% setdiff(calibration_models(), c("N-U-T1", "N-M-T0", "N-M-T1")),
     "Require a quantile variant")
@@ -83,7 +83,7 @@ pc_quantile_fit <- function(repo, fixture, out, variant, probability,
     DIRECT_REGRESSION_U_FORECAST_RULE = "historical_discount", UNIV_USE_COVARIATES = "true")
   owner <- new.env(parent = globalenv()); captures <- new.env(parent = emptyenv())
   adapter_args <- c(route, family, "fit", normalizePath(fixture), out,
-    as.character(probability), "short", "structured_ig")
+    as.character(probability), policy, "structured_ig")
   owner$commandArgs <- function(trailingOnly = FALSE)
     if (trailingOnly) adapter_args else base::commandArgs(FALSE)
   capture_path <- function(path) {
@@ -112,7 +112,7 @@ pc_quantile_fit <- function(repo, fixture, out, variant, probability,
     function(row) identical(row$status, "pass"), FALSE)), "Actual quantile driver did not pass")
   cap <- if (capture == "memory") get("loop_exit.rds", captures) else
     readRDS(file.path(out, "loop_exit.rds"))
-  pc_require(cap$iter == 4L && identical(cap$local_scope$shared_input_binding, f$input_binding),
+  pc_require(cap$iter == expected_iterations && identical(cap$local_scope$shared_input_binding, f$input_binding),
     "Actual fit changed the input identity or bounded iteration limit")
   if (capture == "memory") pc_require(!any(file.exists(file.path(out,
     c("initialization.rds", "loop_exit.rds")))), "In-memory capture wrote a full capture")

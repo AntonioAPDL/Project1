@@ -1,5 +1,16 @@
 # Model theory and implementation audit
 
+The current numerical stage is the
+[December 16 quantile iteration qualification](quantile_iteration_qualification_20261216.md).
+The [execution record](quantile_iteration_execution_20261216.md) distinguishes
+the preserved 150-sweep campaign from the new diagnostic campaign. Exact small
+fixture comparisons passed; three difficult 2010–2021 quantile cases are being
+checked before conditional expansion. The Gaussian results are reused after
+byte-identical input and numerical review. Read live progress with
+`python3 -B scripts/check_quantile_iteration_diagnostic.py` and
+[`config/current_quantile_iteration_diagnostic.json`](../../config/current_quantile_iteration_diagnostic.json).
+Source acceptance, calibration selection and article replacement remain pending.
+
 The [December 15 input-completion report](input_completion_execution_20261215.md)
 is the current preparation status. **All 197,416 NWM objects, all 51 selected-reach
 forecast matrices and all 1,455 historical fill days are complete.** Independent
