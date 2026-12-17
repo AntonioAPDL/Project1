@@ -1,13 +1,20 @@
 # Model theory and implementation audit
 
-The [December 17 bounded continuation execution](quantile_extension_execution_20261217.md)
-is the current numerical stage, implementing the
-[refined plan](quantile_cap_extension_20261217.md). Two cap-only exAL diagnostics
-started at 08:11 PST; four qualified fits are reused and 39 others stay held.
-Read live progress with `python3 -B scripts/check_quantile_extension.py` and
-[`config/current_quantile_extension_diagnostic.json`](../../config/current_quantile_extension_diagnostic.json).
-Six exact synthetic restart checks and the independent covariance/objective
-review are documented there. Neither authorizes calibration or article changes.
+The [current forward plan](current_calibration_planning.md) consolidates the
+December 17 efficiency review and supersedes automatic expansion of the old
+real-data diagnostic queue. Input collection is complete. The
+[targeted execution](quantile_extension_execution_20261217.md) closed at
+**10:18:58 PST**: both exAL q.05 cases passed numerical checks (U at 316 sweeps,
+M-T1 at 469). With prior reuse, six registered cases passed, zero are running,
+and 39 remain held and unstarted. The next work is the covariance formulation,
+finite source dispositions and calibration agreement; completed checks are
+reused. No calibration or article replacement is authorized by the plan.
+
+Use `python3 -B scripts/check_quantile_extension.py` and
+[`config/current_quantile_extension_diagnostic.json`](../../config/current_quantile_extension_diagnostic.json)
+for the closed campaign. Six exact synthetic restart checks and the independent
+covariance/objective review retain their limited scopes. The chronology below
+preserves earlier stages; its running estimates are historical.
 
 The [December 17 prior closure](quantile_hold_review_and_plan_20261217.md)
 preserves the stopped 300-iteration campaign and motivates the finite cap-only

@@ -1,5 +1,10 @@
 # Preparation closeout before calibration decisions
 
+> Current sequence: the [December 17 consolidated plan](current_calibration_planning.md)
+> supersedes this earlier navigation and the automatic full real-data diagnostic
+> requirement. Source-evidence records below retain their dated scope. Input
+> collection and the later targeted numerical campaign are now closed.
+
 > Subsequent implementation: the owner approved a bounded current-archive numerical diagnostic and the structured/exact candidate. See the [diagnostic execution and monitoring record](real_data_diagnostic_execution_20261215.md). The planning choices below remain unadopted; statements about zero real-data diagnostic fits describe the earlier preparation snapshot.
 
 Reviewed December 15, 2026, America/Los_Angeles. This is the current navigation

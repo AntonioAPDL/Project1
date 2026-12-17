@@ -1,5 +1,47 @@
 # Quantile cap extension: execution and handoff
 
+## Final closeout: December 17, 10:18:58 PST
+
+Both targeted workers returned normally and passed the specified numerical
+checks. The controller closed with no active jobs or recorded failures. This
+closeout supersedes the running counts and estimates in the **08:30 historical
+capture below**. The current forward sequence is the
+[consolidated planning revision](current_calibration_planning.md).
+
+| Case | Final sweeps | Worker time | Extra-sweep check | Result |
+|---|---:|---:|---|---|
+| exAL-U q.05 | 316 | 1,769.792 s | Sweep 317, updating and unfrozen | Numerical checks passed |
+| exAL-M-T1 q.05 | 469 | 7,627.972 s | Sweep 470, updating and unfrozen | Numerical checks passed |
+
+The returned covariances and forecasts passed the recorded checks, both factor
+integrations were accepted, and neither worker recorded R warnings. Both
+first-300-sweep traces and all six 150/200/300 predictive checkpoint comparisons
+were exact. Including the three reused Gaussian cases and AL-M-T1 q.05, **six
+registered cases have passed numerical checks, zero are running, and 39 remain
+held and unstarted**. Those 39 are not an automatically required next campaign.
+The quantile passes concern q.05 at one cutoff with diagnostic settings and a
+2010-start history. They do not settle the covariance derivation, posterior
+approximation accuracy, predictive calibration or scientific source acceptance.
+
+Final evidence is retained under
+`/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_extension_20261217_r01`:
+
+* `targeted_decision.json`: numerical checks passed; expansion remains false.
+* `reviews/targeted/report.json`: SHA256
+  `07aa1a7849771e22867650f2cfa52b7820e6067c0da939cf79935ef1810f2c97`.
+* `prediction_parity.json`: SHA256
+  `b941a0617bc4da08211baf9112acadf814f9033078bafc98c93bb3143043fd47`.
+* U and M-T1 `jobs/*/receipt.json`: respectively
+  `6700793b576be2cacdbfe2d21b04e42c0e23f76bfd533c1f69cbbb343e8346fb`
+  and `d05c03291e6b4f81eac1c73e5b74333800516901d893a709a15a1b39f7ea097c`.
+
+The existing execution JSON and replay preserve the earlier 08:30 snapshot;
+they were not rewritten to represent the later result. No solver rerun,
+calibration selection, source adoption or reference replacement accompanied
+this documentation closeout.
+
+## Historical execution capture: December 17, 08:30 PST
+
 **Checked 17 December 2026, 08:30 PST.** The
 [refined plan](quantile_cap_extension_20261217.md) is implemented. Two targeted
 diagnostic workers started concurrently at **08:11:43 PST**, using frozen
