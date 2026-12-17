@@ -1,0 +1,13 @@
+{
+  "kind": "current_quantile_cap_extension_v3",
+  "runtime": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_extension_20261217_r01",
+  "campaign": {
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_extension_20261217_r01/campaign.json",
+    "bytes": 7331,
+    "sha256": "471b21765b9d21e19f8602ccb3ec8b6ebe9a175d9b7a03983006dd11814687b7"
+  },
+  "previous_runtime": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_iteration_20261216_r02/campaign.json",
+  "source_adopted": false,
+  "calibration_agreed": false,
+  "reference_replacement": false
+}

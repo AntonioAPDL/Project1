@@ -1,11 +1,18 @@
 # Model theory and implementation audit
 
-The [December 17 closure and continuation plan](quantile_hold_review_and_plan_20261217.md)
-supersedes the running estimates below. No worker remains active: one quantile
-pilot passed, two capped, and 39 constituents remain unstarted. The review binds
-all three exact real-data checkpoint comparisons and proposes two parallel,
-bounded cap-only reruns before broader expansion. Its
-[reproduction](quantile_hold_20261217_reproduce.py) launches no fits.
+The [December 17 bounded continuation execution](quantile_extension_execution_20261217.md)
+is the current numerical stage, implementing the
+[refined plan](quantile_cap_extension_20261217.md). Two cap-only exAL diagnostics
+started at 08:11 PST; four qualified fits are reused and 39 others stay held.
+Read live progress with `python3 -B scripts/check_quantile_extension.py` and
+[`config/current_quantile_extension_diagnostic.json`](../../config/current_quantile_extension_diagnostic.json).
+Six exact synthetic restart checks and the independent covariance/objective
+review are documented there. Neither authorizes calibration or article changes.
+
+The [December 17 prior closure](quantile_hold_review_and_plan_20261217.md)
+preserves the stopped 300-iteration campaign and motivates the finite cap-only
+extension. Its [reproduction](quantile_hold_20261217_reproduce.py) launches no fits.
+The older running estimates below are historical, not live status.
 
 The [December 16 pilot health review](quantile_iteration_health_20261216.md)
 records the first passing quantile pilot, two exact real-data checkpoint
@@ -13,7 +20,7 @@ comparisons, remaining numerical checks and California-time estimates. Its
 [frozen replay](quantile_iteration_health_20261216_reproduce.py) uses no fitting
 or verification outcomes. Live progress remains in the checker linked below.
 
-The current numerical stage is the
+The prior numerical stage is the
 [December 16 quantile iteration qualification](quantile_iteration_qualification_20261216.md).
 The [execution record](quantile_iteration_execution_20261216.md) distinguishes
 the preserved 150-sweep campaign from the new diagnostic campaign. Exact small
