@@ -10,9 +10,19 @@ the actual completed scope and limitations. Earlier dated records are retained
 in their linked execution reports; their incomplete-task descriptions do not
 supersede these later results. The owner-approved NLDAS equivalence criterion,
 mean/control weather representation, selected NWM reach 17682474, and
-historical publication policy remain unchanged. Numerical candidates are not
+other numerical input choices remain unchanged; the later historical-publication
+policy revision is stated below. Numerical candidates are not
 accepted scientific bundles. Candidate settings and budgets below remain
 proposals, not active run configurations.
+
+December 17 policy update: the owner explicitly permits documented retrospective
+training archives where earlier numerical editions cannot be recovered. The
+[current plan](current_calibration_planning.md), [source dispositions](source_dispositions_20261217.md)
+and [read-only 1993 preparation](retrospective_history_preparation_20261217.md)
+govern this narrower historical-information claim. Existing forecast gap fills,
+issued-forecast requirements, masks and fitting-approval boundary are preserved.
+Earlier strict-publication descriptions below remain chronology where noted;
+they are not a renewed requirement to recover every original training edition.
 
 # Calibration and validation with compact model outputs
 
@@ -58,7 +68,7 @@ fit states retained only for explicitly selected diagnostic or restart needs.
 |---|---|---|
 | Forecast origin | User agreed on 7 December 2026 that T is the forecast issue day; the first daily forecast target is T+1 | Source intervals and publication policy still determine the usable historical prefix |
 | Information cutoff | User agreed on 7 December 2026 to 23:59 UTC on T for the retrospective study | This sets the information deadline, not a guarantee of historical product availability or finished-forecast publication |
-| Historical publication policy | User selected reconstruction of information actually published by each cutoff on 7 December 2026 | Establish source-specific available versions and historical endpoints; finalized archives are not automatically valid substitutes for their historical releases |
+| Historical publication policy | Original December 7 strict reconstruction choice revised by the owner's December 17 permission for documented retrospective training histories | Identify the consumed current archives, known corrections and assumptions; preserve issued forecasts and deadlines. Do not claim complete reconstruction of past training editions. Physical representation remains separate. |
 | Alternative weather resources | User is open to valid, compatible alternatives and requests investigation before selection | Preserve the agreed issued GEFS paths; compare historical-source compatibility and any justified adjustment before adopting a new recipe |
 | Direct regression plus transfer | User requests a direct coefficient state per declared regressor across all nine variants | Specify common direct effects, time-varying loadings and enlarged priors/projections; accepted M-T0 retains direct effects while dropping future transfer |
 | Historical start | 1993-01-01, selected for every Gaussian and quantile variant | Use the same start in calibration and assessment; do not revert to older 2010 or 1987 plans |

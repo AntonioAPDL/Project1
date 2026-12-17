@@ -30,6 +30,21 @@
   },
   "origin_count": 51,
   "previous_preparation": "config/completed_input_handoff_20261214.json",
+  "retrospective_training_preparation": {
+    "fitting_authorized": false,
+    "policy": {
+      "bytes": 8621,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/retrospective_history_handoff_20261217/config/retrospective_training_history_policy.json",
+      "sha256": "04cd3d5f3319e55f29a2e4fdb48b60b4cd63a3b68e71c8dc3a1283527fed999b"
+    },
+    "read_only_checks": {
+      "bytes": 8104,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/retrospective_history_handoff_20261217_r01/preparation_r02.json",
+      "sha256": "2690d44ddf652e7b91be3c3c6dead040c886fd777cb0ffb379b3bd309074ba6a"
+    },
+    "scope": "INPUT_PREPARATION_ONLY",
+    "source_statuses_changed": false
+  },
   "schema_version": 1,
   "selected_nwm_reach": 17682474,
   "source_accepted_origin_count": 0,
