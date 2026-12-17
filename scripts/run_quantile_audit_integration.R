@@ -172,11 +172,19 @@ if(iteration_monitor) {
   e$.qim_monitor<-e$qim_new(route,p0,out,checkpoints,
     get0(".iteration_predict",environment(),inherits=TRUE))
 }
+checkpoint_callback<-get0(".iteration_checkpoint",environment(),inherits=TRUE)
+if(is.function(checkpoint_callback))stopifnot(!diagnostic_mode,iteration_monitor,phase=="fit",
+  jsonlite::read_json(input_manifest_path)$history_rows==48L)
+e$.audit_checkpoint<-function(label,frame) {
+  if(is.function(checkpoint_callback))e$qim_preserve_rng(function()
+    checkpoint_callback(label,frame,e,e$.qim_body,e$.qim_monitor))
+}
 e$.audit_local_nwis <- function(...) {
   x <- read.csv(file.path(fixture,"usgs.csv")); x$Date <- as.Date(x$Date)
   data.frame(Date=x$Date,X_00060_00003=x$discharge_cms/.0283168466)
 }
 e$.audit_capture <- function(label,ee) {
+  if(label=="initialization")e$.audit_checkpoint(label,ee)
   if(iteration_monitor && label=="loop_exit")e$.qim_frame<-ee
   names0 <- c("TT","TT_sub","J","p","ppx","iter","max_iter","gamsig_update_iters","FLAG","ELBO","seq.elbo",
               "new.theta.out","new.gamsig.out","new.uts.out","new.sts.out","new.uts.out_f","new.sts.out_f",
@@ -288,6 +296,8 @@ adapt_body <- function(body) {
         e$.qim_body<-x[[3L]]
         if(e$.qim_monitor$policy$mode=="scaled_map_v1")x[[2L]]<-quote(.qim_monitor$continue(environment()))
         x[[3L]]<-as.call(c(as.list(x[[3L]]),list(quote(.qim_monitor$end(environment())))))
+        if(is.function(checkpoint_callback))x[[3L]]<-as.call(c(as.list(x[[3L]]),
+          list(quote(.audit_checkpoint("iteration",environment())))))
         outbody<-c(outbody,list(quote(.qim_monitor$start(environment()))))
         substitutions[[length(substitutions)+1L]]<-list(kind="iteration_observation_and_explicit_stopping_policy",
           equations_changed=FALSE,stopping_policy=e$.qim_monitor$policy$mode)
@@ -383,5 +393,7 @@ tryCatch(withCallingHandlers({
       record("factor.actual_save_reload_identity","pass","Serialized complete factors and sampled commit identities agree with the actual saved scope")
     }
   }
-},warning=function(w){warnings_seen <<- c(warnings_seen,conditionMessage(w));invokeRestart("muffleWarning")}),
+},error=function(err){if(is.function(checkpoint_callback))writeLines(
+  vapply(sys.calls(),function(x)paste(deparse(x),collapse=" "),""),file.path(out,"restart_failure_stack.txt"))},
+warning=function(w){warnings_seen <<- c(warnings_seen,conditionMessage(w));invokeRestart("muffleWarning")}),
 error=function(err){record(paste0("route.",phase),"inconclusive",conditionMessage(err));writeLines(c(conditionMessage(err),capture.output(sys.calls())),file.path(out,"failure.txt"))})
