@@ -52,7 +52,7 @@ claim; it does not replace those fills or certify their other scientific propert
 | NLDAS: Noah soil prefix | Fixed soil layer, conversion from layer water mass to volumetric water and sampled daily operator | The same retrospective assumption applies independently to soil. It does not establish a correction history or equivalence to the GEFS soil process. |
 | GEFS: recent/future precipitation and soil, four profiles | Complete native support, fixed land operator, previous-day 00 UTC future forecasts, physical-scale mean/control composite; pre-study NWS v12 public-product/timing notices; recorded February exception | A scoped archive-to-public-stream inference is a defensible candidate for review. It is not proof of an original retained numerical edition for every field. Record the inference and exceptions explicitly before acceptance; no redownload is indicated. |
 | NWM: historical/future products, two profiles | Complete selected-reach forecasts and historical fills, native feature IDs, version chronology and independent readback | Retrospective archive assumption applies to the historical retrospective portion. Issued forecasts and labelled fills retain their evidence requirements. Version-scoped gauge association remains a separate decision. |
-| GloFAS: historical/future products, two profiles | Complete issued matrices, fixed geographic candidate, registered historical versions, native/time evidence and generation review | Historical retrospective editions may be used under the stated assumption. Fixed-cell physical representation and four later forecast-archive generations still need scoped conclusions; a training-history assumption does not resolve those forecast records. |
+| GloFAS: historical/future products, two profiles | Complete issued matrices, registered historical versions, native/time evidence, generation review and subsequent paired western-cell preparation | Historical retrospective editions may be used under the stated assumption. The selected western cell has a declared coarse-basin-proxy role; exact catchment equality is not inferred. Four later forecast-archive generations retain their evidence/exclusion disposition. |
 
 The unresolved statuses are specific claims, not evidence that the numerical
 values are necessarily wrong. Conversely, complete files and successful model
@@ -63,7 +63,13 @@ native upstream area 98.720064 km², versus approximately 275 km² of gauge-area
 context. This does not automatically invalidate it as a hydrological predictor,
 but a finalized-history assumption cannot certify gauge-equivalent spatial
 support. The remaining finite decision must state its predictor role and support,
-or justify a geographically selected replacement. No cell has been changed here.
+or justify a geographically selected replacement. That subsequent bounded
+[geographic decision](glofas_spatial_decision_20261217.md) selects the western
+37.05° N, 122.15° W cell as a coarse basin proxy, with paired historical and
+forecast arrays prepared in an explicit overlay. The old cell and release are
+preserved. This closes the preparation-location decision without claiming exact
+gauge-catchment equality or changing this source view's acceptance flags. The
+four later forecast generations retain their separate disposition.
 
 ## Selected design and its limit
 
