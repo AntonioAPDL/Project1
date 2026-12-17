@@ -15,7 +15,10 @@ log transition includes
 
 If W is fixed, these terms use log|W| and W^-1. If q(W) is inverse Wishart with
 degrees of freedom nu and scale Psi, they instead use nu Psi^-1 and the
-inverse-Wishart expected log determinant. Substituting the mean matrix Wbar
+inverse-Wishart expected log determinant. The degrees-of-freedom and scale convention is the one in the
+[official Stan inverse-Wishart density](https://mc-stan.org/docs/functions-reference/covariance_matrix_distributions.html#inverse-wishart-distribution).
+The moment and conjugacy calculations here are derived under that convention.
+Substituting the mean matrix Wbar
 into a Gaussian filter uses Wbar^-1; it does not generally use E[W^-1].
 
 The forecast state kernels in `DISC_kalman_synth.cpp` and
