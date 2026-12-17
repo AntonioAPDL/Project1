@@ -24,6 +24,13 @@ issued-forecast requirements, masks and fitting-approval boundary are preserved.
 Earlier strict-publication descriptions below remain chronology where noted;
 they are not a renewed requirement to recover every original training edition.
 
+Subsequent December 17 spatial preparation selects the GloFAS western cell
+(37.05° N, 122.15° W) as a coarse basin proxy for the new study. The
+[paired-input report](glofas_spatial_decision_20261217.md) and explicit overlay
+supersede the old nearest-cell choice for that preparation. The base release,
+previous review PDF and article results remain preserved. No calibration
+settings or full-data fitting permission follow from the spatial choice.
+
 # Calibration and validation with compact model outputs
 
 Original plan: 7 December 2026, America/Los_Angeles. Implementation status reconciled December 15, 2026.

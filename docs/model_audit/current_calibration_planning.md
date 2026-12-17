@@ -21,6 +21,12 @@ change or manuscript replacement.
 > acceptance status. Earlier-edition recovery is no longer an obligatory wait
 > for these training archives. Physical representation and issued-forecast
 > evidence remain separate, finite decisions.
+> Subsequent implementation closes the bounded GloFAS cell choice for a
+> declared coarse basin proxy: 37.05° N, 122.15° W. Both historical components
+> and all 51 forecast arrays are prepared from existing sources, with a
+> [checked read-only overlay](glofas_spatial_decision_20261217.md). Exact gauge
+> catchment equality and blanket source acceptance are not inferred. No solver
+> or calibration run was launched by this spatial work.
 > Calibration remains unagreed. The pending source/claim decisions below are
 > not a reason to repeat completed numerical checks.
 
@@ -34,8 +40,9 @@ mandatory prerequisite.
 
 Input collection is complete. Both extended exAL pilots returned and passed
 their numerical checks. **There is no remaining collection or model job to wait
-for in these completed campaigns.** Remaining work concerns the covariance
-formulation, scientific acceptance of prepared sources and calibration decisions.
+for in these completed campaigns.** Remaining work concerns the real-data scope
+of the chosen covariance method, finite scientific-source dispositions and
+calibration decisions.
 Repeating completed checks will not resolve those decisions.
 
 Numerical stability, posterior approximation accuracy and predictive calibration
@@ -134,7 +141,7 @@ six source groups**, rather than starting 51 separate investigations.
 | NLDAS soil prefix | The same assumption is recorded independently for soil. Preserve its layer/operator; it does not prove equivalence to GEFS soil. |
 | GEFS recent/future weather | Public-stream/edition conclusion for collected fields. Preserve deadlines, sampling and the physical-scale mean/control composite. |
 | NWM history/future | Version-scoped applicability of reach 17682474, retrospective cohorts and dissemination; retain labelled historical fill exceptions. |
-| GloFAS history/future | Fixed-cell representation, consumed numerical cohorts and release/dissemination interpretation. |
+| GloFAS history/future | Geographic choice closed for the declared coarse basin proxy, with paired arrays and common input overlay prepared. Consumed numerical cohorts and the four later forecast-archive generations retain their separate interpretation/exclusion requirement. |
 
 Use evidence linked by
 [`current_input_preparation.json`](../../config/current_input_preparation.json).
@@ -165,12 +172,16 @@ Do not repeat searches during routine progress checks.
 versioned input release. State exactly what any remaining assumption blocks.
 No automatic recollection or Boolean acceptance override.
 
-The immediate finite review is now the three physical/source questions in the
-[handoff](retrospective_history_preparation_20261217.md): GloFAS predictor support
-and the four later forecast generations; NWM crosswalk scope; and the weather
-source transition. Decide the intended scientific claim, an explicit assumption,
-or a bounded exclusion before asking for more tests. The read-only 1993 path is
-ready; it cannot be used to bypass scientific acceptance or fitting approval.
+The GloFAS support decision and selected-cell preparation in the
+[spatial closeout](glofas_spatial_decision_20261217.md) supersede that question in
+the [earlier handoff](retrospective_history_preparation_20261217.md). Do not repeat
+its geographic audit or redownload the prepared arrays. Remaining source
+dispositions concern the four later forecast generations, NWM crosswalk scope
+and the weather transition. Record the intended claim, an explicit assumption,
+or a bounded exclusion rather than starting another general audit. The checked
+read-only 1993 preparation now has an explicit GloFAS overlay; it grants no
+scientific acceptance or fitting approval. Next numerical work is the two
+targeted changed-method diagnostics, whose real-data scope must be explicit.
 
 ### C. Test only gaps introduced by the final method
 

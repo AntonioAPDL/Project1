@@ -1,0 +1,265 @@
+{
+  "article_changed": false,
+  "background_jobs_remaining": 0,
+  "base_commit": "101bda11ddfe27b9749e0795fee2f9bf8f8efb1b",
+  "base_release_overwritten": false,
+  "calibration_settings_selected": false,
+  "checks": {
+    "boundary_contexts": 3,
+    "common_origin_views": 51,
+    "contextual_river_features": 251,
+    "expected_require_accepted_exit_code": 2,
+    "forecast_member_days": 72828,
+    "forecast_origins": 51,
+    "historical_values": 21321,
+    "history_components": 2,
+    "independent_native_values": 2918,
+    "local_candidates": 7,
+    "negative_R_checks": 4,
+    "old_cell_forecast_maximum_error": 6.661338147750939e-16,
+    "old_cell_historical_maximum_error": 0,
+    "representative_model_maps": 9,
+    "unchanged_input_witnesses": [
+      "2021-01-23",
+      "2022-12-25"
+    ],
+    "unit_tests": 4
+  },
+  "code": [
+    {
+      "bytes": 12492,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/glofas_spatial_decision_20261217/scripts/decide_glofas_spatial_cell.py",
+      "sha256": "ee800240e0831f3cb776bfb1ccd9a8d90a19f11df88ebd4130c3aaac77025346"
+    },
+    {
+      "bytes": 10383,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/glofas_spatial_decision_20261217/scripts/prepare_glofas_selected_cell.py",
+      "sha256": "0c6874eca398fa07ea6949bf0d31289a4aef342709880798774ea2a4c6e6dd99"
+    },
+    {
+      "bytes": 3775,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/glofas_spatial_decision_20261217/scripts/check_glofas_selected_cell.py",
+      "sha256": "ed35da7f78f2d46e69d7f5e6223499817bf71d980555f8a253ce9a2fb621b2b3"
+    },
+    {
+      "bytes": 4880,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/glofas_spatial_decision_20261217/scripts/check_glofas_spatial_input_preparation.R",
+      "sha256": "be1531cf9d9fbf36d090f694d24cd137e2d09cf9be5ec3caba4e6a9a131527e8"
+    },
+    {
+      "bytes": 5018,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/glofas_spatial_decision_20261217/R/calibration/glofas_spatial_input_preparation.R",
+      "sha256": "58ae27fb3891e4168e0e5303de7bededa2974f46fabfd07d7278f5b4a32f3269"
+    },
+    {
+      "bytes": 5068,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/glofas_spatial_decision_20261217/scripts/check_current_input_preparation.py",
+      "sha256": "58b77581759a66e10eb5472e48133b6f008f5314a1acd3540b192151eb42e00d"
+    },
+    {
+      "bytes": 2090,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/glofas_spatial_decision_20261217/tests/python/test_decide_glofas_spatial_cell.py",
+      "sha256": "b24acfb175ad50672c368e4a35a2bfe381a7fd6ff18b24f9e3907fd7bfdad88e"
+    },
+    {
+      "bytes": 10593,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/glofas_spatial_decision_20261217/scripts/forecats_extract_glofas_batch.py",
+      "sha256": "873c9038ac6a8542c052bda976aaf6732775c9add5e062021d649faaecc434b9"
+    }
+  ],
+  "common_input_checks": {
+    "bytes": 39337,
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/glofas_spatial_decision_20261217_r01/model_inputs.json",
+    "sha256": "3f14b4b0edd96e26cc62326f8a8a8227db8aef1cff1b7cf3a6a810bf8f486fbb"
+  },
+  "comparison_pdf": {
+    "bytes": 144963,
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/glofas_spatial_decision_20261217_r01/geography_r02/spatial_comparison.pdf",
+    "sha256": "c71f8ec9b2e26831e4604709be5ed18864c1173b3fb86c6ec57386a82d25a155"
+  },
+  "current_health": {
+    "bytes": 1306,
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/glofas_spatial_decision_20261217_r01/health.json",
+    "sha256": "88d6d0d43bb54709165ec30c6071d39e3493aefdf6c06b11bdb128e108e46e95"
+  },
+  "current_pointer": {
+    "bytes": 3746,
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/glofas_spatial_decision_20261217/config/current_input_preparation.json",
+    "sha256": "6c579bf585675aece6d5590d3d49e2415e003e8ab911343296812717051f8d2d"
+  },
+  "decision": {
+    "bytes": 16797,
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/glofas_spatial_decision_20261217_r01/geography_r02/decision.json",
+    "sha256": "091a59bf736b487b6c7fbcc3b4f4b67245e566fd6022e9f8642eb7ee2e2b15a5"
+  },
+  "development_attempts": [
+    {
+      "result": "Initial northern viewport clipped basin; regenerated only the affected geographic report.",
+      "stage": "plot"
+    },
+    {
+      "result": "Stopped before data output on incorrect historical zero-step expectation; fixed to actual 0-24h interval.",
+      "stage": "extraction_r01"
+    },
+    {
+      "result": "Stopped before data output on unavailable accessor; used installed codes_get_elements interface.",
+      "stage": "extraction_r02"
+    },
+    {
+      "result": "PASS paired old-cell parity, selected extraction and independent readback.",
+      "stage": "extraction_r03"
+    }
+  ],
+  "effective_input_definition": "Immutable base release + bound explicit GloFAS spatial overlay; use glofas_spatial_input_preparation()",
+  "fitting_authorized": false,
+  "handoff": {
+    "bytes": 1153,
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/glofas_spatial_decision_20261217/config/glofas_spatial_input_preparation.json",
+    "sha256": "0a9755dd227040cd92fd6a24cfb0a74529afc93d93655fb992f1c86bc7c071a6"
+  },
+  "independent_readback": {
+    "bytes": 2105,
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/glofas_spatial_decision_20261217_r01/independent.json",
+    "sha256": "ca72f61f14f2b2c35c75ea24a70e46b3952e6c27b35870c787b92be3bc493f78"
+  },
+  "kind": "glofas_spatial_preparation_execution_v1",
+  "known_model_support_coverage_percent": {
+    "old": [
+      17.758725,
+      17.854218
+    ],
+    "selected": [
+      64.981223,
+      65.056763
+    ]
+  },
+  "limits": {
+    "common_input_timeout_seconds": 180,
+    "extraction_timeout_seconds": 1800,
+    "extraction_workers": 2
+  },
+  "model_fits_started": 0,
+  "network_requests_for_input_collection": 0,
+  "old_cell": [
+    37.05,
+    -122.05
+  ],
+  "paired_inputs": {
+    "bytes": 407246,
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/glofas_spatial_decision_20261217_r01/selected_inputs_r03/report.json",
+    "sha256": "0b89719b85c2fd54ecf889280f4a7a6e61eb0d969276139ef42696da223a37f7"
+  },
+  "replacement_arrays_bytes": 8461360,
+  "reproduction": [
+    [
+      "/home/jaguir26/python39/bin/python3",
+      "-B",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests/python",
+      "-p",
+      "test_decide_glofas_spatial_cell.py",
+      "-v"
+    ],
+    [
+      "/home/jaguir26/python39/bin/python3",
+      "-B",
+      "scripts/decide_glofas_spatial_cell.py",
+      "--output",
+      "NEW_GEOGRAPHY_DIRECTORY"
+    ],
+    [
+      "/home/jaguir26/python39/bin/python3",
+      "-B",
+      "scripts/prepare_glofas_selected_cell.py",
+      "--decision",
+      "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/glofas_spatial_decision_20261217_r01/geography_r02/decision.json",
+      "--output",
+      "NEW_PAIRED_DIRECTORY"
+    ],
+    [
+      "/home/jaguir26/python39/bin/python3",
+      "-B",
+      "scripts/check_glofas_selected_cell.py",
+      "--report",
+      "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/glofas_spatial_decision_20261217_r01/selected_inputs_r03/report.json",
+      "--output",
+      "NEW_INDEPENDENT_RECEIPT"
+    ],
+    [
+      "Rscript",
+      "--vanilla",
+      "scripts/check_glofas_spatial_input_preparation.R",
+      "REPO",
+      "config/glofas_spatial_input_preparation.json",
+      "NEW_COMMON_INPUT_RECEIPT"
+    ]
+  ],
+  "resources": [
+    {
+      "bytes": 1060,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/glofas_spatial_decision_20261217_r01/extraction_r03.resources.txt",
+      "sha256": "5e1e71d9ebc2813ce4ef5745ff9343b1d2d8ae9f437d2fe6ea8a3526dddc4c7a"
+    },
+    {
+      "bytes": 1118,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/glofas_spatial_decision_20261217_r01/model_inputs.resources.txt",
+      "sha256": "b0af3086509fbc01a233480caf3a4f650eb6d5cb46ccad4eb9f6097f36cf3ac1"
+    }
+  ],
+  "schema_version": 1,
+  "selected_cell": [
+    37.05,
+    -122.15
+  ],
+  "source_adopted": false,
+  "source_snapshots": [
+    {
+      "bytes": 12492,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/glofas_spatial_decision_20261217_r01/source/decide_glofas_spatial_cell.py",
+      "sha256": "ee800240e0831f3cb776bfb1ccd9a8d90a19f11df88ebd4130c3aaac77025346"
+    },
+    {
+      "bytes": 10383,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/glofas_spatial_decision_20261217_r01/source/prepare_glofas_selected_cell.py",
+      "sha256": "0c6874eca398fa07ea6949bf0d31289a4aef342709880798774ea2a4c6e6dd99"
+    },
+    {
+      "bytes": 3775,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/glofas_spatial_decision_20261217_r01/source/check_glofas_selected_cell.py",
+      "sha256": "ed35da7f78f2d46e69d7f5e6223499817bf71d980555f8a253ce9a2fb621b2b3"
+    },
+    {
+      "bytes": 4880,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/glofas_spatial_decision_20261217_r01/source/check_glofas_spatial_input_preparation.R",
+      "sha256": "be1531cf9d9fbf36d090f694d24cd137e2d09cf9be5ec3caba4e6a9a131527e8"
+    },
+    {
+      "bytes": 5018,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/glofas_spatial_decision_20261217_r01/source/glofas_spatial_input_preparation.R",
+      "sha256": "58ae27fb3891e4168e0e5303de7bededa2974f46fabfd07d7278f5b4a32f3269"
+    },
+    {
+      "bytes": 5068,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/glofas_spatial_decision_20261217_r01/source/check_current_input_preparation.py",
+      "sha256": "58b77581759a66e10eb5472e48133b6f008f5314a1acd3540b192151eb42e00d"
+    },
+    {
+      "bytes": 2090,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/glofas_spatial_decision_20261217_r01/source/test_decide_glofas_spatial_cell.py",
+      "sha256": "b24acfb175ad50672c368e4a35a2bfe381a7fd6ff18b24f9e3907fd7bfdad88e"
+    },
+    {
+      "bytes": 10593,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/glofas_spatial_decision_20261217_r01/source/forecats_extract_glofas_batch.py",
+      "sha256": "873c9038ac6a8542c052bda976aaf6732775c9add5e062021d649faaecc434b9"
+    }
+  ],
+  "status": "PASS_SPATIAL_SELECTION_PAIRED_EXTRACTION_AND_COMMON_INPUT_OVERLAY",
+  "timings": {
+    "common_input_check_seconds": 43.2,
+    "two_worker_extraction_seconds": 60.78
+  }
+}

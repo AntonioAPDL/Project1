@@ -1,5 +1,14 @@
 # Model theory and implementation audit
 
+The [GloFAS geographic decision and paired preparation](glofas_spatial_decision_20261217.md)
+selects 37.05° N, 122.15° W as a coarse basin proxy for the new study. Existing
+local sources supplied both historical components and all 51 forecast matrices;
+old-cell parity, independent readback and 51 common origin views passed. The
+[explicit spatial adapter](../../config/glofas_spatial_input_preparation.json)
+changes only GloFAS over the immutable base preparation. Article results and
+scientific acceptance flags remain unchanged; no fit or job is running from
+this task. The older review PDF is explicitly labelled as the base release.
+
 The [retrospective-history handoff](retrospective_history_preparation_20261217.md)
 records the owner's permitted training-archive assumption without replacing
 forecast gap fills or changing data. Nine read-only 1993-start views and six

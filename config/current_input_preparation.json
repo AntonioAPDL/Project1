@@ -6,11 +6,26 @@
     "sha256": "6b1ba3a515e80c9225e0284497ca01a6c1b837de81a755cd56514651af6c7b28"
   },
   "fitting_authorized": false,
+  "glofas_spatial_preparation": {
+    "handoff": {
+      "bytes": 1153,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/glofas_spatial_decision_20261217/config/glofas_spatial_input_preparation.json",
+      "sha256": "0a9755dd227040cd92fd6a24cfb0a74529afc93d93655fb992f1c86bc7c071a6"
+    },
+    "model_input_checks": {
+      "bytes": 39337,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/glofas_spatial_decision_20261217_r01/model_inputs.json",
+      "sha256": "3f14b4b0edd96e26cc62326f8a8a8227db8aef1cff1b7cf3a6a810bf8f486fbb"
+    },
+    "scientific_source_acceptance_inferred": false,
+    "scope": "READ_ONLY_EFFECTIVE_INPUT_OVERLAY"
+  },
   "input_review_pdf": {
     "bytes": 487824,
     "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/common_input_candidate_20261215_r01/plots_r02/all_51_input_candidates_log1p.pdf",
     "sha256": "0cc61cd678720f50a83a1a2a479e813d50ced77fc49a27ddf3cc34b5de5d4892"
   },
+  "input_review_pdf_scope": "BASE_NUMERICAL_RELEASE_ONLY; does not display the later selected-cell GloFAS overlay.",
   "kind": "current_common_input_preparation_v1",
   "mapping_checks": {
     "bytes": 82303,

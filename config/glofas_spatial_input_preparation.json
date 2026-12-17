@@ -1,0 +1,28 @@
+{
+  "adapter": "R/calibration/glofas_spatial_input_preparation.R",
+  "base_history_policy": {
+    "bytes": 8621,
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/glofas_spatial_decision_20261217/config/retrospective_training_history_policy.json",
+    "sha256": "04cd3d5f3319e55f29a2e4fdb48b60b4cd63a3b68e71c8dc3a1283527fed999b"
+  },
+  "base_release_overwritten": false,
+  "fitting_authorized": false,
+  "independent_readback": {
+    "bytes": 2105,
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/glofas_spatial_decision_20261217_r01/independent.json",
+    "sha256": "ca72f61f14f2b2c35c75ea24a70e46b3952e6c27b35870c787b92be3bc493f78"
+  },
+  "kind": "glofas_spatial_input_preparation_handoff_v1",
+  "paired_inputs": {
+    "bytes": 407246,
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/glofas_spatial_decision_20261217_r01/selected_inputs_r03/report.json",
+    "sha256": "0b89719b85c2fd54ecf889280f4a7a6e61eb0d969276139ef42696da223a37f7"
+  },
+  "role": "geographically_selected_coarse_basin_proxy",
+  "schema_version": 1,
+  "selected_cell": [
+    37.05,
+    -122.15
+  ],
+  "source_adopted": false
+}
