@@ -1,14 +1,20 @@
 <!-- Current-stage amendment supersedes older next-step wording below. -->
-## Current stage: two real-data conditional covariance diagnostics
+## Current stage: numerical diagnostics closed; protocol discussion next
 
-The geographic GloFAS preparation is complete. Execute and review the two-case
-[bounded covariance plan](covariance_real_diagnostics_20261217.md), using its
-[current pointer](../../config/current_covariance_real_diagnostic.json).
-This adds AL M-T0 at 0.50 and exAL M-T1 at 0.95 with the new covariance coordinate
-and western GloFAS proxy. It does not reopen the held quantile queue or select
-calibration settings. After the finite numerical decision, discuss the calibration
-protocol and remaining source claims. Existing completed checks remain evidence;
-repeat only checks affected by a concrete change.
+Both bounded conditional covariance diagnostics have passed their numerical
+screens: AL M-T0 at 0.50 (74 iterations) and exAL M-T1 at 0.95 (166 iterations).
+The original controller's reporting failure is preserved; a checked report-only
+closeout resolves its JSON rounding comparison without refitting or altering
+frozen evidence. The [execution record](covariance_real_diagnostics_20261217.md)
+and [current pointer](../../config/current_covariance_real_diagnostic.json)
+bind the combined report, decision and provenance. No worker is running.
+
+Do not reopen the 39 held constituents or repeat the completed derivation,
+native comparisons, source collection or these two fits. The next work is a
+finite source/claim disposition and calibration-protocol discussion. Numerical
+stability in two cases does not establish variational posterior accuracy,
+forecast skill or every-origin convergence. No calibration choice or full-data
+reference replacement has been authorized by this closeout.
 
 # Current path to calibration: evidence, decisions and stopping rules
 

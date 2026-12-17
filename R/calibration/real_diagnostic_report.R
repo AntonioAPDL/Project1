@@ -1,4 +1,17 @@
 # Read-only numerical review and forecast-only export. No fitting or selection.
+# JSON decimals can round the entropy diagnostic by a few floating-point units.
+# Every other field remains exact (allowing JSON integer/double representation).
+qd_covariance_receipt_equal <- function(actual, recorded) {
+  if(!is.list(actual) || !is.list(recorded) ||
+    !identical(names(actual),names(recorded)) || !"prior_plus_entropy" %in% names(actual))return(FALSE)
+  exact <- setdiff(names(actual),"prior_plus_entropy")
+  if(!all(vapply(exact,function(k)isTRUE(all.equal(actual[[k]],recorded[[k]],
+    tolerance=0,check.attributes=FALSE)),FALSE)))return(FALSE)
+  a<-actual$prior_plus_entropy;b<-recorded$prior_plus_entropy
+  if(!is.numeric(a) || !is.numeric(b) || length(a)!=1L || length(b)!=1L ||
+    !is.finite(a) || !is.finite(b))return(FALSE)
+  abs(a-b)<=64*.Machine$double.eps*max(abs(a),abs(b),.Machine$double.xmin)
+}
 qd_review_result <- function(result, receipt, campaign) {
   qd_need(identical(result$kind, "real_diagnostic_forecast_worker_v1") &&
     identical(result$variant, receipt$variant) &&
@@ -46,7 +59,7 @@ qd_review_result <- function(result, receipt, campaign) {
       witness$witness_iteration==result$iterations+1L,"Witness is not one additional sweep")
   }
   if(qd_covariance_campaign(campaign))qd_need(
-    isTRUE(all.equal(result$covariance_coordinate,receipt$covariance_coordinate,tolerance=0,check.attributes=FALSE)) &&
+    qd_covariance_receipt_equal(result$covariance_coordinate,receipt$covariance_coordinate) &&
     identical(result$covariance_coordinate$method,"iw_coordinate") &&
     isTRUE(result$covariance_coordinate$recomputation_passed) &&
     result$covariance_coordinate$updated_concentration==366 &&

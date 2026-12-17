@@ -19,5 +19,10 @@
     "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/covariance_real_diagnostics_20261217_r03/input_check_final.json",
     "bytes": 1147,
     "sha256": "6484fcf16d4e6ad14f7e366bff29110114850b1abe076e18583217e1f998a812"
+  },
+  "report_closeout": {
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/covariance_real_diagnostics_20261217_r03/reviews/report_repair_r02/review_provenance.json",
+    "bytes": 3184,
+    "sha256": "7847ca95d2473192d67a6fc2dfa591e9117158c8256e52af058c54f0ea61efe2"
   }
 }
