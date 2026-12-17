@@ -1,15 +1,22 @@
 # Paired calibration summaries, never directory discovery or model execution.
 # Source compact_outputs.R first. Final scientific policies remain explicit.
 
-calibration_objective <- function(scores, short_weight = .5) {
+calibration_objective <- function(scores, short_weight = .5, eligible_leads = 1:28) {
+  cco_require(is.numeric(eligible_leads) && length(eligible_leads)>0L &&
+    all(is.finite(eligible_leads)) && all(eligible_leads==as.integer(eligible_leads)) &&
+    !is.unsorted(eligible_leads,strictly=TRUE) && all(eligible_leads>=1 & eligible_leads<=28),
+    "Declare ordered unique eligible leads within 1..28")
   cco_require(is.data.frame(scores) && all(c("target_index", "wis_raw") %in% names(scores)) &&
-    identical(as.integer(scores$target_index), 1:28) &&
+    identical(as.integer(scores$target_index), as.integer(eligible_leads)) &&
     all(is.finite(scores$wis_raw)) && all(scores$wis_raw >= 0),
-    "A common 28-target raw WIS record is required")
+    "A common 28-target raw WIS record or exact explicit eligible subset is required")
   cco_require(is.numeric(short_weight) && length(short_weight) == 1L &&
     is.finite(short_weight) && short_weight >= 0 && short_weight <= 1,
     "Declare the lead-group weight")
-  short <- mean(scores$wis_raw[1:8]); long <- mean(scores$wis_raw[9:28])
+  cco_require(any(eligible_leads<=8) && any(eligible_leads>=9),
+    "Both lead groups require eligible observations; no silent renormalization")
+  short <- mean(scores$wis_raw[scores$target_index<=8])
+  long <- mean(scores$wis_raw[scores$target_index>=9])
   c(short = short, long = long, objective = short_weight * short + (1 - short_weight) * long)
 }
 
@@ -40,6 +47,10 @@ calibration_rank_records <- function(index, origins, eligible_statuses,
     cco_require(length(unique(rows$complexity_rank)) == 1L,
       "A candidate needs one prespecified complexity rank")
   }
+  masked <- "verification_dir" %in% names(index)
+  if(masked)cco_require(is.character(index$verification_dir) && !anyNA(index$verification_dir) &&
+    all(nzchar(index$verification_dir)) && exists("calibration_read_verification",mode="function"),
+    "Every masked comparison row requires an explicit verification sidecar reader/path")
   truth_by_origin <- new.env(parent = emptyenv())
   values <- lapply(seq_len(nrow(index)), function(i) {
     row <- index[i, ]
@@ -47,7 +58,15 @@ calibration_rank_records <- function(index, origins, eligible_statuses,
       expected_origin = row$origin, expected_run_id = row$run_id)
     record <- read$record
     cco_require(identical(record$metadata$variant, row$variant), "Variant identity mismatch")
-    if (!is.null(record$verification)) {
+    verification <- if(masked)calibration_read_verification(row$verification_dir,row$record_dir)else NULL
+    if(masked) {
+      cco_require(identical(verification$role,"calibration"),"Selection requires calibration verification role")
+      truth<-verification$verification_case_sha256
+      if(exists(row$origin,truth_by_origin,inherits=FALSE))
+        cco_require(identical(truth,get(row$origin,truth_by_origin)),
+          "Candidates require identical verification cases, masks and provenance")else
+        assign(row$origin,truth,truth_by_origin)
+    } else if (!is.null(record$verification)) {
       truth <- list(target_dates = record$target_dates,
         observed_raw = record$verification$observed_raw,
         refs = sort(vapply(record$verification$refs,
@@ -61,11 +80,13 @@ calibration_rank_records <- function(index, origins, eligible_statuses,
     # inferred from a low predictive score or a directory's existence.
     eligible <- record$metadata$status %in% eligible_statuses &&
       isTRUE(record$metadata$diagnostics_qualified)
-    score <- if (eligible && !is.null(record$scores))
-      calibration_objective(record$scores$per_target, short_weight) else
+    score_source <- if(masked)verification$scores else record$scores
+    score <- if (eligible && !is.null(score_source))
+      calibration_objective(score_source$per_target, short_weight,
+        if(masked)verification$cases$lead[verification$cases$eligible]else 1:28) else
         c(short = NA_real_, long = NA_real_, objective = NA_real_)
     data.frame(candidate = row$candidate, origin = row$origin,
-      eligible = eligible && !is.null(record$scores), short = score[[1]],
+      eligible = eligible && !is.null(score_source), short = score[[1]],
       long = score[[2]], objective = score[[3]])
   })
   per_origin <- do.call(rbind, values)
@@ -87,5 +108,5 @@ calibration_rank_records <- function(index, origins, eligible_statuses,
   list(winner = winner, summary = summary, per_origin = per_origin,
     policy = list(origins = origins, short_weight = short_weight,
       practical_tolerance = practical_tolerance, numerical_tolerance = numerical_tolerance,
-      eligible_statuses = eligible_statuses), assessment_read = FALSE)
+      eligible_statuses = eligible_statuses, explicit_masked_sidecars = masked), assessment_read = FALSE)
 }
