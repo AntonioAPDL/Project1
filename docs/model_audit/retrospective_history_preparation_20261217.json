@@ -1,0 +1,102 @@
+{
+  "article_changed": false,
+  "background_jobs_remaining": 0,
+  "base_commit": "6946ae975e5a8cc68762e54e4d5f103d5c3545a7",
+  "calibration_protocol_agreed": false,
+  "development_note": "Initial checker compared a date-named mask to an unnamed logical vector; changed only the checker to compare mask values with names removed. First attempt stopped before issuing a receipt; successful check completed in 12.35 seconds. Final affected rerun adds policy identity propagation and its negative control; 12.74 seconds, all checks passed.",
+  "earlier_preparation_receipt": {
+    "bytes": 7522,
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/retrospective_history_handoff_20261217_r01/preparation.json",
+    "sha256": "ee5762b05f0ec83fcd0b4c133a0d7a09ecf1c248d0899baf57adc50252a14aaf"
+  },
+  "elapsed_seconds": 12.74,
+  "fitting_authorized": false,
+  "history_views_exercised": 9,
+  "input_values_changed": false,
+  "kind": "retrospective_history_preparation_execution_v1",
+  "maximum_RSS_KiB": 302624,
+  "model_fits_started": 0,
+  "model_mappings_exercised": 6,
+  "network_requests": 0,
+  "numerical_release": {
+    "bytes": 443269,
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/common_input_candidate_20261215_r01/release.json",
+    "sha256": "4c4370e22767db3df72552b90950fb21f5fb7522e6e244397f01c075cf1d8de7"
+  },
+  "origin_count": 51,
+  "policy": {
+    "bytes": 8621,
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/retrospective_history_handoff_20261217/config/retrospective_training_history_policy.json",
+    "sha256": "04cd3d5f3319e55f29a2e4fdb48b60b4cd63a3b68e71c8dc3a1283527fed999b"
+  },
+  "prior_native_and_918_map_evidence_reused": true,
+  "read_only_checks": {
+    "bytes": 8104,
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/retrospective_history_handoff_20261217_r01/preparation_r02.json",
+    "sha256": "2690d44ddf652e7b91be3c3c6dead040c886fd777cb0ffb379b3bd309074ba6a"
+  },
+  "remaining_decisions": [
+    "GloFAS fixed-cell predictor role and later forecast archive generations",
+    "NWM crosswalk applicability outside its published version scope",
+    "Weather-source process difference and intended transition treatment",
+    "Actual covariance-method real-history scope and bounded checks",
+    "Finite calibration protocol and full-data fitting approval"
+  ],
+  "resources": {
+    "bytes": 1143,
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/retrospective_history_handoff_20261217_r01/preparation_r02.resources.txt",
+    "sha256": "8afc23dfb78afabf443bc0a935a9e34b4837470e752e0b25bec934080e8deb33"
+  },
+  "run_result": "PASS_READ_ONLY_1993_PREPARATION",
+  "schema_version": 1,
+  "scientific_source_statuses_changed": false,
+  "source_view": {
+    "bytes": 66713,
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/common_input_candidate_20261215_r01/source_evidence_view.json",
+    "sha256": "d58604554acf434b9a7e946bf5933b12928abaef689f8825508a8747cc0d6f2f"
+  },
+  "strict_source_loaders_changed": false,
+  "unchanged_dependencies": [
+    {
+      "bytes": 9116,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/retrospective_history_handoff_20261217/R/calibration/completed_input_diagnostic.R",
+      "sha256": "ccc6ea777e948c980eed8ffb10fff26efaf6798204e20582abde9f6cdacb6806"
+    },
+    {
+      "bytes": 15363,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/retrospective_history_handoff_20261217/R/calibration/qualified_origin_inputs.R",
+      "sha256": "fb254269ff4699b08c22dc2fbffa71f6465afe2d99e633e785a9e4c663cb6beb"
+    },
+    {
+      "bytes": 22660,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/retrospective_history_handoff_20261217/R/calibration/qualified_origin_inputs_v2.R",
+      "sha256": "c305466cb7f7bff1059f0bfa9c13805526fd0a22cb8d150b477fc34fbc2890df"
+    },
+    {
+      "bytes": 27765,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/retrospective_history_handoff_20261217/R/calibration/shared_inputs_v2.R",
+      "sha256": "e4fe0ed12bee19e056e21ce03dbc9de7e029878c91348f5bc11dadc7879dbd0e"
+    },
+    {
+      "bytes": 5266,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/retrospective_history_handoff_20261217/R/calibration/shared_product_forecasts_v2.R",
+      "sha256": "2447b712cdd5db5c89501b9a139fdba918a5aaf71007788d87e07b78576dfe68"
+    },
+    {
+      "bytes": 11054,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/retrospective_history_handoff_20261217/R/calibration/shared_model_inputs.R",
+      "sha256": "98a5aac4dbaaf6831eb4ba7e9a47586033a316b9c0dd942836cc38e34e2c9532"
+    },
+    {
+      "bytes": 25833,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/retrospective_history_handoff_20261217/R/calibration/input_contract.R",
+      "sha256": "755f8d5bc00da1e798b1988be4250cfc2c92b852c381587eb0205269e777fa71"
+    },
+    {
+      "bytes": 8002,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/retrospective_history_handoff_20261217/R/unified/covariate_state_spec.R",
+      "sha256": "55db7cb0a211f0a33e2af255356cbf3bbe9ffb48aaafd8cf9d46ab8209450820"
+    }
+  ],
+  "unsafe_policy_and_diagnostic_scope_checks": 9
+}

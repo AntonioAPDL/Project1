@@ -14,6 +14,13 @@ change or manuscript replacement.
 > No real-data or full-history fit was launched. Historical-edition assumptions
 > were discussed separately from the unchanged forecast-based gap fills; the
 > [source dispositions](source_dispositions_20261217.md) record that distinction.
+> The owner's explicit retrospective training-history permission is now
+> recorded for read-only preparation. The [1993-start handoff](retrospective_history_preparation_20261217.md)
+> adds nine bounded history views and six representative maps, reusing the
+> numerical release and prior native checks. It changes no data or strict
+> acceptance status. Earlier-edition recovery is no longer an obligatory wait
+> for these training archives. Physical representation and issued-forecast
+> evidence remain separate, finite decisions.
 > Calibration remains unagreed. The pending source/claim decisions below are
 > not a reason to repeat completed numerical checks.
 
@@ -44,7 +51,7 @@ are different questions. Accumulating test counts does not establish them.
 | Real-data diagnostics | Three Gaussian variants reused; AL-M-T1 q.05 passed at 222 sweeps; exAL-U q.05 at 316; exAL-M-T1 q.05 at 469 | Six of 45 registered cases passed their respective numerical checks. Quantile passes concern one quantile, cutoff and diagnostic specification. |
 | Cap extension | Both first-300-sweep traces and all six predictive checkpoints at 150/200/300 agree exactly with the earlier campaign | Extra iterations resolved these two stopping failures without changing earlier calculations. Do not repeat parity checks absent a relevant change. |
 | Restart prototype | Six small saved/restored AL/exAL fixtures match uninterrupted runs, including consumed state and RNG | Bounded useful evidence; cross-process real-history restart remains unqualified and need not be finished now. |
-| Covariance review | A demonstrated mismatch between plug-in state calculations, inverse-Wishart objective moments and local innovation-scatter closure | An unresolved mathematical question that can change the algorithm and its claims. Prioritize it over another broad fitting queue. |
+| Covariance review and candidate | The identified mismatch has a coherent conditional IW candidate, independent dense/native references, four short synthetic fits and exact legacy parity | Conditional formulation is resolved at the documented scope. Actual selected-method real-history behavior remains to be exercised; do not repeat the completed derivation. |
 
 The final exAL-U worker took **29.5 minutes**, approximately **1.30 GiB** peak
 resident memory; exAL-M-T1 took **2 hours 7 minutes**, approximately **1.55 GiB**.
@@ -122,9 +129,9 @@ six source groups**, rather than starting 51 separate investigations.
 
 | Source group | Remaining decision |
 |---|---|
-| USGS training discharge | Historical numerical edition/publication assumption, revision exclusions and missing-day treatment. Quality-controlled verification has a separate role. |
-| NLDAS precipitation prefix | FORA cohort, known corrections and publication under the approved provider-supported equivalence criterion. |
-| NLDAS soil prefix | Noah soil cohort, physical layer and publication/correction conclusion, separately from precipitation. |
+| USGS training discharge | Retrospective training-history assumption recorded; keep the approved revision exclusions and missing-day treatment. Verification has a separate role. |
+| NLDAS precipitation prefix | Current fixed-prefix archive permitted for preparation under the explicit assumption; older scientific edition/publication remains unproved. Keep correction and format-conversion facts separate. |
+| NLDAS soil prefix | The same assumption is recorded independently for soil. Preserve its layer/operator; it does not prove equivalence to GEFS soil. |
 | GEFS recent/future weather | Public-stream/edition conclusion for collected fields. Preserve deadlines, sampling and the physical-scale mean/control composite. |
 | NWM history/future | Version-scoped applicability of reach 17682474, retrospective cohorts and dissemination; retain labelled historical fill exceptions. |
 | GloFAS history/future | Fixed-cell representation, consumed numerical cohorts and release/dissemination interpretation. |
@@ -136,10 +143,13 @@ or the precise assumption requiring an owner decision. Cohort-level evidence
 can suffice; an object timestamp alone does not. State the accepted field,
 period and historical/forecast role.
 
-If historical editions remain unverifiable, present the choice between retaining
-that specific hold and a clearly delimited research assumption with matching
-claims. Neither silent adoption nor indefinite repeated searching resolves it.
-Known corrections and physical incompatibilities still require treatment.
+The owner explicitly permitted documented retrospective training histories,
+then instructed implementation after clarification. That choice is recorded in
+the [preparation policy](../../config/retrospective_training_history_policy.json).
+Do not ask for the same decision again or keep waiting for original editions
+as a blanket prerequisite. The permitted assumption does not prove that today's
+training values were published by each historical origin. Known corrections,
+physical incompatibilities and issued-forecast evidence still require treatment.
 Alternative CFS preparation is not on the primary NLDAS path.
 
 Reuse the existing spatial and weather-transition reviews. Matching units alone
@@ -154,6 +164,13 @@ Do not repeat searches during routine progress checks.
 **Exit:** explicit dispositions for required profiles, accepted masks and one
 versioned input release. State exactly what any remaining assumption blocks.
 No automatic recollection or Boolean acceptance override.
+
+The immediate finite review is now the three physical/source questions in the
+[handoff](retrospective_history_preparation_20261217.md): GloFAS predictor support
+and the four later forecast generations; NWM crosswalk scope; and the weather
+source transition. Decide the intended scientific claim, an explicit assumption,
+or a bounded exclusion before asking for more tests. The read-only 1993 path is
+ready; it cannot be used to bypass scientific acceptance or fitting approval.
 
 ### C. Test only gaps introduced by the final method
 
@@ -279,6 +296,10 @@ specification. No solver queue needs to finish first. Do not reopen the conditio
 covariance derivation or repeat its successful checks absent a concrete change.
 The first eventual calibration batch must still exercise its actual selected
 method, settings and intended history length; synthetic passes do not replace it.
+No jobs were left running by the retrospective-history handoff: its checks
+completed in seconds. Do not launch artificial overnight work merely to keep
+resources occupied. Independent first-batch fits can use measured concurrency
+after their protocol and scope are explicitly approved.
 
 ## Evidence and reproduction
 

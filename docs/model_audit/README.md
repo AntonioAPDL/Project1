@@ -1,5 +1,13 @@
 # Model theory and implementation audit
 
+The [retrospective-history handoff](retrospective_history_preparation_20261217.md)
+records the owner's permitted training-archive assumption without replacing
+forecast gap fills or changing data. Nine read-only 1993-start views and six
+representative mappings passed. The [policy](../../config/retrospective_training_history_policy.json)
+disposes of historical-edition recovery as a blanket wait for training archives;
+physical/source interpretation and calibration agreement remain distinct.
+No model was fitted and no job remains from this preparation stage.
+
 The [December 17 covariance implementation](covariance_resolution_execution_20261217.md)
 provides an explicit conditional IW candidate for the four multivariate AL/exAL
 routes. Independent native/dense references, four short synthetic model fits
@@ -16,8 +24,9 @@ real-data diagnostic queue. Input collection is complete. The
 [targeted execution](quantile_extension_execution_20261217.md) closed at
 **10:18:58 PST**: both exAL q.05 cases passed numerical checks (U at 316 sweeps,
 M-T1 at 469). With prior reuse, six registered cases passed, zero are running,
-and 39 remain held and unstarted. The next work is the covariance formulation,
-finite source dispositions and calibration agreement; completed checks are
+and 39 remain held and unstarted. The conditional covariance candidate is now
+implemented at its documented scope. Next are finite physical/source decisions
+and calibration agreement; completed checks are
 reused. No calibration or article replacement is authorized by the plan.
 
 Use `python3 -B scripts/check_quantile_extension.py` and

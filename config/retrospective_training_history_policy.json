@@ -1,0 +1,182 @@
+{
+  "article_changed": false,
+  "calibration_protocol_agreed": false,
+  "evidence": [
+    {
+      "bytes": 14688,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/retrospective_history_handoff_20261217/docs/model_audit/input_completion_execution_20261215.md",
+      "sha256": "7ae18558796a9e06b2c35217800ccf02e6f543febe9852e48d2c73e169fcddf7"
+    },
+    {
+      "bytes": 13731,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/retrospective_history_handoff_20261217/docs/model_audit/source_decision_closeout_execution_20261214.md",
+      "sha256": "129a538b741312328df410c3f532158afa87e85ef5dfcfca7dc76a6a7a0ef815"
+    },
+    {
+      "bytes": 14643,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/retrospective_history_handoff_20261217/docs/model_audit/glofas_ldd_coordinate_diagnosis_20261210.md",
+      "sha256": "1a2de4bd35c3894b1863d41aa0dd47cbb24acb16b96968d600e79ee22673c2f7"
+    },
+    {
+      "bytes": 7882,
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/retrospective_history_handoff_20261217/docs/model_audit/nwm_gauge_candidate_execution_20261214.md",
+      "sha256": "493bb424a0c81d827371829e7360e00b5da59a1a7cdf1b3729411d64d59c7933"
+    }
+  ],
+  "existing_gap_fills_preserved": true,
+  "existing_source_statuses_overwritten": false,
+  "fit_inputs_ready": false,
+  "fitting_authorized": false,
+  "history_start": "1993-01-01",
+  "information_cutoff": "T23:59:00Z",
+  "input_release": {
+    "bytes": 443269,
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/common_input_candidate_20261215_r01/release.json",
+    "sha256": "4c4370e22767db3df72552b90950fb21f5fb7522e6e244397f01c075cf1d8de7"
+  },
+  "issued_forecasts_required": true,
+  "kind": "retrospective_training_history_preparation_policy_v1",
+  "known_revision_masks_preserved": true,
+  "origin_count": 51,
+  "owner_basis": "Explicit answer: Allow documented retrospective training histories; subsequent clarification preserved prior-issued gap reconstruction; owner then instructed implementation.",
+  "physical_decisions": {
+    "glofas_fixed_cell": "PENDING_PREDICTOR_ROLE_DECISION",
+    "nldas_gefs_transition": "DISTINCT_PROCESSES_NO_AUTOMATIC_RESCALING_OR_EQUIVALENCE",
+    "nwm_crosswalk_scope": "PENDING_VERSION_SCOPE_DISPOSITION"
+  },
+  "policy_id": "river_retrospective_training_histories_20261217_v1",
+  "profiles": {
+    "gauge_utc_history": {
+      "historical_edition_treatment": "DOCUMENTED_RETROSPECTIVE_TRAINING_ARCHIVE",
+      "historical_publication_reconstructed": false,
+      "native_field_id": "00060",
+      "provider_dataset_id": "USGS:11160500",
+      "remaining_claims": [
+        "Known revision exclusions and missing-day masks remain unchanged."
+      ],
+      "role": "historical_gauge",
+      "scientifically_accepted": false
+    },
+    "gefs_future_ppt": {
+      "historical_edition_treatment": "RETAIN_ISSUED_FORECAST_EVIDENCE_REQUIREMENT",
+      "historical_publication_reconstructed": false,
+      "native_field_id": "APCP_surface",
+      "provider_dataset_id": "NOAA_GEFS:v12:mean_and_control",
+      "remaining_claims": [
+        "Retain prior-issued cycles, physical mean/control representation and conditional numerical bounds; archive-to-public-stream correspondence is an inference."
+      ],
+      "role": "future_weather",
+      "scientifically_accepted": false
+    },
+    "gefs_future_soil": {
+      "historical_edition_treatment": "RETAIN_ISSUED_FORECAST_EVIDENCE_REQUIREMENT",
+      "historical_publication_reconstructed": false,
+      "native_field_id": "SOILW_0_0.1m",
+      "provider_dataset_id": "NOAA_GEFS:v12:mean_and_control",
+      "remaining_claims": [
+        "Retain prior-issued cycles, physical mean/control representation and conditional numerical bounds; archive-to-public-stream correspondence is an inference."
+      ],
+      "role": "future_weather",
+      "scientifically_accepted": false
+    },
+    "gefs_recent_ppt": {
+      "historical_edition_treatment": "RETAIN_ISSUED_FORECAST_EVIDENCE_REQUIREMENT",
+      "historical_publication_reconstructed": false,
+      "native_field_id": "APCP_surface",
+      "provider_dataset_id": "NOAA_GEFS:v12:mean_and_control",
+      "remaining_claims": [
+        "Retain prior-issued cycles, physical mean/control representation and conditional numerical bounds; archive-to-public-stream correspondence is an inference."
+      ],
+      "role": "historical_recent_weather",
+      "scientifically_accepted": false
+    },
+    "gefs_recent_soil": {
+      "historical_edition_treatment": "RETAIN_ISSUED_FORECAST_EVIDENCE_REQUIREMENT",
+      "historical_publication_reconstructed": false,
+      "native_field_id": "SOILW_0_0.1m",
+      "provider_dataset_id": "NOAA_GEFS:v12:mean_and_control",
+      "remaining_claims": [
+        "Retain prior-issued cycles, physical mean/control representation and conditional numerical bounds; archive-to-public-stream correspondence is an inference."
+      ],
+      "role": "historical_recent_weather",
+      "scientifically_accepted": false
+    },
+    "glofas_future": {
+      "historical_edition_treatment": "RETAIN_ISSUED_FORECAST_EVIDENCE_REQUIREMENT",
+      "historical_publication_reconstructed": false,
+      "native_field_id": "dis24",
+      "provider_dataset_id": "CEMS_GloFAS:operational",
+      "remaining_claims": [
+        "Fixed-cell predictor role and later archive-generation interpretation remain to be disposed of."
+      ],
+      "role": "future_hydrological_product",
+      "scientifically_accepted": false
+    },
+    "glofas_history": {
+      "historical_edition_treatment": "DOCUMENTED_RETROSPECTIVE_TRAINING_ARCHIVE",
+      "historical_publication_reconstructed": false,
+      "native_field_id": "dis24",
+      "provider_dataset_id": "CEMS_GloFAS:historical",
+      "remaining_claims": [
+        "Fixed-cell predictor role requires a scoped physical interpretation; gauge-equivalent catchment not established."
+      ],
+      "role": "historical_hydrological_product",
+      "scientifically_accepted": false
+    },
+    "nldas_fora_rainf_prefix": {
+      "historical_edition_treatment": "DOCUMENTED_RETROSPECTIVE_TRAINING_ARCHIVE",
+      "historical_publication_reconstructed": false,
+      "native_field_id": "Rainf",
+      "provider_dataset_id": "NLDAS_FORA0125_H.2.0",
+      "remaining_claims": [
+        "Retain fixed prefix through 2020-09-25 and distinguish scientific revisions from format equivalence."
+      ],
+      "role": "historical_weather_prefix",
+      "scientifically_accepted": false
+    },
+    "nldas_noah_soil0_10_prefix": {
+      "historical_edition_treatment": "DOCUMENTED_RETROSPECTIVE_TRAINING_ARCHIVE",
+      "historical_publication_reconstructed": false,
+      "native_field_id": "SoilM_0_10cm",
+      "provider_dataset_id": "NLDAS_NOAH0125_H.2.0",
+      "remaining_claims": [
+        "Retain total 0-10 cm layer water and its conversion; no equality of NLDAS and GEFS soil processes inferred."
+      ],
+      "role": "historical_weather_prefix",
+      "scientifically_accepted": false
+    },
+    "nwm_future": {
+      "historical_edition_treatment": "RETAIN_ISSUED_FORECAST_EVIDENCE_REQUIREMENT",
+      "historical_publication_reconstructed": false,
+      "native_field_id": "streamflow",
+      "provider_dataset_id": "NOAA_NWM:version_matched_history_and_issued_medium_range",
+      "remaining_claims": [
+        "Gauge association outside the published crosswalk scope remains an explicit spatial assumption requiring disposition."
+      ],
+      "role": "future_hydrological_product",
+      "scientifically_accepted": false
+    },
+    "nwm_history": {
+      "historical_edition_treatment": "DOCUMENTED_RETROSPECTIVE_TRAINING_ARCHIVE",
+      "historical_publication_reconstructed": false,
+      "native_field_id": "streamflow",
+      "provider_dataset_id": "NOAA_NWM:version_matched_history_and_issued_medium_range",
+      "remaining_claims": [
+        "Gauge association outside the published crosswalk scope remains an explicit spatial assumption requiring disposition."
+      ],
+      "role": "historical_hydrological_product",
+      "scientifically_accepted": false
+    }
+  },
+  "recipe": "nldas_prefix_gefs_recent",
+  "retrospective_history_assumption_accepted": true,
+  "schema_version": 1,
+  "scope": "INPUT_PREPARATION_ONLY",
+  "source_adopted": false,
+  "source_view": {
+    "bytes": 66713,
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/common_input_candidate_20261215_r01/source_evidence_view.json",
+    "sha256": "d58604554acf434b9a7e946bf5933b12928abaef689f8825508a8747cc0d6f2f"
+  },
+  "strict_real_time_history_reconstructed": false
+}
