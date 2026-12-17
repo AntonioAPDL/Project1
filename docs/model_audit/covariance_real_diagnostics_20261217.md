@@ -91,7 +91,7 @@ a mandatory gate before launching workers. That gate passed for `r03`: the
 calendar and all weather features match the existing 2010 diagnostic exactly;
 selected-cell GloFAS history and both embedded model bindings also pass.
 
-The active attempt is
+The final fitting attempt is
 `/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/covariance_real_diagnostics_20261217_r03`.
 Its immutable `campaign.json` binds the exact executed code and policies;
 `state.json` records live progress. `input_check.json` is the mandatory prelaunch input comparison. A strengthened
@@ -126,3 +126,114 @@ Related evidence: [conditional covariance](conditional_forecast_covariance_20261
 [geographic decision](glofas_spatial_decision_20261217.md),
 [current plan](current_calibration_planning.md), and
 [source dispositions](source_dispositions_20261217.md).
+
+
+## Report-only closeout and final decision
+
+Both prescribed fits returned. The controller finished the exAL worker at
+**5:53:58 p.m. Boston time on December 17, 2026** and then stopped during report
+construction at approximately 5:54 p.m. The fit receipts and state remain
+unchanged. There are **two returned fits, zero remaining fits and zero active
+workers** in this campaign.
+
+### Final implementation plan and its outcome
+
+1. **Identify the failure before considering any rerun.** The completed RDS
+   results and JSON receipts differ only in decimal serialization of the
+   conditional prior/entropy diagnostic: approximately 2.02e-16 relative for AL
+   and 4.11e-15 for exAL. Fit convergence, update recomputation, identifiers,
+   concentrations and policies agree. This is a reporting comparison issue.
+2. **Repair only that comparison.** The entropy scalar accepts at most 64
+   machine epsilons of relative discrepancy (approximately 1.42e-14), with no
+   broad absolute tolerance near zero. Every other metadata field remains
+   numerically exact, allowing JSON's integer/double representation. NaN,
+   infinity, malformed values, changed fields or substantive entropy changes
+   remain failures. An initial eight-epsilon allowance accepted AL but correctly
+   held the larger exAL serialization discrepancy; the final bound and both
+   observed decimal examples are regression tested.
+3. **Test the relevant change, not the model again.** Twenty assertions pass,
+   including decimal round trips and rejection of changed concentrations,
+   recomputation errors, method, certification flags and malformed scalars.
+   The Python entry point compiles. The completed native and numerical tests
+   are reused; no solver is rerun.
+4. **Review frozen results through a separate read-only route.** The `review`
+   command requires both exact registered constituents and an idle controller;
+   verifies the original source snapshot, input/fit dependencies, receipts and
+   forecast hashes; and writes to a fresh report directory. The final read-only
+   input checker is verified against its previously recorded strengthened check.
+   Its documented postlaunch improvement does not alter fitting dependencies.
+   The new report code and entry points have their own recorded hashes.
+5. **Close and expose the decision.** Both cases pass the existing numerical
+   gate, with no hold reasons. The original controller state, its failure log,
+   frozen code, fit outputs and policies remain preserved. The current pointer
+   links the report-only closeout; the status command reports its passed screen
+   alongside the raw historical controller status. No automatic expansion is
+   allowed. No new model fit, download, parameter search or article edit occurs.
+
+### Results
+
+| Case | Iterations | Fit time | Warnings | Extra sweep | Final covariance-update discrepancy |
+|---|---:|---:|---:|---|---:|
+| AL M-T0, 0.50 | 74 | 6 min 45 sec | 0 | Passed | 0 |
+| exAL M-T1, 0.95 | 166 | 45 min 59 sec | 0 | Passed | 0 |
+
+Both have accepted factor quadrature, finite forecasts and inverse transforms,
+exactly symmetric endpoint covariance, and positive minimum eigenvalues
+(3.57e-10 and 3.63e-10 respectively). The small positive eigenvalues warrant
+preserving scale-aware covariance checks; their sign alone is not a posterior
+accuracy assessment. The copied extra sweep leaves each accepted state unchanged
+and continues updating the model. Thus the stopping result is not explained by
+frozen parameters. The update recomputation confirms consistency of the
+conditional covariance coordinate given its consumed state moments; it is not a
+claim of exact joint posterior or global fixed-model ELBO convergence.
+
+The early exAL state-change trend accurately anticipated its eventual stop at
+166 iterations. This closes the specific concern motivating the two-case stage.
+These two different cases do not isolate an improvement due to the covariance
+change, because they are not a controlled before/after skill comparison.
+
+The combined report is under `reviews/report_repair_r02/` in the runtime above:
+`report.json`, `decision.json`, `review_provenance.json`, `constituents.csv` and
+`diagnostic_forecasts_log1p.pdf`. Both PDF pages were inspected visually. Their
+intervals describe each individual quantile-model predictive distribution;
+they are not a seven-quantile synthesis or a coverage-validation result.
+The raw controller's `STOPPED_FOR_DIAGNOSIS` remains historical evidence of its
+report failure; the bound report-only decision is the final numerical outcome.
+
+### Reproduction without fitting
+
+```sh
+python3 -B scripts/qualify_covariance_real.py status --runtime /data/muscat_data/jaguir26/project1_ucsc_phd_runtime/covariance_real_diagnostics_20261217_r03
+
+# Use a new output path; existing reports are never overwritten.
+python3 -B scripts/qualify_covariance_real.py review --runtime /data/muscat_data/jaguir26/project1_ucsc_phd_runtime/covariance_real_diagnostics_20261217_r03 --review-output /path/to/new/report_directory
+```
+
+### Efficient next decision
+
+Do not run additional numerical pilots merely to occupy free resources.
+Proceed to one calibration-design discussion using existing evidence:
+
+* Record the finite remaining source dispositions: the NWM version scope of the
+  gauge crosswalk, the four later GloFAS forecast generations, the GEFS
+  archive/public-stream inference and recorded exception, and the physically
+  distinct NLDAS-to-GEFS precipitation/soil transition. Decide the permitted
+  claims and eligible origins rather than repeating collection. These claims
+  are not settled by the diagnostic passes.
+* Agree the training/calibration/testing chronology and a small candidate set.
+  Season dependence should pool information across origins and be defined from
+  permitted information, not receive separate unconstrained tuning at each
+  cutoff. Check seasonal sample sizes and overlapping forecast windows before
+  deciding the complexity that the available origins support.
+* Specify primary scores, horizon comparisons, prior interpretation, candidate
+  budget, compact retained outputs and a deterministic selection rule before
+  reading the reserved testing performance. Keep the eventual 1993-start history
+  common across Gaussian and quantile variants.
+* Only after agreement, run the first bounded calibration batch using the actual
+  selected protocol and intended longer history. It should verify those actual
+  runs; it should not restart the generic prerequisite campaign. Reference
+  replacement fits remain a subsequent explicitly approved action.
+
+The useful next output is a concrete protocol proposal for discussion. Neither
+provider waiting nor an idle solver queue justifies repeated diagnostics. This
+closeout does not itself adopt a source, choose a parameter or launch calibration.

@@ -116,13 +116,87 @@ def run(root):
             s["active"]={};s["updated_utc"]=timestamp();write(root/"state.json",s)
 
 
+def review_returned(root, output):
+    """Review existing hash-bound fits with current reporting code; never refit."""
+    with locked(root/"controller.lock"),locked(root.parent/"model_worker.lock"):
+        c=verify(root);state=read(root/"state.json")
+        need(not state["active"] and set(state["completed"])=={j["id"] for j in JOBS},
+             "REVIEW_REQUIRES_BOTH_RETURNED_FITS_AND_IDLE_CONTROLLER")
+        need(not output.exists(),"PRESERVE_PRIOR_REVIEW")
+        # All loaded R fitting/preparation dependencies must match the frozen
+        # campaign. The sole permitted R difference is the report module.
+        for item in read(c["snapshot"]["path"])["files"]:
+            relative=Path(item["path"]).relative_to(root/"source")
+            if str(relative)=="scripts/check_covariance_real_input.R":
+                # This read-only checker was strengthened after launch, as
+                # documented in the original execution record. It is not
+                # sourced by the fit or report; bind its final check explicitly.
+                final_check=read(root/"input_check_final.json")
+                checked(final_check["code"])
+                need(final_check["status"]=="PASS" and
+                    ref(REPO/relative)["sha256"]==final_check["code"]["sha256"],
+                    "FINAL_INPUT_CHECK_CHANGED")
+                continue
+            if relative.suffix.lower()==".r" and str(relative)!="R/calibration/real_diagnostic_report.R":
+                need(ref(REPO/relative)["sha256"]==item["sha256"],"FIT_DEPENDENCY_CHANGED:"+str(relative))
+        before=ref(root/"state.json")
+        receipts=[]
+        for job in JOBS:
+            item=state["completed"][job["id"]]["receipt"];checked(item)
+            forecast=read(item["path"])["forecast"];checked(forecast)
+            receipts.extend([item,forecast])
+        output.parent.mkdir(parents=True,exist_ok=True)
+        log=output.with_suffix(".log")
+        with log.open("x") as stream:
+            subprocess.run(["Rscript","--vanilla",str(REPO/"scripts/report_real_diagnostic.R"),
+                str(REPO),str(root),str(output)],check=True,timeout=600,env=environment(),
+                stdout=stream,stderr=subprocess.STDOUT)
+        report_path=output/"report.json";result=read(report_path)
+        decision=gate(result,[j["id"] for j in JOBS])
+        decision["numerical_screen_passed"]=decision.pop("expand")
+        decision.update(expansion_authorized=False,refits=0,report=ref(report_path),
+            interpretation="Two-case implemented-map numerical screen; no posterior-accuracy or forecast-skill claim")
+        need(set(result["reviews"])=={j["id"] for j in JOBS},"REVIEW_JOB_SET_CHANGED")
+        for ident,x in result["reviews"].items():
+            need(x["covariance_coordinate"]["recomputation_passed"] is True,"IW_RECOMPUTATION_FAILED:"+ident)
+        checked(before)
+        for item in receipts:checked(item)
+        write(output/"decision.json",decision,exclusive=True)
+        write(output/"review_provenance.json",dict(kind="covariance_report_only_closeout_v1",
+            created_utc=timestamp(),campaign=ref(root/"campaign.json"),preserved_state=before,
+            preserved_fits=receipts,report=ref(report_path),decision=ref(output/"decision.json"),
+            review_sources=[ref(REPO/p) for p in ("scripts/qualify_covariance_real.py",
+                "scripts/report_real_diagnostic.R","R/calibration/real_diagnostic_report.R")],
+            refits=0,frozen_source_modified=False,original_failure_preserved=True,
+            source_adopted=False,calibration_agreed=False,reference_replacement=False),exclusive=True)
+        return decision
+
+
 if __name__=="__main__":
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument("action",choices=("init","run","status"))
-    p.add_argument("--runtime",type=Path,required=True);a=p.parse_args();root=a.runtime.resolve()
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument("action",choices=("init","run","status","review"))
+    p.add_argument("--runtime",type=Path,required=True);p.add_argument("--review-output",type=Path)
+    a=p.parse_args();root=a.runtime.resolve()
     if a.action=="init":initialize(root)
     elif a.action=="run":run(root)
+    elif a.action=="review":
+        need(a.review_output is not None,"REVIEW_OUTPUT_REQUIRED")
+        print(json.dumps(review_returned(root,a.review_output.resolve()),indent=2))
     else:
         c=verify(root);s=read(root/"state.json")
-        print(json.dumps(dict(status=s["status"],completed=len(s["completed"]),total=2,
+        summary=dict(status=s["status"],raw_controller_status=s["status"],completed=len(s["completed"]),total=2,
             remaining=2-len(s["completed"]),active=s["active"],failures=s["failures"],
-            retained_bytes=retained(root),updated_utc=s["updated_utc"]),indent=2))
+            retained_bytes=retained(root),updated_utc=s["updated_utc"])
+        pointer_path=REPO/"config/current_covariance_real_diagnostic.json"
+        pointer=read(pointer_path) if pointer_path.exists() else {}
+        if pointer.get("runtime")==str(root) and "report_closeout" in pointer:
+            closeout=pointer["report_closeout"];checked(closeout);evidence=read(closeout["path"])
+            checked(evidence["campaign"]);checked(evidence["preserved_state"])
+            need(evidence["campaign"]==ref(root/"campaign.json") and
+                evidence["preserved_state"]==ref(root/"state.json") and not s["active"],"CLOSEOUT_CAMPAIGN_CHANGED")
+            for item in evidence["preserved_fits"]+evidence["review_sources"]:checked(item)
+            checked(evidence["report"]);checked(evidence["decision"])
+            decision=read(evidence["decision"]["path"])
+            summary.update(status="NUMERICAL_SCREEN_PASSED" if decision["numerical_screen_passed"] else
+                "HELD_FOR_NUMERICAL_REVIEW",report_only_closeout=closeout,
+                numerical_screen_passed=decision["numerical_screen_passed"],refits=0)
+        print(json.dumps(summary,indent=2))
