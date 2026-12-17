@@ -1,5 +1,12 @@
 # Model theory and implementation audit
 
+The [December 17 closure and continuation plan](quantile_hold_review_and_plan_20261217.md)
+supersedes the running estimates below. No worker remains active: one quantile
+pilot passed, two capped, and 39 constituents remain unstarted. The review binds
+all three exact real-data checkpoint comparisons and proposes two parallel,
+bounded cap-only reruns before broader expansion. Its
+[reproduction](quantile_hold_20261217_reproduce.py) launches no fits.
+
 The [December 16 pilot health review](quantile_iteration_health_20261216.md)
 records the first passing quantile pilot, two exact real-data checkpoint
 comparisons, remaining numerical checks and California-time estimates. Its

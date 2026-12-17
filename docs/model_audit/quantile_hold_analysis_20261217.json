@@ -1,0 +1,80 @@
+{
+  "kind": "quantile_numerical_hold_analysis_v1",
+  "snapshot": {
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_iteration_health_20261217_r01/review.json",
+    "bytes": 8194,
+    "sha256": "17731204b7bb6792cb838ac3d875b208ec9d35cbe851e1e371f3d5056effd31e"
+  },
+  "active": 0,
+  "returned_including_reused_gaussian": 6,
+  "numerically_accepted": 4,
+  "capped_unresolved": 2,
+  "unstarted": 39,
+  "analysis": {
+    "exAL-U-T1.q05": {
+      "actual_iterations": 300,
+      "final_state_threshold_ratio": 1.2894891950690799,
+      "tail_fits": [
+        {
+          "window": 25,
+          "log_residual_slope": -0.02266073968495556,
+          "projected_first_crossing": 311.2196764393252
+        },
+        {
+          "window": 50,
+          "log_residual_slope": -0.02265161050647534,
+          "projected_first_crossing": 311.22419825593846
+        },
+        {
+          "window": 100,
+          "log_residual_slope": -0.02262625701369283,
+          "projected_first_crossing": 311.2367753529501
+        }
+      ],
+      "projected_stop_including_five_sweeps": 317,
+      "proposed_maximum_iterations": 400,
+      "measured_300_sweep_seconds": 1562.2514054216444,
+      "linear_time_to_proposed_cap_seconds": 2083.001873895526,
+      "projection_is_convergence_guarantee": false
+    },
+    "exAL-M-T1.q05": {
+      "actual_iterations": 300,
+      "final_state_threshold_ratio": 13.4576711640451,
+      "tail_fits": [
+        {
+          "window": 25,
+          "log_residual_slope": -0.015923735608853153,
+          "projected_first_crossing": 463.2499655913542
+        },
+        {
+          "window": 50,
+          "log_residual_slope": -0.01593479753996662,
+          "projected_first_crossing": 463.1366375199358
+        },
+        {
+          "window": 100,
+          "log_residual_slope": -0.015917429178700298,
+          "projected_first_crossing": 463.3146446606876
+        }
+      ],
+      "projected_stop_including_five_sweeps": 469,
+      "proposed_maximum_iterations": 600,
+      "measured_300_sweep_seconds": 4757.337911918759,
+      "linear_time_to_proposed_cap_seconds": 9514.675823837519,
+      "projection_is_convergence_guarantee": false
+    }
+  },
+  "proposed_runs_launched": false,
+  "calibration_agreed": false,
+  "verification_read": false,
+  "analysis_manifest": {
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_hold_analysis_20261217_r01/manifest.json",
+    "bytes": 1119,
+    "sha256": "a4c1d99e5c5af3d315fa974e180c71994a43388d9a913d4b0512b784abebd182"
+  },
+  "closed_health_review": {
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_iteration_health_20261217_r01/review.json",
+    "bytes": 8194,
+    "sha256": "17731204b7bb6792cb838ac3d875b208ec9d35cbe851e1e371f3d5056effd31e"
+  }
+}
