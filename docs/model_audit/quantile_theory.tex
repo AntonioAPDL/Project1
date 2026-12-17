@@ -237,6 +237,21 @@ log determinant inferred from a mean matrix. These conventions must not be
 identified without a derivation. Passing a fixed-$W$ state reference does not
 certify that covariance objective or the entire adaptive iteration.
 
+An explicit conditional inverse-Wishart candidate is now available for bounded
+synthetic checks. Given a fixed active-state anchor $A=cW_T$, its prior is
+$\operatorname{IW}(d+1+\epsilon,\epsilon A)$ and its updated factor is
+$\operatorname{IW}(d+2+\epsilon,\epsilon A+\mathbb E[r_t r_t'])$.
+The Gaussian state coordinate uses
+$(\epsilon A+\mathbb E[r_t r_t'])/(d+2+\epsilon)$, the inverse expected
+precision, while the covariance mean has denominator $\epsilon+1$.
+Innovation scatter uses the RTS lag covariance from filtered gains, with
+explicit rectangular projections when a product disappears. The candidate's
+native objective uses the matching factor concentration. This conditional
+derivation does not turn an adaptively reconstructed historical discount path
+into a fixed-prior joint ELBO. The default legacy calculation and existing
+fitted results are preserved; candidate scope and reproduction are documented
+in \texttt{conditional\_forecast\_covariance\_20261217.md}.
+
 Exact expectations under a proper variational density define a fixed-model ELBO.
 Delta-evaluated terms need not retain its lower-bound property. Dirac summaries
 do not supply an ordinary finite differential entropy against a continuous

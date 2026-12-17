@@ -1,0 +1,129 @@
+{
+  "kind": "conditional_forecast_covariance_execution_v1",
+  "base_revision": "2beec1d8be34d0fc9df6dd0cce54ebb9b0be5e2e",
+  "recorded_utc": "2026-12-17T19:18:55.812569+00:00",
+  "status": "BOUNDED_SYNTHETIC_CANDIDATE_PASS",
+  "unit_assertions_passed": 36,
+  "native_routes_passed": 2,
+  "native_legacy_reference_checks": 18,
+  "short_candidate_fits_passed": 4,
+  "legacy_actual_driver_controls_passed": 1,
+  "legacy_compared_blocks": 28,
+  "legacy_scaled_error": 0,
+  "legacy_compared_objects_identical": true,
+  "reports": [
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/covariance_resolution_20261217_r01/native_drop/report.json",
+      "bytes": 1291,
+      "sha256": "fa59c0cc38514293504138cdb8c94682b0305672c9aaa58ffaa3094cdc23f608"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/covariance_resolution_20261217_r01/native_keep/report.json",
+      "bytes": 1292,
+      "sha256": "227be012da05f4d201f598ea2ebbe079d5c914488fb7dd5d58776caefeaa8ab4"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/covariance_resolution_20261217_r01/driver_drop_r02/report.json",
+      "bytes": 2606,
+      "sha256": "2eab54794cf9138d2a61732cdf7313e708120fe5dabf0f065d0599dfbf73b6f5"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/covariance_resolution_20261217_r01/driver_keep_r02/report.json",
+      "bytes": 2606,
+      "sha256": "4afb1607cbf36447ad8ffb4cf96ef0baa0d7102accea2c14ff08e6c566902f86"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/covariance_resolution_20261217_r01/legacy_actual_driver_r02/report.json",
+      "bytes": 535,
+      "sha256": "9f8aab250a41fd3a533cfc15b9187171af01ef2ed5c438c54da4f484680047a3"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/covariance_resolution_20261217_r01/native_dependency_reuse.json",
+      "bytes": 980,
+      "sha256": "7c5f872d35e4a502a8c0d66f55c9b3593a7535d6006d6d81a42248975d3e5573"
+    }
+  ],
+  "frozen_sources": [
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/covariance_resolution_20261217_r01/source/DISC_kalman_synth.cpp",
+      "bytes": 71964,
+      "sha256": "e884a86432ee8ff32b607867bcf0ee06d2dae80f38e30ca2cb430a910c1f7e6e"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/covariance_resolution_20261217_r01/source/DISC_kalman_synth_transfer_forecast.cpp",
+      "bytes": 75608,
+      "sha256": "52df81976249debb630d9f14ae18bcbcca7b1c49836538e75d283bea5720e636"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/covariance_resolution_20261217_r01/source/DISC_Optimal_Synth_Ranges_W.r",
+      "bytes": 204875,
+      "sha256": "38ab2d31cdb2541debb0236d8fd60e1a0489d4078434b39d883d4c537a66d7af"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/covariance_resolution_20261217_r01/source/DISC_Optimal_Synth_Ranges_W_transfer_forecast.r",
+      "bytes": 283645,
+      "sha256": "9d35045fbefa68324706a01329c81a4b10422d8da4c6eb3902a390b8d229e1ad"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/covariance_resolution_20261217_r01/source/R/model_audit/quantile_forecast_covariance.R",
+      "bytes": 7401,
+      "sha256": "48f0ddc2f52805ca56be10ae42ec3d49f13649fa54b8c6dd65eefbb5e5cb92cb"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/covariance_resolution_20261217_r01/source/R/model_audit/quantile_native_v3.R",
+      "bytes": 29049,
+      "sha256": "e956b4333139e9c4d8297ed82d547f79924fa9c532a9afeaecdc08bd115bf9b8"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/covariance_resolution_20261217_r01/source/R/calibration/precalibration_producer.R",
+      "bytes": 12612,
+      "sha256": "03593ae1022f34afbd8a0cf19e9c09c1c5494cdd1ee085f98a36b03aa40a711e"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/covariance_resolution_20261217_r01/source/scripts/check_quantile_covariance_candidate.R",
+      "bytes": 4267,
+      "sha256": "192fb01b5dc5e25b05368ff09b4c6181981e7ebe9d7bed56467b7d03a5ec731b"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/covariance_resolution_20261217_r01/source/scripts/check_quantile_covariance_driver.R",
+      "bytes": 2846,
+      "sha256": "575e85dbb6d1ff1e0c81182af63e15742ce41f85ae5bab57b3a9b25dbfae894a"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/covariance_resolution_20261217_r01/source/scripts/check_quantile_covariance_legacy.R",
+      "bytes": 2522,
+      "sha256": "c85e6f30305311d8b3d6615a8e06059791901210a9a6abacc7f17b694340feec"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/covariance_resolution_20261217_r01/source/tests/testthat/test_quantile_forecast_covariance.R",
+      "bytes": 5924,
+      "sha256": "6cf65ed91f14d9fab7d0272ca270949b7f9a4c7c05a50d0cebcc23faf681aafe"
+    }
+  ],
+  "development_attempts_retained": [
+    "driver_drop: inactive NA damping rejected before correction",
+    "driver_keep: inactive NA damping rejected before correction",
+    "legacy_actual_driver: comparison harness rejected matching NA masks"
+  ],
+  "reference_results_modified": false,
+  "source_adopted": false,
+  "calibration_agreed": false,
+  "real_data_fits": 0,
+  "full_history_fits": 0,
+  "source_assumption_discussion": "Owner allowed documented retrospective training histories, then requested clarification versus existing issued-forecast gap filling; no source acceptance record promoted during clarification",
+  "implemented_method": "Conditional IW forecast coordinate with exact RTS lag moments; adaptive historical discount path remains conditional",
+  "global_fixed_model_ELBO_certified": false,
+  "real_data_candidate_route_enabled": false,
+  "original_native_module": {
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/covariance_resolution_20261217_r01/native_module_snapshot.R",
+    "bytes": 7092,
+    "sha256": "7c001d35129823c31835f5e1febc79c10b1be4c49b12f7c6673fd7f866285a41"
+  },
+  "resource_limits": {
+    "parallel_workers": 2,
+    "threads_per_worker": 1,
+    "address_space_limit_GiB": 4,
+    "native_or_driver_timeout_seconds": 900
+  },
+  "forecast_output_bytes": 65861
+}
