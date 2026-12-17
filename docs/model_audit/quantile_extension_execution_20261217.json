@@ -1,0 +1,56 @@
+{
+  "kind": "bounded_quantile_extension_execution_evidence_v1",
+  "campaign": {
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_extension_20261217_r01/campaign.json",
+    "bytes": 7331,
+    "sha256": "471b21765b9d21e19f8602ccb3ec8b6ebe9a175d9b7a03983006dd11814687b7"
+  },
+  "source_snapshot": {
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_extension_20261217_r01/source_snapshot.json",
+    "bytes": 83581,
+    "sha256": "1a0db793ed2ea6085deb516b5d023e9d491a4ca0f1807c09896317f9aada0dec"
+  },
+  "fixture_proof": {
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_extension_20261217_r01/fixture_proof.json",
+    "bytes": 1141,
+    "sha256": "1255430a36ff40b50f8ea2326f85eef739bbd27bdca0a291ad1bab186d12a061"
+  },
+  "preflight_source_matches_frozen_snapshot": true,
+  "health_capture": {
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_extension_health_20261217_r01/health.json",
+    "bytes": 1257,
+    "sha256": "bd2feb59d5b4d57db0cd473bdaca29fd030fbd2935d58a2ba857180953765cc7"
+  },
+  "trace_captures": [
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_extension_health_20261217_r01/exAL-U-T1.q05.jsonl",
+      "bytes": 231928,
+      "sha256": "a06c86966fe5431e12f03a26707b17f996075b4facfc4c79eefa9c9765447d47"
+    },
+    {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/quantile_extension_health_20261217_r01/exAL-M-T1.q05.jsonl",
+      "bytes": 167098,
+      "sha256": "3821a643b37699e0056f49dc3c68a620aea6eb247dbf4f2fa956543c298196fa"
+    }
+  ],
+  "restart_review": {
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/restart_fixture_20261217_r06/review.json",
+    "bytes": 4507,
+    "sha256": "22e9b789884af934f93dfe673096e3d0056efb5fdd7b3ca0f6010b418a48067e"
+  },
+  "covariance_review": {
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/covariance_objective_review_20261217_r01/review.json",
+    "bytes": 2306,
+    "sha256": "8e9cc242d9bdc98293b945d23851c3f358e8eaa2c265a6ed6f295d5ffcbc524c"
+  },
+  "tests": {
+    "python": 24,
+    "R_assertions": 92,
+    "cap_prefix_fixtures": 4,
+    "restart_fixtures": 6
+  },
+  "source_adopted": false,
+  "calibration_agreed": false,
+  "reference_replacement": false,
+  "created_utc": "2026-12-17T16:30:31.688776+00:00"
+}

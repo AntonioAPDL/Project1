@@ -1,0 +1,93 @@
+#!/usr/bin/env Rscript
+args<-commandArgs(TRUE);stopifnot(length(args)==5L)
+repo<-normalizePath(args[1]);prior<-normalizePath(args[2]);out<-args[3]
+variant<-args[4];p<-as.numeric(args[5]);stopifnot(p==.05,!dir.exists(out))
+dir.create(out,recursive=TRUE);setwd(repo)
+source("R/calibration/real_diagnostic.R");qd_load(repo)
+source("R/calibration/quantile_iteration_monitor.R");source("R/calibration/quantile_restart.R")
+Sys.unsetenv(c("MODEL_REAL_DIAGNOSTIC_MANIFEST","QUANTILE_ITERATION_POLICY"))
+Sys.setenv(QUANTILE_ITERATION_MONITOR="true",QUANTILE_ITERATION_CHECKPOINTS="4,6",
+  MODEL_AUDIT_NATIVE_BUILD_KEY=digest::digest(out,algo="sha256",serialize=FALSE))
+policy<-list(UNIV_GAMSIG_MAX_ITER="6",UNIV_GAMSIG_MIN_TOTAL_ITERS="6",
+  DISC_GAMSIG_MAX_ITER="6",DISC_GAMSIG_MIN_TOTAL_ITERS="6",DISC_GAMSIG_MIN_UPDATE_ITERS="6",
+  DISC_GAMSIG_FREEZE_ITERS="0")
+policy_path<-file.path(out,"policy.json");jsonlite::write_json(policy,policy_path,auto_unbox=TRUE)
+fixture<-file.path(prior,"fixtures",variant)
+restart_identity<-list(synthetic_fixture=TRUE,production_restart_authorized=FALSE,variant=variant,p=p,
+  input=qd_ref(file.path(fixture,"shared_quantile_input.rds")),policy=qd_ref(policy_path),
+  code=lapply(c("R/calibration/quantile_restart.R","R/calibration/quantile_iteration_monitor.R",
+    "R/calibration/precalibration_producer.R","scripts/run_quantile_audit_integration.R",
+    "OptimalModelSLexAL.r","DISC_Optimal_Synth_Ranges_W.r","DISC_Optimal_Synth_Ranges_W_transfer_forecast.r",
+    "kalman.cpp","DISC_kalman_synth.cpp","DISC_kalman_synth_transfer_forecast.cpp",
+    "sampling_exal.cpp","sampling_truncnorm.cpp"),qd_ref),
+  packages=setNames(lapply(c("Rcpp","RcppArmadillo","exdqlm","digest","jsonlite"),
+    function(x)as.character(packageVersion(x))),c("Rcpp","RcppArmadillo","exdqlm","digest","jsonlite")),
+  threads=as.list(Sys.getenv(c("OPENBLAS_NUM_THREADS","OMP_NUM_THREADS","MKL_NUM_THREADS"))))
+context<-new.env(parent=emptyenv());cap_path<-file.path(out,"latest_restart.rds")
+callback<-function(label,frame,owner,body,monitor) {
+  if(label=="initialization") {
+    context$baseline<-qrc_clone(frame)
+    jsonlite::write_json(list(fields=names(qrc_values(frame)),
+      written=qrc_written(body),gamsig_classes=lapply(frame$new.gamsig.out,class)),
+      file.path(out,"initialization_layout.json"),auto_unbox=TRUE,pretty=TRUE)
+  }
+  if(label=="iteration"&&frame$iter==4L) {
+    before<-qim_hash(qim_state(frame));rng<-qrc_rng(owner)
+    cp<-qrc_snapshot(frame,body,monitor,restart_identity,owner)
+    context$storage<-qrc_write(cp,cap_path,max_bytes=16*1024^2)
+    stopifnot(identical(before,qim_hash(qim_state(frame))),identical(rng,qrc_rng(owner)))
+    old<-readRDS(file.path(prior,"jobs",paste0(variant,".q05"),"forecast_worker.rds"))
+    now<-qd_predict_capture(list(new.theta.out=frame$new.theta.out,new.gamsig.out=frame$new.gamsig.out,
+      local_scope=qrc_values(frame)),list(e=owner),variant,p,64L)
+    stopifnot(identical(now,old$forecast_log1p),
+      identical(as.numeric(frame$new.theta.out$sm[,ncol(frame$new.theta.out$sm)]),old$endpoint_summaries$mean))
+    context$identity<-restart_identity
+  }
+  if(label=="iteration"&&frame$iter==6L) {
+    context$reference_state<-qim_state(frame);context$reference_rng<-qrc_rng(owner)
+    context$reference_monitor<-mget(c("policy","rows","last","streak","finished","first_legacy_satisfied"),monitor)
+    context$reference_scope<-qrc_values(frame)
+  }
+}
+fit<-pc_quantile_fit(repo,fixture,file.path(out,"driver"),variant,p,
+  policy=normalizePath(policy_path),expected_iterations=6L,checkpoint_callback=callback)
+uninterrupted_prediction<-pc_quantile_predict(fit)
+cp<-qrc_read(cap_path,restart_identity)
+route<-if(grepl("-U-",variant))"U"else if(grepl("-M-T0",variant))"drop"else"keep"
+restart_dir<-file.path(out,"restart");dir.create(restart_dir)
+monitor<-qim_new(route,p,restart_dir,integer())
+qrc_restore(cp,context$baseline,fit$owner$e$.qim_body,monitor,restart_identity,fit$owner$e)
+fit$owner$e$.audit_set_phase("loop")
+for(i in 5:6) {
+  eval(fit$owner$e$.qim_body,context$baseline)
+  monitor$end(context$baseline)
+}
+comparison<-list(state=qim_compare(context$reference_state,qim_state(context$baseline)),
+  baseline_names=names(qrc_values(context$baseline)),reference_names=names(context$reference_scope),
+  differing_keys=names(context$reference_scope)[!vapply(names(context$reference_scope),function(k)
+    identical(qrc_values(context$baseline)[[k]],context$reference_scope[[k]]),FALSE)])
+jsonlite::write_json(comparison,file.path(out,"restart_comparison.json"),auto_unbox=TRUE,pretty=TRUE,digits=NA)
+stopifnot(context$baseline$iter==6L,
+  identical(qim_state(context$baseline),context$reference_state),
+  identical(qrc_rng(fit$owner$e),context$reference_rng),
+  identical(mget(names(context$reference_monitor),monitor),context$reference_monitor))
+# Compare every persistent numeric/list binding, not only the monitored moments.
+actual_scope<-qrc_values(context$baseline)
+reference<-context$reference_scope
+keys<-intersect(names(actual_scope),names(reference))
+different<-keys[!vapply(keys,function(k)identical(actual_scope[[k]],reference[[k]]),FALSE)]
+stopifnot(length(different)==0L)
+restored_fit<-fit
+restored_fit$capture$new.theta.out<-context$baseline$new.theta.out
+restored_fit$capture$new.gamsig.out<-context$baseline$new.gamsig.out
+restored_fit$capture$local_scope<-actual_scope
+prediction<-pc_quantile_predict(restored_fit)
+stopifnot(identical(prediction,uninterrupted_prediction))
+jsonlite::write_json(list(status="PASS_EXACT_SYNTHETIC_RESTART",variant=variant,p=p,
+  split_sweeps=c(4L,2L),uninterrupted_sweeps=6L,exact_old_four_sweep_forecast_parity=TRUE,checkpoint=qd_ref(cap_path),
+  storage=context$storage,mutable_keys=cp$mutable_keys,static_inputs_saved=FALSE,
+  historical_posterior_draws_saved=FALSE,matched_persistent_bindings=length(keys),
+  state_exact=TRUE,factors_exact=TRUE,guards_and_counters_exact=TRUE,monitor_exact=TRUE,
+  R_and_native_rng_exact=TRUE,predictive_draws_and_rng_exact=TRUE,
+  identity=restart_identity,production_restart_authorized=FALSE,real_data_fit=FALSE),
+  file.path(out,"receipt.json"),auto_unbox=TRUE,pretty=TRUE,digits=NA,null="null")

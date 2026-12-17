@@ -199,7 +199,7 @@ def pool(root, c, state, selected, width, deadline):
                 active[job["id"]]["job"] = job; persist()
             for ident, item in list(active.items()):
                 p = item["process"]
-                need(time.monotonic()-item["start"] <= c["job_timeout_seconds"], "JOB_TIMEOUT: " + ident)
+                need(time.monotonic()-item["start"] <= c.get("job_timeouts", {}).get(ident, c["job_timeout_seconds"]), "JOB_TIMEOUT: " + ident)
                 if p.poll() is None: continue
                 need(p.returncode == 0, "WORKER_FAILED: " + str(item["log"]))
                 state["completed"][ident] = dict(**returned(root, item["job"]), execution=dict(

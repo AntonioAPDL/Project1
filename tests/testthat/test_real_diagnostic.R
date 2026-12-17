@@ -57,3 +57,16 @@ test_that("extracted checkpoint sampler preserves the established predictive RNG
   expect_identical(new,old$forecast_log1p)
   expect_identical(.Random.seed,old$rng_after)
 })
+
+test_that("targeted extension cannot expand routes or silently change the older cap", {
+  x<-campaign_fixture();x$kind<-"approved_quantile_cap_extension_v3"
+  x$max_iter<-600;x$iteration_observability_approved<-TRUE;x$one_sweep_witness_approved<-TRUE
+  x$expansion_authorized<-FALSE;x$route_caps<-list("exAL-U-T1"=400,"exAL-M-T1"=600)
+  x$jobs<-lapply(names(x$route_caps),function(v)list(id=paste0(v,".q05"),variant=v,probability=.05))
+  expect_silent(qd_validate_campaign(x))
+  bad<-x;bad$route_caps[[1]]<-600;expect_error(qd_validate_campaign(bad),"two declared")
+  bad<-x;bad$jobs[[1]]$probability<-.2;expect_error(qd_validate_campaign(bad),"two declared")
+  bad<-x;bad$expansion_authorized<-TRUE;expect_error(qd_validate_campaign(bad),"two declared")
+  bad<-x;bad$kind<-"approved_quantile_iteration_diagnostic_v2"
+  expect_error(qd_validate_campaign(bad),"limits differ")
+})

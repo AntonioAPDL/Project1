@@ -35,7 +35,7 @@ qd_review_result <- function(result, receipt, campaign) {
       all(result$factor_counts>0L), "Missing actual likelihood counts")
   }
   witness_ok<-NULL
-  if(non_gaussian && identical(campaign$kind,"approved_quantile_iteration_diagnostic_v2")) {
+  if(non_gaussian && qd_observed_campaign(campaign)) {
     mon<-result$iteration_observability
     qd_need(isTRUE(mon$stopping_rule_changed) && identical(mon$policy,campaign$iteration_policy),
       "Iteration monitoring policy differs")
@@ -174,8 +174,8 @@ qd_build_report <- function(repo, runtime, output_dir) {
   grDevices::dev.off(); on.exit(NULL,add=FALSE)
   files <- list.files(output_dir,recursive=TRUE,full.names=TRUE)
   report <- list(kind="bounded_real_diagnostic_review_v1",origin=campaign$origin,
-    history_start=campaign$history_start,returned_constituents=nrow(table),total_constituents=45L,
-    remaining_constituents=45L-nrow(table),criteria_satisfied=sum(table$criteria_satisfied),
+    history_start=campaign$history_start,returned_constituents=nrow(table),total_constituents=if(qd_extension_campaign(campaign))2L else 45L,
+    remaining_constituents=(if(qd_extension_campaign(campaign))2L else 45L)-nrow(table),criteria_satisfied=sum(table$criteria_satisfied),
     complete_forecast_variants=completed_variants,reviews=reviews,
     constituent_receipts=lapply(names(state$completed),function(id)state$completed[[id]]$receipt),
     source_refs=source_refs,files=lapply(files,qd_ref),source_adopted=FALSE,

@@ -52,7 +52,8 @@ pc_make_fixture <- function(repo, out, variant) {
 # Its complete small numerical scope exists in RAM, but no sampled historical
 # paths or full fit workspace are written by this mode.
 pc_quantile_fit <- function(repo, fixture, out, variant, probability,
-    capture = c("memory", "disk_reference"), policy="short", expected_iterations=4L) {
+    capture = c("memory", "disk_reference"), policy="short", expected_iterations=4L,
+    checkpoint_callback=NULL) {
   capture <- match.arg(capture)
   pc_require(variant %in% setdiff(calibration_models(), c("N-U-T1", "N-M-T0", "N-M-T1")),
     "Require a quantile variant")
@@ -82,6 +83,10 @@ pc_quantile_fit <- function(repo, fixture, out, variant, probability,
     DIRECT_REGRESSION_PRIOR_VARIANCE = ".7", DIRECT_REGRESSION_DISCOUNT = ".9999",
     DIRECT_REGRESSION_U_FORECAST_RULE = "historical_discount", UNIV_USE_COVARIATES = "true")
   owner <- new.env(parent = globalenv()); captures <- new.env(parent = emptyenv())
+  if(!is.null(checkpoint_callback)) {
+    pc_require(is.function(checkpoint_callback),"Synthetic checkpoint callback must be a function")
+    owner$.iteration_checkpoint<-checkpoint_callback
+  }
   adapter_args <- c(route, family, "fit", normalizePath(fixture), out,
     as.character(probability), policy, "structured_ig")
   owner$commandArgs <- function(trailingOnly = FALSE)
