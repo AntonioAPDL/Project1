@@ -12,9 +12,20 @@ qd_checked <- function(ref) {
 qd_read <- function(path) jsonlite::read_json(path, simplifyVector = FALSE)
 
 qd_observed_campaign <- function(x) isTRUE(x$kind %in% c("approved_quantile_iteration_diagnostic_v2",
-  "approved_quantile_cap_extension_v3"))
+  "approved_quantile_cap_extension_v3", "approved_quantile_covariance_diagnostic_v4"))
 qd_extension_campaign <- function(x) identical(x$kind,"approved_quantile_cap_extension_v3")
+qd_covariance_campaign <- function(x) identical(x$kind,"approved_quantile_covariance_diagnostic_v4")
 qd_validate_campaign <- function(x) {
+  covariance <- qd_covariance_campaign(x)
+  if(covariance) {
+    qd_need(identical(x$expansion_authorized,FALSE) && x$max_iter==600 &&
+      identical(vapply(x$jobs,`[[`,"","id"),c("AL-M-T0.q50","exAL-M-T1.q95")) &&
+      identical(vapply(x$jobs,`[[`,"","variant"),c("AL-M-T0","exAL-M-T1")) &&
+      identical(vapply(x$jobs,`[[`,0,"probability"),c(.5,.95)) &&
+      x$route_caps[["AL-M-T0"]]==400 && x$route_caps[["exAL-M-T1"]]==600,
+      "Only the two declared covariance diagnostics are authorized")
+    qd_checked(x$spatial_handoff)
+  }
   observed <- qd_observed_campaign(x)
   extension <- qd_extension_campaign(x)
   if(extension) {
@@ -35,7 +46,7 @@ qd_validate_campaign <- function(x) {
   for (key in c("source_adopted", "calibration_agreed", "reference_replacement", "full_history_fitting"))
     qd_need(identical(x[[key]], FALSE), paste("Unsupported diagnostic scope:", key))
   qd_need(identical(x$history_start, "2010-01-01") && identical(x$origin, "2021-01-23") &&
-    x$history_rows == 4041 && x$max_iter >= 10 && x$max_iter <= (if(extension)600 else if(observed)300 else 200) &&
+    x$history_rows == 4041 && x$max_iter >= 10 && x$max_iter <= (if(extension || covariance)600 else if(observed)300 else 200) &&
     x$n_draws >= 64 && x$n_draws <= 512, "Diagnostic calendar or limits differ")
   qd_need(identical(x$feature_recipe, "ppt_soil") && x$lambda == .97 &&
     x$discount == .9999 && x$c == 1 && x$epsilon == 365,
@@ -59,13 +70,36 @@ qd_prepare <- function(repo, runtime) {
   qd_checked(campaign$input_release)
   reader <- completed_input_diagnostic(campaign$input_release$path, repo)
   x <- reader$view(campaign$origin, diagnostic_start = campaign$history_start)
+  if(qd_covariance_campaign(campaign)) {
+    source(file.path(repo,"R/calibration/glofas_spatial_input_preparation.R"),local=TRUE)
+    geo <- glofas_spatial_input_preparation(qd_checked(campaign$spatial_handoff),repo)
+    full <- geo$view(campaign$origin)
+    h <- full$view$physical$history
+    h <- h[h$date>=campaign$history_start,,drop=FALSE]
+    # Recompute antecedents, feature transforms and scaling on the diagnostic
+    # history. Slicing already scaled 1993 features would change the experiment.
+    builder <- new.env(parent=globalenv())
+    source(file.path(repo,"R/calibration/shared_inputs_v2.R"),local=builder)
+    prepared <- builder$shared_inputs_prepare_mean_v3(h,reader$weather_summary(campaign$origin),
+      campaign$origin,diagnostic_start=campaign$history_start,recipe="ppt_soil",precip_transform="log1p")
+    scope <- full$glofas_spatial_preparation
+    meta <- reader$release$origins[[campaign$origin]]$hydrological_sources
+    products <- shared_inputs_attach_products_v2(prepared,
+      utils::read.csv(qd_checked(meta$nwm$forecast)),utils::read.csv(qd_checked(scope$forecast)))
+    x <- list(view=prepared,products=products,source_release=full$source_release,
+      glofas_spatial_preparation=scope,scientific_sources_accepted=FALSE,fitting_authorized=FALSE)
+  }
   qd_need(!x$view$synthetic_fixture && length(x$view$calendar$state_dates) == 4041L &&
     !x$scientific_sources_accepted && !x$fitting_authorized, "Unexpected real diagnostic input")
   input_path <- file.path(runtime, "input.rds")
   qd_need(!file.exists(input_path), "Prepared input already exists")
   saveRDS(x, input_path, compress = "gzip")
-  for (variant in calibration_models()) {
+  variants <- if(qd_covariance_campaign(campaign))vapply(campaign$jobs,`[[`,"","variant")else calibration_models()
+  for (variant in variants) {
     mapped <- reader$map(x, variant, qd_direct())
+    if(qd_covariance_campaign(campaign))
+      mapped$binding$glofas_spatial_preparation <- x$glofas_spatial_preparation
+    mapped$legacy_frame$shared_input_binding <- mapped$binding
     out <- file.path(runtime, "inputs", variant); dir.create(out, recursive = TRUE)
     mapped$legacy_frame$design$mode <- "real_diagnostic_shared_input_contract_v2"
     saveRDS(list(kind = "shared_quantile_real_diagnostic_input_v1", synthetic_fixture = FALSE,
@@ -111,6 +145,9 @@ qd_quantile <- function(repo, runtime, variant, probability, out) {
     DIRECT_REGRESSION_ENABLED = "true", DIRECT_REGRESSION_FEATURES = "PPT,SOIL",
     DIRECT_REGRESSION_PRIOR_VARIANCE = ".7", DIRECT_REGRESSION_DISCOUNT = ".9999",
     DIRECT_REGRESSION_U_FORECAST_RULE = "historical_discount")
+  if(qd_covariance_campaign(campaign))Sys.setenv(QUANTILE_FORECAST_COVARIANCE_METHOD="iw_coordinate",
+    DISC_GAMSIG_STATE_BLEND_ALPHA="1",DISC_GAMSIG_COV_BLEND_ALPHA="1",
+    DISC_GAMSIG_STATE_GUARD_ENABLED="FALSE",DISC_GAMSIG_OBJECTIVE_GUARD_ENABLED="FALSE")
   owner <- new.env(parent = globalenv()); captures <- new.env(parent = emptyenv())
   observed <- qd_observed_campaign(campaign)
   Sys.setenv(QUANTILE_ITERATION_MONITOR=if(observed)"true"else"false")
@@ -124,7 +161,7 @@ qd_quantile <- function(repo, runtime, variant, probability, out) {
       owner,variant,probability,as.integer(campaign$n_draws))
   }
   adapter_args <- c(route, family, "fit", normalizePath(fixture), out, as.character(probability),
-    if(qd_extension_campaign(campaign))qd_checked(campaign$route_policies[[variant]])else
+    if(qd_extension_campaign(campaign) || qd_covariance_campaign(campaign))qd_checked(campaign$route_policies[[variant]])else
       file.path(runtime, "quantile_policy.json"), "structured_ig")
   owner$commandArgs <- function(trailingOnly = FALSE) if (trailingOnly) adapter_args else base::commandArgs(FALSE)
   capture_path <- function(path) is.character(path) && length(path) == 1L &&
@@ -155,7 +192,18 @@ qd_quantile <- function(repo, runtime, variant, probability, out) {
   witness<-if(observed)qd_read(file.path(out,"witness.json"))else NULL
   numerical_ok<-if(observed)isTRUE(owner$e$.qim_monitor$finished) &&
     isTRUE(witness$scaled_map_screen) && isTRUE(witness$theta_update) && !isTRUE(witness$frozen)else identical(cap$FLAG,FALSE)
+  covariance_coordinate <- NULL
+  if(qd_covariance_campaign(campaign)) {
+    update <- owner$e$qcov_driver_update(theta,scope$GG_list,scope$cur.covs_list,
+      scope$cur_cov_concentration,scope$epsilon,scope$c_factor,route=="keep",scope$ppx,1,1)
+    error <- max(vapply(seq_along(update$means),function(j)
+      max(abs(update$means[[j]]-cap$new.covs_list[[j]])),0))
+    qd_need(is.finite(error) && error<=1e-10,"Final covariance coordinate recomputation differs")
+    covariance_coordinate <- c(update$metadata,list(recomputation_maximum_error=error,
+      recomputation_passed=TRUE))
+  }
   list(kind = "real_diagnostic_forecast_worker_v1", variant = variant, probability = probability,
+    covariance_coordinate=covariance_coordinate,
     forecast_log1p = predictive, binding = context$input_binding,
     endpoint_summaries = list(mean = as.numeric(theta$sm[, ncol(theta$sm)]),
       covariance = theta$sC[, , dim(theta$sC)[3]], sigma_mean = as.numeric(cap$new.gamsig.out$E.sigma),
@@ -207,6 +255,11 @@ qd_driver_context <- function(path, fixture, route, family, probability) {
       "Unregistered extension constituent")
     qd_checked(campaign$route_policies[[context$variant]])
   }
+  if(qd_covariance_campaign(campaign)) {
+    eligible <- Filter(function(j)identical(j$variant,context$variant) && j$probability==probability,campaign$jobs)
+    qd_need(length(eligible)==1L,"Unregistered covariance diagnostic constituent")
+    qd_checked(campaign$route_policies[[context$variant]])
+  }
   expected <- paste0(if (family == "al") "AL" else "exAL", "-",
     switch(route, U = "U-T1", drop = "M-T0", keep = "M-T1"))
   qd_need(identical(context$variant, expected) && probability %in% cco_probabilities,
@@ -223,6 +276,12 @@ qd_driver_context <- function(path, fixture, route, family, probability) {
   qd_need(identical(binding$synthetic_fixture, FALSE) &&
     identical(binding$historical_availability_qualified, FALSE) &&
     identical(binding$production_fitting_authorized, FALSE), "Diagnostic input was promoted")
+  if(qd_covariance_campaign(campaign)) {
+    scope <- binding$glofas_spatial_preparation
+    handoff <- qd_read(qd_checked(campaign$spatial_handoff))
+    qd_need(identical(scope$paired_inputs_sha256,handoff$paired_inputs$sha256) &&
+      identical(unlist(scope$selected_cell),c(37.05,-122.15)),"Covariance diagnostic spatial binding differs")
+  }
   context$configuration <- campaign
   context$manifest_path <- normalizePath(path)
   context
@@ -278,4 +337,15 @@ qd_gaussian <- function(repo, x, variant, campaign) {
       historical_draws_saved = FALSE, source_adopted = FALSE, calibration_agreed = FALSE,
       production_fitting_qualified = FALSE, exact_restart = FALSE)
   })
+}
+
+# The adapter installs this only after validating the exact two-job manifest.
+qd_covariance_guard <- function(history_rows, context) {
+  qd_need(qd_covariance_campaign(context$configuration),"Require covariance diagnostic campaign")
+  route <- if(context$variant=="AL-M-T0")"drop"else"keep"
+  qd_factor_guard(history_rows,route,context)
+  qd_validate_campaign(qd_read(qd_checked(context$campaign)))
+  qd_need(identical(Sys.getenv("QUANTILE_FORECAST_COVARIANCE_METHOD"),"iw_coordinate"),
+    "Require explicit IW coordinate diagnostic")
+  TRUE
 }

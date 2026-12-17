@@ -28,6 +28,7 @@ if (mode == "prepare") {
     probability = probability, converged = result$converged, numerical_status = result$numerical_status,
     iterations = result$iterations, elapsed_seconds = result$elapsed_seconds,
     factor_quadrature_accepted = result$factor_quadrature_accepted,
+    covariance_coordinate = result$covariance_coordinate,
     forecast = qd_ref(path), source_adopted = FALSE, calibration_agreed = FALSE,
     production_fitting_qualified = FALSE), file.path(out, "receipt.json"),
     auto_unbox = TRUE, pretty = TRUE, digits = NA, null = "null")

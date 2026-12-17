@@ -45,7 +45,14 @@ qd_review_result <- function(result, receipt, campaign) {
     qd_need(witness$original_iteration==result$iterations &&
       witness$witness_iteration==result$iterations+1L,"Witness is not one additional sweep")
   }
-  list(forecast_finite=TRUE, inverse_transform_finite=raw_finite,
+  if(qd_covariance_campaign(campaign))qd_need(
+    isTRUE(all.equal(result$covariance_coordinate,receipt$covariance_coordinate,tolerance=0,check.attributes=FALSE)) &&
+    identical(result$covariance_coordinate$method,"iw_coordinate") &&
+    isTRUE(result$covariance_coordinate$recomputation_passed) &&
+    result$covariance_coordinate$updated_concentration==366 &&
+    identical(result$covariance_coordinate$global_fixed_model_ELBO_certified,FALSE),
+    "Missing or inconsistent conditional IW coordinate evidence")
+  list(covariance_coordinate=result$covariance_coordinate,forecast_finite=TRUE, inverse_transform_finite=raw_finite,
     covariance_relative_asymmetry=relative_asymmetry,
     covariance_minimum_eigenvalue=min(eigenvalues), covariance_check_passed=covariance_ok,
     observed_stopping_criteria_satisfied=isTRUE(result$converged),
@@ -174,8 +181,8 @@ qd_build_report <- function(repo, runtime, output_dir) {
   grDevices::dev.off(); on.exit(NULL,add=FALSE)
   files <- list.files(output_dir,recursive=TRUE,full.names=TRUE)
   report <- list(kind="bounded_real_diagnostic_review_v1",origin=campaign$origin,
-    history_start=campaign$history_start,returned_constituents=nrow(table),total_constituents=if(qd_extension_campaign(campaign))2L else 45L,
-    remaining_constituents=(if(qd_extension_campaign(campaign))2L else 45L)-nrow(table),criteria_satisfied=sum(table$criteria_satisfied),
+    history_start=campaign$history_start,returned_constituents=nrow(table),total_constituents=if(qd_extension_campaign(campaign) || qd_covariance_campaign(campaign))2L else 45L,
+    remaining_constituents=(if(qd_extension_campaign(campaign) || qd_covariance_campaign(campaign))2L else 45L)-nrow(table),criteria_satisfied=sum(table$criteria_satisfied),
     complete_forecast_variants=completed_variants,reviews=reviews,
     constituent_receipts=lapply(names(state$completed),function(id)state$completed[[id]]$receipt),
     source_refs=source_refs,files=lapply(files,qd_ref),source_adopted=FALSE,

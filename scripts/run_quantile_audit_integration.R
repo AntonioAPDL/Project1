@@ -15,7 +15,7 @@ if(diagnostic_mode) {
   source(file.path(getwd(), "R/calibration/real_diagnostic.R"), local=TRUE)
   diagnostic_context <- qd_driver_context(diagnostic_manifest, fixture, route, family, p0)
   stopifnot(phase=="fit", factor_mode=="structured_ig", !identical(policy,"short"))
-  if(qd_extension_campaign(diagnostic_context$configuration)) {
+  if(qd_extension_campaign(diagnostic_context$configuration) || qd_covariance_campaign(diagnostic_context$configuration)) {
     expected_policy <- qd_checked(diagnostic_context$configuration$route_policies[[diagnostic_context$variant]])
     stopifnot(identical(normalizePath(policy),expected_policy))
   }
@@ -68,6 +68,8 @@ do.call(Sys.setenv,as.list(env)); RNGkind("Mersenne-Twister","Inversion","Reject
 script <- c(U="OptimalModelSLexAL.r",drop="DISC_Optimal_Synth_Ranges_W.r",keep="DISC_Optimal_Synth_Ranges_W_transfer_forecast.r")[[route]]
 root <- normalizePath(getwd()); original <- parse(script,keep.source=FALSE)
 e <- new.env(parent=globalenv())
+if(diagnostic_mode && qd_covariance_campaign(diagnostic_context$configuration))
+  e$.audit_qcov_real_guard <- function(Tn)qd_covariance_guard(Tn,diagnostic_context)
 # Production helpers use source()'s global default. Map that shared owner into
 # this isolated script environment, while preserving explicitly local sourcing.
 e$source <- function(file,local=FALSE,...) {
