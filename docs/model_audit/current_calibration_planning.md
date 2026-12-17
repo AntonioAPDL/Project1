@@ -7,6 +7,16 @@ Earlier plans and frozen records remain evidence of their own stages. This
 revision authorizes no fitting, calibration settings, source adoption, algorithm
 change or manuscript replacement.
 
+> Implementation update, December 17: the owner subsequently authorized this
+> prerequisite work. The conditional IW candidate, affected native references,
+> four short synthetic driver checks and legacy parity control are now complete;
+> see the [execution closeout](covariance_resolution_execution_20261217.md).
+> No real-data or full-history fit was launched. Historical-edition assumptions
+> were discussed separately from the unchanged forecast-based gap fills; the
+> [source dispositions](source_dispositions_20261217.md) record that distinction.
+> Calibration remains unagreed. The pending source/claim decisions below are
+> not a reason to repeat completed numerical checks.
+
 ## 1 Audit conclusion
 
 Preparation found substantive data and implementation problems, so the main
@@ -69,6 +79,15 @@ not a correct full-model ELBO, posterior accuracy or forecast skill.
 ## 4 Remaining work and exit conditions
 
 ### A. Resolve the covariance formulation; draft the protocol in parallel
+
+**Implemented at conditional forecast-coordinate scope:** the
+[derivation and method](conditional_forecast_covariance_20261217.md) use the
+specified IW prior, inverse expected precision and exact RTS lag moments.
+The legacy route remains the default. The candidate is explicitly restricted
+to bounded synthetic fitting until its eventual real-data scope is agreed.
+This closes the identified conditional covariance inconsistency; a full
+fixed-model ELBO for adaptive historical discounting is not claimed or required
+by this scoped result.
 
 Start with the [existing derivation review](quantile_covariance_objective_review_20261217.md)
 and its retained counterexample. Derive the calculation from the intended
@@ -255,10 +274,11 @@ redownload archives or generate full reports for unchanged progress. Keep one
 execution record per campaign with milestone amendments, and use this document
 for the current sequence rather than treating historical plans as live queues.
 
-The **next deliverable is a covariance formulation decision and finite source
-dispositions, alongside a concrete calibration proposal**. No solver queue
-needs to finish first. This planning revision does not implement those decisions
-or launch the proposed tests.
+The next discussion is the source/claim disposition and calibration
+specification. No solver queue needs to finish first. Do not reopen the conditional
+covariance derivation or repeat its successful checks absent a concrete change.
+The first eventual calibration batch must still exercise its actual selected
+method, settings and intended history length; synthetic passes do not replace it.
 
 ## Evidence and reproduction
 

@@ -2,6 +2,7 @@
 .qph_mode <- Sys.getenv("QUANTILE_SCALE_FACTOR_MODE", "legacy")
 if (!.qph_mode %in% c("legacy", "structured_ig")) stop("Unknown quantile scale-factor method")
 if (.qph_mode == "structured_ig") source(file.path("R", "model_audit", "quantile_driver_hooks.R"))
+source(file.path("R", "model_audit", "quantile_forecast_covariance.R"), local = TRUE)
 #!/usr/bin/env Rscript
 disc_libs_only <- identical(Sys.getenv("ENVIRONMETRICS_LIBS_ONLY", "0"), "1")
 if (!disc_libs_only) {
@@ -3109,6 +3110,8 @@ r_vec <- rev(ranges_per)
 # Hyperparams for prior
 c_factor <- DISC_W_C_FACTOR
 epsilon <- if (is.finite(DISC_W_FORECAST_COV_EPSILON)) DISC_W_FORECAST_COV_EPSILON else TT
+DISC_COV_CONTEXT <- qcov_context(epsilon, TT_sub)
+DISC_COV_CONCENTRATION <- DISC_COV_CONTEXT$concentration
 nu <- dim_theta + 1 + epsilon 
 
 # Preallocate the list of 3D arrays (diagonal matrices)
@@ -3361,7 +3364,9 @@ disc_w_materialize_theta_payload <- function(theta_out, context_label = "theta_s
     DF.MAT, DF.MAT_k,
     ensembles_forecast, ranges, Ones_ens,
     sum(num_mem), num_mem, new.covs_list,
-    epsilon, direct_dim = DISC_DIRECT_DIM
+    epsilon, direct_dim = DISC_DIRECT_DIM,
+    forecast_covariance_variational = DISC_COV_CONTEXT$enabled,
+    forecast_cov_concentration = DISC_COV_CONCENTRATION
   )
 
   FF_t_seed <- aperm(FF, c(2, 1, 3))
@@ -3486,6 +3491,7 @@ while (isTRUE(FLAG) && iter < max_iter) {
 
 
     cur.covs_list = new.covs_list
+    cur_cov_concentration <- DISC_COV_CONCENTRATION
 
     cur.uts.out = new.uts.out
     cur.sts.out = new.sts.out 
@@ -3610,7 +3616,9 @@ while (isTRUE(FLAG) && iter < max_iter) {
                                             DF.MAT, DF.MAT_k,
                                             ensembles_forecast, ranges, Ones_ens,
                                             sum(num_mem), num_mem, cur.covs_list,
-                                            epsilon, direct_dim = DISC_DIRECT_DIM)
+                                            epsilon, direct_dim = DISC_DIRECT_DIM,
+    forecast_covariance_variational = DISC_COV_CONTEXT$enabled,
+    forecast_cov_concentration = DISC_COV_CONCENTRATION)
     update.theta <- disc_materialize_theta_cpp_payload(
       update.theta.raw,
       J = J,
@@ -3732,7 +3740,16 @@ while (isTRUE(FLAG) && iter < max_iter) {
   }
 
   ## UPDATE W
-  if (!state_freeze_now) {
+  if (!state_freeze_now && isTRUE(DISC_COV_CONTEXT$enabled)) {
+    qcov_need(theta_update, "IW coordinate requires an actual unheld state update")
+    .qcov_step <- qcov_driver_update(new.theta.out, GG_list, cur.covs_list,
+      DISC_COV_CONCENTRATION, epsilon, c_factor, FALSE, ppx,
+      state_blend_alpha, cov_blend_alpha)
+    new.covs_list <- .qcov_step$means
+    DISC_COV_CONCENTRATION <- epsilon + 1
+    new.theta.out$forecast_covariance_coordinate <- .qcov_step$metadata
+  }
+  if (!state_freeze_now && !isTRUE(DISC_COV_CONTEXT$enabled)) {
     ranges_rev <- rev(ranges_per)
     for(j in 1:J){
         ddd <- as.integer(dim_theta[j])
@@ -4317,6 +4334,7 @@ while (isTRUE(FLAG) && iter < max_iter) {
     new.uts.out_f <- cur.uts.out_f
     new.gamsig.out <- state_compatible.gamsig.out
     new.covs_list <- cur.covs_list
+    DISC_COV_CONCENTRATION <- cur_cov_concentration
     if (ncol(seq.gamma) >= 1L) {
       seq.gamma[, ncol(seq.gamma)] <- safe.gam
     }

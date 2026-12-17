@@ -49,26 +49,36 @@ arma::mat regularize(const arma::mat& matrix, double epsilon = 1e-15) {
 
 arma::mat robust_svd_inv(const arma::mat& matrix, double tolerance);
 
-arma::mat iw_expected_precision_from_mean(const arma::mat& w_mean, double forecast_cov_epsilon) {
+arma::mat iw_expected_precision_from_mean(const arma::mat& w_mean, double forecast_cov_epsilon, bool exact_mean = false) {
     if (!std::isfinite(forecast_cov_epsilon) || forecast_cov_epsilon <= 0.0) {
         Rcpp::stop("iw_expected_precision_from_mean requires a positive finite forecast_cov_epsilon");
     }
-    arma::mat clean_mean = regularize((w_mean + w_mean.t()) / 2.0);
+    arma::mat clean_mean = exact_mean ? arma::mat((w_mean + w_mean.t()) / 2.0) : regularize((w_mean + w_mean.t()) / 2.0);
     double dim_theta = static_cast<double>(clean_mean.n_rows);
     double nu = dim_theta + 1.0 + forecast_cov_epsilon;
     double scale = nu / forecast_cov_epsilon;
+    if (exact_mean) {
+        arma::mat inverse;
+        if (!arma::inv_sympd(inverse, clean_mean)) Rcpp::stop("IW candidate mean must be positive definite");
+        return scale * inverse;
+    }
     return scale * robust_svd_inv(clean_mean, 1e-20);
 }
 
-double iw_expected_logdet_from_mean(const arma::mat& w_mean, double forecast_cov_epsilon) {
+double iw_expected_logdet_from_mean(const arma::mat& w_mean, double forecast_cov_epsilon, bool exact_mean = false) {
     if (!std::isfinite(forecast_cov_epsilon) || forecast_cov_epsilon <= 0.0) {
         Rcpp::stop("iw_expected_logdet_from_mean requires a positive finite forecast_cov_epsilon");
     }
-    arma::mat clean_mean = regularize((w_mean + w_mean.t()) / 2.0);
+    arma::mat clean_mean = exact_mean ? arma::mat((w_mean + w_mean.t()) / 2.0) : regularize((w_mean + w_mean.t()) / 2.0);
     double dim_theta = static_cast<double>(clean_mean.n_rows);
     double nu = dim_theta + 1.0 + forecast_cov_epsilon;
     MatrixXd A = Eigen::Map<MatrixXd>(const_cast<double*>(clean_mean.memptr()), clean_mean.n_rows, clean_mean.n_cols);
-    double log_det_mean = logDetCholesky(A);
+    double log_det_mean;
+    if (exact_mean) {
+        arma::mat L;
+        if (!arma::chol(L, clean_mean, "lower")) Rcpp::stop("IW candidate mean must be positive definite");
+        log_det_mean = 2.0 * arma::sum(arma::log(L.diag()));
+    } else log_det_mean = logDetCholesky(A);
     double digamma_sum = 0.0;
     for (arma::uword i = 0; i < clean_mean.n_rows; ++i) {
         digamma_sum += R::digamma((nu - static_cast<double>(i)) / 2.0);
@@ -77,6 +87,19 @@ double iw_expected_logdet_from_mean(const arma::mat& w_mean, double forecast_cov
         log_det_mean -
         dim_theta * std::log(2.0) -
         digamma_sum;
+}
+
+// The state Gaussian coordinate uses inverse expected precision, not E[W].
+// Legacy calls return the supplied matrix without additional arithmetic.
+arma::mat forecast_innovation_covariance(const arma::mat& mean, bool variational,
+    double concentration) {
+    if (!variational) return mean;
+    if (!std::isfinite(concentration) || concentration <= 0.0 || !mean.is_finite())
+        Rcpp::stop("Invalid IW candidate concentration or mean");
+    arma::mat clean = (mean + mean.t()) / 2.0;
+    arma::mat L;
+    if (!arma::chol(L, clean, "lower")) Rcpp::stop("IW candidate mean must be positive definite");
+    return (concentration / (concentration + mean.n_rows + 1.0)) * clean;
 }
 
 void ensure_finite_square(const arma::mat& matrix, const std::string& label) {
@@ -992,12 +1015,20 @@ Rcpp::List DISC_update_theta_synth_cpp_W(arma::cube GG,
     Rcpp::List y_list_ens, arma::vec k_ens, arma::mat Ones_ens,
     int tot_ens, arma::vec num_mem,
     Rcpp::List W_list_ens,
-    double forecast_cov_epsilon, int direct_dim = 0) {
+    double forecast_cov_epsilon, int direct_dim = 0,
+    bool forecast_covariance_variational = false, double forecast_cov_concentration = -1.0) {
       
 // Print initial debug information
 // // Rcpp::Rcout << "Debug: Entering update_theta_cpp function" << std::endl;
 
 if (direct_dim < 0) Rcpp::stop("direct_dim must be nonnegative");
+if (forecast_covariance_variational && forecast_cov_concentration != -1.0 &&
+    (!std::isfinite(forecast_cov_concentration) || forecast_cov_concentration <= 0.0))
+    Rcpp::stop("Invalid explicit IW factor concentration");
+const double factor_concentration = forecast_covariance_variational && forecast_cov_concentration > 0.0
+    ? forecast_cov_concentration : forecast_cov_epsilon;
+if (forecast_covariance_variational && (!std::isfinite(factor_concentration) || factor_concentration <= 0.0))
+    Rcpp::stop("Invalid IW factor concentration");
 
 // Declare matrices for use in SVD calculations
 arma::mat U, V;
@@ -1194,7 +1225,7 @@ arma::mat W_list_ens_mat = W_list_ens_cube.slice(0);
 a = GG_list_ens_mat * m.col(TT-1).subvec(0, (direct_dim + p * (j + 1)) - 1);
 P = GG_list_ens_mat * C.slice(TT-1).submat(0, 0, (direct_dim + p * (j + 1)) - 1, (direct_dim + p * (j + 1)) - 1) * GG_list_ens_mat.t();
 // R = P % ex_df_mat_list_ens.slice(0).submat(0, 0, p + j - 1, p + j - 1) +  P % Ones_ens.submat(0, 0, p + j - 1, p + j - 1);  
-R = W_list_ens_mat +  P ;  
+R = forecast_innovation_covariance(W_list_ens_mat, forecast_covariance_variational, factor_concentration) +  P ;
 // Rcpp::Rcout << " 11 " << std::endl;
 } else {
     // Rcpp::Rcout << " 2 " << std::endl;
@@ -1204,7 +1235,7 @@ arma::mat sub_matrix = m_ens[index - 1].subcube(0, 0, last_slice_index, (direct_
 a = GG_list_ens_mat * sub_matrix.col(0);
 P = GG_list_ens_mat * C_ens[index - 1].slice(last_slice_index).submat(0, 0, (direct_dim + p * (j + 1)) - 1, (direct_dim + p * (j + 1)) - 1) * GG_list_ens_mat.t();
 // R = P % ex_df_mat_list_ens.slice(0).submat(0, 0, p + j - 1, p + j - 1) +  P % Ones_ens.submat(0, 0, p + j - 1, p + j - 1);  
-R = W_list_ens_mat +  P ;  
+R = forecast_innovation_covariance(W_list_ens_mat, forecast_covariance_variational, factor_concentration) +  P ;
 // Rcpp::Rcout << " 22 " << std::endl;
 }
 
@@ -1257,7 +1288,7 @@ arma::mat sub_matrix = m_ens[index].subcube(0, 0, kk-1, (direct_dim + p * (j + 1
 arma::vec a = GG_list_ens_mat * sub_matrix.col(0);
 arma::mat P = GG_list_ens_mat * C_ens[index].slice(kk-1) * GG_list_ens_mat.t();
 // arma::mat R = P % ex_df_mat_list_ens.slice(1).submat(0, 0, p + j - 1, p + j - 1) + P % Ones_ens.submat(0, 0, p + j - 1, p + j - 1);
-arma::mat R = W_list_ens_mat + P ;
+arma::mat R = forecast_innovation_covariance(W_list_ens_mat, forecast_covariance_variational, factor_concentration) + P ;
 // Rcpp::Rcout << " 33 " << std::endl;
 R = (R + R.t()) / 2;  // Symmetrize the matrix
 R = regularize(R);
@@ -1417,7 +1448,7 @@ arma::mat sub_matrix = m_ens[index].subcube(0, 0, k_j-1, (direct_dim + p * (j + 
 a = GG_list_ens_mat * sub_matrix.col(0);
 P = GG_list_ens_mat * C_ens[index].slice(k_j-1).submat(0, 0, (direct_dim + p * (j + 1)) - 1, (direct_dim + p * (j + 1)) - 1) * GG_list_ens_mat.t();
 // R = P % ex_df_mat_list_ens.slice(1).submat(0, 0, (p+j) - 1, (p+j) - 1) +  P % Ones_ens.submat(0, 0, (p+j) - 1, (p+j) - 1);  
-R = W_list_ens_mat +  P ;  
+R = forecast_innovation_covariance(W_list_ens_mat, forecast_covariance_variational, factor_concentration) +  P ;
 // Rcpp::Rcout << " 44 " << std::endl;
 
 ////////////////////////////////////////////////////////
@@ -1443,11 +1474,11 @@ arma::mat final_result = intermediate_result * sB.t();
 sC_ens[index].slice(k_j-1) = C_slice + final_result;
 sC_ens[index].slice(k_j-1) = (sC_ens[index].slice(k_j-1) + sC_ens[index].slice(k_j-1).t()) / 2;
 
-arma::mat W_t_mean = regularize((W_list_ens_mat + W_list_ens_mat.t()) / 2.0);
-arma::mat W_inv = iw_expected_precision_from_mean(W_t_mean, forecast_cov_epsilon);
+arma::mat W_t_mean = forecast_covariance_variational ? arma::mat((W_list_ens_mat + W_list_ens_mat.t()) / 2.0) : regularize((W_list_ens_mat + W_list_ens_mat.t()) / 2.0);
+arma::mat W_inv = iw_expected_precision_from_mean(W_t_mean, factor_concentration, forecast_covariance_variational);
 arma::mat CBRB = sC_ens[index].slice(k_j-1)  - sB * sC_ens[index+1].slice(0) * sB.t();
 
-elbo_ens -= 0.5 * iw_expected_logdet_from_mean(W_t_mean, forecast_cov_epsilon);
+elbo_ens -= 0.5 * iw_expected_logdet_from_mean(W_t_mean, factor_concentration, forecast_covariance_variational);
 
 A = Eigen::Map<Eigen::MatrixXd>(CBRB.memptr(), CBRB.n_rows, CBRB.n_cols); 
 log_det = logDetCholesky(A);
@@ -1544,7 +1575,7 @@ arma::vec a = GG_list_ens_mat * sub_matrix.col(0);
 arma::mat C_slice = C_ens[index].slice(kk);
 arma::mat P = GG_list_ens_mat * C_slice * GG_list_ens_mat.t();
 // arma::mat R = P % ex_df_mat_list_ens.slice(1).submat(0, 0, p + j, p + j) + P % Ones_ens.submat(0, 0, p + j, p + j);
-arma::mat R = W_list_ens_mat + P ;
+arma::mat R = forecast_innovation_covariance(W_list_ens_mat, forecast_covariance_variational, factor_concentration) + P ;
 // Rcpp::Rcout << " 55 " << std::endl;
 R = (R + R.t()) / 2;  
 arma::mat R_inv = robust_svd_inv(R);
@@ -1570,8 +1601,8 @@ sC_ens[index].slice(kk) = C_slice + intermediate_result * sB.t();
 sC_ens[index].slice(kk) = (sC_ens[index].slice(kk) + sC_ens[index].slice(kk).t()) / 2;
 
 // Calculate W_t_1 and its inverse
-arma::mat W_t_mean = regularize((W_list_ens_mat + W_list_ens_mat.t()) / 2.0);
-arma::mat W_inv = iw_expected_precision_from_mean(W_t_mean, forecast_cov_epsilon);
+arma::mat W_t_mean = forecast_covariance_variational ? arma::mat((W_list_ens_mat + W_list_ens_mat.t()) / 2.0) : regularize((W_list_ens_mat + W_list_ens_mat.t()) / 2.0);
+arma::mat W_inv = iw_expected_precision_from_mean(W_t_mean, factor_concentration, forecast_covariance_variational);
 
 // Calculate CBRB matrix and its inverse
 arma::mat CBRB = sC_ens[index].slice(kk) - sB * sC_next_slice * sB.t();
@@ -1579,7 +1610,7 @@ CBRB = regularize((CBRB + CBRB.t()) / 2);
 arma::mat CBRB_inv = robust_svd_inv(CBRB);
 
 // Compute log determinant for W_t_1 and update elbo
-elbo_ens -= 0.5 * iw_expected_logdet_from_mean(W_t_mean, forecast_cov_epsilon);
+elbo_ens -= 0.5 * iw_expected_logdet_from_mean(W_t_mean, factor_concentration, forecast_covariance_variational);
 
 // Update XX and elbo
 arma::vec ee_ = sm_next_col_ - GG_list_ens_mat * sm_col_;
@@ -1676,7 +1707,7 @@ arma::mat sub_matrix = m.col(TT-1).subvec(0, (direct_dim + p * (J + 1)) - 1);
 a = GG_list_ens_mat * sub_matrix.col(0);
 P = GG_list_ens_mat * C.slice(TT-1).submat(0, 0, (direct_dim + p * (J + 1)) - 1, (direct_dim + p * (J + 1)) - 1) * GG_list_ens_mat.t();
 // R = P % ex_df_mat_list_ens.slice(0).submat(0, 0, (p+J) - 1, (p+J) - 1) +  P % Ones_ens.submat(0, 0, (p+J) - 1, (p+J) - 1);  
-R = W_list_ens_mat +  P ;  
+R = forecast_innovation_covariance(W_list_ens_mat, forecast_covariance_variational, factor_concentration) +  P ;
 // Rcpp::Rcout << " 66 " << std::endl;
 R = (R + R.t()) / 2;  
 arma::mat R_inv = robust_svd_inv(R);
@@ -1692,11 +1723,11 @@ sm.col(TT-1) = m.col(TT-1) + sB * (sm_col - a);
 sC.slice(TT-1) = C.slice(TT-1) + sB * (sC_slice - R) * sB.t();
 sC.slice(TT-1) = (sC.slice(TT-1) + sC.slice(TT-1).t()) / 2;
 
-arma::mat W_t_mean = regularize((W_list_ens_mat + W_list_ens_mat.t()) / 2.0);
-arma::mat W_inv = iw_expected_precision_from_mean(W_t_mean, forecast_cov_epsilon);
+arma::mat W_t_mean = forecast_covariance_variational ? arma::mat((W_list_ens_mat + W_list_ens_mat.t()) / 2.0) : regularize((W_list_ens_mat + W_list_ens_mat.t()) / 2.0);
+arma::mat W_inv = iw_expected_precision_from_mean(W_t_mean, factor_concentration, forecast_covariance_variational);
 arma::mat CBRB = sC.slice(TT-1) - sB * sC_slice * sB.t();
 
-elbo_ens -= 0.5 * iw_expected_logdet_from_mean(W_t_mean, forecast_cov_epsilon);
+elbo_ens -= 0.5 * iw_expected_logdet_from_mean(W_t_mean, factor_concentration, forecast_covariance_variational);
 
 A = Eigen::Map<Eigen::MatrixXd>(CBRB.memptr(), CBRB.n_rows, CBRB.n_cols); 
 log_det = logDetCholesky(A);

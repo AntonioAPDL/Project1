@@ -1,5 +1,15 @@
 # Model theory and implementation audit
 
+The [December 17 covariance implementation](covariance_resolution_execution_20261217.md)
+provides an explicit conditional IW candidate for the four multivariate AL/exAL
+routes. Independent native/dense references, four short synthetic model fits
+and an exact legacy control passed; no real-data fit was launched. The
+[derivation](conditional_forecast_covariance_20261217.md) states the scope and
+preserves the default legacy calculation. The
+[source review](source_dispositions_20261217.md) distinguishes documented
+forecast gap filling from historical numerical-edition assumptions; neither
+data nor accepted-source manifests were changed during that clarification.
+
 The [current forward plan](current_calibration_planning.md) consolidates the
 December 17 efficiency review and supersedes automatic expansion of the old
 real-data diagnostic queue. Input collection is complete. The
