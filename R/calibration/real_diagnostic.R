@@ -11,8 +11,22 @@ qd_checked <- function(ref) {
 }
 qd_read <- function(path) jsonlite::read_json(path, simplifyVector = FALSE)
 
+qd_observed_campaign <- function(x) isTRUE(x$kind %in% c("approved_quantile_iteration_diagnostic_v2",
+  "approved_quantile_cap_extension_v3"))
+qd_extension_campaign <- function(x) identical(x$kind,"approved_quantile_cap_extension_v3")
 qd_validate_campaign <- function(x) {
-  observed <- identical(x$kind,"approved_quantile_iteration_diagnostic_v2")
+  observed <- qd_observed_campaign(x)
+  extension <- qd_extension_campaign(x)
+  if(extension) {
+    qd_need(x$max_iter==600 && identical(x$expansion_authorized,FALSE) &&
+      identical(names(x$route_caps),c("exAL-U-T1","exAL-M-T1")) &&
+      x$route_caps[["exAL-U-T1"]]==400 && x$route_caps[["exAL-M-T1"]]==600 &&
+      length(x$jobs)==2L && identical(vapply(x$jobs,`[[`,"","id"),
+        c("exAL-U-T1.q05","exAL-M-T1.q05")) &&
+      all(vapply(x$jobs,function(j) j$probability==.05 &&
+        identical(j$id,paste0(j$variant,".q05")),FALSE)),
+      "Only the two declared cap extensions are authorized")
+  }
   if(observed)qd_need(identical(x$iteration_observability_approved,TRUE) &&
     identical(x$one_sweep_witness_approved,TRUE),"Explicit iteration diagnostic scope required")
   qd_need((identical(x$kind, "approved_bounded_real_diagnostic_v1") || observed) &&
@@ -21,7 +35,7 @@ qd_validate_campaign <- function(x) {
   for (key in c("source_adopted", "calibration_agreed", "reference_replacement", "full_history_fitting"))
     qd_need(identical(x[[key]], FALSE), paste("Unsupported diagnostic scope:", key))
   qd_need(identical(x$history_start, "2010-01-01") && identical(x$origin, "2021-01-23") &&
-    x$history_rows == 4041 && x$max_iter >= 10 && x$max_iter <= (if(observed)300 else 200) &&
+    x$history_rows == 4041 && x$max_iter >= 10 && x$max_iter <= (if(extension)600 else if(observed)300 else 200) &&
     x$n_draws >= 64 && x$n_draws <= 512, "Diagnostic calendar or limits differ")
   qd_need(identical(x$feature_recipe, "ppt_soil") && x$lambda == .97 &&
     x$discount == .9999 && x$c == 1 && x$epsilon == 365,
@@ -98,7 +112,7 @@ qd_quantile <- function(repo, runtime, variant, probability, out) {
     DIRECT_REGRESSION_PRIOR_VARIANCE = ".7", DIRECT_REGRESSION_DISCOUNT = ".9999",
     DIRECT_REGRESSION_U_FORECAST_RULE = "historical_discount")
   owner <- new.env(parent = globalenv()); captures <- new.env(parent = emptyenv())
-  observed <- identical(campaign$kind,"approved_quantile_iteration_diagnostic_v2")
+  observed <- qd_observed_campaign(campaign)
   Sys.setenv(QUANTILE_ITERATION_MONITOR=if(observed)"true"else"false")
   if(observed) {
     Sys.setenv(QUANTILE_ITERATION_POLICY=qd_checked(campaign$iteration_policy),
@@ -110,7 +124,8 @@ qd_quantile <- function(repo, runtime, variant, probability, out) {
       owner,variant,probability,as.integer(campaign$n_draws))
   }
   adapter_args <- c(route, family, "fit", normalizePath(fixture), out, as.character(probability),
-    file.path(runtime, "quantile_policy.json"), "structured_ig")
+    if(qd_extension_campaign(campaign))qd_checked(campaign$route_policies[[variant]])else
+      file.path(runtime, "quantile_policy.json"), "structured_ig")
   owner$commandArgs <- function(trailingOnly = FALSE) if (trailingOnly) adapter_args else base::commandArgs(FALSE)
   capture_path <- function(path) is.character(path) && length(path) == 1L &&
     identical(dirname(normalizePath(path, mustWork = FALSE)), normalizePath(out, mustWork = FALSE)) &&
@@ -133,6 +148,8 @@ qd_quantile <- function(repo, runtime, variant, probability, out) {
   cap <- get("loop_exit.rds", captures); scope <- cap$local_scope; theta <- cap$new.theta.out
   qd_need(identical(scope$shared_input_binding, context$input_binding) && cap$iter <= campaign$max_iter,
     "Actual quantile input or iteration limit differs")
+  if(qd_extension_campaign(campaign))qd_need(cap$iter<=campaign$route_caps[[variant]] &&
+    probability==.05,"Actual extension route or cap differs")
   predictive <- qd_predict_capture(cap,owner,variant,probability,as.integer(campaign$n_draws))
   actual <- if (route == "U") scope$univ_covariate_state else theta$direct_regression_metadata
   witness<-if(observed)qd_read(file.path(out,"witness.json"))else NULL
@@ -184,7 +201,12 @@ qd_driver_context <- function(path, fixture, route, family, probability) {
   qd_need(identical(normalizePath(dirname(path)), normalizePath(fixture)), "Driver directory changed")
   campaign <- qd_read(qd_checked(context$campaign)); qd_validate_campaign(campaign)
   qd_checked(campaign$quantile_policy)
-  if(identical(campaign$kind,"approved_quantile_iteration_diagnostic_v2"))qd_checked(campaign$iteration_policy)
+  if(qd_observed_campaign(campaign))qd_checked(campaign$iteration_policy)
+  if(qd_extension_campaign(campaign)) {
+    qd_need(context$variant %in% names(campaign$route_caps) && probability==.05,
+      "Unregistered extension constituent")
+    qd_checked(campaign$route_policies[[context$variant]])
+  }
   expected <- paste0(if (family == "al") "AL" else "exAL", "-",
     switch(route, U = "U-T1", drop = "M-T0", keep = "M-T1"))
   qd_need(identical(context$variant, expected) && probability %in% cco_probabilities,

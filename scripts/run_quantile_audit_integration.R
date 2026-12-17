@@ -15,6 +15,10 @@ if(diagnostic_mode) {
   source(file.path(getwd(), "R/calibration/real_diagnostic.R"), local=TRUE)
   diagnostic_context <- qd_driver_context(diagnostic_manifest, fixture, route, family, p0)
   stopifnot(phase=="fit", factor_mode=="structured_ig", !identical(policy,"short"))
+  if(qd_extension_campaign(diagnostic_context$configuration)) {
+    expected_policy <- qd_checked(diagnostic_context$configuration$route_policies[[diagnostic_context$variant]])
+    stopifnot(identical(normalizePath(policy),expected_policy))
+  }
 }
 capture_mode <- Sys.getenv("MODEL_AUDIT_CAPTURE_MODE", "full")
 stopifnot(capture_mode %in% c("full", "compact"))
@@ -161,7 +165,7 @@ e$.audit_cpp <- function(original_path) {
 }
 if(iteration_monitor) {
   stopifnot(phase=="fit", factor_mode=="structured_ig", nzchar(shared_input_path))
-  if(diagnostic_mode)stopifnot(identical(diagnostic_context$configuration$kind,"approved_quantile_iteration_diagnostic_v2"))
+  if(diagnostic_mode)stopifnot(qd_observed_campaign(diagnostic_context$configuration))
   base::source(file.path(root,"R/calibration/quantile_iteration_monitor.R"),local=e)
   checkpoints<-as.integer(strsplit(Sys.getenv("QUANTILE_ITERATION_CHECKPOINTS","150,200,300"),",",fixed=TRUE)[[1L]])
   stopifnot(!anyNA(checkpoints),all(checkpoints>=1L),max(checkpoints)<=300L)
