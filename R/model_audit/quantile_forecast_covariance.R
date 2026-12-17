@@ -55,11 +55,15 @@ qcov_context <- function(epsilon, Tn, frame = parent.frame()) {
   qcov_need(method %in% c("legacy_plugin", "iw_coordinate"), "Unknown forecast covariance method")
   enabled <- identical(method, "iw_coordinate")
   if (enabled) {
-    qcov_need(Tn <= 512L &&
-      is.function(get0(".audit_cpp", frame, inherits = TRUE)) &&
-      !nzchar(Sys.getenv("MODEL_REAL_DIAGNOSTIC_MANIFEST", "")) &&
-      identical(Sys.getenv("QUANTILE_SCALE_FACTOR_MODE", "legacy"), "structured_ig"),
-      "IW candidate currently requires a bounded offline structured/exact synthetic fit")
+    real_guard <- get0(".audit_qcov_real_guard",frame,inherits=TRUE)
+    synthetic <- Tn<=512L && !nzchar(Sys.getenv("MODEL_REAL_DIAGNOSTIC_MANIFEST",""))
+    real <- Tn==4041L && nzchar(Sys.getenv("MODEL_REAL_DIAGNOSTIC_MANIFEST","")) &&
+      identical(Sys.getenv("QUANTILE_FACTOR_SCOPE"),"diagnostic_real") &&
+      is.function(real_guard) && isTRUE(real_guard(Tn))
+    qcov_need((synthetic || real) &&
+      is.function(get0(".audit_cpp",frame,inherits=TRUE)) &&
+      identical(Sys.getenv("QUANTILE_SCALE_FACTOR_MODE","legacy"),"structured_ig"),
+      "IW candidate requires a bounded structured/exact synthetic or approved real diagnostic fit")
     qcov_need(!isTRUE(get0("USE_PREV", frame, inherits = TRUE)),
       "IW candidate requires fresh initialization")
   }

@@ -806,3 +806,5 @@ as an installation snapshot captured after tests; Gaussian study cases retain
 separate loaded-namespace records. Neither record reconstructs historical function
 origins from earlier article runs. The execution summarizer includes the snapshot
 and its SHA256 alongside the study evidence.
+
+Current finite stage: [two real-data conditional covariance diagnostics](covariance_real_diagnostics_20261217.md); [runtime pointer](../../config/current_covariance_real_diagnostic.json).

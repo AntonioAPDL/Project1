@@ -1,3 +1,15 @@
+<!-- Current-stage amendment supersedes older next-step wording below. -->
+## Current stage: two real-data conditional covariance diagnostics
+
+The geographic GloFAS preparation is complete. Execute and review the two-case
+[bounded covariance plan](covariance_real_diagnostics_20261217.md), using its
+[current pointer](../../config/current_covariance_real_diagnostic.json).
+This adds AL M-T0 at 0.50 and exAL M-T1 at 0.95 with the new covariance coordinate
+and western GloFAS proxy. It does not reopen the held quantile queue or select
+calibration settings. After the finite numerical decision, discuss the calibration
+protocol and remaining source claims. Existing completed checks remain evidence;
+repeat only checks affected by a concrete change.
+
 # Current path to calibration: evidence, decisions and stopping rules
 
 Reviewed December 17, 2026, after the targeted controller closed at **10:18:58

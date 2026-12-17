@@ -117,3 +117,26 @@ test_that("invalid factors and unqualified real-data activation are refused", {
   Sys.setenv(MODEL_REAL_DIAGNOSTIC_MANIFEST="existing-diagnostic")
   expect_error(qcov_context(5,48,env),"bounded")
 })
+
+test_that("real IW activation requires the installed diagnostic guard and fresh state", {
+  keys<-c("QUANTILE_FORECAST_COVARIANCE_METHOD","QUANTILE_SCALE_FACTOR_MODE",
+    "MODEL_REAL_DIAGNOSTIC_MANIFEST","QUANTILE_FACTOR_SCOPE")
+  old<-Sys.getenv(keys,unset=NA_character_)
+  on.exit({Sys.unsetenv(keys);present<-!is.na(old)
+    if(any(present))do.call(Sys.setenv,as.list(old[present]))},add=TRUE)
+  Sys.setenv(QUANTILE_FORECAST_COVARIANCE_METHOD="iw_coordinate",
+    QUANTILE_SCALE_FACTOR_MODE="structured_ig",MODEL_REAL_DIAGNOSTIC_MANIFEST="fixture-bound-manifest",
+    QUANTILE_FACTOR_SCOPE="diagnostic_real")
+  env<-new.env();env$.audit_cpp<-function(...)NULL;env$USE_PREV<-FALSE
+  expect_error(qcov_context(365,4041,env),"bounded")
+  env$.audit_qcov_real_guard<-function(n)identical(n,4041)
+  expect_true(qcov_context(365,4041,env)$enabled)
+  expect_error(qcov_context(365,4040,env),"bounded")
+  env$USE_PREV<-TRUE
+  expect_error(qcov_context(365,4041,env),"fresh")
+  env$USE_PREV<-FALSE
+  env$.audit_qcov_real_guard<-function(n)FALSE
+  expect_error(qcov_context(365,4041,env),"bounded")
+  Sys.setenv(QUANTILE_FORECAST_COVARIANCE_METHOD="legacy_plugin")
+  expect_false(qcov_context(365,4041,env)$enabled)
+})

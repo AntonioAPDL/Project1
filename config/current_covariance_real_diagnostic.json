@@ -1,0 +1,23 @@
+{
+  "kind": "current_covariance_real_diagnostic_v4",
+  "runtime": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/covariance_real_diagnostics_20261217_r03",
+  "campaign": {
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/covariance_real_diagnostics_20261217_r03/campaign.json",
+    "bytes": 3254,
+    "sha256": "10dc6d2be4b14906de2cffcb3e1338dad912b5cf76deb4c2187355c7c4370ef5"
+  },
+  "input_check": {
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/covariance_real_diagnostics_20261217_r03/input_check.json",
+    "bytes": 1156,
+    "sha256": "09faeeee0ce625329ab14419c7cdddf355a9fbc5a604858b7d48862c6e1e43ad"
+  },
+  "execution_document": "docs/model_audit/covariance_real_diagnostics_20261217.md",
+  "source_adopted": false,
+  "calibration_agreed": false,
+  "reference_replacement": false,
+  "final_input_check": {
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/covariance_real_diagnostics_20261217_r03/input_check_final.json",
+    "bytes": 1147,
+    "sha256": "6484fcf16d4e6ad14f7e366bff29110114850b1abe076e18583217e1f998a812"
+  }
+}
