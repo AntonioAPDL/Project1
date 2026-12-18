@@ -1,6 +1,13 @@
 # Current plan: from completed diagnostics to a defensible forecasting study
 
-Updated December 18, 2026: the owner approved the exact 54-fit covariate comparison.
+Updated December 18, 2026: the approved 54-fit comparison is now on a
+**controller hold**, with 12 new cases qualified, four controller-interrupted
+attempts and 38 unstarted cases. Nothing is running. The
+[diagnosis and reviewed recovery](covariate_controller_hold_and_recovery_20261218.md)
+supersede the running status below. The original approval and numerical settings
+are preserved; four reviewed restarts require explicit owner agreement.
+
+Earlier launch record: the owner approved the exact 54-fit covariate comparison.
 The [execution record](covariate_screen_execution_20261218.md) and
 [live execution pointer](../../config/current_covariate_screen_execution.json)
 govern the running batch: four workers, 54 new cases and 18 P0 cases reused.
