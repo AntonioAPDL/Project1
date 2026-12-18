@@ -1,0 +1,22 @@
+{
+  "kind": "current_gaussian_screen_proposal_v1",
+  "status": "BATCH_SETTINGS_AND_FITTING_APPROVAL_REQUIRED",
+  "proposal": {
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gaussian_screen_handoff_20261217_r01/proposal.json",
+    "bytes": 8028,
+    "sha256": "6e8fad6d271d597750be681eca022018d30357fe6e0aea644fe7d93cc70416e9"
+  },
+  "completed_job_handoff": {
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gaussian_screen_handoff_20261217_r01/report.json",
+    "bytes": 1585,
+    "sha256": "bf5380fed043c90660be2a30277c780a85fa216a12ca9e3cf1509a885d3998d8"
+  },
+  "decision_document": "docs/model_audit/gaussian_screen_handoff_20261217.md",
+  "completed_fits_reused": 1,
+  "proposed_new_fits": 17,
+  "active_fits": 0,
+  "queued_fits": 0,
+  "fitting_authorized": false,
+  "selection_performed": false,
+  "article_changed": false
+}
