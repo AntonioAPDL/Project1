@@ -48,5 +48,10 @@
     "bytes": 1419,
     "sha256": "19e5691719ba2ebc1ff64bf26155ae751ff4496a20a124d2409498c075839d52"
   },
-  "bounded_gaussian_screen_authorized": true
+  "bounded_gaussian_screen_authorized": true,
+  "saved_output_closeout": {
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/gaussian_screen_closeout_20261217/config/current_gaussian_screen_closeout.json",
+    "bytes": 959,
+    "sha256": "0d3c869a73aadc2f1fc409ab243bac6237967068082aa9dc3ab7d8c1964181f0"
+  }
 }
