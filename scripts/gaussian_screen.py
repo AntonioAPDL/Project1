@@ -84,7 +84,8 @@ def code_refs():
 def resource_problem(runtime):
     if shutil.disk_usage(runtime).free < 20*1024**3:
         return 'DISK_RESERVE'
-    if single.retained_bytes(runtime) > 1280*1024**2:
+    cap = read(runtime/'manifest.json').get('retained_MiB_batch',1280)
+    if single.retained_bytes(runtime) > cap*1024**2:
         return 'BATCH_RETENTION_LIMIT'
     return None
 
@@ -150,10 +151,10 @@ def interrupt(signum, frame):
     raise InterruptedError(f'SIGNAL_{signum}')
 
 
-def case_control(runtime):
+def case_control(runtime, validator=None):
     manifest = read(runtime/'manifest.json')
     batch = read(checked(manifest['batch_manifest'])['path'])
-    validate(checked(batch['approval'])['path'])
+    (validator or validate)(checked(batch['approval'])['path'])
     case = read(checked(manifest['proposal'])['path'])
     for item in manifest['code'] + manifest['input_refs']:
         checked(item)
@@ -163,7 +164,7 @@ def case_control(runtime):
     (runtime/'scratch').mkdir()
     try:
         with (runtime/'worker.log').open('x') as log:
-            child = subprocess.Popen(['Rscript', '--vanilla', str(REPO/'scripts/run_gaussian_screen_case.R'),
+            child = subprocess.Popen(['Rscript', '--vanilla', str(REPO/batch.get('case_worker','scripts/run_gaussian_screen_case.R')),
                 str(REPO), str(runtime)], cwd=REPO, env=single.clean_environment(case, runtime),
                 stdout=log, stderr=subprocess.STDOUT, start_new_session=True,
                 preexec_fn=lambda: single.worker_limits(case))
@@ -208,18 +209,18 @@ def snapshot(runtime, manifest, active, pending, returned, hold):
     qualified = sum(x['phase']==SUCCESS for x in returned.values())
     return dict(phase='RUNNING' if active or (pending and not hold) else
             ('HOLD_REQUIRES_REVIEW' if hold else 'COMPLETE_QUALIFIED_UNSCORED'),
-        updated_utc=timestamp(), reused_qualified=1, qualified_new=qualified,
-        qualified_total=1+qualified, returned_new=len(returned), active_jobs=len(active),
+        updated_utc=timestamp(), reused_qualified=manifest.get('reused_count',1), qualified_new=qualified,
+        qualified_total=manifest.get('reused_count',1)+qualified, returned_new=len(returned), active_jobs=len(active),
         queued_new=len(pending) if not hold else 0, not_started=len(pending),
         held_or_failed=sum(x['phase']!=SUCCESS for x in returned.values()),
-        remaining_to_qualify=17-qualified, hold_reason=hold, cases=cases,
+        remaining_to_qualify=len(manifest['cases'])-qualified, hold_reason=hold, cases=cases,
         retained_bytes=single.retained_bytes(runtime),
         calibration_selection_performed=False, assessment_scoring_performed=False, article_changed=False)
 
 
-def control(runtime):
+def control(runtime, validator=None):
     manifest = read(runtime/'manifest.json')
-    validate(checked(manifest['approval'])['path'])
+    (validator or validate)(checked(manifest['approval'])['path'])
     for item in manifest['code']:checked(item)
     pending = list(manifest['cases']);active = {};returned = {};hold = None;resource_stop_sent = False
     signal.signal(signal.SIGTERM, interrupt)
@@ -243,7 +244,7 @@ def control(runtime):
                     while pending and len(active)<4:
                         case = pending.pop(0);path = Path(case['runtime'])
                         log = (path/'controller.log').open('x')
-                        child = subprocess.Popen([sys.executable,'-B',str(Path(__file__).resolve()),
+                        child = subprocess.Popen([sys.executable,'-B',str(REPO/manifest.get('controller_script','scripts/gaussian_screen.py')),
                             'case-control','--runtime',str(path)],cwd=REPO,stdout=log,
                             stderr=subprocess.STDOUT,start_new_session=True)
                         active[case['case_id']] = (child,log,path)

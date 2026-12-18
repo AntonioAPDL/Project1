@@ -158,3 +158,18 @@ testthat::test_that("contemporaneous-only preparation has no artificial carry-in
   testthat::expect_identical(view$features$feature_spec$columns, c("PPT", "SOIL"))
   testthat::expect_null(view$feature_preflight$dependency$carry_in_source_identity_sha256)
 })
+
+testthat::test_that("v2 envelope admits interaction alone without adding a lag dependency", {
+  x <- preflight_fixture();profile <- x$profile
+  path <- file.path(preflight_repo,'config/weather_feature_dependency_envelope_20261218.json')
+  profile$envelope <- list(path=path,sha256=digest::digest(file=path,algo='sha256'))
+  profile$carry_in_source_identity_sha256 <- profile$carry_in_eligible <- NULL
+  view <- shared_inputs_prepare_mean_v3(x$history,x$summary,x$origin,
+    recipe='ppt_soil_interaction',synthetic_fixture=TRUE,feature_preflight=profile)
+  testthat::expect_identical(view$features$feature_spec$columns,c('PPT','SOIL','PPT_x_SOIL'))
+  testthat::expect_null(view$feature_preflight$carry_in)
+  testthat::expect_false(view$fitting_authorized)
+  profile$envelope <- x$profile$envelope
+  testthat::expect_error(shared_inputs_prepare_mean_v3(x$history,x$summary,x$origin,
+    recipe='ppt_soil_interaction',synthetic_fixture=TRUE,feature_preflight=profile),'recipe')
+})

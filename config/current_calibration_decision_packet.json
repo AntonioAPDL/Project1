@@ -27,7 +27,7 @@
     "bytes": 21225,
     "sha256": "b4732904a4a3b2b012f5634ee73f292f2e928b3d6829511aa02f96012e30405d"
   },
-  "next_decision_document": "docs/model_audit/covariate_calibration_plan_20261218.md",
+  "next_decision_document": "docs/model_audit/covariate_screen_implementation_20261218.md",
   "residual_width_menu": {
     "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/adopted_input_consumer_20261217/config/current_residual_width_menu.json",
     "bytes": 1835,
@@ -90,8 +90,8 @@
   },
   "scoped_gaussian_screen_protocol_agreed": true,
   "covariate_structure_screen_proposal": {
-    "status": "PROPOSED_NOT_ADOPTED",
-    "decision_document": "docs/model_audit/covariate_calibration_plan_20261218.md",
+    "status": "PREPARATION_COMPLETE_EXACT_FITTING_APPROVAL_REQUIRED",
+    "decision_document": "docs/model_audit/covariate_screen_implementation_20261218.md",
     "structures": [
       "ppt_soil",
       "ppt_soil_antecedent",
@@ -113,9 +113,31 @@
       "1992-12-30",
       "1992-12-31"
     ],
-    "interaction_only_recipe_implemented": false,
-    "feature_handoff_complete": false,
+    "interaction_only_recipe_implemented": true,
+    "feature_handoff_complete": true,
     "fitting_authorized": false,
-    "previous_30_fit_P0_proposal_deferred": true
+    "previous_30_fit_P0_proposal_deferred": true,
+    "carry_in_preparation_complete": true,
+    "carry_in_source_extension_adopted": false,
+    "proposal": {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/covariate_screen_proposal_20261218_r01/proposal.json",
+      "bytes": 39602,
+      "sha256": "1acacac900b7327c75d3764481513664c27ee26d7d2da3076a3704c32c6a025c"
+    },
+    "carry_in": {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/covariate_carry_in_20261218_r02/receipt.json",
+      "bytes": 2143,
+      "sha256": "864ad6f78cb56c2a03387cbe8fefd2e8d7d2e2d51bf8a893f77bdaba87a05c68"
+    },
+    "handoff": {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/covariate_handoff_20261218_r02/report.json",
+      "bytes": 2966,
+      "sha256": "0347a1edb222a3d40a2a27d7390c2b3280a19e98911d7c0a1f204e66736e8cb4"
+    },
+    "preparation_review": {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/covariate_preparation_review_20261218_r01/preparation_review.json",
+      "bytes": 21683,
+      "sha256": "90d7134cf7e1d11dd624d78197bba0a9f1b6768cce2a3f10e265eccfe540865a"
+    }
   }
 }

@@ -61,17 +61,19 @@ fg_execute <- function(repo,runtime) {
 
 # Shared execution after a route-specific exact approval check. Statistical
 # updates, native constants, forecast generation and numerical checks are reused.
-fg_execute_verified_case <- function(repo,runtime,manifest,proposal,authorization,batch=FALSE) {
+fg_execute_verified_case <- function(repo,runtime,manifest,proposal,authorization,batch=FALSE,
+    inputs_owner=NULL,prepared=NULL) {
   fg_status(runtime,"PREFLIGHT")
-  inputs_owner <- adopted_study_inputs(fg_checked(proposal$adopted_input_pointer),repo)
-  prepared <- inputs_owner$view(proposal$origin,recipe=proposal$input_recipe)
+  if(is.null(inputs_owner))inputs_owner <- adopted_study_inputs(fg_checked(proposal$adopted_input_pointer),repo)
+  if(is.null(prepared))prepared <- inputs_owner$view(proposal$origin,recipe=proposal$input_recipe)
   owner <- shared_gaussian_owner(repo);constants <- fg_constants(owner,proposal,repo)
   inputs <- inputs_owner$map(prepared,proposal$variant,constants$direct_regression)
   fg_need(inputs$T==proposal$expected_state_dates &&
     identical(as.character(inputs$dates_hist[1]),proposal$history_start) &&
     identical(as.character(tail(inputs$dates_hist,1)),proposal$origin) &&
     !tail(inputs$observed_mask[,"gauge"],1) &&
-    identical(colnames(inputs$X),c("PPT","SOIL")) &&
+    identical(colnames(inputs$X),if(is.null(proposal$feature_names))c("PPT","SOIL")else
+      unlist(proposal$feature_names,use.names=FALSE)) &&
     identical(inputs$binding$adopted_study_input_context$release,proposal$source_release),
     "Production history, mask, features or source release differs")
   observed <- as.character(inputs$dates_hist[inputs$observed_mask[,"gauge"]])
@@ -129,7 +131,9 @@ fg_execute_verified_case <- function(repo,runtime,manifest,proposal,authorizatio
   review$forecast_replay_exact <- TRUE;review$forecast_finite <- all(is.finite(full$forecast_matrix))
   review$negative_predictions_clipped <- full$negative_values_clipped
   native_dim <- as.numeric(fit$state_dim_by_lead$state_dim)
-  fg_need(length(native_dim)==28L && identical(native_dim,c(rep(26,8),rep(19,20))),"Unexpected constructed state dimensions")
+  expected_dims <- if(is.null(proposal$expected_forecast_state_dimensions))c(rep(26,8),rep(19,20))else
+    as.numeric(unlist(proposal$expected_forecast_state_dimensions))
+  fg_need(length(native_dim)==28L && identical(native_dim,expected_dims),"Unexpected constructed state dimensions")
   review$numerically_qualified <- review$numerically_qualified && review$forecast_finite
   metadata <- list(run_id=basename(runtime),origin=proposal$origin,role="calibration",variant=proposal$variant,
     decision_time=paste0(proposal$origin,"T23:59:00Z"),source_revision=manifest$git_revision,

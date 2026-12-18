@@ -1,7 +1,8 @@
 # Include covariate structure before completing calibration
 
-December 18, 2026. This is a planning revision, not approval of new fits or new
-predictors. The completed [P0 Gaussian comparison](gaussian_screen_scoring_20261218.md)
+December 18, 2026. Preparation is now complete; see the
+[implemented handoff and exact decision](covariate_screen_implementation_20261218.md)
+for current status and evidence. This planning revision does not approve new fits. The completed [P0 Gaussian comparison](gaussian_screen_scoring_20261218.md)
 remains valid and preserved. Defer the proposed 30 additional P0 fits while the
 small covariate competition is prepared. Do not repeat the numerical audit or
 reinterpret P0's preferred lambda as the preferred lambda for another structure.
@@ -34,9 +35,9 @@ A_t=log(1+(P_(t-1)+P_(t-2)+P_(t-3))/3), and I_t=R_t*S_t.
 | Structure | Predictors before history-only standardization | Current preparation status |
 |---|---|---|
 | Base | R_t, S_t | P0; all 18 existing cases reusable at matching scope |
-| Antecedent only | R_t, S_t, A_t | Existing feature recipe; full-history carry-in/integration not yet qualified |
-| Interaction only | R_t, S_t, I_t | Requires a small explicit recipe/envelope extension |
-| Both | R_t, S_t, A_t, I_t | Existing feature recipe; full-history carry-in/integration not yet qualified |
+| Antecedent only | R_t, S_t, A_t | Carry-in and all nine mappings checked; fitting approval pending |
+| Interaction only | R_t, S_t, I_t | Explicit recipe/envelope implemented; all nine mappings checked |
+| Both | R_t, S_t, A_t, I_t | Carry-in and all nine mappings checked; fitting approval pending |
 
 This refines the previous three nested recipes: an interaction-only row avoids
 forcing antecedent rainfall into every candidate with an interaction. The four
