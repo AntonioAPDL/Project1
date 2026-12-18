@@ -16,5 +16,16 @@
     "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/study_input_scope_adoption_20261217_r01/release.json",
     "bytes": 19881,
     "sha256": "49cfade03b7e397098e0b386c2bc81a5934b4faa57b70aff4dffbd0cb399894b"
-  }
+  },
+  "bounded_prior_review": {
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/calibration_prior_review_20261217/config/current_calibration_prior_review.json",
+    "bytes": 1368,
+    "sha256": "2c473fe82c29832843a2f3e2838f920826269917e92272acc13285f459a0e82b"
+  },
+  "protocol_proposal": {
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/calibration_prior_review_20261217_r03/protocol_proposal.json",
+    "bytes": 21225,
+    "sha256": "b4732904a4a3b2b012f5634ee73f292f2e928b3d6829511aa02f96012e30405d"
+  },
+  "next_decision_document": "docs/model_audit/calibration_prior_and_protocol_review_20261217.md"
 }

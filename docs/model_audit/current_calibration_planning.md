@@ -32,7 +32,11 @@ GloFAS exclusions are adopted, leaving 20 planned assessment origins. The consum
 histories have no concurrent overlap, so no source correction was inferred.
 Antecedent features would need pre-1993 precipitation carry-in. The common-mask, relative-gain and cached seasonal
 selection interfaces were implemented and fixture tested; no real selection or fit
-was performed. The next step is the bounded prior/protocol decision, followed
+was performed. The [bounded prior/protocol review](calibration_prior_and_protocol_review_20261217.md)
+is now complete at its stated component scope. Its new
+[review pointer](../../config/current_calibration_prior_review.json) and finite
+protocol proposal are bound by the decision pointer. Production priors remain
+unselected. The next step is the prior/protocol decision, followed
 by explicit approval of the first actual-size fitting job.
 
 ## 1. Starting point and recommendation
@@ -191,7 +195,12 @@ Keep direct coefficients near static, but record attained rather than requested
 discounts. Use one baseline state-discount profile and at most one justified
 adaptive alternative. Near-one settings are hypotheses to evaluate, not a
 performance guarantee; check the historical innovation anchor and regularization.
-Avoid an independent grid for every coefficient/state block.
+Avoid an independent grid for every coefficient/state block. The revised
+proposal holds both direct and transfer coefficients at `1-1e-8` and treats the
+discrepancy multiplier separately near one. In the native M construction the
+multiplier is multiplied by the base discount: two controls at .9999 yield
+.99980001. These are proposed controls; requested and actual discounts, plus
+route-specific `lam1`/`lam2`, still require a complete receipt.
 
 Use proper family/route-specific priors. The inverse-gamma and truncated-t
 numbers in the decision packet are **examples to review, not preferred defaults
@@ -201,14 +210,24 @@ variance example 0.7 also has different route conventions: Gaussian U conditions
 its state prior on common observation variance, while other routes use analysis-
 state covariance. Translate the physical prior implications, not just the digits.
 
-Before expensive runs, propose one bounded prior review using permitted training
-information and representative predictor paths: joint direct-plus-transfer
-response; residual variability; skewness support at .05/.50/.95; active-state
-covariance and expected precision; and sensitivity to near-static discounts.
-Check the predictive implications over 28 days as well as the parameter priors.
-Reuse existing density/factor references. These are proposed checks, not executed
-by this planning review. If prior scales are constructed from training summaries,
-record the fixed empirical construction rule and its information use explicitly.
+The bounded component-prior review is complete: 189 cheap scenarios, zero
+model fits, using the saved 2010–2021 input. It inspected actual routed state
+priors and generated joint direct/transfer and likelihood-component draws on
+the issued P0 weather path. The unit-mean and daily-change-scaled examples do
+not establish acceptable production priors; the daily-change proxy is not an
+identified observation-error scale. See the
+[full findings](calibration_prior_and_protocol_review_20261217.md). Do not repeat
+this review unless a dependency changes, and do not promote it to a full-state
+prior predictive, posterior forecast or forecast-accuracy check.
+
+Next agree a family-aware residual-width prior menu and its physical meaning,
+then bind the exact per-family numbers/construction rule in the actual handoff.
+If training summaries enter that rule, use the declared observed training mask
+and recompute them from the approved 1993 production history. The inspected
+2010 numerical values are illustrations, not values to copy into production.
+Gaussian U's variance prior also scales its coefficient prior; account for that
+coupling. The learned innovation anchor, process covariance floors and complete
+posterior forecast are checked within the first actual approved fitting job.
 
 Retain the current transfer parameterization unless a separate statistical change
 is agreed. With immediate coefficient psi, a constant-input equilibrium has gain
@@ -228,7 +247,7 @@ observed independent days. Gaussian and univariate priors require their separate
 conventions; identical numeric epsilon is not a common prior-information scale.
 
 Prefer two coherent complete uncertainty profiles over a Cartesian product of
-c, epsilon and every discount. Agree their numbers after the bounded prior review,
+c, epsilon and every discount. Agree their numbers using the completed bounded prior review,
 not by changing controls until a diagnostic objective or assessment score improves.
 The seasonal comparison must use the same physical structure and agreed profile
 interpretations. No uniform prior can guarantee good predictive calibration.
@@ -247,6 +266,12 @@ lambda common, and permit a predeclared stronger/weaker uncertainty profile by
 calendar season. Define the provisional wet November–April and dry May–October
 labels before scoring. Do not introduce twelve monthly settings, per-cutoff
 optimization or labels derived from realized future rain.
+
+Two finalist slots cannot cover both two unresolved structures and two
+uncertainty profiles. If the structural choice remains unresolved, allocate the
+two slots to the structures and retain pooled rules. If it is resolved, compare
+two profiles on that one structure and enable the seasonal challenger. Any
+four-way cross-product needs a separate budget decision.
 
 If both profiles are fitted at the same origins, pooled and seasonal assignment
 rules can be compared using the same saved forecasts without extra model fits.
@@ -330,7 +355,12 @@ Update latent states using permitted new observations; retain the selection rule
 Include raw products, persistence and the applicable GloFAS-only, NWM-only and
 multimodel EMOS comparisons using comparable training information and lead
 windows. Register their fitting/support rules before assessment. Baselines have
-their own compute costs and require the same source-version discipline.
+their own compute costs and require the same source-version discipline. The
+existing NWM EMOS feature archive declares reach 17684066 and the article's
+older time/aggregation conventions. It is preserved, but is not a ready baseline
+for the new 17682474/UTC-input study. Prepare that baseline's version-compatible
+issued training history and masks before assessment; this need not delay the
+first approved Bayesian structure-screening job.
 
 Retain lossless forecast-focused records: final draws/quantiles needed for the
 agreed estimators, per-target scores, endpoint summaries, effective configuration,
@@ -341,7 +371,7 @@ as a target to measure, not a reason to discard necessary fields.
 
 | Computation | Upper count under the illustrated menu |
 |---|---:|
-| Gaussian M-T1 structure nomination: 2 recipes × 3 lambda × 6 origins | 36 |
+| Gaussian M-T1 P0 nomination: 3 lambda × 6 origins; P1 optional after carry-in | 18 (+18 if P1) |
 | AL/exAL M-T1 confirmation: 2 nominees × 2 families × 7 quantiles × 6 origins | 168 |
 | Two complete finalist specifications × 21 calibration origins × 45 constituents | 1,890 |
 | One frozen selection rule × accepted-scope 20 assessment origins × 45 constituents | 900 |
@@ -367,7 +397,7 @@ follow explicit approval of the completed comparison; preserve the old release.
 |---|---|---|---:|
 | 1 | Source scope adopted and recorded | Completed: 47 accepted origins and four preserved exclusions; planned role counts 21/2/20/4 | 0 |
 | 2 | Freeze scoring, support/quantile conventions, candidate allocation and seasonal fallback | One complete finite protocol; relative-gain and tie implementation specified | 0 |
-| 3 | Review proper prior implications; prepare three carry-in days only if P1 is retained | Agreed family-specific prior profiles and evidenced feature dependencies | 0 at this planning stage |
+| 3 | Component prior review completed; agree exact production prior interpretation; prepare carry-in only if P1 retained | Proper family-specific profiles and explicit controls; no unit/daily-change example adopted automatically | 0 now |
 | 4 | Implement/qualify the approved production handoff and first actual-size jobs | Measure feasibility; each successful job enters its real candidate record | After explicit scope approval |
 | 5 | Finish bounded nomination and paired calibration; freeze selection | A stable, affordable selected rule per variant | According to frozen budget |
 | 6 | Run chronological assessment and agreed baselines, then review reference replacement | Final comparison and approval of article/reference integration | After selection freeze and fitting approval |
@@ -388,8 +418,9 @@ no assessment records and fits no model. Numerical and temporal stability
 summaries still require the eventual real calibration forecasts; fixture tests
 do not demonstrate seasonal predictive benefit.
 
-**Budget allocation:** the 36 Gaussian and 168 quantile nomination counts are
-upper envelopes, not targets to exhaust. At most two complete finalists per
+**Budget allocation:** P0 nomination needs at most 18 Gaussian fits; optional P1
+adds at most 18 after its dependency is prepared. The 168 quantile confirmation
+count is an upper envelope, not a target to exhaust. At most two complete finalists per
 variant gives 1,890 calibration constituents; the accepted-scope 20-origin assessment
 gives 900. Reuse all identical earlier jobs, and budget baseline fits, permitted
 retries, conditional prior checks and illustrations separately. If both structural
@@ -430,7 +461,8 @@ existing worker infrastructure. Avoid another parallel controller architecture.
 The preparation changes have been executed and checked; there is **no outstanding
 river-analysis numerical campaign**. Existing unrelated server jobs are outside
 this study. Waiting will not resolve the remaining protocol choices. The next
-useful action is the bounded prior/protocol review,
+useful action is agreement on the prior/protocol proposal, using the completed
+component review,
 followed by explicit approval of the first actual-size fitting job. A new idle
 monitor, duplicate diagnostic queue or download would not advance that decision.
 No completed diagnostic or source collection is reopened by this document.

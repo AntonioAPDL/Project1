@@ -27,7 +27,9 @@ shared_gaussian_environment <- function(repo_root, callback) {
   keys <- names(Sys.getenv())
   keys <- unique(c(keys[grepl("^(NDLM_|CALIBRATION_|DIRECT_REGRESSION_|UNIFIED_)", keys)],
     "CALIBRATION_CODE_ROOT"))
-  old <- Sys.getenv(keys, unset = NA_character_)
+  # Sys.getenv drops the name for one requested variable. Restoration still
+  # needs named arguments, including in a clean worker with only CODE_ROOT set.
+  old <- stats::setNames(Sys.getenv(keys, unset = NA_character_), keys)
   on.exit({
     Sys.unsetenv(keys)
     present <- !is.na(old)

@@ -1,0 +1,30 @@
+{
+  "kind": "current_bounded_component_prior_review_v1",
+  "runtime": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/calibration_prior_review_20261217_r03",
+  "status": "COMPONENT_PRIOR_REVIEW_COMPLETE",
+  "manifest": {
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/calibration_prior_review_20261217_r03/manifest.json",
+    "bytes": 15076,
+    "sha256": "8997463ec35a8c44321b9a15f1f8ca3b61b83f504e1edf3f9811fda36d560fd6"
+  },
+  "report": {
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/calibration_prior_review_20261217_r03/results/report.json",
+    "bytes": 5282,
+    "sha256": "cc6011738c008633721eac6c85046fc11543934ca8c10f1ea0dec2a235474884"
+  },
+  "summary": {
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/calibration_prior_review_20261217_r03/results/summary.csv",
+    "bytes": 55188,
+    "sha256": "3a83a02890f2ee245a2d22b902651567b7d3701a52bbfeb7ee5aa06c346dba9d"
+  },
+  "execution_receipt": {
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/calibration_prior_review_20261217_r03/execution_receipt.json",
+    "bytes": 2181,
+    "sha256": "b50b5c9c073782efbf8610640709593a1d86f2f0779c341897125ecaa23c78fa"
+  },
+  "source_adopted": true,
+  "numeric_priors_selected": false,
+  "calibration_agreed": false,
+  "fitting_authorized": false,
+  "full_history_qualification": false
+}
