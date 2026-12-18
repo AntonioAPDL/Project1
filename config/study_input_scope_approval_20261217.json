@@ -1,0 +1,24 @@
+{
+  "kind": "owner_source_scope_approval_v1",
+  "approved_date_boston": "2026-12-17",
+  "question_item_id": "[\"request_user_input_async\",\"call_741ed030934a4c249bedb755d321bf25\",0]",
+  "question": "May I adopt the four input-scope recommendations: retain NWM 17682474 with the stated version-association assumption; set aside the four named GloFAS origins; accept the documented GEFS archive interpretation; and retain the unadjusted NLDAS\u2013GEFS history? This would not authorize full-history fits or select numeric priors.",
+  "answer": "Adopt all four recommendations (Recommended)",
+  "proposal": {
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/calibration_ready_20261217_r01/packet.json",
+    "bytes": 31256,
+    "sha256": "fefb1ba70b525cfe98baa34721f66f75c326c2c2c49b56df4f75643ba9d99a71"
+  },
+  "approved_decisions": [
+    "nwm_crosswalk",
+    "glofas_later_generations",
+    "gefs_public_stream",
+    "weather_transition"
+  ],
+  "calibration_agreed": false,
+  "numeric_priors_selected": false,
+  "fitting_authorized": false,
+  "full_history_fitting_authorized": false,
+  "reference_replacement": false,
+  "article_changed": false
+}

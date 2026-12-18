@@ -1,9 +1,10 @@
 # Current plan: from completed diagnostics to a defensible forecasting study
 
 Updated December 17, 2026, after implementing the remaining preparation interfaces.
-**Scientific settings remain proposals.** This document
-supersedes earlier next-step queues. It authorizes no source adoption, parameter
-selection, calibration job, full-history reference fit or manuscript change.
+**Input scope adopted; calibration settings remain proposals.** This document
+supersedes earlier next-step queues. The owner has approved the four source
+dispositions below. No parameter selection, calibration job, full-history fit or
+manuscript change is authorized by that source decision.
 The detailed [calibration reference](calibration_validation_plan.md) supplies
 retention and scoring definitions; its older method-status statements and larger
 candidate menus do not override this plan or the subsequent covariance closeout.
@@ -12,8 +13,10 @@ candidate menus do not override this plan or the subsequent covariance closeout.
 
 The latest instruction authorizes implementation of the preparation. The revised
 packet, analytical prior implications, relative-gain comparison and cached seasonal
-comparison are implemented and tested. They do not record agreement on source
-assumptions or numeric calibration settings. The earlier explicit-approval
+comparison are implemented and tested. The subsequent owner response, “Adopt all
+four recommendations,” approves the source assumptions and exclusions in the
+[adoption record](study_input_scope_adoption_20261217.md). Numeric calibration
+settings remain unagreed. The earlier explicit-approval
 requirement for full-history fitting remains in force. No production guard has
 been removed and no fitting queue is running. The background design below becomes
 executable only through the agreed production handoff.
@@ -23,18 +26,19 @@ executable only through the agreed production handoff.
 The [December 17 decision packet](calibration_decision_packet_20261217.md) now
 provides the concrete source dispositions, parameter examples, scoring choices,
 resource scenarios and first-job proposal. Its [pointer](../../config/current_calibration_decision_packet.json)
-binds a validated, non-executable proposal. Four proposed GloFAS exclusions would
-leave 20 assessment origins; this calendar change is unagreed. The consumed weather
+binds the preserved non-executable proposal and the separately approved
+[study-input release](../../config/current_study_input_release.json). The four
+GloFAS exclusions are adopted, leaving 20 planned assessment origins. The consumed weather
 histories have no concurrent overlap, so no source correction was inferred.
 Antecedent features would need pre-1993 precipitation carry-in. The common-mask, relative-gain and cached seasonal
 selection interfaces were implemented and fixture tested; no real selection or fit
-was performed. The next step is agreement on that packet, beginning with input
-scope, rather than another generic audit.
+was performed. The next step is the bounded prior/protocol decision, followed
+by explicit approval of the first actual-size fitting job.
 
 ## 1. Starting point and recommendation
 
-The useful next step is to settle the study's input assumptions and calibration
-protocol, then qualify the actual production path as part of its first approved
+The input-scope decision is complete. The useful next step is to settle the
+calibration protocol and family-specific priors, then qualify the actual production path as part of its first approved
 batch. There is no outstanding numerical job to wait for. Additional arbitrary
 2010-start diagnostics would largely repeat completed work.
 
@@ -53,44 +57,43 @@ Evidence: [input pointer](../../config/current_input_preparation.json),
 [source dispositions](source_dispositions_20261217.md), and
 [covariance execution and report closeout](covariance_real_diagnostics_20261217.md).
 
-## 2. Stage A — finish the finite input decisions
+## 2. Stage A — input scope adopted
 
-**Purpose:** determine the precise input release and claims the study will use.
-This is a source interpretation/adoption decision, not another download campaign.
+The owner explicitly approved all four source recommendations on December 17,
+2026. The [adopted input-scope release](../../config/current_study_input_release.json)
+binds the original numerical archive, retrospective-history policy, selected
+GloFAS overlay and existing model-input checks. See the
+[approval and preservation record](study_input_scope_adoption_20261217.md).
 
-| Remaining subject | Proposed treatment and smallest necessary action |
+| Subject | Adopted treatment |
 |---|---|
-| NWM reach/version scope | Retain the gauge-matched reach. Document applicability of the crosswalk to each consumed version; use existing native IDs, chronology and provider evidence. Record any assumption or restrict the affected cohort. Preserve labelled earlier-issued historical gap fills. |
-| Four later GloFAS forecast generations | Record explicit evidence, permitted retrospective-archive interpretation or exclusion for each affected generation. Do not assume forecast publication merely from a later archive object date. Recalculate origin roles if an exclusion changes the calendar. |
-| GEFS archive/public-stream interpretation | State the actual source inference, fixed spatial/soil operator, previous-day cycle, physical-scale aggregation and existing exception. Confirm which forecast claims the retained evidence supports. |
-| NLDAS-to-GEFS historical transition | Treat precipitation and soil as separate questions. The consumed histories do not overlap concurrently, so their before/after summaries cannot identify a source correction. Recommend retaining the unadjusted heterogeneous-source predictor as a declared baseline assumption. If an adjustment is intended, first propose a bounded same-date diagnostic overlap from appropriate archives; no mapping is justified from the present seam alone. Units alone do not establish interchangeable processes. |
-| USGS and NLDAS historical editions | Retain the already agreed retrospective-history assumption, quality masks and revision exclusions. Do not request that permission again or reopen impossible original-file recovery. |
+| NWM reach/version scope | Retain 17682474 as a gauge-related predictor, with explicit version-association inference outside the published v2.1.6 crosswalk. Preserve the labelled earlier-issued historical gap fills. |
+| Four later GloFAS generations | Exclude January 3, March 4, March 19 and April 3, 2022 from the primary input scope. Keep their arrays and original planned roles in the 51-origin catalogue. |
+| GEFS archive/public-stream interpretation | Accept the documented reconstruction inference, fixed spatial/soil operator, previous-day cycle, physical-scale mean/control aggregation and existing historical exception. Do not upgrade this to exact first-publication proof. |
+| NLDAS/GEFS history | Retain the unadjusted heterogeneous-source predictor. No concurrent overlap or source-bias mapping is claimed. |
+| USGS/NLDAS editions and GloFAS geography | Carry forward the previously accepted retrospective-history assumption, quality masks, revision exclusions and coarse basin proxy. |
 
-For each subject record: claim, existing evidence, accepted assumption or
-exclusion, affected dates, and consequence for eligible origins. Unavailable
-provider replies are not automatically a reason to stop: explicitly choose a
-defensible narrower claim or exclusion. Physical incompatibility cannot be
-resolved by relabelling a status.
-
-**Exit:** one versioned study-input release binding the base archive, GloFAS
-overlay, masks, source assumptions and origin eligibility. A numerical preparation
-manifest with `source_adopted=false` must not be silently treated as an accepted
-production input. No new source is required unless a specific decision fails.
+**Completed:** 47 origins accepted under these explicit assumptions; no source
+values were changed. Frozen numerical/preparation manifests retain their original
+`source_adopted=false` status as historical evidence. The separate adopted release
+is the current source-scope authority; it does not enable fitting or establish
+strict real-time reconstruction. No new download or provider reply is required
+to repeat this input-scope decision.
 
 ## 3. Stage B — agree the temporal design and scoring before selection
 
-The prepared catalogue and the recommended, still-unagreed source exclusions
-have distinct calendars:
+The preserved catalogue and the adopted primary input scope have distinct
+calendars. Their planned roles do not yet freeze the calibration protocol:
 
-| Role | Prepared catalogue | Recommended primary scope | Dates/use |
+| Role | Prepared catalogue | Accepted input scope | Planned dates/use |
 |---|---:|---:|---|
 | Calibration | 21 | 21 | 2021-01-23 through 2021-11-19; nominate and compare specifications |
 | Separation | 3 | 2 | December 4/19, 2021 retained; January 3, 2022 set aside |
 | Assessment | 23 | 20 | 2022-01-18 through 2022-12-14; March 4/19 and April 3 set aside |
 | Illustrations | 4 | 4 | Outside equally weighted regular-grid scores |
 
-No calendar is changed by this preparation. The proposed exclusions are
-based on source evidence and must be decided before scores are used. They remove
+The exclusions are adopted from source evidence rather than predictive scores.
+They remove
 three wet-season assessment origins: wet/dry counts become **7/13**, compared
 with **10/13** in the full prepared assessment calendar. Report those denominators
 and the restricted source-supported scope; do not imply unaffected coverage of
@@ -114,7 +117,7 @@ The 15-day grid's 28-day windows overlap by 13 days. Retain paired comparisons,
 report calendar/event dependence and a prespecified embedded 30-day sensitivity
 from the same fitted predictions. Choose an affordable primary assessment density
 before opening assessment scores. For the full prepared calendar, the 30-day fallback has 12 origins and 540
-constituents. After the proposed exclusions, the fixed January-18-anchored
+constituents. After the adopted exclusions, the fixed January-18-anchored
 30-day grid has **11 origins and 495 constituents**, compared with 20 and 900
 on the remaining 15-day grid. Do not switch grid phase to obtain better scores.
 
@@ -341,7 +344,7 @@ as a target to measure, not a reason to discard necessary fields.
 | Gaussian M-T1 structure nomination: 2 recipes × 3 lambda × 6 origins | 36 |
 | AL/exAL M-T1 confirmation: 2 nominees × 2 families × 7 quantiles × 6 origins | 168 |
 | Two complete finalist specifications × 21 calibration origins × 45 constituents | 1,890 |
-| One frozen selection rule × proposed 20 assessment origins × 45 constituents | 900 |
+| One frozen selection rule × accepted-scope 20 assessment origins × 45 constituents | 900 |
 
 These are scenarios, not launch permissions or additive mandatory quotas. Reuse
 identical fits across stages. Two finalists may be structural alternatives or
@@ -362,14 +365,15 @@ follow explicit approval of the completed comparison; preserve the old release.
 
 | Sequence | Work after agreement | Decision/exit | Extra fits required now |
 |---|---|---|---:|
-| 1 | Agree four GloFAS exclusions and the three remaining source assumptions | Final eligible calendar and documented input claims | 0 |
+| 1 | Source scope adopted and recorded | Completed: 47 accepted origins and four preserved exclusions; planned role counts 21/2/20/4 | 0 |
 | 2 | Freeze scoring, support/quantile conventions, candidate allocation and seasonal fallback | One complete finite protocol; relative-gain and tie implementation specified | 0 |
 | 3 | Review proper prior implications; prepare three carry-in days only if P1 is retained | Agreed family-specific prior profiles and evidenced feature dependencies | 0 at this planning stage |
 | 4 | Implement/qualify the approved production handoff and first actual-size jobs | Measure feasibility; each successful job enters its real candidate record | After explicit scope approval |
 | 5 | Finish bounded nomination and paired calibration; freeze selection | A stable, affordable selected rule per variant | According to frozen budget |
 | 6 | Run chronological assessment and agreed baselines, then review reference replacement | Final comparison and approval of article/reference integration | After selection freeze and fitting approval |
 
-The latest recommendations do not constitute agreement. In particular, the
+The calibration recommendations remain unagreed; the source scope is adopted.
+In particular, the
 proposed 2% relative-gain threshold and numerical tie tolerance need an explicit
 reference scale, interpretation and supported implementation. The original ranker retains its absolute-tolerance default. Its new explicit
 `relative_reference` mode uses improvement divided by the declared reference
@@ -386,7 +390,7 @@ do not demonstrate seasonal predictive benefit.
 
 **Budget allocation:** the 36 Gaussian and 168 quantile nomination counts are
 upper envelopes, not targets to exhaust. At most two complete finalists per
-variant gives 1,890 calibration constituents; the proposed 20-origin assessment
+variant gives 1,890 calibration constituents; the accepted-scope 20-origin assessment
 gives 900. Reuse all identical earlier jobs, and budget baseline fits, permitted
 retries, conditional prior checks and illustrations separately. If both structural
 and uncertainty alternatives need confirmation, agree their total allocation
@@ -426,7 +430,7 @@ existing worker infrastructure. Avoid another parallel controller architecture.
 The preparation changes have been executed and checked; there is **no outstanding
 river-analysis numerical campaign**. Existing unrelated server jobs are outside
 this study. Waiting will not resolve the remaining protocol choices. The next
-useful action is agreement on input scope and the bounded prior/protocol review,
+useful action is the bounded prior/protocol review,
 followed by explicit approval of the first actual-size fitting job. A new idle
 monitor, duplicate diagnostic queue or download would not advance that decision.
 No completed diagnostic or source collection is reopened by this document.

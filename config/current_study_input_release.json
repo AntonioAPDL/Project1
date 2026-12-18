@@ -1,0 +1,16 @@
+{
+  "kind": "current_adopted_study_input_scope_v1",
+  "release": {
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/study_input_scope_adoption_20261217_r01/release.json",
+    "bytes": 19881,
+    "sha256": "49cfade03b7e397098e0b386c2bc81a5934b4faa57b70aff4dffbd0cb399894b"
+  },
+  "status": "SOURCE_SCOPE_ADOPTED_CALIBRATION_PENDING",
+  "source_adopted": true,
+  "production_fit_ready": false,
+  "calibration_agreed": false,
+  "fitting_authorized": false,
+  "catalogue_origins": 51,
+  "input_scope_accepted_origins": 47,
+  "decision_document": "docs/model_audit/study_input_scope_adoption_20261217.md"
+}

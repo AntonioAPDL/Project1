@@ -1,8 +1,10 @@
 # Calibration decision packet: implementation and finite next decisions
 
-December 17, 2026. The packet preparation is complete. **Scientific choices below
-are proposals, not recorded agreement. No calibration or full-history job is
-launched.** The [current staged plan](current_calibration_planning.md) sets the
+December 17, 2026. **The owner has since adopted all four input-scope
+recommendations.** The [separate acceptance record](study_input_scope_adoption_20261217.md)
+and [study-input pointer](../../config/current_study_input_release.json) govern
+source scope. The original generated proposal is preserved unchanged. Calibration
+settings below remain proposals; no fitting job is launched. The [current staged plan](current_calibration_planning.md) sets the
 sequence. The [machine-readable pointer](../../config/current_calibration_decision_packet.json)
 binds the generated proposal and its existing source evidence.
 
@@ -46,18 +48,20 @@ not repeated because their dependencies are unchanged.
 
 The already approved retrospective training-history assumption, historical
 NWM gap fills, quality exclusions and GloFAS geographic proxy decision are not
-being reopened. These four proposed dispositions still need agreement. Approval
-would specify a narrower retrospective study, not certify strict historical
-publication or source-process equality. Nothing has been relabelled accepted.
+being reopened. These four dispositions are now adopted by the owner. They specify a narrower
+retrospective study, without certifying strict historical publication or
+source-process equality. Acceptance is recorded in a separate release; the
+frozen proposal and original numerical metadata are not rewritten.
 
 ### Calendar consequences
 
-The original catalogue remains **51** prepared cutoffs. The proposed exclusions
+The original catalogue remains **51** prepared cutoffs. The adopted exclusions
 remove **one separation date and three assessment dates**, changing the primary
 calendar from 21/3/23/4 to **21 calibration, 2 separation, 20 assessment and 4
 illustrations**. Their input files are not deleted. The 20 assessment origins
 would require **900 constituents** for one all-model specification, compared
-with 1,035 for all 23. This exclusion is based on source evidence, not scores.
+with 1,035 for all 23. This adopted exclusion is based on source evidence, not scores. Planned role
+counts are not approval of numeric calibration settings or fitting.
 
 The calibration calendar is unchanged: nine wet and twelve dry origins. Six wet
 origins use NWM v2.0, three wet and all twelve dry use v2.1. Excluding all dates
@@ -145,7 +149,7 @@ measured contribution offsets setup, transfer and duplicated-cache costs.
 | Two recipes × three lambda × six Gaussian screening origins | 36 |
 | Two nominees × two quantile families × seven quantiles × six origins | 168 |
 | Two complete finalists × 21 calibration origins × 45 | 1,890 |
-| One frozen rule × proposed 20 assessment origins × 45 | 900 |
+| One frozen rule × accepted-scope 20 assessment origins × 45 | 900 |
 
 These are upper planning counts, not a queued workload or additive obligation.
 Reuse identical fits; count baseline postprocessing, retries and illustrations
@@ -161,7 +165,7 @@ permit deleting fields necessary to replay the chosen score.
 | Numerical inputs and covariance diagnostics | Completed; reused |
 | Reproducible proposal, evidence links and calendar/cost arithmetic | Implemented and tested |
 | Common-mask, relative and seasonal comparison | Implemented and tested on fixtures; no real ranking |
-| Scientific source dispositions and proposed exclusions | Await agreement |
+| Scientific source dispositions and exclusions | Adopted by explicit owner approval; 47 accepted origins, four preserved exclusions |
 | Candidate/prior/discount and seasonal rule choices | Await agreement and relevant prior-predictive checks |
 | Relative practical-gain and seasonal comparison | Implemented and fixture tested; actual reference/threshold/tie settings unagreed |
 | P1 antecedent carry-in | Not evidenced by the current 1993 prefix; conditional small dependency |
@@ -175,12 +179,11 @@ mean ratio is 0.922 for epsilon 365 and 0.500 for epsilon 30. These are derived
 implications, not prior-predictive validation or selected priors. Joint physical
 prior review remains necessary before freezing family-specific numbers.
 
-The first user decision should be the input scope, starting with whether to set
-aside the four GloFAS origins. Then agree the remaining source assumptions and
-candidate table, scoring/rule definitions and finite first-job budget. Full
-reference replacement remains separately approved. No generic qualification
-campaign, data redownload or overnight solver queue is necessary before those
-decisions.
+Input scope is now settled. Next agree the candidate table, family-specific
+prior construction, scoring/rule definitions and finite first-job budget. Then
+explicitly approve the first full-history job. Full reference replacement remains
+separately approved. No generic qualification campaign, data redownload or idle
+overnight solver queue is needed before those decisions.
 
 ## Reproduce preparation only
 

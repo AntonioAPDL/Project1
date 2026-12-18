@@ -1,5 +1,10 @@
 # Pre-calibration preparation: implementation and next decision
 
+Subsequent update: the owner adopted all four source recommendations. The
+[adoption record](study_input_scope_adoption_20261217.md) supersedes this
+pre-approval report’s pending-source statements; numeric calibration choices
+and fitting approval remain pending.
+
 December 17, 2026. This completes the preparation changes justified by the current
 plan. No additional diagnostic campaign, model calibration, full-history fit,
 source adoption or manuscript change is made. The
