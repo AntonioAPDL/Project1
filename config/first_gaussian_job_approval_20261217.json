@@ -1,0 +1,18 @@
+{
+  "kind": "owner_first_gaussian_job_approval_v1",
+  "approval_basis": "User instructed implementation immediately after presentation of the complete one-job plan and its approval boundary",
+  "user_instruction_excerpt": "And, after you are done with that, implement it all.",
+  "interpretation": "Implement the final production entry point and execute exactly the previously presented bounded Gaussian M-T1 job; no broader calibration, assessment or reference replacement",
+  "proposal": {
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/width_controls_first_job_20261217_r01/proposal_v2.json",
+    "bytes": 10692,
+    "sha256": "41a550a87b9ba6b7be5d3847e64049f43aeb4c3d02ba5c0c9a0e80a17bb34919"
+  },
+  "single_job_fitting_authorized": true,
+  "maximum_fits": 1,
+  "broader_calibration_authorized": false,
+  "assessment_scoring_authorized": false,
+  "reference_replacement_authorized": false,
+  "article_changes_authorized": false,
+  "automatic_retry_authorized": false
+}

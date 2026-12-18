@@ -1,6 +1,6 @@
 # Current plan: from completed diagnostics to a defensible forecasting study
 
-Updated December 17, 2026, after the adopted-input consumer and residual-width menu.
+Updated December 17, 2026, after approval of one bounded full-history Gaussian job.
 **Input scope adopted; calibration settings remain proposals.** This document
 supersedes earlier next-step queues. The owner has approved the four source
 dispositions below. No parameter selection, calibration job, full-history fit or
@@ -17,9 +17,11 @@ comparison are implemented and tested. The subsequent owner response, “Adopt a
 four recommendations,” approves the source assumptions and exclusions in the
 [adoption record](study_input_scope_adoption_20261217.md). Numeric calibration
 settings remain unagreed. The earlier explicit-approval
-requirement for full-history fitting remains in force. No production guard has
-been removed and no fitting queue is running. The background design below becomes
-executable only through the agreed production handoff.
+requirement for full-history fitting remains in force. The subsequent instruction
+to implement the presented plan authorizes [one exact Gaussian M-T1 job](first_gaussian_production_20261217.md).
+Its separate approval and execution pointer govern that job alone. Diagnostic
+guards remain unchanged; no wider fitting queue is authorized. Read the runtime
+status for its actual progress or completion.
 
 ## Implemented decision packet
 
@@ -43,18 +45,19 @@ and one checked 1993-history readback into all nine variants. The consumer enfor
 the 47-origin adopted scope; the original preparation records remain unchanged.
 The [constructor translation and first-job proposal](first_calibration_job_decision_20261217.md)
 are now complete, including forecast-only Gaussian replay. The next decision is
-explicit approval or revision of that one fully specified job. It does not adopt
-the broader calibration protocol, rank candidates or replace reference results.
+execution and review of that one fully specified job, now approved. It does not
+adopt the broader calibration protocol, rank candidates or replace reference results.
 
 ## 1. Starting point and recommendation
 
 The input-scope decision is complete. The useful next step is to settle the
 calibration protocol and family-specific priors, then qualify the actual production path as part of its first approved
-batch. There is no outstanding numerical job to wait for. Additional arbitrary
+batch. The one separately approved job is tracked by its
+[execution pointer](../../config/current_first_gaussian_execution.json). Additional arbitrary
 2010-start diagnostics would largely repeat completed work.
 The newer [one-job proposal](first_calibration_job_decision_20261217.md) also permits
 an explicitly approved, unscored production qualification before the wider protocol
-is settled. Its reuse is conditional; approval would cover that job alone.
+is settled. Its reuse is conditional; the new approval covers that job alone.
 
 | Item | Established state | Consequence |
 |---|---|---|
