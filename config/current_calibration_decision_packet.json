@@ -133,6 +133,11 @@
       "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/covariate_handoff_20261218_r02/report.json",
       "bytes": 2966,
       "sha256": "0347a1edb222a3d40a2a27d7390c2b3280a19e98911d7c0a1f204e66736e8cb4"
+    },
+    "preparation_review": {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/covariate_preparation_review_20261218_r01/preparation_review.json",
+      "bytes": 21683,
+      "sha256": "90d7134cf7e1d11dd624d78197bba0a9f1b6768cce2a3f10e265eccfe540865a"
     }
   }
 }

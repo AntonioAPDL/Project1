@@ -121,12 +121,20 @@ sensitivity descriptively. Do not alter the objective after viewing new scores.
 
 - [Successful carry-in receipt](/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/covariate_carry_in_20261218_r02/receipt.json).
 - [Authoritative handoff report](/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/covariate_handoff_20261218_r02/report.json).
+- [Completed preparation review](/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/covariate_preparation_review_20261218_r01/preparation_review.json).
 - [Exact proposed comparison](/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/covariate_screen_proposal_20261218_r01/proposal.json).
 - [Controller](../../scripts/covariate_screen.py), [R worker validation](../../R/calibration/covariate_screen_job.R),
   [feature source](../../R/calibration/covariate_study_inputs.R).
 - [Execution and approval tests](../../tests/python/test_covariate_screen.py),
   [saved-score boundary test](../../tests/python/test_covariate_saved_scoring.py),
   [state construction tests](../../tests/testthat/test_covariate_structure_registry.R).
+
+The saved-score integration test passed on 72 explicitly labelled temporary
+fixture records, preserving the existing P0 ranking and all 167 eligible target
+pairs. It fitted no models and discarded its temporary exports. The six existing
+Python controller tests and four new scope/dispatch/carry tests passed; all 54
+proposed cases also passed Python/R setting and native-constructor constant checks.
+The original 18 forecast and numerical-review hashes remain unchanged.
 
 Run the targeted tests with `python3 -m unittest discover -s tests/python -p
  'test_covariate*.py'`; run R tests using `testthat::test_file`, including
