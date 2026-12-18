@@ -202,9 +202,9 @@ def launch(approval,runtime):
     return dict(runtime=str(runtime),controller_pid=child.pid,new_fits_authorized=54,reused=18)
 
 
-def finish(runtime):
+def finish(runtime, validator=None):
     """Read saved outputs once; score only if all 72 cases pass readback."""
-    m=read(runtime/'manifest.json');_,p=validate(checked(m['approval'])['path'])
+    m=read(runtime/'manifest.json');_,p=(validator or validate)(checked(m['approval'])['path'])
     need(read(runtime/'execution_receipt.json')['phase']==runner.SUCCESS,'SCREEN_NOT_QUALIFIED')
     for r in m['code']:checked(r)
     out=runtime/'comparison';need(not out.exists(),'PRESERVE_PREVIOUS_COMPARISON');out.mkdir()
