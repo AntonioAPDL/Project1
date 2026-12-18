@@ -27,7 +27,7 @@
     "bytes": 21225,
     "sha256": "b4732904a4a3b2b012f5634ee73f292f2e928b3d6829511aa02f96012e30405d"
   },
-  "next_decision_document": "docs/model_audit/covariate_screen_implementation_20261218.md",
+  "next_decision_document": "docs/model_audit/covariate_screen_execution_20261218.md",
   "residual_width_menu": {
     "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/adopted_input_consumer_20261217/config/current_residual_width_menu.json",
     "bytes": 1835,
@@ -90,7 +90,7 @@
   },
   "scoped_gaussian_screen_protocol_agreed": true,
   "covariate_structure_screen_proposal": {
-    "status": "PREPARATION_COMPLETE_EXACT_FITTING_APPROVAL_REQUIRED",
+    "status": "APPROVED_BOUNDED_COMPARISON_RUNNING",
     "decision_document": "docs/model_audit/covariate_screen_implementation_20261218.md",
     "structures": [
       "ppt_soil",
@@ -115,10 +115,10 @@
     ],
     "interaction_only_recipe_implemented": true,
     "feature_handoff_complete": true,
-    "fitting_authorized": false,
+    "fitting_authorized": true,
     "previous_30_fit_P0_proposal_deferred": true,
     "carry_in_preparation_complete": true,
-    "carry_in_source_extension_adopted": false,
+    "carry_in_source_extension_adopted": true,
     "proposal": {
       "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/covariate_screen_proposal_20261218_r01/proposal.json",
       "bytes": 39602,
@@ -138,6 +138,20 @@
       "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/covariate_preparation_review_20261218_r01/preparation_review.json",
       "bytes": 21683,
       "sha256": "90d7134cf7e1d11dd624d78197bba0a9f1b6768cce2a3f10e265eccfe540865a"
-    }
+    },
+    "approval": {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/covariate_screen_proposal_20261218_r01/owner_approval.json",
+      "bytes": 1020,
+      "sha256": "bfce8027ab732dd6d9c083e400e8c79a252257b5d450380a3788230f2a3f9b28"
+    },
+    "execution": {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/covariate_screen_execution_20261218_r01/manifest.json",
+      "bytes": 369013,
+      "sha256": "e5fe9ed223ce160e2d29c2857d7cc7dff99c7da2848825cf3f4206c222de7f00"
+    },
+    "execution_pointer": "config/current_covariate_screen_execution.json",
+    "maximum_new_fits_authorized": 54,
+    "calibration_saved_forecast_scoring_authorized": true,
+    "final_study_selection_authorized": false
   }
 }

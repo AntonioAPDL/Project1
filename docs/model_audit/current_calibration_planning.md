@@ -1,8 +1,12 @@
 # Current plan: from completed diagnostics to a defensible forecasting study
 
-Updated December 18, 2026, after completion and scoring of the approved Gaussian screen.
+Updated December 18, 2026: the owner approved the exact 54-fit covariate comparison.
+The [execution record](covariate_screen_execution_20261218.md) and
+[live execution pointer](../../config/current_covariate_screen_execution.json)
+govern the running batch: four workers, 54 new cases and 18 P0 cases reused.
+The unchanged WIS comparison follows successful readback of all 72 saved forecasts.
 The [scoring result and revised finite next step](gaussian_screen_scoring_20261218.md)
-are current: **18/18 scored, 167/168 common eligible targets, no running jobs**.
+describe the completed P0 batch: **18/18 scored, 167/168 common eligible targets**.
 The scoped protocol retains clipping and the .97 reference; .99 is a provisional
 challenger with 5.40% lower WIS, but its gain is concentrated in January.
 The subsequent [covariate planning revision](covariate_calibration_plan_20261218.md)
@@ -12,11 +16,11 @@ carry-in, all nine input mappings and the bounded execution path are ready. The
 govern the proposed joint structure/lambda comparison before completing a P0-only grid.
 The unapproved 30-fit P0 proposal is deferred. The four-structure screen would
 have 72 cases, reusing 18 and requiring at most 54 new Gaussian fits; it remains
-a proposal with completed feature qualification and an exact budget, awaiting
-explicit fitting approval. No new full-history fit has started.
+an explicitly approved bounded batch with completed feature qualification and
+an exact budget. The earlier 17-fit approval is not reused for authorization.
 The previous 17-fit approval is exhausted.
 The [completed-stage review and next decisions](completed_gaussian_screen_20261218.md)
-are current: **18/18 qualified, no active, queued, failed or remaining fits**.
+describe the earlier batch: **18/18 qualified, no remaining fits in that batch**.
 The batch ended at 02:30 EST and closeout at 02:31 EST on December 18.
 The six-origin scoring/support rules are now implemented at their stated scope.
 No additional diagnostic queue is needed.
