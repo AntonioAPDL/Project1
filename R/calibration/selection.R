@@ -21,7 +21,8 @@ calibration_objective <- function(scores, short_weight = .5, eligible_leads = 1:
 }
 
 calibration_rank_records <- function(index, origins, eligible_statuses,
-    practical_tolerance, numerical_tolerance, short_weight = .5) {
+    practical_tolerance, numerical_tolerance, short_weight = .5,
+    relative_reference = NULL) {
   fields <- c("candidate", "origin", "variant", "run_id", "record_dir", "complexity_rank")
   cco_require(is.data.frame(index) && all(fields %in% names(index)) && nrow(index) > 0L,
     "Supply an explicit candidate/run index; directory discovery is unsupported")
@@ -99,7 +100,13 @@ calibration_rank_records <- function(index, origins, eligible_statuses,
   }))
   summary$within_tolerance <- FALSE
   winner <- NULL
-  if (any(summary$eligible)) {
+  relative <- NULL
+  if (!is.null(relative_reference)) {
+    summary$within_tolerance <- NA
+    relative <- calibration_relative_choice(summary, relative_reference,
+      practical_tolerance, numerical_tolerance)
+    winner <- relative$winner
+  } else if (any(summary$eligible)) {
     threshold <- min(summary$objective[summary$eligible]) + max(practical_tolerance, numerical_tolerance)
     summary$within_tolerance <- summary$eligible & !is.na(summary$objective) & summary$objective <= threshold
     tied <- summary[summary$within_tolerance, ]
@@ -108,5 +115,128 @@ calibration_rank_records <- function(index, origins, eligible_statuses,
   list(winner = winner, summary = summary, per_origin = per_origin,
     policy = list(origins = origins, short_weight = short_weight,
       practical_tolerance = practical_tolerance, numerical_tolerance = numerical_tolerance,
-      eligible_statuses = eligible_statuses, explicit_masked_sidecars = masked), assessment_read = FALSE)
+      tolerance_mode = if(is.null(relative_reference)) "absolute" else "relative_to_declared_reference",
+      relative_reference = relative_reference,
+      eligible_statuses = eligible_statuses, explicit_masked_sidecars = masked),
+    relative_comparison = relative, assessment_read = FALSE)
+}
+
+# A relative threshold is measured against ONE declared reference, not against
+# each challenger or an origin-wise ratio. Numerical tolerance remains in score
+# units. A zero reference cannot be improved by a nonnegative proper score.
+calibration_relative_choice <- function(summary, reference, practical_gain, numerical_tolerance) {
+  cco_require(is.data.frame(summary) && all(c("candidate","eligible","objective",
+    "complexity_rank") %in% names(summary)) && nrow(summary)>0L &&
+    is.character(summary$candidate) && !anyNA(summary$candidate) &&
+    all(nzchar(summary$candidate)) && !anyDuplicated(summary$candidate) &&
+    is.logical(summary$eligible) && !anyNA(summary$eligible) &&
+    is.numeric(summary$objective) &&
+    all(is.finite(summary$objective[summary$eligible])) &&
+    all(summary$objective[summary$eligible]>=0) &&
+    is.numeric(summary$complexity_rank) && all(is.finite(summary$complexity_rank)) &&
+    all(summary$complexity_rank>=0 & summary$complexity_rank==floor(summary$complexity_rank)),
+    "Invalid relative comparison summary")
+  cco_require(is.character(reference) && length(reference)==1L && !is.na(reference) &&
+    reference %in% summary$candidate, "Declare an existing reference candidate")
+  cco_require(is.numeric(practical_gain) && length(practical_gain)==1L &&
+    is.finite(practical_gain) && practical_gain>=0 && practical_gain<1 &&
+    is.numeric(numerical_tolerance) && length(numerical_tolerance)==1L &&
+    is.finite(numerical_tolerance) && numerical_tolerance>=0,
+    "Declare relative gain in [0,1) and absolute numerical tolerance")
+  baseline <- summary[summary$candidate==reference,]
+  summary$absolute_gain <- NA_real_
+  summary$relative_gain <- NA_real_
+  summary$clears_reference <- FALSE
+  winner <- NULL
+  if(baseline$eligible) {
+    ok <- summary$eligible
+    summary$absolute_gain[ok] <- baseline$objective-summary$objective[ok]
+    if(baseline$objective>0)
+      summary$relative_gain[ok] <- summary$absolute_gain[ok]/baseline$objective
+    summary$clears_reference[ok] <- summary$absolute_gain[ok]>numerical_tolerance &
+      summary$absolute_gain[ok]>=practical_gain*baseline$objective
+    qualified <- summary[summary$clears_reference,]
+    winner <- reference
+    if(nrow(qualified)>0L) {
+      tied <- qualified[qualified$objective<=min(qualified$objective)+numerical_tolerance,]
+      winner <- tied$candidate[order(tied$complexity_rank,tied$candidate)][1L]
+    }
+  }
+  list(winner=winner, summary=summary, reference=reference,
+    reference_eligible=baseline$eligible, practical_relative_gain=practical_gain,
+    numerical_tolerance_absolute=numerical_tolerance)
+}
+
+# Compare predeclared assignment rules using already validated cached forecasts.
+# No fit, forecast, verification observation, or season label is reconstructed.
+calibration_rank_seasonal_rules <- function(index, origins, eligible_statuses,
+    rules, reference_rule, practical_relative_gain, numerical_tolerance,
+    wet_months, short_weight=.5) {
+  fields <- c("rule","wet_candidate","dry_candidate","complexity_rank")
+  cco_require(is.data.frame(rules) && all(fields %in% names(rules)) && nrow(rules)>0L &&
+    all(vapply(rules[c("rule","wet_candidate","dry_candidate")],is.character,TRUE)) &&
+    !anyNA(rules[fields]) && all(nzchar(rules$rule)) && !anyDuplicated(rules$rule) &&
+    all(c(rules$wet_candidate,rules$dry_candidate) %in% index$candidate) &&
+    all(is.finite(rules$complexity_rank)) && all(rules$complexity_rank>=0 &
+      rules$complexity_rank==floor(rules$complexity_rank)), "Declare a finite complete rule table")
+  pooled <- rules$wet_candidate==rules$dry_candidate
+  cco_require(any(pooled) && is.character(reference_rule) && length(reference_rule)==1L &&
+    reference_rule %in% rules$rule[pooled], "Declare a pooled reference rule")
+  cco_require(is.numeric(wet_months) && length(wet_months)>0L && length(wet_months)<12L &&
+    all(is.finite(wet_months)) && all(wet_months==floor(wet_months)) &&
+    all(wet_months %in% 1:12) && !anyDuplicated(wet_months), "Declare calendar wet months")
+  labels <- ifelse(as.integer(format(as.Date(origins),"%m")) %in% wet_months,"wet","dry")
+  cco_require(setequal(labels,c("wet","dry")), "Both seasons require calibration origins")
+  base <- calibration_rank_records(index,origins,eligible_statuses,0,0,short_weight)
+  # The producer must retain the complete effective configuration. Only the
+  # declared uncertainty_profile may vary across profiles at the SAME origin.
+  # IDs alone would not establish a matched physical specification.
+  configs <- lapply(seq_len(nrow(index)),function(i) {
+    record <- cco_read(index$record_dir[i],expected_role="calibration",
+      expected_origin=index$origin[i],expected_run_id=index$run_id[i])$record
+    config <- record$metadata$effective_config
+    cco_require(is.list(config$calibration_structure) && length(config$calibration_structure)>0L &&
+      is.list(config$uncertainty_profile) && length(config$uncertainty_profile)>0L,
+      "Cached rules require retained physical structure and uncertainty profile")
+    list(config=config,inputs=record$metadata$input_refs,
+      code=record$metadata$source_revision,representation=record$metadata$representation_kind)
+  })
+  for(i in seq_along(configs)) {
+    cco_require(identical(configs[[i]]$config$calibration_structure,
+      configs[[1]]$config$calibration_structure), "Seasonal rules require one common physical structure")
+    same_candidate <- which(index$candidate==index$candidate[i])[1L]
+    cco_require(identical(configs[[i]]$config$uncertainty_profile,
+      configs[[same_candidate]]$config$uncertainty_profile), "An uncertainty profile must be fixed across origins")
+    same_origin <- which(index$origin==index$origin[i])[1L]
+    left <- configs[[i]]; right <- configs[[same_origin]]
+    left$config$uncertainty_profile <- right$config$uncertainty_profile <- NULL
+    cco_require(identical(left,right), "Only the uncertainty profile may differ at a common origin")
+  }
+  assignments <- do.call(rbind,lapply(seq_len(nrow(rules)),function(i) {
+    chosen <- ifelse(labels=="wet",rules$wet_candidate[i],rules$dry_candidate[i])
+    rows <- base$per_origin[match(paste(chosen,origins),
+      paste(base$per_origin$candidate,base$per_origin$origin)),]
+    cco_require(nrow(rows)==length(origins) && !anyNA(rows$candidate),"Missing cached assignment")
+    rows$rule <- rules$rule[i];rows$season <- labels;rows
+  }))
+  summary <- do.call(rbind,lapply(seq_len(nrow(rules)),function(i) {
+    rows <- assignments[assignments$rule==rules$rule[i],]
+    eligible <- all(rows$eligible)
+    data.frame(candidate=rules$rule[i],eligible=eligible,
+      objective=if(eligible)mean(rows$objective)else NA_real_,complexity_rank=rules$complexity_rank[i])
+  }))
+  # A seasonal challenger must clear the selected pooled fallback, even if it
+  # already beats the original pooled reference. Reuse costs zero extra fits.
+  pooled_choice <- calibration_relative_choice(summary[pooled,],reference_rule,
+    practical_relative_gain,numerical_tolerance)
+  final <- NULL
+  if(!is.null(pooled_choice$winner))
+    final <- calibration_relative_choice(summary[!pooled | summary$candidate==pooled_choice$winner,],
+      pooled_choice$winner,practical_relative_gain,numerical_tolerance)
+  list(winner=if(is.null(final))NULL else final$winner,pooled=pooled_choice,seasonal=final,
+    summary=summary,assignments=assignments,base_comparison=base,
+    policy=list(wet_months=wet_months,reference_rule=reference_rule,
+      practical_relative_gain=practical_relative_gain,numerical_tolerance_absolute=numerical_tolerance,
+      selection_order="pooled_then_seasonal_against_selected_pooled"),
+    assessment_read=FALSE,extra_fits=0L)
 }

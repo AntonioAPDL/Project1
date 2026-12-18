@@ -1,11 +1,22 @@
 # Current plan: from completed diagnostics to a defensible forecasting study
 
-Updated December 17, 2026. **Proposal for discussion only.** This document
+Updated December 17, 2026, after implementing the remaining preparation interfaces.
+**Scientific settings remain proposals.** This document
 supersedes earlier next-step queues. It authorizes no source adoption, parameter
 selection, calibration job, full-history reference fit or manuscript change.
 The detailed [calibration reference](calibration_validation_plan.md) supplies
 retention and scoring definitions; its older method-status statements and larger
 candidate menus do not override this plan or the subsequent covariance closeout.
+
+## Implementation boundary
+
+The latest instruction authorizes implementation of the preparation. The revised
+packet, analytical prior implications, relative-gain comparison and cached seasonal
+comparison are implemented and tested. They do not record agreement on source
+assumptions or numeric calibration settings. The earlier explicit-approval
+requirement for full-history fitting remains in force. No production guard has
+been removed and no fitting queue is running. The background design below becomes
+executable only through the agreed production handoff.
 
 ## Implemented decision packet
 
@@ -15,8 +26,8 @@ resource scenarios and first-job proposal. Its [pointer](../../config/current_ca
 binds a validated, non-executable proposal. Four proposed GloFAS exclusions would
 leave 20 assessment origins; this calendar change is unagreed. The consumed weather
 histories have no concurrent overlap, so no source correction was inferred.
-Antecedent features would need pre-1993 precipitation carry-in. The common-mask
-selection interface was implemented and fixture tested; no real selection or fit
+Antecedent features would need pre-1993 precipitation carry-in. The common-mask, relative-gain and cached seasonal
+selection interfaces were implemented and fixture tested; no real selection or fit
 was performed. The next step is agreement on that packet, beginning with input
 scope, rather than another generic audit.
 
@@ -52,7 +63,7 @@ This is a source interpretation/adoption decision, not another download campaign
 | NWM reach/version scope | Retain the gauge-matched reach. Document applicability of the crosswalk to each consumed version; use existing native IDs, chronology and provider evidence. Record any assumption or restrict the affected cohort. Preserve labelled earlier-issued historical gap fills. |
 | Four later GloFAS forecast generations | Record explicit evidence, permitted retrospective-archive interpretation or exclusion for each affected generation. Do not assume forecast publication merely from a later archive object date. Recalculate origin roles if an exclusion changes the calendar. |
 | GEFS archive/public-stream interpretation | State the actual source inference, fixed spatial/soil operator, previous-day cycle, physical-scale aggregation and existing exception. Confirm which forecast claims the retained evidence supports. |
-| NLDAS-to-GEFS historical transition | Treat precipitation and soil as separate questions. Reuse existing overlap/physical evidence. If a remaining magnitude or discontinuity question can change adoption, perform one bounded comparison using calibration-era permitted overlap. Units alone do not establish interchangeable processes. Any mapping must be estimated without assessment outcomes and reused for future inputs. |
+| NLDAS-to-GEFS historical transition | Treat precipitation and soil as separate questions. The consumed histories do not overlap concurrently, so their before/after summaries cannot identify a source correction. Recommend retaining the unadjusted heterogeneous-source predictor as a declared baseline assumption. If an adjustment is intended, first propose a bounded same-date diagnostic overlap from appropriate archives; no mapping is justified from the present seam alone. Units alone do not establish interchangeable processes. |
 | USGS and NLDAS historical editions | Retain the already agreed retrospective-history assumption, quality masks and revision exclusions. Do not request that permission again or reopen impossible original-file recovery. |
 
 For each subject record: claim, existing evidence, accepted assumption or
@@ -68,14 +79,22 @@ production input. No new source is required unless a specific decision fails.
 
 ## 3. Stage B — agree the temporal design and scoring before selection
 
-Retain the existing proposed split if Stage A leaves its dates eligible:
+The prepared catalogue and the recommended, still-unagreed source exclusions
+have distinct calendars:
 
-| Role | Origins | Dates/use |
-|---|---:|---|
-| Calibration | 21 | 2021-01-23 through 2021-11-19; nominate and compare specifications |
-| Separation | 3 | 2021-12-04, 2021-12-19, 2022-01-03; no routine fits |
-| Assessment | 23 | 2022-01-18 through 2022-12-14; evaluate the frozen selection rule |
-| Illustrations | 4 | Additional original examples; outside equally weighted regular-grid scores |
+| Role | Prepared catalogue | Recommended primary scope | Dates/use |
+|---|---:|---:|---|
+| Calibration | 21 | 21 | 2021-01-23 through 2021-11-19; nominate and compare specifications |
+| Separation | 3 | 2 | December 4/19, 2021 retained; January 3, 2022 set aside |
+| Assessment | 23 | 20 | 2022-01-18 through 2022-12-14; March 4/19 and April 3 set aside |
+| Illustrations | 4 | 4 | Outside equally weighted regular-grid scores |
+
+No calendar is changed by this preparation. The proposed exclusions are
+based on source evidence and must be decided before scores are used. They remove
+three wet-season assessment origins: wet/dry counts become **7/13**, compared
+with **10/13** in the full prepared assessment calendar. Report those denominators
+and the restricted source-supported scope; do not imply unaffected coverage of
+all wet episodes. Existing retrospective-history permission is not being reopened.
 
 All model histories start in **1993**. Every variant at a given origin uses the
 same approved physical input bundle, information deadline, observation mask and
@@ -94,8 +113,10 @@ chronological assessment, rather than newly untouched prospective testing.
 The 15-day grid's 28-day windows overlap by 13 days. Retain paired comparisons,
 report calendar/event dependence and a prespecified embedded 30-day sensitivity
 from the same fitted predictions. Choose an affordable primary assessment density
-before opening assessment scores. The 30-day fallback uses 12 assessment origins
-and 540 constituents, compared with 23 and 1,035 on the 15-day grid.
+before opening assessment scores. For the full prepared calendar, the 30-day fallback has 12 origins and 540
+constituents. After the proposed exclusions, the fixed January-18-anchored
+30-day grid has **11 origins and 495 constituents**, compared with 20 and 900
+on the remaining 15-day grid. Do not switch grid phase to obtain better scores.
 
 ### Recommended objective
 
@@ -119,6 +140,12 @@ at days 1–8 and days 9–28. This gives each short-range day 2.5 times the wei
 of an extended-range day; it is a scientific preference requiring agreement.
 Report both groups separately. NWM-only and NWM-only postprocessing comparisons
 stop at day eight. All methods share verification masks and denominators.
+
+The primary comparison should assess reasonably calibrated methods under common
+input and verification rules. An isolated component claim is a different
+comparison: separately tuned winners do not identify an effect of transfer,
+likelihood or direct regression alone. Report such matched-setting contrasts only
+where existing selected candidates provide them, or budget them separately.
 
 Before fitting, also fix numerical eligibility, finite retry limits, the
 practical-gain threshold, tie preference, missing-group treatment and uncertainty
@@ -163,20 +190,45 @@ adaptive alternative. Near-one settings are hypotheses to evaluate, not a
 performance guarantee; check the historical innovation anchor and regularization.
 Avoid an independent grid for every coefficient/state block.
 
-Use proper family/route-specific priors. For the quantile M conditional IW
-candidate, epsilon controls the strength of the historical innovation anchor,
-with posterior mean `(epsilon*c*W_T + scatter)/(epsilon+1)`. Thus c=1 and
-epsilon=365 is a proposed strong-anchoring baseline (365/366), not 365 observed
-independent days. State expected precision and covariance implications explicitly.
-Gaussian and univariate controls need their own interpretation; copying equal
-numeric epsilon across routes does not create equivalent prior information.
+Use proper family/route-specific priors. The inverse-gamma and truncated-t
+numbers in the decision packet are **examples to review, not preferred defaults
+that have passed prior-predictive validation**. Do not freeze IG(3,2) for Gaussian
+variance and AL/exAL scale merely because the numbers match. The direct-coefficient
+variance example 0.7 also has different route conventions: Gaussian U conditions
+its state prior on common observation variance, while other routes use analysis-
+state covariance. Translate the physical prior implications, not just the digits.
 
-Prefer two coherent joint uncertainty profiles over a Cartesian product of c,
-epsilon and every discount. Settle a short menu through prior interpretation and
-small prior-predictive calculations before expensive fits. If c=1, epsilon=365
-and a weaker-anchor challenger are chosen, their actual numerical values and
-applicability still require agreement. Shared physical inputs need not imply
-identical prior numbers for every family or structure.
+Before expensive runs, propose one bounded prior review using permitted training
+information and representative predictor paths: joint direct-plus-transfer
+response; residual variability; skewness support at .05/.50/.95; active-state
+covariance and expected precision; and sensitivity to near-static discounts.
+Check the predictive implications over 28 days as well as the parameter priors.
+Reuse existing density/factor references. These are proposed checks, not executed
+by this planning review. If prior scales are constructed from training summaries,
+record the fixed empirical construction rule and its information use explicitly.
+
+Retain the current transfer parameterization unless a separate statistical change
+is agreed. With immediate coefficient psi, a constant-input equilibrium has gain
+psi/(1-lambda). Thus the same coefficient prior implies different long-run effects
+across the lambda grid. Review that induced gain jointly with the direct effect.
+An alternative prior on long-run gain would require an explicit lambda-dependent
+prior transformation; it must not appear as an unnoticed numerical optimization.
+
+For the quantile M conditional IW candidate, c=1, epsilon=365 remains a proposed
+strong-anchor baseline and epsilon=30 a less strongly anchored challenger. With
+kappa=epsilon+1, mean M and active dimension d, the state covariance coordinate
+uses **Q=kappa*M/(d+1+kappa)**, not M. At an illustrative d=30, epsilon=365 gives
+Q/M about 0.922, whereas epsilon=30 gives 0.500, although their mean-anchor weights
+are both high (99.73% and 96.77%). Inspect both mean and precision implications,
+including dimension changes when a product horizon ends. Epsilon does not count
+observed independent days. Gaussian and univariate priors require their separate
+conventions; identical numeric epsilon is not a common prior-information scale.
+
+Prefer two coherent complete uncertainty profiles over a Cartesian product of
+c, epsilon and every discount. Agree their numbers after the bounded prior review,
+not by changing controls until a diagnostic objective or assessment score improves.
+The seasonal comparison must use the same physical structure and agreed profile
+interpretations. No uniform prior can guarantee good predictive calibration.
 
 ### Season dependence
 
@@ -221,18 +273,43 @@ entry points. Reuse existing component/native/direct-regression checks; add
 focused tests for the new handoff and longer-history consumer. No new general
 framework or fresh all-quantile synthetic campaign is needed.
 
-The first approved 1993-start fit should be a real calibration job, preferably
-a demanding exAL M-T1 constituent. Measure time, peak memory, factor diagnostics,
-forecast support and saved size. Then complete the first origin's 45 constituents
-under that actual candidate, covering every Gaussian/AL/exAL structure and all
-seven quantiles. Successful identical jobs are reused, not fitted again under a
-separate qualification label. An unresolved failure stops expansion of the
-affected comparison under the agreed rule.
+The order should follow the unresolved decision:
+
+* If structure nomination is still open, start with an **actual Gaussian M-T1
+  screening job** on the full 1993 history. It tests the shared production path
+  cheaply and counts toward the declared Gaussian screen.
+* After a structure/profile is agreed for quantile evaluation, use **exAL M-T1
+  q0.95 at 2021-01-23** as the first demanding quantile production job. It has
+  10,250 historical state dates and counts toward that same candidate's screening
+  or calibration record. This refines the earlier unconditional exAL-first plan.
+* Introduce remaining families, structures and probabilities at their first
+  actual candidate jobs. Complete the first-origin 45-constituent comparison
+  when the relevant full-comparison stage is reached. Do not require all 45
+  before a cheaper structure nomination can begin. The new order avoids fits
+  under a structure that might immediately be discarded.
+
+Every first use still needs the declared numerical, output and common-mask checks.
+Successful jobs are reused under identical input/code/configuration identities.
+Only a changed scientific/numerical dependency justifies repeating a fit. An
+unresolved failure holds the affected comparison under its predeclared rule.
 
 Use this measurement to set safe local concurrency and finite resource limits.
 Use Hummingbird only if its measured capacity/access materially improves the
 independent-fit queue. A second execution route is not a prerequisite, and more
 cores do not accelerate a serial variational iteration automatically.
+
+Freeze the predictive representation, synthesis/tail and nonnegative-support
+policy, quantile convention and transformation order before scoring. Clipping and
+truncation define different predictive laws and cannot be interchanged as a
+numerical repair. Use quantiles of the final issued predictive distribution;
+VB parameter intervals or fitted quantile-curve intervals are different objects.
+
+For forecast draws, propose a fixed production count such as the existing
+2,000-draw convention, rather than inheriting the 256-draw diagnostic fixture.
+Agree the actual count before execution. Assess conditional Monte Carlo score
+sensitivity on saved calibration forecasts without refitting or opening assessment
+outcomes; this does not measure temporal uncertainty or posterior accuracy.
+Unsupported exact restart or resynthesis must not be promised to avoid a rerun.
 
 **Exit:** accepted actual-size fits, valid seven-quantile synthesis and scores,
 compact replay, effective-control receipts and a measured total resource budget.
@@ -264,7 +341,7 @@ as a target to measure, not a reason to discard necessary fields.
 | Gaussian M-T1 structure nomination: 2 recipes × 3 lambda × 6 origins | 36 |
 | AL/exAL M-T1 confirmation: 2 nominees × 2 families × 7 quantiles × 6 origins | 168 |
 | Two complete finalist specifications × 21 calibration origins × 45 constituents | 1,890 |
-| One frozen selection rule × 23 assessment origins × 45 constituents | 1,035 |
+| One frozen selection rule × proposed 20 assessment origins × 45 constituents | 900 |
 
 These are scenarios, not launch permissions or additive mandatory quotas. Reuse
 identical fits across stages. Two finalists may be structural alternatives or
@@ -281,23 +358,81 @@ the eventual claims. Finite simulation does not guarantee river predictive-
 interval equivalence. Scientific reference replacement and manuscript updates
 follow explicit approval of the completed comparison; preserve the old release.
 
-## 7. Immediate decision packet and stopping rule
+## 7. Exact next sequence and decisions
 
-The next practical deliverable is **one protocol packet** containing:
+| Sequence | Work after agreement | Decision/exit | Extra fits required now |
+|---|---|---|---:|
+| 1 | Agree four GloFAS exclusions and the three remaining source assumptions | Final eligible calendar and documented input claims | 0 |
+| 2 | Freeze scoring, support/quantile conventions, candidate allocation and seasonal fallback | One complete finite protocol; relative-gain and tie implementation specified | 0 |
+| 3 | Review proper prior implications; prepare three carry-in days only if P1 is retained | Agreed family-specific prior profiles and evidenced feature dependencies | 0 at this planning stage |
+| 4 | Implement/qualify the approved production handoff and first actual-size jobs | Measure feasibility; each successful job enters its real candidate record | After explicit scope approval |
+| 5 | Finish bounded nomination and paired calibration; freeze selection | A stable, affordable selected rule per variant | According to frozen budget |
+| 6 | Run chronological assessment and agreed baselines, then review reference replacement | Final comparison and approval of article/reference integration | After selection freeze and fitting approval |
 
-1. The remaining source dispositions and final eligible origin register.
-2. The candidate table: features, lambda, route-specific priors/discounts, and
-   pooled versus seasonal assignment/fallback.
-3. The score/lead weights, comparison methods, tie/failure rules and fixed
-   calibration-to-assessment boundary.
-4. The first actual-size calibration job and the total compute/storage budget.
+The latest recommendations do not constitute agreement. In particular, the
+proposed 2% relative-gain threshold and numerical tie tolerance need an explicit
+reference scale, interpretation and supported implementation. The original ranker retains its absolute-tolerance default. Its new explicit
+`relative_reference` mode uses improvement divided by the declared reference
+mean objective; 0.02 then means 2%, not 0.02 score units. Numerical tolerance
+remains absolute. A non-improvable zero reference is retained, and an ineligible
+reference produces no relative winner. The cached seasonal interface first
+selects the pooled fallback and requires seasonal improvement against that
+fallback, using all declared origins and common masks. Only retained uncertainty
+profiles may vary: physical structure, effective controls outside that profile,
+input identities, code revision and forecast representation must match. It reads
+no assessment records and fits no model. Numerical and temporal stability
+summaries still require the eventual real calibration forecasts; fixture tests
+do not demonstrate seasonal predictive benefit.
 
-These four decisions can be prepared using existing evidence. No source download,
-model rerun or further generic audit is required merely to prepare them.
-Stop before calibration/full-history launch until agreement is explicit. Change
-this plan only when a new finding changes an input, method, scientific claim or
-permission to proceed. Routine health requests read existing status; they do not
-rerun completed checks or create a new campaign.
+**Budget allocation:** the 36 Gaussian and 168 quantile nomination counts are
+upper envelopes, not targets to exhaust. At most two complete finalists per
+variant gives 1,890 calibration constituents; the proposed 20-origin assessment
+gives 900. Reuse all identical earlier jobs, and budget baseline fits, permitted
+retries, conditional prior checks and illustrations separately. If both structural
+and uncertainty alternatives need confirmation, agree their total allocation
+before enlarging the menu. Prefer reducing an unnecessary candidate to dropping
+an essential baseline or evaluating models on different dates.
+
+## 8. Background execution — prepared policy, no fitting launch
+
+After the approved handoff exists, use one finite supervised queue and the
+existing worker infrastructure. Avoid another parallel controller architecture.
+
+* Freeze source/input/configuration identities, candidate and origin register,
+  seeds, quantile/support policy and numerical eligibility before dispatch.
+* Start with one or at most two intended-size jobs. Increase independent-fit
+  concurrency from measured peak RAM, allocated CPU, disk and I/O headroom,
+  allowing a safety margin. Keep numerical-library threads controlled. The old
+  8 GiB worker limit is a planning starting point, not demonstrated sufficiency
+  for every longer-history candidate.
+* Set finite per-job/campaign time limits and a storage budget before launch;
+  retain a free-space reserve and prevent duplicate jobs. No automatic wider
+  grid, prior change, tolerance relaxation or silent cold retry is allowed.
+* Record completed/failed/active jobs, a lightweight heartbeat, last iteration
+  where available, resource use and conditional completion estimates. Use Boston
+  time for user-facing status. Lack of a new completed job is not proof of a stall.
+* On a numerical failure, preserve evidence and hold dependent comparisons;
+  independent approved work may continue only where it cannot invalidate paired
+  selection. On a disk/resource limit, stop dispatch before existing data are at
+  risk. Atomic receipts distinguish a returned fit from an interrupted attempt.
+* Store shared inputs once and compact forecast-focused outputs. Full historical
+  draw cubes are excluded by default. Reuse matching native build caches and
+  qualified forecasts; never claim exact restart unless demonstrated.
+* Use Hummingbird only after access, scheduled resources and data-transfer costs
+  are checked for that campaign. Its availability is not assumed by this plan.
+* Finish with a bound numerical/scoring review and stop at the next approval
+  boundary. Background execution does not itself authorize reference replacement.
+
+The preparation changes have been executed and checked; there is **no outstanding
+river-analysis numerical campaign**. Existing unrelated server jobs are outside
+this study. Waiting will not resolve the remaining protocol choices. The next
+useful action is agreement on input scope and the bounded prior/protocol review,
+followed by explicit approval of the first actual-size fitting job. A new idle
+monitor, duplicate diagnostic queue or download would not advance that decision.
+No completed diagnostic or source collection is reopened by this document.
+
+Implementation details, test evidence and exact reproduction commands are in
+[pre-calibration preparation closeout](calibration_preparation_closeout_20261217.md).
 
 ## Statistical basis
 
@@ -307,6 +442,8 @@ editorial acceptance. They apply these general principles:
 
 * Chronological evaluation and dependence-aware blocking should match the
   intended prediction task: [Roberts et al. (2017)](https://www.biom.uni-freiburg.de/mitarbeiter/dormann/roberts-et-al-2017-ecography.pdf/at_download/file).
+* Prior predictive implications, model checking and computational validation
+  are distinct parts of statistical workflow: [Gelman et al., Bayesian Workflow](https://arxiv.org/abs/2011.01808).
 * A finite calibration sample can itself be overfit by an extensive selection
   search: [Cawley and Talbot (2010)](https://jmlr.org/papers/v11/cawley10a.html).
 * Proper scores for reported quantiles and intervals support transparent
