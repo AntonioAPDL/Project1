@@ -1,0 +1,15 @@
+{
+  "kind": "bounded_saved_gaussian_scoring_authorization_v1",
+  "instruction": "Based on this plan ... after you are done with that, implement it all.",
+  "scope_interpretation": "Implement the recommended scoring/support protocol and compare the existing 18 Gaussian forecasts; preserve the separate explicit-approval requirement for additional full-history fits.",
+  "saved_forecast_scoring_authorized": true,
+  "maximum_forecasts": 18,
+  "maximum_calibration_origins": 6,
+  "support_policy": "retain_saved_clip_zero",
+  "provisional_nomination_authorized": true,
+  "full_history_fitting_authorized": false,
+  "forecast_regeneration_authorized": false,
+  "assessment_scoring_authorized": false,
+  "article_changes_authorized": false,
+  "reference_replacement_authorized": false
+}

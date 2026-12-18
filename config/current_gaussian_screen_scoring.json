@@ -1,0 +1,47 @@
+{
+  "kind": "current_completed_gaussian_screen_scoring_v1",
+  "runtime": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gaussian_screen_scoring_20261218_r02",
+  "status": "COMPLETE_SCORED_PROVISIONAL_NOMINATION",
+  "scoped_screen_protocol_agreed": true,
+  "global_calibration_agreed": false,
+  "plan": {
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gaussian_screen_scoring_20261218_r02/plan.json",
+    "bytes": 6276,
+    "sha256": "012ade4aab14282deab4f4d068eca0aa7722846fab4157ef6230e11a427d148b"
+  },
+  "launch": {
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gaussian_screen_scoring_20261218_r02/launch.json",
+    "bytes": 305,
+    "sha256": "bf5bf41e6a15149d6dd01f2e54a7799ad2b60df9515ada6bdfdd699d62325d8b"
+  },
+  "execution_receipt": {
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gaussian_screen_scoring_20261218_r02/execution_receipt.json",
+    "bytes": 809,
+    "sha256": "1ee5d2b6530af49ccc4f3b7c066ceeac193b618240cefa6f058ed96566669af7"
+  },
+  "report": {
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gaussian_screen_scoring_20261218_r02/results/report.json",
+    "bytes": 3796,
+    "sha256": "4207a59fbc51445fc9339736ef61b8e3a11eb7557959f0c726366469fcdb3c3d"
+  },
+  "independent_review": {
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gaussian_screen_scoring_20261218_r02/independent_review.json",
+    "bytes": 1503,
+    "sha256": "433e42b5aecf24f77df736ec31d5052cd43ba0b083c4da647bd3384d84e48767"
+  },
+  "earlier_format_hold": {
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gaussian_screen_scoring_20261218_r01/status.json",
+    "bytes": 162,
+    "sha256": "a5243b137de465003774e1f96757be07db0d63dc942eba21385e30211ba11008"
+  },
+  "completed_cases": 18,
+  "eligible_origin_target_pairs": 167,
+  "provisional_nominees": [
+    "N-M-T1-P0-L97",
+    "N-M-T1-P0-L99"
+  ],
+  "further_fitting_authorized": false,
+  "assessment_scoring_authorized": false,
+  "article_changes_authorized": false,
+  "decision_document": "docs/model_audit/gaussian_screen_scoring_20261218.md"
+}
