@@ -54,6 +54,14 @@ fg_execute <- function(repo,runtime) {
   fg_need(identical(approval$proposal,manifest$proposal) && identical(approval$single_job_fitting_authorized,TRUE) &&
     approval$maximum_fits==1L && identical(proposal$variant,"N-M-T1") &&
     identical(proposal$origin,"2021-01-23"),"Missing exact one-job approval")
+  fg_execute_verified_case(repo,runtime,manifest,proposal,
+    list(approval=manifest$approval,proposal=manifest$proposal,
+      single_job_fitting_authorized=TRUE,broader_calibration_authorized=FALSE))
+}
+
+# Shared execution after a route-specific exact approval check. Statistical
+# updates, native constants, forecast generation and numerical checks are reused.
+fg_execute_verified_case <- function(repo,runtime,manifest,proposal,authorization,batch=FALSE) {
   fg_status(runtime,"PREFLIGHT")
   inputs_owner <- adopted_study_inputs(fg_checked(proposal$adopted_input_pointer),repo)
   prepared <- inputs_owner$view(proposal$origin,recipe=proposal$input_recipe)
@@ -67,9 +75,10 @@ fg_execute <- function(repo,runtime) {
     identical(inputs$binding$adopted_study_input_context$release,proposal$source_release),
     "Production history, mask, features or source release differs")
   observed <- as.character(inputs$dates_hist[inputs$observed_mask[,"gauge"]])
-  fg_need(tail(observed,1)==proposal$gauge_last_observed_date,"Gauge information cutoff differs")
-  authorization <- list(approval=manifest$approval,proposal=manifest$proposal,
-    single_job_fitting_authorized=TRUE,broader_calibration_authorized=FALSE)
+  if(!is.null(proposal$gauge_last_observed_date))
+    fg_need(tail(observed,1)==proposal$gauge_last_observed_date,"Gauge information cutoff differs") else
+    fg_need(length(observed)>0L && all(as.Date(observed)<as.Date(proposal$origin)),
+      "Gauge information must precede the issue date")
   inputs$calibration$job_authorization <- authorization
   fg_status(runtime,"COMPILING_CPP")
   owner$ndlm_theory_kalman_load_cpp()
@@ -124,18 +133,25 @@ fg_execute <- function(repo,runtime) {
   review$numerically_qualified <- review$numerically_qualified && review$forecast_finite
   metadata <- list(run_id=basename(runtime),origin=proposal$origin,role="calibration",variant=proposal$variant,
     decision_time=paste0(proposal$origin,"T23:59:00Z"),source_revision=manifest$git_revision,
-    effective_config=list(calibration_structure=list(recipe=proposal$input_recipe,lambda=constants$lambda),
-      uncertainty_profile="one_approved_starting_candidate",constants=constants,authorization=authorization),
+    effective_config=if(batch)gs_configuration(constants,proposal)else
+      list(calibration_structure=list(recipe=proposal$input_recipe,lambda=constants$lambda),
+        uncertainty_profile="one_approved_starting_candidate",constants=constants,authorization=authorization),
     seed=list(fit=constants$seed,forecast=as.integer(f$seed)),
-    status=if(review$numerically_qualified)"NUMERICALLY_QUALIFIED_UNSCORED"else"HOLD_NUMERICAL_REVIEW",
+    status=if(review$numerically_qualified)if(batch)"converged"else"NUMERICALLY_QUALIFIED_UNSCORED"else"HOLD_NUMERICAL_REVIEW",
     iterations=fit$iterations_completed,representation_kind="monte_carlo_marginals",
-    source_refs=manifest$code,input_refs=c(list(manifest$proposal,manifest$approval),manifest$input_refs))
+    source_refs=manifest$code,input_refs=if(batch)manifest$input_refs else
+      c(list(manifest$proposal,manifest$approval),manifest$input_refs))
+  if(batch) {
+    metadata$diagnostics_qualified <- isTRUE(review$numerically_qualified)
+    metadata$execution_authorization <- authorization
+    metadata$execution_refs <- list(manifest$proposal,manifest$approval,manifest$batch_manifest)
+  }
   calibration_finalize_forecast(full,as.character(inputs$forecast_dates),metadata,file.path(out,"compact"),
     endpoint_summaries=list(history_state_mean=endpoint$history_state_mean,
       history_state_covariance=endpoint$history_state_covariance),
     adapter_source=file.path(repo,"R/calibration/driver_adapters.R"))
   lapply(manifest$code,fg_checked);lapply(manifest$input_refs,fg_checked)
-  review$kind <- "approved_first_gaussian_job_review_v1"
+  review$kind <- if(batch)"approved_gaussian_screen_case_review_v1"else"approved_first_gaussian_job_review_v1"
   review$proposal <- manifest$proposal;review$approval <- manifest$approval
   review$forecast_ref <- fg_ref(file.path(out,"compact/forecast.rds"))
   review$future_gauge_outcomes_used <- FALSE;review$selection_performed <- FALSE;review$article_changed <- FALSE
