@@ -26,8 +26,10 @@ replaced by zero scores. Both groups must have eligible observations. Existing
 fully observed callers retain their behavior. The implementation compares no
 real candidates and changes no scoring estimator or model kernel.
 
-Validation: **21 selection assertions**, **37 verification assertions**, and
-**three Python packet tests** pass. Tests include unequal masks bound to the same
+Original validation: **21 selection assertions**, **37 verification assertions**, and
+**three Python packet tests** passed. The subsequent relative/seasonal preparation
+and expanded packet checks are recorded in the
+[preparation closeout](calibration_preparation_closeout_20261217.md). Tests include unequal masks bound to the same
 immutable forecast, zero-observation lead groups, assessment-role refusal,
 substantive provenance mismatches, wrong budget arithmetic, invented source
 overlap, and proposal-to-approval promotion. Existing native/solver checks were
@@ -97,28 +99,40 @@ lead group. A wholly empty group stops that comparison; it is not silently
 reweighted. Raw NWM and NWM-only EMOS use their supported eight-day horizon.
 
 A **2% practical relative improvement** is proposed for discussion, not a
-literature-mandated constant. The existing ranker takes absolute tolerances;
-a relative criterion requires an explicit reference and translation before use.
-The numerical tie tolerance also remains to be agreed from the scoring/replay
-precision. Neither was silently converted into an active setting.
+literature-mandated constant. The ranker now supports an explicit
+`relative_reference`: relative gain is `(reference mean score - candidate mean
+score) / reference mean score`. It is not an average of origin-wise ratios.
+Numerical tolerance remains in absolute score units; an improvement must exceed
+that tolerance and meet the practical relative threshold. A zero reference is
+retained; an ineligible reference yields no winner. Old callers still use absolute
+tolerances. These interfaces are tested on fixtures; the actual threshold and
+numerical tolerance remain unagreed and no real selection is performed.
 
 Keep a pooled baseline and one restrained seasonal challenger. With two
 uncertainty profiles on one common structure, four cached assignment rules are
 possible: pooled A, pooled B, wet A/dry B, wet B/dry A. Declare the small rule
 menu before reading scores. Compare these only within calibration, with a pooled
 fallback when the apparent seasonal gain is weak or unstable. A seasonal choice
-can reuse saved forecasts, but its rule-selection wrapper and practical criterion
-still need to be specified and qualified; this packet does not implement or run
-a seasonal ranking. Confounding with NWM version and few independent wet events
+can reuse saved forecasts. The new wrapper selects a pooled fallback first, then
+requires a seasonal challenger to improve on that selected fallback. It validates
+common observations/masks, one physical structure, fixed uncertainty profiles,
+and matching effective settings outside those profiles, input identities, code
+revision and forecast representation. This is an implemented, fixture-tested
+comparison path, not evidence of a real seasonal gain. The finite rule menu,
+reference, numerical tolerance and practical threshold still need agreement. Confounding with NWM version and few independent wet events
 limit interpretation. No monthly or per-cutoff tuning is proposed.
 
 ## First approved fitting batch and budget
 
-The proposed first actual-size job is **exAL M-T1 q0.95 at 2021-01-23**, using
-10,250 state dates from 1993. It must use an explicitly approved candidate and
-production handoff. The current diagnostic guard is not widened by this work.
-It will count toward calibration, followed by the remaining constituents at
-that same origin. One complete origin has 3 Gaussian fits plus 42 quantile fits.
+If structure nomination remains open, the first proposed actual-size job is
+**Gaussian M-T1 at 2021-01-23**, using 10,250 state dates from 1993. After a
+structure/profile is agreed, **exAL M-T1 q0.95** is the first demanding quantile
+job. Both count toward their real approved candidates; they are not extra pilots.
+Introduce other routes at their first actual use. Complete all 45 constituents
+when the full-comparison stage is reached, not before cheap structure nomination.
+An explicit candidate, production handoff and full-history approval are required.
+The current diagnostic guard is not widened. This revised ordering supersedes
+the earlier unconditional exAL-first sequence.
 
 Begin with at most two local workers and the existing conservative 8 GiB
 per-process and 30 GiB free-disk planning limits; revise limits from intended-size
@@ -146,13 +160,20 @@ permit deleting fields necessary to replay the chosen score.
 |---|---|
 | Numerical inputs and covariance diagnostics | Completed; reused |
 | Reproducible proposal, evidence links and calendar/cost arithmetic | Implemented and tested |
-| Common-mask selection integration | Implemented and tested on fixtures; no real ranking |
+| Common-mask, relative and seasonal comparison | Implemented and tested on fixtures; no real ranking |
 | Scientific source dispositions and proposed exclusions | Await agreement |
 | Candidate/prior/discount and seasonal rule choices | Await agreement and relevant prior-predictive checks |
-| Relative practical-gain and tie rule | Proposed; no active relative-selection implementation |
+| Relative practical-gain and seasonal comparison | Implemented and fixture tested; actual reference/threshold/tie settings unagreed |
 | P1 antecedent carry-in | Not evidenced by the current 1993 prefix; conditional small dependency |
 | Production route and full-history launch | Not authorized or enabled |
 | Article/reference replacement | Not started |
+
+The generated v2 proposal also contains a data-free analytical prior review:
+constant-input gains are about 20, 33.3 and 100 per unit immediate coefficient
+across the lambda grid. At illustrative dimension 30, the IW state-covariance to
+mean ratio is 0.922 for epsilon 365 and 0.500 for epsilon 30. These are derived
+implications, not prior-predictive validation or selected priors. Joint physical
+prior review remains necessary before freezing family-specific numbers.
 
 The first user decision should be the input scope, starting with whether to set
 aside the four GloFAS origins. Then agree the remaining source assumptions and

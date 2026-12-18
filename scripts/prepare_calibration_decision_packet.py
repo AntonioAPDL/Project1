@@ -49,19 +49,50 @@ def summarize(rows):
     return dict(catalogue_role_counts=dict(Counter(x['role'] for x in rows)),
         proposed_primary_role_counts=dict(Counter(x['role'] for x in active)),
         calibration_season_counts=dict(Counter(x['season'] for x in calibration)),
+        proposed_assessment_season_counts=dict(Counter(x['season'] for x in assessment)),
         calibration_season_version_counts=dict(Counter(x['season']+'/'+x['nwm_calendar_version'] for x in calibration)),
         calibration_target_occurrences=len(targets),calibration_distinct_target_dates=len(set(targets)),
         distinct_dates_are_independent_events=False,
         assessment_constituents_all_23=23*45,
         assessment_constituents_proposed_primary=len(assessment)*45,
+        proposed_30_day_assessment_origins=[x['origin'] for x in assessment
+            if (date.fromisoformat(x['origin'])-date(2022,1,18)).days%30==0],
+        proposed_30_day_assessment_constituents=sum(
+            (date.fromisoformat(x['origin'])-date(2022,1,18)).days%30==0 for x in assessment)*45,
         constituents_per_complete_model_origin=45,
         screen_gaussian_upper_count=2*3*6,screen_quantile_upper_count=2*2*7*6,
         calibration_two_finalists_upper_count=2*len(calibration)*45,
         counts_are_launch_permissions=False)
 
 
+def prior_implications():
+    """Analytical implications only; no data, simulation, or preferred prior."""
+    return dict(status='ANALYTICAL_REVIEW_NOT_PRIOR_PREDICTIVE_VALIDATION',
+        transfer=[dict(lambda_value=x,zero_input_half_life_days=math.log(.5)/math.log(x),
+            constant_input_gain_per_unit_immediate_coefficient=1/(1-x)) for x in (.95,.97,.99)],
+        covariance=[dict(epsilon=e,kappa=e+1,illustrative_active_dimension=d,
+            mean_anchor_weight=e/(e+1),state_covariance_to_mean_ratio=(e+1)/(d+1+e+1))
+            for e in (365,30) for d in (1,3,30)],
+        dimensions_are_illustrations_not_verified_route_dimensions=True,
+        epsilon_is_observed_independent_day_count=False,
+        matched_numeric_priors_imply_matched_physical_priors=False,
+        prior_predictive_simulations_performed=False)
+
+
+def execution_sequence():
+    return [dict(stage='structure_nomination',first_variant='N-M-T1',probability=None,
+        condition='After explicit full-history screening approval if structure nomination remains open',
+        counts_toward='actual Gaussian screening candidate'),
+      dict(stage='first_quantile_candidate',first_variant='exAL-M-T1',probability=.95,
+        condition='After structure/profile agreement and explicit full-history quantile-job approval',
+        counts_toward='actual quantile screening or calibration candidate'),
+      dict(stage='remaining_routes',first_variant=None,probability=None,
+        condition='Introduce each route at its first approved actual candidate use; complete 45 constituents when full comparison is reached',
+        counts_toward='same immutable candidate identities; no redundant pilot queue')]
+
+
 def validate(packet):
-    need(packet['kind']=='calibration_decision_packet_proposal_v1' and
+    need(packet['kind']=='calibration_decision_packet_proposal_v2' and
          packet['status']=='PROPOSAL_REQUIRES_AGREEMENT' and packet['executable'] is False,
          'PACKET_MUST_REMAIN_NON_EXECUTABLE_PROPOSAL')
     need(all(packet[k] is False for k in FALSE_FLAGS),'PROPOSAL_SCOPE_PROMOTED')
@@ -72,6 +103,10 @@ def validate(packet):
              row['source_accepted'] is False,'ORIGIN_ROLE_OR_ACCEPTANCE_CHANGED')
         need(row['proposed_primary_included']==(row['origin'] not in LATER_GLOFAS),'PROPOSED_EXCLUSION_CHANGED')
     need(packet['calendar_summary']==summarize(rows),'CALENDAR_OR_BUDGET_ARITHMETIC_CHANGED')
+    need(packet['analytical_prior_implications']==prior_implications(),'PRIOR_IMPLICATIONS_CHANGED')
+    need(packet['first_batch_proposal']['sequence']==execution_sequence() and
+        packet['first_batch_proposal']['all_45_required_before_structure_nomination'] is False,
+        'FIRST_JOB_SEQUENCE_CHANGED')
     need(packet['candidate_proposals']['probabilities']==PROBS,'SCORING_GRID_CHANGED')
     need(packet['common_design']['history_start']=='1993-01-01' and
         packet['common_design']['information_deadline']=='T23:59:00Z' and
@@ -81,6 +116,15 @@ def validate(packet):
         packet['weather_transition']['bias_mapping_estimated'] is False,'UNSUPPORTED_SOURCE_MAPPING')
     need(all(x['status']=='PROPOSED_REQUIRES_AGREEMENT' for x in packet['source_dispositions']),
         'SOURCE_ASSUMPTION_SILENTLY_ADOPTED')
+    need(packet['background_execution']['started'] is False and
+        packet['background_execution']['production_queue_enabled'] is False and
+        packet['prior_review_requirements']['completed'] is False and
+        packet['first_batch_proposal']['full_history_job_authorized'] is False and
+        packet['production_handoff_requirements']['enabled'] is False and
+        packet['production_handoff_requirements']['kernel_guards_changed'] is False and
+        packet['production_handoff_requirements']['forecast_draw_count_selected'] is False and
+        all(p['selected'] is False for p in packet['candidate_proposals']['prior_examples'].values()),
+        'UNPERFORMED_WORK_PROMOTED')
     return packet
 
 
@@ -103,6 +147,8 @@ def build(repo):
         'docs/model_audit/public_source_evidence_review_20261214.json',
         'config/retrospective_training_history_policy.json','config/glofas_spatial_input_preparation.json',
         'R/calibration/selection.R','R/calibration/verification_scores.R',
+        'docs/model_audit/current_calibration_planning.md',
+        'docs/model_audit/calibration_preparation_closeout_20261217.md',
         'scripts/prepare_calibration_decision_packet.py']
     source_dispositions=[
       dict(id='nwm_crosswalk',status='PROPOSED_REQUIRES_AGREEMENT',
@@ -119,7 +165,7 @@ def build(repo):
       dict(id='weather_transition',status='PROPOSED_REQUIRES_AGREEMENT',
         recommendation='Declare the retained raw history as a heterogeneous-source predictor, with no inferred bias correction or physical-process equality.',
         alternative='Authorize a bounded same-date diagnostic overlap before adopting a mapping; current before/after windows cannot identify one')]
-    packet=dict(kind='calibration_decision_packet_proposal_v1',status='PROPOSAL_REQUIRES_AGREEMENT',
+    packet=dict(kind='calibration_decision_packet_proposal_v2',status='PROPOSAL_REQUIRES_AGREEMENT',
       executable=False,approved_decisions=[],**{k:False for k in FALSE_FLAGS},
       evidence=[pointer['numerical_release'],release['weather_transition'],closeout,
         *[ref(repo/p) for p in local_sources]],
@@ -147,20 +193,49 @@ def build(repo):
             selected=False),gaussian_variance=dict(distribution='inverse_gamma',shape=3,scale=2,mean=1,variance=1,
             selected=False),gaussian_univariate=dict(n0=20,S0=1,selected=False)),
         maximum_complete_finalists_per_variant=2,independent_seven_quantile_tuning=False),
+      analytical_prior_implications=prior_implications(),
+      prior_review_requirements=dict(completed=False,
+        numeric_prior_examples_are_selected=False,training_only=True,
+        checks=['joint direct-plus-transfer response on representative predictor paths',
+          'lambda-dependent long-run gain under current immediate-coefficient prior',
+          'family-specific scale/variance units and Gaussian-U conditional state-prior convention',
+          'exAL support and predictive implications at probabilities .05/.50/.95',
+          'covariance mean and expected-precision implication at actual active dimensions including day8/9',
+          '28-day predictive support and near-static innovation implications'],
+        reuse_completed_density_factor_checks=True,empirical_prior_rule_must_be_declared=True),
       selection_proposal=dict(primary_score='raw_discharge_final_seven_quantile_WIS',short_group_weight=.5,
         long_group_weight=.5,empty_lead_group_policy='stop_comparison',common_mask_required=True,
         practical_relative_gain=.02,practical_gain_is_proposal_not_literature_constant=True,
         numerical_tie_tolerance=None,numerical_tie_tolerance_status='agree from retained estimator/replay precision before ranking',
         seasons=dict(wet_months=[11,12,1,2,3,4],dry_months=[5,6,7,8,9,10]),
         permitted_cached_rules=['pooled_A','pooled_B','wet_A_dry_B','wet_B_dry_A'],
+        relative_implementation='calibration_rank_records(relative_reference=declared_candidate)',
+        seasonal_implementation='calibration_rank_seasonal_rules',
+        rule_selection_order='pooled_then_seasonal_against_selected_pooled',
+        reference_rule_proposal='pooled_A',relative_denominator='declared reference mean objective',
+        numerical_tolerance_units='absolute score units',zero_reference_policy='retain reference',
         seasonal_use_requires_same_structure_profiles=True,default_if_weak_evidence='pooled',
         assessment_used_for_selection=False,dependent_target_windows=True),
-      first_batch_proposal=dict(origin='2021-01-23',variant='exAL-M-T1',probability=.95,
+      first_batch_proposal=dict(origin='2021-01-23',sequence=execution_sequence(),
         history_rows=(date(2021,1,23)-date(1993,1,1)).days+1,
-        counts_toward_calibration=True,then_complete_same_origin_constituents=45,
+        counts_toward_actual_candidate=True,all_45_required_before_structure_nomination=False,
         full_history_job_authorized=False,production_manifest_required=True,
         initial_workers=2,initial_process_address_space_GiB=8,free_disk_reserve_GiB=30,
         wall_time_budget_hours=None,wall_time_status='measure approved intended-size pilot before widening'),
+      production_handoff_requirements=dict(enabled=False,
+        bindings=['accepted source release and eligible calendar','complete effective candidate and prior construction',
+          'history length, route, quantile and source/code/config/seed identities',
+          'predictive representation, tail, support and transformation conventions',
+          'iteration/failure policy, finite budget and compact-output policy'],
+        forecast_draw_count_proposal=2000,forecast_draw_count_selected=False,
+        conditional_MC_review='Saved calibration forecasts only; no refit or assessment outcomes',
+        kernel_guards_changed=False),
+      background_execution=dict(started=False,production_queue_enabled=False,
+        reuse_existing_controller=True,initial_workers_at_most=2,
+        scale_only_after_intended_size_measurement=True,finite_job_and_campaign_limits_required=True,
+        duplicate_dispatch_forbidden=True,shared_inputs_single_copy=True,
+        automatic_grid_expansion=False,automatic_prior_changes=False,automatic_cold_retry=False,
+        status_timezone='America/New_York',hummingbird_use='Only after verified access, capacity and transfer benefit'),
       retained_outputs_proposal=dict(target_MiB_per_variant_origin=5,historical_draw_cubes=False,
         required=['lossless forecast representation','final scoring quantiles','per_target_scores',
           'endpoint/factor diagnostics','source_code_config_seed_identities','attempt/resource ledger']),
