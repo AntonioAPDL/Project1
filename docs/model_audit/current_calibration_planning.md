@@ -1,6 +1,6 @@
 # Current plan: from completed diagnostics to a defensible forecasting study
 
-Updated December 17, 2026, after implementing the remaining preparation interfaces.
+Updated December 17, 2026, after the adopted-input consumer and residual-width menu.
 **Input scope adopted; calibration settings remain proposals.** This document
 supersedes earlier next-step queues. The owner has approved the four source
 dispositions below. No parameter selection, calibration job, full-history fit or
@@ -36,7 +36,12 @@ was performed. The [bounded prior/protocol review](calibration_prior_and_protoco
 is now complete at its stated component scope. Its new
 [review pointer](../../config/current_calibration_prior_review.json) and finite
 protocol proposal are bound by the decision pointer. Production priors remain
-unselected. The next step is the prior/protocol decision, followed
+unselected. The owner subsequently approved **preparing** a width-based menu.
+The [completed menu and adopted-input consumer](adopted_inputs_and_residual_width_menu_20261217.md)
+now provide 48 unselected parameter rows, 21 exAL skewness sensitivity evaluations,
+and one checked 1993-history readback into all nine variants. The consumer enforces
+the 47-origin adopted scope; the original preparation records remain unchanged.
+The next step is agreement on a complete candidate and protocol, followed
 by explicit approval of the first actual-size fitting job.
 
 ## 1. Starting point and recommendation
@@ -220,8 +225,9 @@ identified observation-error scale. See the
 this review unless a dependency changes, and do not promote it to a full-state
 prior predictive, posterior forecast or forecast-accuracy check.
 
-Next agree a family-aware residual-width prior menu and its physical meaning,
-then bind the exact per-family numbers/construction rule in the actual handoff.
+The approved preparation of the [residual-width menu](adopted_inputs_and_residual_width_menu_20261217.md)
+is complete. Next select its reference width, family-specific concentration and
+exAL skewness treatment, then bind the exact numbers in the actual handoff.
 If training summaries enter that rule, use the declared observed training mask
 and recompute them from the approved 1993 production history. The inspected
 2010 numerical values are illustrations, not values to copy into production.
@@ -298,7 +304,9 @@ After input/protocol agreement, make an explicit production handoff binding the
 accepted source release, candidate, history length, model variant, quantile,
 calendar, numerical policy and output policy. Adapt only the necessary fitting
 entry points. Reuse existing component/native/direct-regression checks; add
-focused tests for the new handoff and longer-history consumer. No new general
+focused tests for the new fitting handoff. The adopted read-only consumer and its
+first-origin 1993-history mapping check are now complete and should be reused.
+No new general
 framework or fresh all-quantile synthetic campaign is needed.
 
 The order should follow the unresolved decision:

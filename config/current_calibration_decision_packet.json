@@ -27,5 +27,10 @@
     "bytes": 21225,
     "sha256": "b4732904a4a3b2b012f5634ee73f292f2e928b3d6829511aa02f96012e30405d"
   },
-  "next_decision_document": "docs/model_audit/calibration_prior_and_protocol_review_20261217.md"
+  "next_decision_document": "docs/model_audit/adopted_inputs_and_residual_width_menu_20261217.md",
+  "residual_width_menu": {
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/adopted_input_consumer_20261217/config/current_residual_width_menu.json",
+    "bytes": 1835,
+    "sha256": "6c36da98869db64a1f3f9b8677c3cb6e1e80725fa4c0ce502c8d8799ac4974f2"
+  }
 }
