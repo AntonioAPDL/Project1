@@ -104,3 +104,108 @@ The output must be new. `plan.json` and `launch.json` bind the protocol and exac
 code; `observations.json` binds the six verification tables. `results/report.json`
 and `execution_receipt.json` record completion, scores and provisional nominees.
 The existing global protocol proposal and completed fit manifests are preserved.
+
+## Completed result and revised next step
+
+The comparison completed **December 18 at 09:04:05 EST (Boston)**, approximately
+30 seconds after the corrected worker started. All **18/18** cases were scored.
+There were **167 eligible target pairs out of 168 requested**, shared by all three
+candidates: December 13, 2021 in the November 19 window retains the original
+`APPROVAL_OR_QUALIFIER` exclusion. No group was empty. Sidecars and summaries
+retained about **0.74 MiB** at completion. No job remains running.
+
+| Lambda | Mean raw-discharge WIS | Gain relative to .97 | Companion log1p WIS | Disposition |
+|---|---:|---:|---:|---|
+| .95 | 1.18055 | -3.92% | .22647 | Not nominated |
+| .97 | 1.13605 | Reference | .21495 | Retained reference |
+| .99 | 1.07466 | +5.40% | .20499 | Provisional challenger |
+
+Lower WIS is better. These are equal-origin, equal-horizon-group objectives,
+not the unweighted average of all daily scores or continuous CRPS estimates.
+Lambda .99 improves three origins and worsens three relative to .97. January
+accounts for about **94.6% of its net absolute gain**. Omitting January leaves
+a positive **0.512%** relative gain, below the registered 2% threshold: the
+reference is then retained. The other five leave-one-origin-out comparisons and
+both fixed draw partitions nominate .99. This is meaningful evidence for
+retaining two candidates, not for treating .99 as a final optimum.
+Do not remove January, switch the primary score to log1p WIS, or invent a
+seasonal lambda rule to change this result. Large-discharge episodes can dominate
+absolute discharge-scale loss even with equal origin weights; the primary target
+was frozen before these scores were opened. Lambda .95 remains preserved and
+was better in July/September, but does not enter a third finalist slot after
+failing the predeclared pooled nomination rule.
+
+Descriptive wet-period 90% interval coverage is **68.57% at .97** and **74.41% at
+.99**, versus **100% for both in dry periods**, using equal origin and horizon-group
+weights. There are only three origins per season. All 167 observed target values
+are positive. The substantial dry-period zero mass documented in the completed
+screen is therefore a feature of these forecasts, not a replication of zero
+events in these verification windows. Quantile checks and width summaries must
+accompany WIS; neither the WIS gain nor these sparse coverage summaries establish
+satisfactory calibration in other periods.
+
+**Justified change to the ordering:** before a large AL/exAL expansion, propose
+completing the same Gaussian comparison for .97 and .99 across **all 21 calibration
+origins**, retaining .97 and the provisional challenger. This adds **30 fits**
+for the remaining 15 origins and reuses the 12 matching completed cases, for a
+42-case paired grid. It directly addresses the January concentration using the
+cheaper, already qualified production route; it is calibration work, not another
+diagnostic pilot or a new search grid. It does not establish transferability to
+AL/exAL or select the eventual uncertainty profile.
+
+The [finite next-batch proposal](../../config/gaussian_calibration_completion_proposal_20261218.json)
+specifies unchanged model settings and numerical policy, at most four single-thread
+workers, eight hours and 8 GiB address space per job, 64 MiB retained per job,
+2 GiB batch retention and a 20 GiB disk reserve. The measured screen costs suggest
+about **4.7–6 hours after launch**, conditional on similar convergence; the
+eight-wave worst-case fitting cap is 64 hours plus orchestration. No launch-time
+ETA exists because this proposal is **not approved or executable**. Generalize
+and test the existing finite controller's origin register before a separately
+approved launch; do not introduce another worker implementation.
+
+In parallel, the [14-row prior candidate table](quantile_prior_candidate_20261218.csv)
+extracts the existing width-.5 AL/exAL menu and the actual sigma prior moments
+consumed by constructors. It proposes IG shape 3, probability-specific scales,
+and for exAL the previously reviewed location-zero, scale-one t(5) skewness prior
+truncated to its admissible probability-specific support. Every row remains
+unselected. For exAL, .5 refers to conditional IQR **at gamma zero**, not a common
+predictive width. Route-specific state and covariance conventions remain part
+of the later handoff; this table cannot be pasted as common numeric priors into
+all model constructors.
+
+After the Gaussian completion and quantile prior agreement, prepare the first
+actual AL/exAL M-T1 confirmation. One origin, two nominees, two families and seven
+probabilities is **28 constituents**; a single nominee would require 14. Successful
+cases count toward the later comparison, without repeating a pilot. Measure that
+production cost before expanding to the six-origin ceiling. Eventually all model
+variants still require their agreed calibration and chronological assessment;
+the Gaussian screen does not replace those comparisons.
+
+## Verification and preserved first attempt
+
+Four Python tests and twelve R assertions passed. The first scoring attempt
+stopped before scoring because R inferred an all-blank exclusion-reason column
+as logical missing values. The corrected reader supplies explicit column types;
+its regression test covers both complete and excluded windows. The original
+held runtime and code checkout are preserved. The second attempt uses the same
+scientific protocol and observations, with no fit repeated or forecast changed.
+
+An independent Python readback recomputed all **501 candidate-target raw and
+log1p WIS pairs** from the earlier frozen quantile CSV and explicit verification
+tables. Maximum absolute difference was **5.16e-14**, consistent with CSV rounding.
+The source plan, forecast files, emitted score files and code hashes passed their
+checks. The reader produced no new forecasts, fits or assessment scores.
+
+The [current scoring pointer](../../config/current_gaussian_screen_scoring.json)
+binds the completed protocol, receipt, score report, independent review and first
+attempt's hold. These results supersede the previous request to agree scoring
+for the six-origin screen. The broader study protocol, all additional fits,
+AL/exAL numeric prior adoption and article/reference replacement remain separate.
+
+```sh
+python3 -B scripts/review_gaussian_screen_scores.py --runtime /absolute/completed/scoring-runtime
+```
+
+This writes a new `independent_review.json` and refuses to overwrite an existing
+review. The registered first readback is retained; repeated readback is unnecessary
+unless a new dependency or discrepancy warrants it.

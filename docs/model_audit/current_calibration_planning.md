@@ -1,23 +1,31 @@
 # Current plan: from completed diagnostics to a defensible forecasting study
 
-Updated December 18, 2026, after completion of the full approved Gaussian screen.
+Updated December 18, 2026, after completion and scoring of the approved Gaussian screen.
+The [scoring result and revised finite next step](gaussian_screen_scoring_20261218.md)
+are current: **18/18 scored, 167/168 common eligible targets, no running jobs**.
+The scoped protocol retains clipping and the .97 reference; .99 is a provisional
+challenger with 5.40% lower WIS, but its gain is concentrated in January.
+Next propose the remaining 30 Gaussian fits for these two candidates on all 21
+calibration origins, while preparing the AL/exAL prior decision. This new batch
+requires separate approval; the previous 17-fit approval is exhausted.
 The [completed-stage review and next decisions](completed_gaussian_screen_20261218.md)
 are current: **18/18 qualified, no active, queued, failed or remaining fits**.
 The batch ended at 02:30 EST and closeout at 02:31 EST on December 18.
-Next agree scoring/support and comparison rules, then score the saved calibration
-forecasts when authorized. No additional diagnostic queue is needed.
+The six-origin scoring/support rules are now implemented at their stated scope.
+No additional diagnostic queue is needed.
 The subsequent [finite Gaussian screen and handoff review](gaussian_screen_handoff_20261217.md)
 implements exact numerical-status reuse and prepares 18 cases. The owner has now
 instructed implementation of that exact plan, authorizing the remaining 17 fits
 under the [separate bounded execution approval](gaussian_screen_execution_20261217.md).
 Its [execution pointer](../../config/current_gaussian_screen_execution.json) and
 live runtime govern this batch; the original proposal remains unchanged. No
-further general diagnostic stage is proposed. Scoring and wider fitting remain closed.
+further general diagnostic stage is proposed. The subsequent scoped scoring
+authorization opened only the saved 18-case comparison; wider fitting remains closed.
 The [separate saved-output closeout](gaussian_screen_closeout_20261217.md)
 completed the 18-case registry and one-time numerical summary. It did not change,
 repeat or extend fitting. The saved-output review identifies substantial
 dry-period zero mass under the approved clipping rule; its predictive effect
-remains for the agreed calibration comparison, not another convergence audit.
+is now included in the scored review, not another convergence audit.
 **Input scope adopted; calibration settings remain proposals.** This document
 supersedes earlier next-step queues. The owner has approved the four source
 dispositions below. No parameter selection, calibration job, full-history fit or
@@ -69,8 +77,8 @@ and its independent readback have passed; see the
 [measured result and next decisions](first_gaussian_production_20261217.md).
 Next agree the finite calibration protocol and candidate budget. Preserve the
 50-sweep policy for the completed screen rather than repeating it for optimization.
-No ranking, assessment or reference replacement
-has been performed.
+The six-origin provisional nomination is complete. No assessment or reference
+replacement has been performed.
 
 ## 1. Starting point and recommendation
 
@@ -217,8 +225,10 @@ the long-run effect of a coefficient; declare whether its prior describes the
 immediate effect or the long-run response before comparing lambda values.
 Do not select variables solely by Gaussian 95% coefficient intervals.
 
-Use Gaussian M-T1 for inexpensive nomination at the six previously proposed
-2021 origins spanning both seasons. Protect a simple physical candidate. Confirm
+Gaussian M-T1 nomination at the six 2021 origins is now complete. Its January-
+concentrated gain justifies proposing both retained lambda candidates on all 21
+calibration origins before a large quantile expansion; reuse the existing 12
+matching cases and request approval for only 30 additions. Protect the reference. Confirm
 at most two serious nominees in actual AL and exAL M-T1 with all seven quantiles
 on the same six origins. These fits count toward any identical later candidate.
 Gaussian rankings cannot determine tail performance or quantile prior scales.
@@ -442,16 +452,17 @@ follow explicit approval of the completed comparison; preserve the old release.
 | Sequence | Work after agreement | Decision/exit | Extra fits required now |
 |---|---|---|---:|
 | 1 | Source scope adopted and recorded | Completed: 47 accepted origins and four preserved exclusions; planned role counts 21/2/20/4 | 0 |
-| 2 | Freeze scoring, support/quantile conventions, candidate allocation and seasonal fallback | One complete finite protocol; relative-gain and tie implementation specified | 0 |
+| 2 | Six-origin Gaussian scoring/support protocol and nomination completed | .97 reference and .99 provisional challenger; broader protocol still pending | 0 |
 | 3 | Component prior review completed; agree exact production prior interpretation; prepare carry-in only if P1 retained | Proper family-specific profiles and explicit controls; no unit/daily-change example adopted automatically | 0 now |
-| 4 | Implement/qualify the approved production handoff and first actual-size jobs | Measure feasibility; each successful job enters its real candidate record | After explicit scope approval |
+| 4 | Complete the proposed two-candidate Gaussian calibration grid, then qualify approved first AL/exAL production cases | Reuse 12 Gaussian cases; 30 proposed additions address origin sensitivity; each later successful quantile job counts toward calibration | After explicit scope approval |
 | 5 | Finish bounded nomination and paired calibration; freeze selection | A stable, affordable selected rule per variant | According to frozen budget |
 | 6 | Run chronological assessment and agreed baselines, then review reference replacement | Final comparison and approval of article/reference integration | After selection freeze and fitting approval |
 
-The calibration recommendations remain unagreed; the source scope is adopted.
-In particular, the
-proposed 2% relative-gain threshold and numerical tie tolerance need an explicit
-reference scale, interpretation and supported implementation. The original ranker retains its absolute-tolerance default. Its new explicit
+The broader calibration recommendations remain unagreed; the source scope and
+scoped six-origin scoring protocol are adopted. That screen uses a 2% relative
+gain against .97 and absolute arithmetic tolerance 1e-10 in discharge WIS units;
+the latter is not a Monte Carlo uncertainty bound. The original ranker retains
+its absolute-tolerance default. Its explicit
 `relative_reference` mode uses improvement divided by the declared reference
 mean objective; 0.02 then means 2%, not 0.02 score units. Numerical tolerance
 remains absolute. A non-improvable zero reference is retained, and an ineligible
@@ -473,6 +484,11 @@ retries, conditional prior checks and illustrations separately. If both structur
 and uncertainty alternatives need confirmation, agree their total allocation
 before enlarging the menu. Prefer reducing an unnecessary candidate to dropping
 an essential baseline or evaluating models on different dates.
+
+The new [30-fit Gaussian completion proposal](../../config/gaussian_calibration_completion_proposal_20261218.json)
+is a subset of the eventual paired calibration comparison, not an additive new
+diagnostic quota. It preserves the two nominated candidates and their current
+settings. See the scored review for the evidence and explicit approval boundary.
 
 ## 8. Background execution — prepared policy, no fitting launch
 

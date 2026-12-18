@@ -1,0 +1,306 @@
+{
+  "kind": "gaussian_calibration_completion_proposal_v1",
+  "executable": false,
+  "status": "REQUIRES_EXPLICIT_FULL_HISTORY_FIT_APPROVAL",
+  "source_release": {
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/study_input_scope_adoption_20261217_r01/release.json",
+    "bytes": 19881,
+    "sha256": "49cfade03b7e397098e0b386c2bc81a5934b4faa57b70aff4dffbd0cb399894b"
+  },
+  "completed_screen": {
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gaussian_screen_scoring_20261218_r02/results/report.json",
+    "bytes": 3796,
+    "sha256": "4207a59fbc51445fc9339736ef61b8e3a11eb7557959f0c726366469fcdb3c3d"
+  },
+  "scoring_protocol": {
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gaussian_screen_scoring_20261218_r02/plan.json",
+    "bytes": 6276,
+    "sha256": "012ade4aab14282deab4f4d068eca0aa7722846fab4157ef6230e11a427d148b"
+  },
+  "prior_template": {
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gaussian_screen_execution_20261217_r01/cases/N-M-T1-P0-L97-2021-03-24/proposal.json",
+    "bytes": 10801,
+    "sha256": "6b1b101dc5af1891e6c183a1fbf195053eb349818a83d6863c3cf24c4d01e661"
+  },
+  "model": "N-M-T1",
+  "lambda_values": [
+    0.97,
+    0.99
+  ],
+  "origins": [
+    "2021-01-23",
+    "2021-02-07",
+    "2021-02-22",
+    "2021-03-09",
+    "2021-03-24",
+    "2021-04-08",
+    "2021-04-23",
+    "2021-05-08",
+    "2021-05-23",
+    "2021-06-07",
+    "2021-06-22",
+    "2021-07-07",
+    "2021-07-22",
+    "2021-08-06",
+    "2021-08-21",
+    "2021-09-05",
+    "2021-09-20",
+    "2021-10-05",
+    "2021-10-20",
+    "2021-11-04",
+    "2021-11-19"
+  ],
+  "new_origins": [
+    "2021-02-07",
+    "2021-02-22",
+    "2021-03-09",
+    "2021-04-08",
+    "2021-04-23",
+    "2021-05-08",
+    "2021-06-07",
+    "2021-06-22",
+    "2021-07-07",
+    "2021-08-06",
+    "2021-08-21",
+    "2021-09-05",
+    "2021-10-05",
+    "2021-10-20",
+    "2021-11-04"
+  ],
+  "jobs": [
+    {
+      "origin": "2021-01-23",
+      "lambda_value": 0.97,
+      "action": "reuse_completed"
+    },
+    {
+      "origin": "2021-01-23",
+      "lambda_value": 0.99,
+      "action": "reuse_completed"
+    },
+    {
+      "origin": "2021-02-07",
+      "lambda_value": 0.97,
+      "action": "proposed_new_fit"
+    },
+    {
+      "origin": "2021-02-07",
+      "lambda_value": 0.99,
+      "action": "proposed_new_fit"
+    },
+    {
+      "origin": "2021-02-22",
+      "lambda_value": 0.97,
+      "action": "proposed_new_fit"
+    },
+    {
+      "origin": "2021-02-22",
+      "lambda_value": 0.99,
+      "action": "proposed_new_fit"
+    },
+    {
+      "origin": "2021-03-09",
+      "lambda_value": 0.97,
+      "action": "proposed_new_fit"
+    },
+    {
+      "origin": "2021-03-09",
+      "lambda_value": 0.99,
+      "action": "proposed_new_fit"
+    },
+    {
+      "origin": "2021-03-24",
+      "lambda_value": 0.97,
+      "action": "reuse_completed"
+    },
+    {
+      "origin": "2021-03-24",
+      "lambda_value": 0.99,
+      "action": "reuse_completed"
+    },
+    {
+      "origin": "2021-04-08",
+      "lambda_value": 0.97,
+      "action": "proposed_new_fit"
+    },
+    {
+      "origin": "2021-04-08",
+      "lambda_value": 0.99,
+      "action": "proposed_new_fit"
+    },
+    {
+      "origin": "2021-04-23",
+      "lambda_value": 0.97,
+      "action": "proposed_new_fit"
+    },
+    {
+      "origin": "2021-04-23",
+      "lambda_value": 0.99,
+      "action": "proposed_new_fit"
+    },
+    {
+      "origin": "2021-05-08",
+      "lambda_value": 0.97,
+      "action": "proposed_new_fit"
+    },
+    {
+      "origin": "2021-05-08",
+      "lambda_value": 0.99,
+      "action": "proposed_new_fit"
+    },
+    {
+      "origin": "2021-05-23",
+      "lambda_value": 0.97,
+      "action": "reuse_completed"
+    },
+    {
+      "origin": "2021-05-23",
+      "lambda_value": 0.99,
+      "action": "reuse_completed"
+    },
+    {
+      "origin": "2021-06-07",
+      "lambda_value": 0.97,
+      "action": "proposed_new_fit"
+    },
+    {
+      "origin": "2021-06-07",
+      "lambda_value": 0.99,
+      "action": "proposed_new_fit"
+    },
+    {
+      "origin": "2021-06-22",
+      "lambda_value": 0.97,
+      "action": "proposed_new_fit"
+    },
+    {
+      "origin": "2021-06-22",
+      "lambda_value": 0.99,
+      "action": "proposed_new_fit"
+    },
+    {
+      "origin": "2021-07-07",
+      "lambda_value": 0.97,
+      "action": "proposed_new_fit"
+    },
+    {
+      "origin": "2021-07-07",
+      "lambda_value": 0.99,
+      "action": "proposed_new_fit"
+    },
+    {
+      "origin": "2021-07-22",
+      "lambda_value": 0.97,
+      "action": "reuse_completed"
+    },
+    {
+      "origin": "2021-07-22",
+      "lambda_value": 0.99,
+      "action": "reuse_completed"
+    },
+    {
+      "origin": "2021-08-06",
+      "lambda_value": 0.97,
+      "action": "proposed_new_fit"
+    },
+    {
+      "origin": "2021-08-06",
+      "lambda_value": 0.99,
+      "action": "proposed_new_fit"
+    },
+    {
+      "origin": "2021-08-21",
+      "lambda_value": 0.97,
+      "action": "proposed_new_fit"
+    },
+    {
+      "origin": "2021-08-21",
+      "lambda_value": 0.99,
+      "action": "proposed_new_fit"
+    },
+    {
+      "origin": "2021-09-05",
+      "lambda_value": 0.97,
+      "action": "proposed_new_fit"
+    },
+    {
+      "origin": "2021-09-05",
+      "lambda_value": 0.99,
+      "action": "proposed_new_fit"
+    },
+    {
+      "origin": "2021-09-20",
+      "lambda_value": 0.97,
+      "action": "reuse_completed"
+    },
+    {
+      "origin": "2021-09-20",
+      "lambda_value": 0.99,
+      "action": "reuse_completed"
+    },
+    {
+      "origin": "2021-10-05",
+      "lambda_value": 0.97,
+      "action": "proposed_new_fit"
+    },
+    {
+      "origin": "2021-10-05",
+      "lambda_value": 0.99,
+      "action": "proposed_new_fit"
+    },
+    {
+      "origin": "2021-10-20",
+      "lambda_value": 0.97,
+      "action": "proposed_new_fit"
+    },
+    {
+      "origin": "2021-10-20",
+      "lambda_value": 0.99,
+      "action": "proposed_new_fit"
+    },
+    {
+      "origin": "2021-11-04",
+      "lambda_value": 0.97,
+      "action": "proposed_new_fit"
+    },
+    {
+      "origin": "2021-11-04",
+      "lambda_value": 0.99,
+      "action": "proposed_new_fit"
+    },
+    {
+      "origin": "2021-11-19",
+      "lambda_value": 0.97,
+      "action": "reuse_completed"
+    },
+    {
+      "origin": "2021-11-19",
+      "lambda_value": 0.99,
+      "action": "reuse_completed"
+    }
+  ],
+  "expected_total": 42,
+  "reused_cases": 12,
+  "maximum_new_fits": 30,
+  "settings": "Unchanged P0, 1993 history, near-static discounts, conditional residual IQR reference .5, c=1, epsilon=365 and current clipped predictive representation; preserve all original constructor conventions.",
+  "numerical_policy": "Existing 50-sweep minimum, 500 maximum, original stopping, native reviews and exact forecast replay; no automatic retry or relaxation",
+  "max_workers": 4,
+  "max_threads_per_worker": 1,
+  "per_job_seconds": 28800,
+  "per_job_address_space_GiB": 8,
+  "per_job_retained_MiB": 64,
+  "batch_retained_MiB": 2048,
+  "disk_reserve_GiB": 20,
+  "expected_duration_hours": [
+    4.7,
+    6
+  ],
+  "duration_basis": "30 new jobs, eight waves with four workers, measured screen jobs about 35-37 minutes; conditional estimate, not a guarantee",
+  "worst_case_fit_wave_hours": 64,
+  "scoring": "After a complete numerically eligible grid, reuse the same predeclared rules on 21 calibration origins only. No candidate-specific deletions.",
+  "fitting_authorized": false,
+  "AL_exAL_fitting_authorized": false,
+  "assessment_scoring_authorized": false,
+  "article_changes_authorized": false,
+  "implementation_note": "Generalize the existing finite Gaussian controller to this explicit origin register and test that handoff before any separately approved launch; successful matching cases count toward calibration."
+}
