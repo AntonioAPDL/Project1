@@ -9,14 +9,15 @@ for (file in c("compact_outputs.R","verification_scores.R","selection.R",
   source(file.path(repo,"R/calibration",file))
 p <- plan$protocol
 p$wet_months <- unlist(p$wet_months);p$tie_preference <- unlist(p$tie_preference)
-stopifnot(plan$kind=="bounded_gaussian_screen_scoring_plan_v1",
+stopifnot(plan$kind %in% c("bounded_gaussian_screen_scoring_plan_v1","bounded_covariate_screen_scoring_plan_v1"),
   !plan$new_fits_authorized,!plan$assessment_scoring_authorized,
   !plan$forecast_regeneration_authorized,p$support=="saved_clip_zero_no_change")
 cco_check_refs(c(plan$code,list(plan$approval,plan$closeout_report,plan$registry,
   plan$source_release,plan$gauge)),"scoring plan")
 index <- readRDS(plan$registry$path)
 origins <- unlist(plan$origins)
-stopifnot(nrow(index)==18L,setequal(index$origin,origins),
+expected_cases <- if(is.null(plan$expected_cases))18L else plan$expected_cases
+stopifnot(expected_cases %in% c(18L,72L),nrow(index)==expected_cases,setequal(index$origin,origins),
   all(index$state %in% c("READBACK_PASSED_UNSCORED","REUSED_PASSED_UNSCORED")))
 index$complexity_rank <- match(index$candidate,p$tie_preference)-1L
 stopifnot(!anyNA(index$complexity_rank)) # A declared tie order, not a complexity claim.
@@ -102,7 +103,7 @@ tables <- list(candidate_summary=summary,paired_origin_scores=paired,
   leave_one_origin_out=loo,draw_partition_scores=half_table,draw_partition_choices=half_choices)
 for(name in names(tables))write.csv(tables[[name]],file.path(output,paste0(name,".csv")),row.names=FALSE)
 saveRDS(index,file.path(output,"scoring_index.rds"),compress="gzip",version=2)
-jsonlite::write_json(list(kind="completed_gaussian_screen_scores_v1",cases_scored=18L,
+jsonlite::write_json(list(kind="completed_gaussian_screen_scores_v1",cases_scored=nrow(index),
   origins=origins,protocol=cco_file_ref(file.path(runtime,"plan.json")),
   primary_winner=ranking$winner,provisional_nominees=nominees,
   nomination_is_final_study_selection=FALSE,

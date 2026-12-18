@@ -18,7 +18,9 @@ for(origin in origins) {
     stopifnot(identical(v$observations,base$view$observations),
       identical(v$physical$history,base$view$physical$history),
       identical(v$physical$forecast_weather_means,base$view$physical$forecast_weather_means),
-      identical(x$products$ensembles,base$products$ensembles))
+      !is.null(x$products$products),!is.null(base$products$products),
+      identical(x$products$products,base$products$products),
+      identical(x$products$physical_array_identity_sha256,base$products$physical_array_identity_sha256))
     if(recipe=='ppt_soil') {
       stopifnot(identical(f,base$view$features))
       parity[[origin]]<-TRUE

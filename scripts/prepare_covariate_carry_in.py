@@ -32,7 +32,8 @@ def decode(raw):
     # Reuse the established native metadata, UTC endpoint and physical-unit checks.
     profile = object.__new__(Boundary)
     profile.start=date(1992,12,29);profile.end=date(1993,1,3);profile.days=6
-    result = Boundary.compare(profile,raw,'precipitation')
+    clean=b'\n'.join(x for x in raw.splitlines() if x.strip())+b'\n'
+    result = Boundary.compare(profile,clean,'precipitation')
     need(len(result['daily'])==6 and result['service_rows']==144,'CARRY_IN_CALENDAR')
     return result
 

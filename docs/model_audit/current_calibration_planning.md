@@ -6,11 +6,14 @@ are current: **18/18 scored, 167/168 common eligible targets, no running jobs**.
 The scoped protocol retains clipping and the .97 reference; .99 is a provisional
 challenger with 5.40% lower WIS, but its gain is concentrated in January.
 The subsequent [covariate planning revision](covariate_calibration_plan_20261218.md)
-is the current proposed next step: prepare antecedent/interaction features and
-screen a small joint structure/lambda menu before completing a P0-only grid.
+is now implemented through preparation: antecedent and interaction features,
+carry-in, all nine input mappings and the bounded execution path are ready. The
+[implementation and exact decision](covariate_screen_implementation_20261218.md)
+govern the proposed joint structure/lambda comparison before completing a P0-only grid.
 The unapproved 30-fit P0 proposal is deferred. The four-structure screen would
 have 72 cases, reusing 18 and requiring at most 54 new Gaussian fits; it remains
-a proposal requiring feature qualification, an exact budget and fitting approval.
+a proposal with completed feature qualification and an exact budget, awaiting
+explicit fitting approval. No new full-history fit has started.
 The previous 17-fit approval is exhausted.
 The [completed-stage review and next decisions](completed_gaussian_screen_20261218.md)
 are current: **18/18 qualified, no active, queued, failed or remaining fits**.
