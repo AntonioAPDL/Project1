@@ -1,6 +1,12 @@
 # Approved recovery of the covariate comparison
 
-December 18, 2026. The owner explicitly approved the
+December 18, 2026. **Launched at 2:43 p.m. Boston / 11:43 a.m. Pacific.**
+The [current execution pointer](../../config/current_covariate_screen_execution.json)
+binds the approved recovery, live runtime and preserved source revision. Initial
+snapshot: 30 qualified cases reused, four reviewed restarts active, 38 queued,
+and no holds. Consult the live status for current counts.
+
+The owner explicitly approved the
 [reviewed 42-case recovery](covariate_controller_hold_and_recovery_20261218.md).
 This authorizes exactly four one-time restarts of controller-interrupted cases
 and continuation of 38 never-started cases. All 12 qualified new forecasts and
@@ -63,3 +69,20 @@ for the reference and selected finalist and minimal quantile/score/provenance
 records for other candidates. No output is deleted as part of recovery. Broader
 calibration, AL/exAL fitting, assessment and article/reference replacement remain
 outside this approval.
+
+## Live status and timing
+
+Run from the preserved recovery checkout:
+
+```sh
+python3 -B scripts/covariate_recovery.py status \
+  --runtime /data/muscat_data/jaguir26/project1_ucsc_phd_runtime/covariate_screen_recovery_20261218_r01
+```
+
+The source checkout is committed at `6892eae70937922982bbf4774622620b75950585`
+and remains unchanged while the batch runs. These pointer/documentation updates
+are maintained in a separate checkout. Initial conditional completion range is
+**9:45–11:45 p.m. Boston time on December 18**, based on the actual 2:43 p.m.
+restart and the seven-to-nine-hour remaining workload estimate. Numerical
+qualification or resource holds supersede that range. Update from recovered
+case completions; the eight-hour per-case limit is not a batch ETA.

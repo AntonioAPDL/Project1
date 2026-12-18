@@ -27,7 +27,7 @@
     "bytes": 21225,
     "sha256": "b4732904a4a3b2b012f5634ee73f292f2e928b3d6829511aa02f96012e30405d"
   },
-  "next_decision_document": "docs/model_audit/covariate_controller_hold_and_recovery_20261218.md",
+  "next_decision_document": "docs/model_audit/covariate_reviewed_recovery_execution_20261218.md",
   "residual_width_menu": {
     "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/adopted_input_consumer_20261217/config/current_residual_width_menu.json",
     "bytes": 1835,
@@ -90,7 +90,7 @@
   },
   "scoped_gaussian_screen_protocol_agreed": true,
   "covariate_structure_screen_proposal": {
-    "status": "CONTROLLER_HOLD_REVIEWED_RECOVERY_DECISION_REQUIRED",
+    "status": "APPROVED_REVIEWED_RECOVERY_RUNNING",
     "decision_document": "docs/model_audit/covariate_screen_implementation_20261218.md",
     "structures": [
       "ppt_soil",
@@ -145,17 +145,35 @@
       "sha256": "bfce8027ab732dd6d9c083e400e8c79a252257b5d450380a3788230f2a3f9b28"
     },
     "execution": {
-      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/covariate_screen_execution_20261218_r01/manifest.json",
-      "bytes": 369013,
-      "sha256": "e5fe9ed223ce160e2d29c2857d7cc7dff99c7da2848825cf3f4206c222de7f00"
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/covariate_screen_recovery_20261218_r01/manifest.json",
+      "bytes": 295069,
+      "sha256": "c8b1801391e3642df45eceb65662cab2790fe06d56e9ec4167e19e6edf9e8a6f"
     },
     "execution_pointer": "config/current_covariate_screen_execution.json",
     "maximum_new_fits_authorized": 54,
     "calibration_saved_forecast_scoring_authorized": true,
     "final_study_selection_authorized": false,
-    "recovery_authorized": false,
+    "recovery_authorized": true,
     "qualified_new_cases": 12,
     "controller_interrupted_cases": 4,
-    "unstarted_cases": 38
+    "unstarted_cases": 38,
+    "reviewed_restarts_authorized": 4,
+    "original_execution": {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/covariate_screen_execution_20261218_r01/manifest.json",
+      "bytes": 369013,
+      "sha256": "e5fe9ed223ce160e2d29c2857d7cc7dff99c7da2848825cf3f4206c222de7f00"
+    },
+    "recovery_approval": {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/covariate_recovery_authorization_20261218_r01/owner_approval.json",
+      "bytes": 980,
+      "sha256": "2f5d7e9f63f3e5e35655c320d7fd72b65d0f25530e76c7f0af1bff08c9f05de8"
+    },
+    "recovery_proposal": {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/covariate_screen_execution_20261218_r01/health_checks/20261218T184358Z/recovery_proposal.json",
+      "bytes": 35771,
+      "sha256": "b37551e73a5e6f389d72c3a4ab185dafa1fa78bdd462bef03e6ce06c5c683c35"
+    },
+    "recovery_cases": 42,
+    "previously_qualified_reused_cases": 30
   }
 }
