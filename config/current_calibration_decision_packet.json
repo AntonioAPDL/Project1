@@ -27,7 +27,7 @@
     "bytes": 21225,
     "sha256": "b4732904a4a3b2b012f5634ee73f292f2e928b3d6829511aa02f96012e30405d"
   },
-  "next_decision_document": "docs/model_audit/first_gaussian_production_20261217.md",
+  "next_decision_document": "docs/model_audit/completed_gaussian_screen_20261218.md",
   "residual_width_menu": {
     "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/adopted_input_consumer_20261217/config/current_residual_width_menu.json",
     "bytes": 1835,
@@ -53,5 +53,17 @@
     "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/gaussian_screen_closeout_20261217/config/current_gaussian_screen_closeout.json",
     "bytes": 959,
     "sha256": "0d3c869a73aadc2f1fc409ab243bac6237967068082aa9dc3ab7d8c1964181f0"
+  },
+  "completed_gaussian_screen_review": {
+    "health": {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/completed_gaussian_screen_20261218_r02/health.json",
+      "bytes": 2950,
+      "sha256": "fa0218af8d73f68dfb80d6560b8aa3f7d472809d0dc963b812c2d3aa83bf5045"
+    },
+    "descriptions": {
+      "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/completed_gaussian_screen_20261218_r02/report.json",
+      "bytes": 16909,
+      "sha256": "5de13f231ef210e23441b16aef56924f8f1ad3a89795ece568ba837fb030e444"
+    }
   }
 }
