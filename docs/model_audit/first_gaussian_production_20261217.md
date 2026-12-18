@@ -7,6 +7,85 @@ records that instruction and the restricted interpretation: **one** Gaussian M-T
 job, not a calibration grid, assessment or article replacement. It binds the exact
 previous proposal; no scientific or numerical settings have been changed.
 
+## Completed result and independent readback
+
+The single approved job finished at **11:01:46 p.m. EST, December 17, 2026**,
+with exit code zero and status `COMPLETE_QUALIFIED_UNSCORED`. **One fit is complete;
+zero are active, queued or remaining under this approval.** The explicit subsequent
+owner confirmation is preserved alongside the original execution approval.
+
+| Quantity | Observed result |
+|---|---|
+| History / iterations | 10,250 state dates from 1993; 50 sweeps |
+| Wall time / native fit time | 35.98 / 35.56 minutes |
+| Peak child RSS | 1,284,596 KiB, approximately 1.23 GiB |
+| Retained at execution completion | 837,415 bytes, approximately 0.80 MiB |
+| Native stopping metrics | Objective-proxy change 1.41e−8; maximum relative parameter change 4.28e−11 |
+| Extra undamped update residuals | Variance 9.36e−15; forecast covariance 3.21e−6; both below 2.5e−4 |
+| R warnings / logged covariance interventions | Zero / zero |
+| Forecast export | 2,000 draws × 28 targets; all seven type-7 quantiles preserved |
+| Saved replay | Independent fresh-process regeneration reproduces the saved forecast exactly |
+| Covariance readback | All retained forecast covariances positive definite; minimum eigenvalue 1.59e−7 |
+| Nonnegative support | Seven of 56,000 values clipped, 0.0125%, under the declared policy |
+| Scores / verification outcomes | Absent; no predictive skill assessed |
+
+The [execution pointer](../../config/current_first_gaussian_execution.json) now
+binds the final receipt, numerical review and independent readback. The latter
+rechecks every bound code/input identity, reads the compact record, regenerates
+forecasts from the saved marginals/factor, recomputes both raw and log1p quantiles,
+and checks retained covariance positivity. It starts **no new fit** and saves no
+duplicate input bundles or forecast matrices. The reproducible review script,
+small summary CSV and report are in
+`/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/first_gaussian_completed_review_20261217_r01/`.
+
+Across the 28 leads, forecast medians range from 1.22 to 4.88 cubic metres per
+second and 95th percentiles from 2.58 to 8.67. These describe a finite saved
+forecast, not evidence of accuracy, coverage or superiority to other methods.
+This result qualifies this **one Gaussian M-T1 specification/origin** numerically;
+it does not qualify all model families, cutoffs, posterior intervals or priors.
+
+## Recommended next decision after completion
+
+There is nothing to wait for in this batch, and no reason to repeat it. Do not
+launch a replacement diagnostic queue. Use the completed result and the existing
+finite prior/protocol packet to settle the candidate allocation, scoring/support
+rules, chronology, failure rules and computation budget before wider calibration.
+
+1. **Review the Gaussian minimum-iteration policy before multiplying its cost.**
+   Both native thresholds first passed at sweep 19 and remained satisfied through
+   sweep 50. The approved minimum required 31 additional sweeps. A proposed
+   minimum of 20, retaining all native tolerances and the extra-update acceptance
+   checks, is an efficiency option for future Gaussian jobs; it is not applied
+   retrospectively or established as safe for every likelihood/candidate. Do not
+   tune numerical stopping by forecast scores. This is a protocol decision, not
+   a reason to refit this completed job as another benchmark.
+2. **Keep reuse honest.** Under the unchanged specification and numerical policy,
+   this job can supply the lambda-.97/first-origin entry of the proposed Gaussian
+   screen. If a changed policy prevents exact reuse, retain it as qualification
+   evidence. Do not relabel it as a minimum-20 run or assume forecast equivalence
+   at sweep 19: those intermediate forecasts were not retained.
+3. **Budget the next finite batch from measurements.** At this one job's cost,
+   17 additional comparable Gaussian jobs would use about 10.2 serial hours.
+   This is a conditional planning estimate, not a measured screen or an ETA for
+   AL/exAL. Other origins/settings can require more sweeps. Agree a small worker
+   count against actual server capacity when approving that batch; do not queue
+   all variants merely because one Gaussian case passed.
+4. **Complete protocol decisions rather than more generic numerical checks.**
+   Retain the 21/20 proposed calibration/assessment scope, finite candidate menu,
+   pooled baseline and restrained seasonal challenger. Gaussian nominations still
+   need confirmation in AL/exAL. Qualify each remaining production route within
+   its first approved actual candidate job; reuse completed mathematical/component
+   tests rather than reopening them.
+5. **Parallel work should address a real dependency.** Correct-reach/UTC EMOS
+   training-input preparation and protocol review can proceed independently under
+   defined scopes. Neither requires another Gaussian fit or opening assessment
+   outcomes. The wider fit batch and quantitative baseline fits remain pending
+   agreement and explicit authorization.
+
+The supervisor exited normally and removed only its disposable scratch directory.
+All compact results, frozen inputs and previous article references are preserved.
+No new fitting job was launched by this health check.
+
 ## Final execution plan
 
 | Stage | Action | Exit |

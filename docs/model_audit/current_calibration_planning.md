@@ -1,6 +1,6 @@
 # Current plan: from completed diagnostics to a defensible forecasting study
 
-Updated December 17, 2026, after approval of one bounded full-history Gaussian job.
+Updated December 17, 2026, after successful completion of the first full-history Gaussian job.
 **Input scope adopted; calibration settings remain proposals.** This document
 supersedes earlier next-step queues. The owner has approved the four source
 dispositions below. No parameter selection, calibration job, full-history fit or
@@ -19,9 +19,11 @@ four recommendations,” approves the source assumptions and exclusions in the
 settings remain unagreed. The earlier explicit-approval
 requirement for full-history fitting remains in force. The subsequent instruction
 to implement the presented plan authorizes [one exact Gaussian M-T1 job](first_gaussian_production_20261217.md).
-Its separate approval and execution pointer govern that job alone. Diagnostic
-guards remain unchanged; no wider fitting queue is authorized. Read the runtime
-status for its actual progress or completion.
+Its separate approval and execution pointer govern that job alone. It is now
+complete and numerically qualified at its stated scope: 50 sweeps, 35.98 minutes,
+about 1.23 GiB peak RSS and 0.80 MiB retained. Independent saved-forecast readback
+passed. No job is active or queued. Diagnostic guards remain unchanged; no wider
+fitting queue is authorized.
 
 ## Implemented decision packet
 
@@ -44,15 +46,18 @@ now provide 48 unselected parameter rows, 21 exAL skewness sensitivity evaluatio
 and one checked 1993-history readback into all nine variants. The consumer enforces
 the 47-origin adopted scope; the original preparation records remain unchanged.
 The [constructor translation and first-job proposal](first_calibration_job_decision_20261217.md)
-are now complete, including forecast-only Gaussian replay. The next decision is
-execution and review of that one fully specified job, now approved. It does not
-adopt the broader calibration protocol, rank candidates or replace reference results.
+are now complete, including forecast-only Gaussian replay. The one approved job
+and its independent readback have passed; see the
+[measured result and next decisions](first_gaussian_production_20261217.md).
+Next agree the finite calibration protocol and candidate budget, including the
+Gaussian minimum-iteration policy. No ranking, assessment or reference replacement
+has been performed.
 
 ## 1. Starting point and recommendation
 
 The input-scope decision is complete. The useful next step is to settle the
 calibration protocol and family-specific priors, then qualify the actual production path as part of its first approved
-batch. The one separately approved job is tracked by its
+batch. The completed first Gaussian job is tracked by its
 [execution pointer](../../config/current_first_gaussian_execution.json). Additional arbitrary
 2010-start diagnostics would largely repeat completed work.
 The newer [one-job proposal](first_calibration_job_decision_20261217.md) also permits
@@ -67,7 +72,7 @@ is settled. Its reuse is conditional; the new approval covers that job alone.
 | Conditional covariance | Mathematical/native references and short synthetic checks completed | Reuse them for unchanged formulas. |
 | Targeted real-data checks | AL M-T0 q0.50 passed at 74 iterations; exAL M-T1 q0.95 at 166; no warnings; zero covariance-update recomputation errors | The two-case numerical stage is closed. This establishes stability at that scope, not general posterior accuracy or predictive skill. |
 | Report repair | Separate checked closeout resolves JSON rounding; fit/state/frozen code preserved | Read the bound final decision rather than interpreting the historical controller's reporting failure as a failed fit. |
-| Full-history production | 1993 views are prepared; actual production fitting permission/interfaces remain separate | A 2010 diagnostic pass does not authorize or establish readiness of a 1993 production fit. |
+| Full-history production | First Gaussian M-T1 case passed with 1993 history and exact compact forecast reproduction | Reuse at matching scope; other routes and the wider calibration protocol remain separate. |
 
 Evidence: [input pointer](../../config/current_input_preparation.json),
 [spatial closeout](glofas_spatial_decision_20261217.md),
@@ -303,6 +308,11 @@ season assignment, fallback, applicable priors, effective settings and selection
 budget. This is the point to agree lambda, variables, discounts, c and epsilon.
 
 ## 5. Stage D — qualify actual production use, once, within the approved batch
+
+**Completed for the first Gaussian M-T1 specification/origin:** numerical checks,
+compact forecast replay, runtime, memory and storage measurement. Do not repeat
+this case. Other first-use routes below remain to be qualified within approved
+candidate jobs; the Gaussian result is not a full-family numerical certificate.
 
 This step is essential because current real diagnostics are restricted to a
 2010-start scope and the chosen IW route has explicit diagnostic guards. Do not
