@@ -1,7 +1,7 @@
 {
   "kind": "gaussian_calibration_completion_proposal_v1",
   "executable": false,
-  "status": "REQUIRES_EXPLICIT_FULL_HISTORY_FIT_APPROVAL",
+  "status": "DEFERRED_PENDING_COVARIATE_STRUCTURE_DECISION",
   "source_release": {
     "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/study_input_scope_adoption_20261217_r01/release.json",
     "bytes": 19881,
@@ -302,5 +302,6 @@
   "AL_exAL_fitting_authorized": false,
   "assessment_scoring_authorized": false,
   "article_changes_authorized": false,
-  "implementation_note": "Generalize the existing finite Gaussian controller to this explicit origin register and test that handoff before any separately approved launch; successful matching cases count toward calibration."
+  "implementation_note": "Generalize the existing finite Gaussian controller to this explicit origin register and test that handoff before any separately approved launch; successful matching cases count toward calibration.",
+  "deferral_document": "docs/model_audit/covariate_calibration_plan_20261218.md"
 }

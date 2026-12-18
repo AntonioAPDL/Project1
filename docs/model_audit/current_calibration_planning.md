@@ -5,9 +5,13 @@ The [scoring result and revised finite next step](gaussian_screen_scoring_202612
 are current: **18/18 scored, 167/168 common eligible targets, no running jobs**.
 The scoped protocol retains clipping and the .97 reference; .99 is a provisional
 challenger with 5.40% lower WIS, but its gain is concentrated in January.
-Next propose the remaining 30 Gaussian fits for these two candidates on all 21
-calibration origins, while preparing the AL/exAL prior decision. This new batch
-requires separate approval; the previous 17-fit approval is exhausted.
+The subsequent [covariate planning revision](covariate_calibration_plan_20261218.md)
+is the current proposed next step: prepare antecedent/interaction features and
+screen a small joint structure/lambda menu before completing a P0-only grid.
+The unapproved 30-fit P0 proposal is deferred. The four-structure screen would
+have 72 cases, reusing 18 and requiring at most 54 new Gaussian fits; it remains
+a proposal requiring feature qualification, an exact budget and fitting approval.
+The previous 17-fit approval is exhausted.
 The [completed-stage review and next decisions](completed_gaussian_screen_20261218.md)
 are current: **18/18 qualified, no active, queued, failed or remaining fits**.
 The batch ended at 02:30 EST and closeout at 02:31 EST on December 18.
@@ -213,8 +217,10 @@ unagreed until the owner approves it.
 
 ### Physical structure and persistence
 
-Start with two recipes: precipitation plus soil, and one physically motivated
-extension with a prespecified antecedent summary and/or interaction. Fix lag
+The current proposed menu has four compact structures: precipitation plus soil,
+that base plus three-day antecedent rainfall, base plus the contemporaneous
+precipitation/soil interaction, and base plus both. This small two-by-two design
+can distinguish the two additions without forcing either into the other. Fix lag
 initialization, units, transforms, hierarchy of main effects and scaling. Do not
 search an unrestricted set of lag/product combinations. Keep climate PC1 excluded
 under the present proposed forecasting design.
@@ -225,10 +231,11 @@ the long-run effect of a coefficient; declare whether its prior describes the
 immediate effect or the long-run response before comparing lambda values.
 Do not select variables solely by Gaussian 95% coefficient intervals.
 
-Gaussian M-T1 nomination at the six 2021 origins is now complete. Its January-
-concentrated gain justifies proposing both retained lambda candidates on all 21
-calibration origins before a large quantile expansion; reuse the existing 12
-matching cases and request approval for only 30 additions. Protect the reference. Confirm
+Gaussian M-T1 P0 nomination at the six 2021 origins is complete. Its January-
+concentrated gain supports retaining .97 and .99 provisionally for P0. It does
+not select lambda for the new structures. Prepare the finite joint menu in the
+covariate revision before committing to the deferred 30-fit P0-only completion.
+Protect the reference and retain at most two complete finalists. Confirm
 at most two serious nominees in actual AL and exAL M-T1 with all seven quantiles
 on the same six origins. These fits count toward any identical later candidate.
 Gaussian rankings cannot determine tail performance or quantile prior scales.
@@ -454,7 +461,7 @@ follow explicit approval of the completed comparison; preserve the old release.
 | 1 | Source scope adopted and recorded | Completed: 47 accepted origins and four preserved exclusions; planned role counts 21/2/20/4 | 0 |
 | 2 | Six-origin Gaussian scoring/support protocol and nomination completed | .97 reference and .99 provisional challenger; broader protocol still pending | 0 |
 | 3 | Component prior review completed; agree exact production prior interpretation; prepare carry-in only if P1 retained | Proper family-specific profiles and explicit controls; no unit/daily-change example adopted automatically | 0 now |
-| 4 | Complete the proposed two-candidate Gaussian calibration grid, then qualify approved first AL/exAL production cases | Reuse 12 Gaussian cases; 30 proposed additions address origin sensitivity; each later successful quantile job counts toward calibration | After explicit scope approval |
+| 4 | Prepare and screen the finite covariate/lambda menu, then complete paired finalists and qualify approved first AL/exAL production cases | Reuse all 18 P0 cases; proposed four-structure screen adds at most 54 cases; no job is authorized by this planning revision | After feature handoff, budget and explicit fitting approval |
 | 5 | Finish bounded nomination and paired calibration; freeze selection | A stable, affordable selected rule per variant | According to frozen budget |
 | 6 | Run chronological assessment and agreed baselines, then review reference replacement | Final comparison and approval of article/reference integration | After selection freeze and fitting approval |
 
@@ -485,10 +492,11 @@ and uncertainty alternatives need confirmation, agree their total allocation
 before enlarging the menu. Prefer reducing an unnecessary candidate to dropping
 an essential baseline or evaluating models on different dates.
 
-The new [30-fit Gaussian completion proposal](../../config/gaussian_calibration_completion_proposal_20261218.json)
-is a subset of the eventual paired calibration comparison, not an additive new
-diagnostic quota. It preserves the two nominated candidates and their current
-settings. See the scored review for the evidence and explicit approval boundary.
+The earlier [30-fit P0 completion proposal](../../config/gaussian_calibration_completion_proposal_20261218.json)
+is now deferred pending the [covariate competition](covariate_calibration_plan_20261218.md).
+The new 54-case ceiling is for additional Gaussian nomination fits, not an
+additive diagnostic quota or an instruction to exhaust all later study budgets.
+Reuse all matching jobs when extending the retained finalists to 21 origins.
 
 ## 8. Background execution — prepared policy, no fitting launch
 

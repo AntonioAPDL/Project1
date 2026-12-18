@@ -27,7 +27,7 @@
     "bytes": 21225,
     "sha256": "b4732904a4a3b2b012f5634ee73f292f2e928b3d6829511aa02f96012e30405d"
   },
-  "next_decision_document": "docs/model_audit/gaussian_screen_scoring_20261218.md",
+  "next_decision_document": "docs/model_audit/covariate_calibration_plan_20261218.md",
   "residual_width_menu": {
     "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/adopted_input_consumer_20261217/config/current_residual_width_menu.json",
     "bytes": 1835,
@@ -88,5 +88,34 @@
       "sha256": "433e42b5aecf24f77df736ec31d5052cd43ba0b083c4da647bd3384d84e48767"
     }
   },
-  "scoped_gaussian_screen_protocol_agreed": true
+  "scoped_gaussian_screen_protocol_agreed": true,
+  "covariate_structure_screen_proposal": {
+    "status": "PROPOSED_NOT_ADOPTED",
+    "decision_document": "docs/model_audit/covariate_calibration_plan_20261218.md",
+    "structures": [
+      "ppt_soil",
+      "ppt_soil_antecedent",
+      "ppt_soil_interaction",
+      "ppt_soil_antecedent_interaction"
+    ],
+    "antecedent_days": 3,
+    "lambda_grid": [
+      0.95,
+      0.97,
+      0.99
+    ],
+    "origins": 6,
+    "maximum_total_cases": 72,
+    "reusable_P0_cases": 18,
+    "maximum_new_gaussian_fits": 54,
+    "carry_in_dates": [
+      "1992-12-29",
+      "1992-12-30",
+      "1992-12-31"
+    ],
+    "interaction_only_recipe_implemented": false,
+    "feature_handoff_complete": false,
+    "fitting_authorized": false,
+    "previous_30_fit_P0_proposal_deferred": true
+  }
 }

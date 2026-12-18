@@ -1,5 +1,10 @@
 # Final finite plan: compare the completed Gaussian screen
 
+**Subsequent planning revision:** the [covariate/lambda competition](covariate_calibration_plan_20261218.md)
+now precedes the proposed 30-fit P0-only completion. The scores, registered
+comparison and findings below remain unchanged; that unapproved follow-on batch
+is deferred while the covariate menu is prepared.
+
 December 18, 2026. The [completed review](completed_gaussian_screen_20261218.md)
 closed all 18 Gaussian cases. No fitting, download, provider response or general
 diagnostic queue is needed before comparing these saved forecasts. The owner's
