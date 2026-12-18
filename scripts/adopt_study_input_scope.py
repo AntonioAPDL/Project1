@@ -129,9 +129,17 @@ def build(repo, approval):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--approval', type=Path, required=True)
-    parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--approval', type=Path)
+    parser.add_argument('--output', type=Path)
+    parser.add_argument('--validate-release', type=Path,
+                        help='Read and validate an existing adoption; write nothing')
     args = parser.parse_args()
+    if args.validate_release:
+        need(args.approval is None and args.output is None, 'VALIDATION_IS_READ_ONLY')
+        release = validate(read(args.validate_release))
+        print(release['status'])
+        raise SystemExit(0)
+    need(args.approval is not None and args.output is not None, 'APPROVAL_AND_OUTPUT_REQUIRED')
     need(not args.output.exists(), 'PRESERVE_EXISTING_ADOPTION_RECORD')
     release = build(REPO, args.approval)
     args.output.parent.mkdir(parents=True, exist_ok=True)

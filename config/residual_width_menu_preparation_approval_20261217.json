@@ -1,0 +1,9 @@
+{
+  "kind": "owner_residual_width_menu_preparation_approval_v1",
+  "question_item_id": "[\"request_user_input_async\",\"call_65129ecb056743ecb240b9e2b309d630\",0]",
+  "answer": "Prepare width-based prior menu (Recommended)",
+  "scope": "Prepare unselected family-specific residual-width candidates; do not adopt numeric priors or launch full-history fits",
+  "numeric_priors_selected": false,
+  "calibration_agreed": false,
+  "full_history_fitting_authorized": false
+}

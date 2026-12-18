@@ -2,6 +2,8 @@ import copy
 from pathlib import Path
 import sys
 import unittest
+import subprocess
+import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'scripts'))
@@ -51,7 +53,7 @@ class StudyInputScopeTests(unittest.TestCase):
             with self.assertRaises(ValueError):adoption.validate(r)
         r = copy.deepcopy(self.release)
         r['bindings']['base_numerical_release']['sha256'] = '0'*64
-        with self.assertRaisesRegex(ValueError,'CHANGED_REFERENCED_FILE'):adoption.validate(r)
+        with self.assertRaisesRegex(ValueError,'UNAPPROVED_BASE_RELEASE'):adoption.validate(r)
 
     def test_requires_exact_approval_and_bound_proposal(self):
         record = adoption.read(self.approval)
@@ -59,6 +61,21 @@ class StudyInputScopeTests(unittest.TestCase):
             r = copy.deepcopy(record)
             r[field] = value
             with self.assertRaisesRegex(ValueError,'APPROVAL_SCOPE'):adoption.approval_record(r)
+
+    def test_read_only_cli_validates_without_creating_an_output(self):
+        release_path = ROOT / 'config/current_study_input_release.json'
+        release_path = adoption.read(release_path)['release']['path']
+        command = [sys.executable, '-B', str(ROOT / 'scripts/adopt_study_input_scope.py'),
+                   '--validate-release', release_path]
+        result = subprocess.run(command, capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.strip(), 'SOURCE_SCOPE_ADOPTED_CALIBRATION_PENDING')
+        with tempfile.TemporaryDirectory() as temp:
+            out = Path(temp) / 'forbidden.json'
+            result = subprocess.run(command + ['--output', str(out)], capture_output=True, text=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn('VALIDATION_IS_READ_ONLY', result.stderr)
+            self.assertFalse(out.exists())
 
 
 if __name__ == '__main__':unittest.main()
