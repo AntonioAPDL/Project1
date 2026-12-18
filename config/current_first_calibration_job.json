@@ -1,0 +1,23 @@
+{
+  "kind": "current_first_calibration_job_proposal_v1",
+  "status": "OWNER_APPROVAL_REQUIRED",
+  "proposal": {
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/width_controls_first_job_20261217_r01/proposal_v2.json",
+    "bytes": 10692,
+    "sha256": "41a550a87b9ba6b7be5d3847e64049f43aeb4c3d02ba5c0c9a0e80a17bb34919"
+  },
+  "preparation_receipt": {
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/width_controls_first_job_20261217_r01/execution_receipt.json",
+    "bytes": 3482,
+    "sha256": "ab6166b08369ab66976cf9fb2d1bd5ef28ff25d0a0504a961d2f0fc109923171"
+  },
+  "decision_document": "docs/model_audit/first_calibration_job_decision_20261217.md",
+  "source_adopted": true,
+  "constructor_translation_complete": true,
+  "forecast_replay_prepared": true,
+  "numeric_priors_selected": false,
+  "calibration_agreed": false,
+  "fitting_authorized": false,
+  "model_fits_started": 0,
+  "active_workers": 0
+}

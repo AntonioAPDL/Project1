@@ -41,8 +41,10 @@ The [completed menu and adopted-input consumer](adopted_inputs_and_residual_widt
 now provide 48 unselected parameter rows, 21 exAL skewness sensitivity evaluations,
 and one checked 1993-history readback into all nine variants. The consumer enforces
 the 47-origin adopted scope; the original preparation records remain unchanged.
-The next step is agreement on a complete candidate and protocol, followed
-by explicit approval of the first actual-size fitting job.
+The [constructor translation and first-job proposal](first_calibration_job_decision_20261217.md)
+are now complete, including forecast-only Gaussian replay. The next decision is
+explicit approval or revision of that one fully specified job. It does not adopt
+the broader calibration protocol, rank candidates or replace reference results.
 
 ## 1. Starting point and recommendation
 
@@ -50,6 +52,9 @@ The input-scope decision is complete. The useful next step is to settle the
 calibration protocol and family-specific priors, then qualify the actual production path as part of its first approved
 batch. There is no outstanding numerical job to wait for. Additional arbitrary
 2010-start diagnostics would largely repeat completed work.
+The newer [one-job proposal](first_calibration_job_decision_20261217.md) also permits
+an explicitly approved, unscored production qualification before the wider protocol
+is settled. Its reuse is conditional; approval would cover that job alone.
 
 | Item | Established state | Consequence |
 |---|---|---|
@@ -300,7 +305,8 @@ This step is essential because current real diagnostics are restricted to a
 2010-start scope and the chosen IW route has explicit diagnostic guards. Do not
 remove guards simply to make a full-data command run.
 
-After input/protocol agreement, make an explicit production handoff binding the
+For the separately approved unscored first job, or after input/protocol agreement
+for the wider screen, make an explicit production handoff binding the
 accepted source release, candidate, history length, model variant, quantile,
 calendar, numerical policy and output policy. Adapt only the necessary fitting
 entry points. Reuse existing component/native/direct-regression checks; add
