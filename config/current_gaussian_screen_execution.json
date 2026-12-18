@@ -25,5 +25,15 @@
   "calibration_selection_authorized": false,
   "assessment_scoring_authorized": false,
   "reference_replacement_authorized": false,
-  "article_changes_authorized": false
+  "article_changes_authorized": false,
+  "completion_status": "COMPLETE_QUALIFIED_UNSCORED",
+  "completed_boston": "2026-12-18T02:30:31.199854-05:00",
+  "completion_receipt": {
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gaussian_screen_execution_20261217_r01/execution_receipt.json",
+    "bytes": 24103,
+    "sha256": "a20f33e22213b02c69ed83038de536b9e0463c659971cfff195207e6db94c4b8"
+  },
+  "qualified_cases": 18,
+  "remaining_approved_fits": 0,
+  "completed_review_document": "docs/model_audit/completed_gaussian_screen_20261218.md"
 }

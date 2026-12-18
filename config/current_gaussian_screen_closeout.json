@@ -16,5 +16,15 @@
   "new_fits_authorized": false,
   "scoring_authorized": false,
   "live_status_authority": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gaussian_screen_closeout_20261217_r01/status.json",
-  "decision_document": "docs/model_audit/gaussian_screen_closeout_20261217.md"
+  "decision_document": "docs/model_audit/gaussian_screen_closeout_20261217.md",
+  "completion_status": "READY_FOR_PROTOCOL_AGREEMENT_UNSCORED",
+  "completed_boston": "2026-12-18T02:31:42.161402-05:00",
+  "completion_receipt": {
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gaussian_screen_closeout_20261217_r01/execution_receipt.json",
+    "bytes": 1028,
+    "sha256": "5b8e0fec0ae2a62c9123738fa4aa4bfad6fe27545e379cb1166bbc78a1e01f52"
+  },
+  "qualified_cases": 18,
+  "remaining_approved_fits": 0,
+  "completed_review_document": "docs/model_audit/completed_gaussian_screen_20261218.md"
 }

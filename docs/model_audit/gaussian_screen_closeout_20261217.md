@@ -1,5 +1,10 @@
 # Finish the Gaussian screen without repeating fitting or diagnostics
 
+**Completed December 18 at 02:31:42 EST:** all 18 cases passed. The reader exited
+normally. See the [completed review](completed_gaussian_screen_20261218.md) for
+the current health check, findings and next decisions. The text below records
+the implemented closeout plan; its launch-time ETA is superseded.
+
 December 17, 2026, Boston date. The [approved batch](gaussian_screen_execution_20261217.md)
 is running. This audit found no reason to alter its model settings, repeat its
 first fit, increase its worker count or open another diagnostic queue. The useful

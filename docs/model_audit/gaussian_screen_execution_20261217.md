@@ -1,5 +1,12 @@
 # Approved Gaussian persistence screen: execution and monitoring
 
+**Completion — December 18, 2026.** All 17 approved additional fits finished, joining the original reused case for
+**18/18 numerically qualified cases**. The controller exited normally at
+02:30:31 EST (Boston). No fit remains active, queued, failed or held. The
+[completed review](completed_gaussian_screen_20261218.md) records the subsequent
+saved-output closeout, descriptive findings and finite next decisions. The
+original execution plan below and frozen launch checkout remain preserved.
+
 December 17, 2026, Boston date. The owner instructed implementation immediately
 after the [exact 17-fit proposal](gaussian_screen_handoff_20261217.md) and its
 approval boundary were presented. The [separate approval](../../config/gaussian_screen_approval_20261217.json)

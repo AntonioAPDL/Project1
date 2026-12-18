@@ -1,6 +1,11 @@
 # Current plan: from completed diagnostics to a defensible forecasting study
 
-Updated December 17, 2026, after successful completion of the first full-history Gaussian job.
+Updated December 18, 2026, after completion of the full approved Gaussian screen.
+The [completed-stage review and next decisions](completed_gaussian_screen_20261218.md)
+are current: **18/18 qualified, no active, queued, failed or remaining fits**.
+The batch ended at 02:30 EST and closeout at 02:31 EST on December 18.
+Next agree scoring/support and comparison rules, then score the saved calibration
+forecasts when authorized. No additional diagnostic queue is needed.
 The subsequent [finite Gaussian screen and handoff review](gaussian_screen_handoff_20261217.md)
 implements exact numerical-status reuse and prepares 18 cases. The owner has now
 instructed implementation of that exact plan, authorizing the remaining 17 fits
@@ -8,9 +13,11 @@ under the [separate bounded execution approval](gaussian_screen_execution_202612
 Its [execution pointer](../../config/current_gaussian_screen_execution.json) and
 live runtime govern this batch; the original proposal remains unchanged. No
 further general diagnostic stage is proposed. Scoring and wider fitting remain closed.
-The [separate saved-output closeout](gaussian_screen_closeout_20261217.md) now
-prepares the complete 18-case registry and one-time numerical summary after the
-running batch ends. It does not change, repeat or extend fitting.
+The [separate saved-output closeout](gaussian_screen_closeout_20261217.md)
+completed the 18-case registry and one-time numerical summary. It did not change,
+repeat or extend fitting. The saved-output review identifies substantial
+dry-period zero mass under the approved clipping rule; its predictive effect
+remains for the agreed calibration comparison, not another convergence audit.
 **Input scope adopted; calibration settings remain proposals.** This document
 supersedes earlier next-step queues. The owner has approved the four source
 dispositions below. No parameter selection, calibration job, full-history fit or
@@ -33,8 +40,8 @@ Its separate approval and execution pointer govern that job alone. It is now
 complete and numerically qualified at its stated scope: 50 sweeps, 35.98 minutes,
 about 1.23 GiB peak RSS and 0.80 MiB retained. Independent saved-forecast readback
 passed. The first job has no remaining work. The later separately approved Gaussian
-screen has its own finite execution and live counts; diagnostic guards for other
-routes remain unchanged. No queue beyond those 17 new Gaussian fits is authorized.
+screen is now complete at all 18 cases; diagnostic guards for other routes remain
+unchanged. No further fitting queue is authorized.
 
 ## Implemented decision packet
 
@@ -60,8 +67,9 @@ The [constructor translation and first-job proposal](first_calibration_job_decis
 are now complete, including forecast-only Gaussian replay. The one approved job
 and its independent readback have passed; see the
 [measured result and next decisions](first_gaussian_production_20261217.md).
-Next agree the finite calibration protocol and candidate budget, including the
-Gaussian minimum-iteration policy. No ranking, assessment or reference replacement
+Next agree the finite calibration protocol and candidate budget. Preserve the
+50-sweep policy for the completed screen rather than repeating it for optimization.
+No ranking, assessment or reference replacement
 has been performed.
 
 ## 1. Starting point and recommendation
