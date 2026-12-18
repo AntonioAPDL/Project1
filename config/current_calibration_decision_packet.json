@@ -27,7 +27,7 @@
     "bytes": 21225,
     "sha256": "b4732904a4a3b2b012f5634ee73f292f2e928b3d6829511aa02f96012e30405d"
   },
-  "next_decision_document": "docs/model_audit/covariate_screen_execution_20261218.md",
+  "next_decision_document": "docs/model_audit/covariate_controller_hold_and_recovery_20261218.md",
   "residual_width_menu": {
     "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/adopted_input_consumer_20261217/config/current_residual_width_menu.json",
     "bytes": 1835,
@@ -90,7 +90,7 @@
   },
   "scoped_gaussian_screen_protocol_agreed": true,
   "covariate_structure_screen_proposal": {
-    "status": "APPROVED_BOUNDED_COMPARISON_RUNNING",
+    "status": "CONTROLLER_HOLD_REVIEWED_RECOVERY_DECISION_REQUIRED",
     "decision_document": "docs/model_audit/covariate_screen_implementation_20261218.md",
     "structures": [
       "ppt_soil",
@@ -152,6 +152,10 @@
     "execution_pointer": "config/current_covariate_screen_execution.json",
     "maximum_new_fits_authorized": 54,
     "calibration_saved_forecast_scoring_authorized": true,
-    "final_study_selection_authorized": false
+    "final_study_selection_authorized": false,
+    "recovery_authorized": false,
+    "qualified_new_cases": 12,
+    "controller_interrupted_cases": 4,
+    "unstarted_cases": 38
   }
 }

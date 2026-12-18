@@ -11,6 +11,7 @@ import re
 import resource
 import shutil
 import signal
+import stat
 import subprocess
 import sys
 import time
@@ -80,8 +81,20 @@ def validate(approval_path):
 
 
 def retained_bytes(runtime):
-    return sum(p.stat().st_size for p in runtime.rglob('*')
-               if p.is_file() and 'scratch' not in p.relative_to(runtime).parts)
+    # Status files are atomically renamed while this snapshot is collected.
+    # Use one stat per entry; a disappeared entry has no retained bytes here.
+    # Other filesystem errors must still reach the resource controller.
+    total = 0
+    for path in runtime.rglob('*'):
+        if 'scratch' in path.relative_to(runtime).parts:
+            continue
+        try:
+            info = path.stat()
+        except FileNotFoundError:
+            continue
+        if stat.S_ISREG(info.st_mode):
+            total += info.st_size
+    return total
 
 
 def latest_progress(runtime):

@@ -33,5 +33,17 @@
   "assessment_scoring_authorized": false,
   "reference_replacement_authorized": false,
   "article_changes_authorized": false,
-  "document": "docs/model_audit/covariate_screen_execution_20261218.md"
+  "document": "docs/model_audit/covariate_controller_hold_and_recovery_20261218.md",
+  "observed_phase": "HOLD_REQUIRES_REVIEW",
+  "health_report": {
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/covariate_screen_execution_20261218_r01/health_checks/20261218T184358Z/report.json",
+    "bytes": 20376,
+    "sha256": "da8c25f10c99b3ae4aa9b0bcee8b072697b43d4f44c482765f3bae129dcaee28"
+  },
+  "reviewed_recovery_proposal": {
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/covariate_screen_execution_20261218_r01/health_checks/20261218T184358Z/recovery_proposal.json",
+    "bytes": 35771,
+    "sha256": "b37551e73a5e6f389d72c3a4ab185dafa1fa78bdd462bef03e6ce06c5c683c35"
+  },
+  "recovery_authorized": false
 }
