@@ -71,7 +71,8 @@ retrospective_input_preparation <- function(policy_path, repo_root = getwd()) {
   }
   policy_hash <- digest::digest(file = policy_path, algo = "sha256")
   view <- function(origin, recipe = "ppt_soil", antecedent_days = 3L, initial_lag = NULL,
-      precip_transform = "log1p", scaling = "zscore") {
+      precip_transform = "log1p", scaling = "zscore", carry_in = NULL,
+      feature_preflight = NULL) {
     need(is.character(origin) && length(origin) == 1L && origin %in% diagnostic$origins, "Unknown origin")
     meta <- release$origins[[origin]]
     dates <- as.character(seq(as.Date(policy$history_start), as.Date(origin), by = "day"))
@@ -93,7 +94,8 @@ retrospective_input_preparation <- function(policy_path, repo_root = getwd()) {
     prepared <- engine$shared_inputs_prepare_mean_v3(history, diagnostic$weather_summary(origin), origin,
       recipe = recipe, history_start = policy$history_start, diagnostic_start = NULL,
       antecedent_days = antecedent_days, initial_lag = initial_lag,
-      precip_transform = precip_transform, scaling = scaling)
+      precip_transform = precip_transform, scaling = scaling, carry_in = carry_in,
+      feature_preflight = feature_preflight)
     prepared$retrospective_preparation_policy <- list(policy_id = policy$policy_id,
       sha256 = policy_hash, historical_edition_assumption = TRUE,
       strict_real_time_history_reconstructed = FALSE, physical_decisions = policy$physical_decisions)

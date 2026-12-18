@@ -22,12 +22,17 @@ shared_feature_preflight_options <- function(profile, recipe, antecedent_days, s
   need(identical(digest::digest(file = link$path, algo = "sha256"), link$sha256),
     "Feature envelope file identity changed")
   envelope <- jsonlite::read_json(link$path, simplifyVector = TRUE)
+  interaction_extension <- identical(envelope$schema_version, 2L) &&
+    identical(envelope$envelope_id, "weather_recipes_with_interaction_only_v2")
+  expected_recipes <- if (interaction_extension)
+    c("ppt_soil", "ppt_soil_antecedent", "ppt_soil_interaction", "ppt_soil_antecedent_interaction") else
+    c("ppt_soil", "ppt_soil_antecedent", "ppt_soil_antecedent_interaction")
   need(identical(envelope$kind, "weather_feature_preparation_envelope") &&
-    identical(envelope$schema_version, 1L) &&
-    identical(envelope$envelope_id, "existing_weather_recipes_preceding_1_to_28_days_v1") &&
+    (interaction_extension || (identical(envelope$schema_version, 1L) &&
+      identical(envelope$envelope_id, "existing_weather_recipes_preceding_1_to_28_days_v1"))) &&
     identical(envelope$status, "preparation_scope_only") &&
     identical(envelope$history_start, "1993-01-01") &&
-    identical(envelope$recipes, c("ppt_soil", "ppt_soil_antecedent", "ppt_soil_antecedent_interaction")) &&
+    identical(envelope$recipes, expected_recipes) &&
     identical(envelope$precipitation_transformations, c("identity", "log1p")) &&
     identical(envelope$soil_transformation, "identity") &&
     identical(envelope$scaling_methods, c("none", "sd", "zscore")) &&
@@ -56,7 +61,7 @@ shared_feature_preflight_options <- function(profile, recipe, antecedent_days, s
   need(is.numeric(antecedent_days) && length(antecedent_days) == 1L && is.finite(antecedent_days) &&
     antecedent_days == as.integer(antecedent_days) && antecedent_days >= 1 && antecedent_days <= 28,
     "Antecedent window must be an integer from 1 through 28")
-  has_antecedent <- recipe != "ppt_soil"
+  has_antecedent <- recipe %in% c("ppt_soil_antecedent", "ppt_soil_antecedent_interaction")
   if (has_antecedent) {
     need(identical(initial_lag, "carry_in"), "This preparation profile requires physical carry-in, without zero initialization")
     wanted <- as.character(seq(as.Date(effective_start) - as.integer(antecedent_days),

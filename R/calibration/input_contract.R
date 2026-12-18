@@ -96,7 +96,7 @@ calibration_build_features <- function(history, forecast, origin,
   start <- calibration_input_scalar_date(history_start, "history_start")
   end <- calibration_input_scalar_date(history_end, "history_end")
   if (end > origin || start > end) calibration_input_error("Historical endpoint lies outside the permitted prefix")
-  recipes <- c("ppt_soil", "ppt_soil_antecedent", "ppt_soil_antecedent_interaction")
+  recipes <- c("ppt_soil", "ppt_soil_antecedent", "ppt_soil_interaction", "ppt_soil_antecedent_interaction")
   if (length(recipe) != 1L || !recipe %in% recipes) calibration_input_error("Unknown feature recipe")
   if (length(scaling) != 1L || !scaling %in% c("none", "sd", "zscore")) calibration_input_error("Unknown scaling rule")
   if (length(precip_transform) != 1L || !precip_transform %in% c("identity", "log1p"))
@@ -114,7 +114,7 @@ calibration_build_features <- function(history, forecast, origin,
   physical <- rbind(history[, c("date", "ppt_mm", "soil_m3_m3")], forecast[, c("date", "ppt_mm", "soil_m3_m3")])
   all_dates <- c(hd, fd)
   X <- cbind(PPT = transform_p(physical$ppt_mm), SOIL = physical$soil_m3_m3)
-  if (recipe != "ppt_soil") {
+  if (recipe %in% c("ppt_soil_antecedent", "ppt_soil_antecedent_interaction")) {
     if (is.null(initial_lag) || !initial_lag %in% c("zero_before_start", "carry_in"))
       calibration_input_error("Antecedent recipes require an explicit initial_lag rule")
     lookup_dates <- as.numeric(all_dates)
@@ -143,7 +143,8 @@ calibration_build_features <- function(history, forecast, origin,
     X <- cbind(X, antecedent)
     colnames(X)[ncol(X)] <- paste0("PPT_antecedent", as.integer(antecedent_days))
   }
-  if (recipe == "ppt_soil_antecedent_interaction") X <- cbind(X, PPT_x_SOIL = X[, "PPT"] * X[, "SOIL"])
+  if (recipe %in% c("ppt_soil_interaction", "ppt_soil_antecedent_interaction"))
+    X <- cbind(X, PPT_x_SOIL = X[, "PPT"] * X[, "SOIL"])
   h <- seq_len(nrow(history)); f <- nrow(history) + seq_len(nrow(forecast))
   center <- if (scaling == "zscore") colMeans(X[h, , drop = FALSE]) else stats::setNames(rep(0, ncol(X)), colnames(X))
   spread <- if (scaling == "none") stats::setNames(rep(1, ncol(X)), colnames(X)) else apply(X[h, , drop = FALSE], 2L, stats::sd)
