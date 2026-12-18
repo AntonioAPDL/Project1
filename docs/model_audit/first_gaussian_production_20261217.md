@@ -46,6 +46,11 @@ it does not qualify all model families, cutoffs, posterior intervals or priors.
 
 ## Recommended next decision after completion
 
+The [subsequent handoff review and exact batch proposal](gaussian_screen_handoff_20261217.md)
+now implement the missing numerical-review/status link and make the next
+Gaussian-only allocation concrete. The original completed fit remains unchanged;
+17 additional fits remain proposed, not approved or queued.
+
 There is nothing to wait for in this batch, and no reason to repeat it. Do not
 launch a replacement diagnostic queue. Use the completed result and the existing
 finite prior/protocol packet to settle the candidate allocation, scoring/support

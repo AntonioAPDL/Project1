@@ -1,6 +1,57 @@
 # Paired calibration summaries, never directory discovery or model execution.
 # Source compact_outputs.R first. Final scientific policies remain explicit.
 
+# The first production job predates the selection-status convention. Its
+# immutable record stays unscored and unchanged. An explicit, hash-bound native
+# review can establish numerical eligibility; the status label alone cannot.
+calibration_record_eligibility <- function(record, record_dir, eligible_statuses,
+    numerical_review = NULL) {
+  ordinary <- record$metadata$status %in% eligible_statuses &&
+    isTRUE(record$metadata$diagnostics_qualified)
+  if (is.null(numerical_review)) return(ordinary)
+  cco_require(identical(record$metadata$status, "NUMERICALLY_QUALIFIED_UNSCORED") &&
+    identical(record$metadata$variant, "N-M-T1") &&
+    identical(record$metadata$role, "calibration"),
+    "An external native review is supported only for the first Gaussian qualification record")
+  cco_check_refs(list(numerical_review), "numerical_review")
+  review <- jsonlite::read_json(numerical_review$path, simplifyVector = FALSE)
+  cco_require(identical(review$kind, "approved_first_gaussian_job_review_v1"),
+    "Unknown numerical review schema")
+  cco_check_refs(list(review$forecast_ref, review$proposal, review$approval), "numerical_review dependencies")
+  cco_require(identical(normalizePath(review$forecast_ref$path, mustWork = TRUE),
+    normalizePath(file.path(record_dir, "forecast.rds"), mustWork = TRUE)),
+    "Numerical review belongs to a different forecast")
+  proposal <- jsonlite::read_json(review$proposal$path, simplifyVector = FALSE)
+  approval <- jsonlite::read_json(review$approval$path, simplifyVector = FALSE)
+  constants <- jsonlite::fromJSON(jsonlite::toJSON(record$metadata$effective_config$constants,
+    auto_unbox=TRUE, digits=NA, null="null"), simplifyVector=FALSE)
+  cco_require(identical(approval$proposal, review$proposal) &&
+    isTRUE(approval$single_job_fitting_authorized) && approval$maximum_fits == 1 &&
+    identical(proposal$variant, record$metadata$variant) &&
+    identical(proposal$origin, record$metadata$origin) &&
+    identical(constants, proposal$effective_constants) &&
+    review$iterations == record$metadata$iterations,
+    "Numerical review proposal, settings or iterations differ from the forecast")
+  required <- c("native_convergence", "warnings_absent",
+    "positive_definite_forecast_covariances", "sigma_extra_sweep", "covariance_extra_sweep")
+  cco_require(is.list(review$checks) && all(required %in% names(review$checks)),
+    "Incomplete native numerical review")
+  residual <- review$state_factor_consistency
+  below <- function(value, limit) is.numeric(value) && length(value) == 1L &&
+    is.finite(value) && value >= 0 && is.numeric(limit) && length(limit) == 1L &&
+    is.finite(limit) && limit >= 0 && value <= limit
+  qualified <- isTRUE(review$numerically_qualified) &&
+    all(vapply(review$checks[required], isTRUE, TRUE)) && length(review$warnings) == 0L &&
+    isTRUE(review$forecast_replay_exact) && isTRUE(review$forecast_finite) &&
+    isTRUE(residual$final_state_refreshed) &&
+    below(residual$sigma_mean_update_max_relative,
+      proposal$numerical_acceptance$extra_sweep_sigma_relative_limit) &&
+    below(residual$forecast_cov_update_max_relative,
+      proposal$numerical_acceptance$extra_sweep_covariance_relative_limit)
+  # This is native numerical convergence, not approximation accuracy or skill.
+  qualified && "converged" %in% eligible_statuses
+}
+
 calibration_objective <- function(scores, short_weight = .5, eligible_leads = 1:28) {
   cco_require(is.numeric(eligible_leads) && length(eligible_leads)>0L &&
     all(is.finite(eligible_leads)) && all(eligible_leads==as.integer(eligible_leads)) &&
@@ -52,6 +103,10 @@ calibration_rank_records <- function(index, origins, eligible_statuses,
   if(masked)cco_require(is.character(index$verification_dir) && !anyNA(index$verification_dir) &&
     all(nzchar(index$verification_dir)) && exists("calibration_read_verification",mode="function"),
     "Every masked comparison row requires an explicit verification sidecar reader/path")
+  reviewed <- "numerical_review_ref" %in% names(index)
+  if(reviewed)cco_require(is.list(index$numerical_review_ref) &&
+    length(index$numerical_review_ref)==nrow(index),
+    "numerical_review_ref must be an explicit per-row list of references or NULL")
   truth_by_origin <- new.env(parent = emptyenv())
   values <- lapply(seq_len(nrow(index)), function(i) {
     row <- index[i, ]
@@ -79,8 +134,8 @@ calibration_rank_records <- function(index, origins, eligible_statuses,
     }
     # Eligibility is produced by the route-specific diagnostic checks, not
     # inferred from a low predictive score or a directory's existence.
-    eligible <- record$metadata$status %in% eligible_statuses &&
-      isTRUE(record$metadata$diagnostics_qualified)
+    eligible <- calibration_record_eligibility(record, row$record_dir, eligible_statuses,
+      if(reviewed)index$numerical_review_ref[[i]]else NULL)
     score_source <- if(masked)verification$scores else record$scores
     score <- if (eligible && !is.null(score_source))
       calibration_objective(score_source$per_target, short_weight,
@@ -117,7 +172,8 @@ calibration_rank_records <- function(index, origins, eligible_statuses,
       practical_tolerance = practical_tolerance, numerical_tolerance = numerical_tolerance,
       tolerance_mode = if(is.null(relative_reference)) "absolute" else "relative_to_declared_reference",
       relative_reference = relative_reference,
-      eligible_statuses = eligible_statuses, explicit_masked_sidecars = masked),
+      eligible_statuses = eligible_statuses, explicit_masked_sidecars = masked,
+      explicit_numerical_reviews = reviewed),
     relative_comparison = relative, assessment_read = FALSE)
 }
 

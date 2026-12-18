@@ -1,6 +1,10 @@
 # Current plan: from completed diagnostics to a defensible forecasting study
 
 Updated December 17, 2026, after successful completion of the first full-history Gaussian job.
+The subsequent [finite Gaussian screen and handoff review](gaussian_screen_handoff_20261217.md)
+implements exact numerical-status reuse and prepares 18 cases with 17 proposed
+new fits. Its [separate pointer](../../config/current_gaussian_screen_proposal.json)
+does not approve or queue those fits. No further general diagnostic stage is proposed.
 **Input scope adopted; calibration settings remain proposals.** This document
 supersedes earlier next-step queues. The owner has approved the four source
 dispositions below. No parameter selection, calibration job, full-history fit or
