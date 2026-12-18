@@ -1,0 +1,29 @@
+{
+  "kind": "current_approved_gaussian_screen_execution_v1",
+  "launch_status": "LAUNCHED",
+  "approval": {
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/gaussian_screen_execution_20261217/config/gaussian_screen_approval_20261217.json",
+    "bytes": 1059,
+    "sha256": "12f671402536e8a9f1d1be38c5978ffea8bab9877546a5322afa883ff8e0bf25"
+  },
+  "manifest": {
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gaussian_screen_execution_20261217_r01/manifest.json",
+    "bytes": 101756,
+    "sha256": "9f97552767d2e61162b5761ec07783d07f86937d846f2163b96d3f267631b0cd"
+  },
+  "runtime": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gaussian_screen_execution_20261217_r01",
+  "launch": {
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gaussian_screen_execution_20261217_r01/launch.json",
+    "bytes": 84,
+    "sha256": "2417dd5a011aa6519e383d1002ed03bf1b3fa787f70ada634774d57462fe269a"
+  },
+  "maximum_new_fits": 17,
+  "reused_completed_fits": 1,
+  "maximum_workers": 4,
+  "live_status_authority": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gaussian_screen_execution_20261217_r01/status.json",
+  "decision_document": "docs/model_audit/gaussian_screen_execution_20261217.md",
+  "calibration_selection_authorized": false,
+  "assessment_scoring_authorized": false,
+  "reference_replacement_authorized": false,
+  "article_changes_authorized": false
+}

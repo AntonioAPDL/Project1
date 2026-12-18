@@ -42,5 +42,11 @@
     "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/first_gaussian_completed_review_20261217/config/current_first_gaussian_execution.json",
     "bytes": 2220,
     "sha256": "811b563da31aed1fe23f967993bd394afa50b7e9df26e22bc023fac7aa160e97"
-  }
+  },
+  "bounded_gaussian_screen_execution": {
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/gaussian_screen_execution_20261217/config/current_gaussian_screen_execution.json",
+    "bytes": 1419,
+    "sha256": "19e5691719ba2ebc1ff64bf26155ae751ff4496a20a124d2409498c075839d52"
+  },
+  "bounded_gaussian_screen_authorized": true
 }
