@@ -1,0 +1,20 @@
+{
+  "kind": "current_gaussian_screen_closeout_v1",
+  "launch_status": "LAUNCHED",
+  "runtime": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gaussian_screen_closeout_20261217_r01",
+  "plan": {
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gaussian_screen_closeout_20261217_r01/plan.json",
+    "bytes": 23703,
+    "sha256": "d288afca5ff1adb73f2f64e9640e787e82fa75ce42c80dd47f687ef4a325fef2"
+  },
+  "launch": {
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gaussian_screen_closeout_20261217_r01/launch.json",
+    "bytes": 73,
+    "sha256": "2176db3abf7f04a4bbefefe81f7047d4b83b55472d937afad3273668e4f4c33e"
+  },
+  "expected_cases": 18,
+  "new_fits_authorized": false,
+  "scoring_authorized": false,
+  "live_status_authority": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gaussian_screen_closeout_20261217_r01/status.json",
+  "decision_document": "docs/model_audit/gaussian_screen_closeout_20261217.md"
+}

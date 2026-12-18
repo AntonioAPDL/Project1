@@ -77,6 +77,10 @@ compilation scratch is removed at termination.
 
 ## Stop after this screen
 
+The [bounded closeout reader](gaussian_screen_closeout_20261217.md) implements
+the register reconciliation and saved-output summary below. It waits separately
+without modifying this frozen fitting execution or opening scores.
+
 Reconcile the 18-case index including the original run ID and numerical review.
 Report numerical holds explicitly rather than deleting difficult origins.
 Settle scoring, common masks, gain/tie rules and family-specific priors before

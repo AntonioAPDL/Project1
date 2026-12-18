@@ -8,6 +8,9 @@ under the [separate bounded execution approval](gaussian_screen_execution_202612
 Its [execution pointer](../../config/current_gaussian_screen_execution.json) and
 live runtime govern this batch; the original proposal remains unchanged. No
 further general diagnostic stage is proposed. Scoring and wider fitting remain closed.
+The [separate saved-output closeout](gaussian_screen_closeout_20261217.md) now
+prepares the complete 18-case registry and one-time numerical summary after the
+running batch ends. It does not change, repeat or extend fitting.
 **Input scope adopted; calibration settings remain proposals.** This document
 supersedes earlier next-step queues. The owner has approved the four source
 dispositions below. No parameter selection, calibration job, full-history fit or
