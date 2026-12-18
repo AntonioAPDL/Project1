@@ -1,22 +1,25 @@
 #!/usr/bin/env Rscript
 args <- commandArgs(TRUE);stopifnot(length(args)==2L)
 repo <- normalizePath(args[1],mustWork=TRUE)
-for(f in c('first_gaussian_job.R','gaussian_screen_job.R','compact_outputs.R','gaussian_screen_closeout.R'))
+for(f in c('first_gaussian_job.R','gaussian_screen_job.R','covariate_screen_job.R','compact_outputs.R','gaussian_screen_closeout.R'))
   source(file.path(repo,'R/calibration',f))
 plan <- fg_read(args[2]);lapply(plan$code,fg_checked)
 b <- fg_read(fg_checked(plan$batch_manifest));p <- fg_read(fg_checked(plan$proposal))
 stopifnot(fg_read(file.path(dirname(plan$batch_manifest$path),'execution_receipt.json'))$phase==
-  'COMPLETE_QUALIFIED_UNSCORED',length(b$cases)==54L)
+  'COMPLETE_QUALIFIED_UNSCORED')
+sources <- gcs_saved_case_sources(b,plan$batch_manifest)
+cases <- sources$cases;batch_refs <- sources$batch_refs
 old <- readRDS(fg_checked(p$prior_registry));stopifnot(nrow(old)==18L)
 close <- fg_read(fg_checked(p$prior_closeout_report));stopifnot(close$qualified_cases==18L)
 # Verify every reused forecast and review at its original location.
 for(x in close$cases) {fg_checked(x$forecast);fg_checked(x$review);stopifnot(isTRUE(x$qualified))}
-new <- lapply(b$cases,function(x) {
+new <- lapply(seq_along(cases),function(i) {
+  x <- cases[[i]]
   path <- x$runtime
   row <- list(case_id=x$case_id,origin=x$origin,run_id=x$case_id,record_dir=file.path(path,'results/compact'),
     receipt_path=file.path(path,'execution_receipt.json'),case_manifest=fg_ref(file.path(path,'manifest.json')),
     proposal=x$proposal)
-  r <- gsc_case(row,plan$batch_manifest)
+  r <- gsc_case(row,batch_refs[[i]])
   stopifnot(isTRUE(r$qualified))
   list(index=data.frame(candidate=sub(paste0('-',x$origin),'',x$case_id,fixed=TRUE),
     origin=x$origin,variant='N-M-T1',run_id=x$case_id,record_dir=row$record_dir,state=r$state),
@@ -31,7 +34,7 @@ stopifnot(setequal(paste(index$candidate,index$origin,sep='-'),expected))
 # origin; compare feature identities only within a recipe/lambda competition.
 identities <- c(lapply(close$cases,`[[`,'input_identity'),lapply(new,`[[`,'identity'))
 old_rows <- read.csv(fg_checked(fg_read(fg_checked(p$prior_scoring_plan))$cases),stringsAsFactors=FALSE)
-origin_order <- c(old_rows$origin,vapply(b$cases,`[[`,'','origin'))
+origin_order <- c(old_rows$origin,vapply(cases,`[[`,'','origin'))
 for(o in unique(origin_order)) {
   ids <- which(origin_order==o)
   physical <- lapply(identities[ids],function(x)x[c('history_rows','observed_counts','product_identity','observation_identity')])

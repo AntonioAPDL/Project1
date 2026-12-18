@@ -1,6 +1,11 @@
 # Controller hold: diagnosis, reviewed recovery and retention
 
-December 18, 2026. This supersedes the running/ETA status in the
+December 18, 2026. **Recovery update:** the owner subsequently approved the
+reviewed restarts and the corrected queue launched at 2:43 p.m. Boston time.
+See the [recovery execution record](covariate_reviewed_recovery_execution_20261218.md)
+for current status; the hold diagnosis below is preserved as history.
+
+This superseded the running/ETA status in the
 [launch record](covariate_screen_execution_20261218.md). At 1:37 p.m. Boston time
 the controller stopped on a retained-byte accounting error. No river-model fits
 are currently running. The original batch and frozen checkout are preserved.
