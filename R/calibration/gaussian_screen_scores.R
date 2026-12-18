@@ -1,4 +1,10 @@
 # Summaries of explicit scored calibration records. No fitting or resampling.
+gss_read_observations <- function(path) {
+  # All-empty reason columns must stay character, rather than becoming logical NA.
+  read.csv(path, stringsAsFactors=FALSE,
+    colClasses=c("character","numeric","logical","character"))
+}
+
 gss_intervals <- function(q, y) {
   cco_require(is.matrix(q) && nrow(q) == 7L && ncol(q) == length(y),
               "Aligned seven-quantile grid required")

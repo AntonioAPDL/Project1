@@ -34,7 +34,7 @@ for(i in seq_len(nrow(index))) {
     record$metadata$forecast_adapter$support_policy=="clip_zero",
     identical(dim(record$forecast_matrix),c(2000L,28L)))
   observed <- observations[[row$origin]];cco_check_refs(list(observed),"observations")
-  obs <- read.csv(observed$path,stringsAsFactors=FALSE)
+  obs <- gss_read_observations(observed$path)
   path <- file.path(output,"verification",paste(row$candidate,row$origin,sep="-"))
   refs <- list(observed,plan$gauge,plan$source_release,cco_file_ref(file.path(runtime,"plan.json")))
   sidecar <- calibration_export_verification(row$record_dir,obs,refs,path)

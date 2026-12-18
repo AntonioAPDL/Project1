@@ -3,6 +3,20 @@ source(file.path(root,"R/calibration/compact_outputs.R"))
 source(file.path(root,"R/calibration/selection.R"))
 source(file.path(root,"R/calibration/gaussian_screen_scores.R"))
 
+testthat::test_that("CSV reasons keep their schema for complete and excluded windows", {
+  file <- tempfile(tmpdir=root);on.exit(unlink(file))
+  writeLines(c('target_date,observed_raw,eligible,exclusion_reason',
+    '2021-01-24,1,TRUE,','2021-01-25,2,TRUE,'),file)
+  obs <- gss_read_observations(file)
+  testthat::expect_identical(obs$exclusion_reason,c('',''))
+  testthat::expect_type(obs$observed_raw,'double')
+  writeLines(c('target_date,observed_raw,eligible,exclusion_reason',
+    '2021-01-24,1,TRUE,','2021-01-25,,FALSE,QUALITY'),file)
+  obs <- gss_read_observations(file)
+  testthat::expect_identical(obs$exclusion_reason,c('','QUALITY'))
+  testthat::expect_true(is.na(obs$observed_raw[2]))
+})
+
 testthat::test_that("interval-form WIS has the correct seven-quantile normalization", {
   q <- matrix(c(0,0,.2,.4,.7,1.1,2,0,.1,.3,.5,1,2,4),7,2)
   y <- c(0,6)
