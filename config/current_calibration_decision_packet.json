@@ -7,8 +7,14 @@
   },
   "execution_document": "docs/model_audit/calibration_decision_packet_20261217.md",
   "preparation_closeout": "docs/model_audit/calibration_preparation_closeout_20261217.md",
-  "status": "PROPOSAL_REQUIRES_AGREEMENT",
-  "source_adopted": false,
+  "status": "SOURCE_SCOPE_ADOPTED_CALIBRATION_PENDING",
+  "source_adopted": true,
   "calibration_agreed": false,
-  "fitting_authorized": false
+  "fitting_authorized": false,
+  "proposal_status": "PROPOSAL_REQUIRES_AGREEMENT",
+  "accepted_input_scope": {
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/study_input_scope_adoption_20261217_r01/release.json",
+    "bytes": 19881,
+    "sha256": "49cfade03b7e397098e0b386c2bc81a5934b4faa57b70aff4dffbd0cb399894b"
+  }
 }
