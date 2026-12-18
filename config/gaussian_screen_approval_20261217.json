@@ -1,0 +1,18 @@
+{
+  "kind": "owner_gaussian_screen_approval_v1",
+  "approval_basis": "The owner instructed implementation immediately after the exact 17-fit proposal, its settings, reuse, resource limits and explicit approval boundary were presented.",
+  "user_instruction_excerpt": "And, after you are done with that, implement it all.",
+  "interpretation": "Authorize exactly 17 additional full-history Gaussian N-M-T1 fits and reuse the completed case under the presented finite proposal; no scoring, AL/exAL fits or reference/article replacement.",
+  "proposal": {
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/gaussian_screen_handoff_20261217_r01/proposal.json",
+    "bytes": 8028,
+    "sha256": "6e8fad6d271d597750be681eca022018d30357fe6e0aea644fe7d93cc70416e9"
+  },
+  "bounded_screen_fitting_authorized": true,
+  "maximum_new_fits": 17,
+  "calibration_selection_authorized": false,
+  "assessment_scoring_authorized": false,
+  "reference_replacement_authorized": false,
+  "article_changes_authorized": false,
+  "automatic_retry_authorized": false
+}

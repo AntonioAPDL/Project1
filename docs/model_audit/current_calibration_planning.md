@@ -2,9 +2,12 @@
 
 Updated December 17, 2026, after successful completion of the first full-history Gaussian job.
 The subsequent [finite Gaussian screen and handoff review](gaussian_screen_handoff_20261217.md)
-implements exact numerical-status reuse and prepares 18 cases with 17 proposed
-new fits. Its [separate pointer](../../config/current_gaussian_screen_proposal.json)
-does not approve or queue those fits. No further general diagnostic stage is proposed.
+implements exact numerical-status reuse and prepares 18 cases. The owner has now
+instructed implementation of that exact plan, authorizing the remaining 17 fits
+under the [separate bounded execution approval](gaussian_screen_execution_20261217.md).
+Its [execution pointer](../../config/current_gaussian_screen_execution.json) and
+live runtime govern this batch; the original proposal remains unchanged. No
+further general diagnostic stage is proposed. Scoring and wider fitting remain closed.
 **Input scope adopted; calibration settings remain proposals.** This document
 supersedes earlier next-step queues. The owner has approved the four source
 dispositions below. No parameter selection, calibration job, full-history fit or
@@ -26,8 +29,9 @@ to implement the presented plan authorizes [one exact Gaussian M-T1 job](first_g
 Its separate approval and execution pointer govern that job alone. It is now
 complete and numerically qualified at its stated scope: 50 sweeps, 35.98 minutes,
 about 1.23 GiB peak RSS and 0.80 MiB retained. Independent saved-forecast readback
-passed. No job is active or queued. Diagnostic guards remain unchanged; no wider
-fitting queue is authorized.
+passed. The first job has no remaining work. The later separately approved Gaussian
+screen has its own finite execution and live counts; diagnostic guards for other
+routes remain unchanged. No queue beyond those 17 new Gaussian fits is authorized.
 
 ## Implemented decision packet
 
