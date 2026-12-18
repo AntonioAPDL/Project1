@@ -27,7 +27,7 @@
     "bytes": 21225,
     "sha256": "b4732904a4a3b2b012f5634ee73f292f2e928b3d6829511aa02f96012e30405d"
   },
-  "next_decision_document": "docs/model_audit/first_calibration_job_decision_20261217.md",
+  "next_decision_document": "docs/model_audit/first_gaussian_production_20261217.md",
   "residual_width_menu": {
     "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/adopted_input_consumer_20261217/config/current_residual_width_menu.json",
     "bytes": 1835,
@@ -37,5 +37,10 @@
     "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/width_controls_first_job_20261217/config/current_first_calibration_job.json",
     "bytes": 943,
     "sha256": "8bd830d14679a34c70317178f5a20e7f73aa144812a2b17096e223397f264cc6"
+  },
+  "first_job_execution": {
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/first_gaussian_production_20261217/config/current_first_gaussian_execution.json",
+    "bytes": 993,
+    "sha256": "20ff50482214ceab3a1e96b660fd155976d74c7fa0ff977be5c13ed2c1e1df25"
   }
 }

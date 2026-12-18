@@ -1,5 +1,9 @@
 # One concrete decision before full-history fitting
 
+Subsequent status: the owner instructed implementation of this presented plan.
+The [one-job execution record](first_gaussian_production_20261217.md) now governs
+its approval and runtime. The proposal below remains the exact frozen specification.
+
 December 17, 2026 (Boston date). The [current plan](current_calibration_planning.md)
 closes source adoption, targeted covariance diagnostics, component-prior review,
 the adopted-input consumer and width-menu preparation. Reuse those results.

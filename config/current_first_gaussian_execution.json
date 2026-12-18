@@ -1,0 +1,20 @@
+{
+  "kind": "current_approved_first_gaussian_execution_v1",
+  "status": "APPROVED_SINGLE_JOB_USE_RUNTIME_STATUS",
+  "approval": {
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/first_gaussian_production_20261217/config/first_gaussian_job_approval_20261217.json",
+    "bytes": 992,
+    "sha256": "b2badfb536128282514363ec27d94b13220980c3460a8f1b765ee2052210ea72"
+  },
+  "runtime": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/first_gaussian_production_20261217_r01",
+  "decision_document": "docs/model_audit/first_gaussian_production_20261217.md",
+  "maximum_fits": 1,
+  "broader_calibration_authorized": false,
+  "assessment_scoring_authorized": false,
+  "reference_replacement_authorized": false,
+  "preparation_receipt": {
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/first_gaussian_production_preparation_20261217_r01/receipt.json",
+    "bytes": 2332,
+    "sha256": "c377f1f3a8ada5aec0b518e244abdfbd7e09f9dc98c925ffdf8c65abc2fd269a"
+  }
+}
