@@ -1,6 +1,10 @@
 # Four-structure calibration comparison: implementation and decision
 
-December 18, 2026. This document supersedes the preparation status in the
+December 18, 2026. **Execution update:** the owner has now approved the exact
+54-fit batch and it is running; see the [execution record](covariate_screen_execution_20261218.md).
+The preparation and proposal below are preserved as the pre-launch decision record.
+
+This document supersedes the preparation status in the
 [covariate plan](covariate_calibration_plan_20261218.md). Preparation is complete;
 the exact additional full-history fitting decision remains pending. The exhausted
 17-fit approval does not authorize this batch. The article, reference forecasts,

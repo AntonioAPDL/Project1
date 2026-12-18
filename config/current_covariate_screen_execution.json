@@ -1,0 +1,37 @@
+{
+  "kind": "current_approved_covariate_screen_execution_v1",
+  "runtime": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/covariate_screen_execution_20261218_r01",
+  "manifest": {
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/covariate_screen_execution_20261218_r01/manifest.json",
+    "bytes": 369013,
+    "sha256": "e5fe9ed223ce160e2d29c2857d7cc7dff99c7da2848825cf3f4206c222de7f00"
+  },
+  "launch": {
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/covariate_screen_execution_20261218_r01/launch.json",
+    "bytes": 84,
+    "sha256": "0cb0753f9792af6b7bad45680ab0f6a77bd562f71ff230ee3db60f236f1f8053"
+  },
+  "approval": {
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/covariate_screen_proposal_20261218_r01/owner_approval.json",
+    "bytes": 1020,
+    "sha256": "bfce8027ab732dd6d9c083e400e8c79a252257b5d450380a3788230f2a3f9b28"
+  },
+  "proposal": {
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/covariate_screen_proposal_20261218_r01/proposal.json",
+    "bytes": 39602,
+    "sha256": "1acacac900b7327c75d3764481513664c27ee26d7d2da3076a3704c32c6a025c"
+  },
+  "source_revision": "198eb63ee66532a165901e5e0846198204df4286",
+  "execution_checkout": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/covariate_screen_ready_20261218",
+  "maximum_new_fits": 54,
+  "reused_P0_cases": 18,
+  "maximum_workers": 4,
+  "maximum_saved_forecasts_to_score": 72,
+  "live_status_path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/covariate_screen_execution_20261218_r01/status.json",
+  "comparison_status_path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/covariate_screen_execution_20261218_r01/comparison_status.json",
+  "automatic_retry_authorized": false,
+  "assessment_scoring_authorized": false,
+  "reference_replacement_authorized": false,
+  "article_changes_authorized": false,
+  "document": "docs/model_audit/covariate_screen_execution_20261218.md"
+}
