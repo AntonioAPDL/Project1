@@ -1,6 +1,6 @@
 {
   "kind": "current_conditional_overnight_calibration_v1",
-  "runtime": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/overnight_calibration_execution_20261218_r01",
+  "runtime": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/overnight_calibration_execution_20261219_r02",
   "policy": {
     "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/overnight_calibration_policy_20261218_r01/policy.json",
     "bytes": 4250,
@@ -18,13 +18,30 @@
     "N-M-T1"
   ],
   "candidate_rule": "P0/L97 reference plus the single registered 72-case challenger, if distinct",
-  "coordinator_status": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/overnight_calibration_execution_20261218_r01/status.json",
-  "screen_review": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/overnight_calibration_execution_20261218_r01/screen_review/review.md",
-  "completion_status": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/overnight_calibration_execution_20261218_r01/completion/status.json",
-  "final_review": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/overnight_calibration_execution_20261218_r01/morning_review.md",
+  "coordinator_status": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/overnight_calibration_execution_20261219_r02/status.json",
+  "screen_review": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/overnight_calibration_execution_20261219_r02/screen_review/review.md",
+  "completion_status": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/overnight_calibration_execution_20261219_r02/completion/status.json",
+  "final_review": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/overnight_calibration_execution_20261219_r02/morning_review.md",
   "full_history_fitting_authorized_at_this_scope": true,
   "assessment_scoring_authorized": false,
   "AL_exAL_fitting_authorized": false,
   "article_changes_authorized": false,
-  "automatic_retry_authorized": false
+  "automatic_retry_authorized": false,
+  "previous_held_runtime": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/overnight_calibration_execution_20261218_r01",
+  "readback_resolution": {
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/covariate_readback_resolution_20261219_r01/repair_scope.json",
+    "bytes": 1330,
+    "sha256": "c3ae2862c454b80b16f5aa0fb8dbb17446be16e04ceb452a6bd295f4d1d18ce5"
+  },
+  "completed_72_case_scoring": {
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/covariate_screen_recovery_20261218_r01/comparison_receipt.json",
+    "bytes": 962,
+    "sha256": "2ac1a3675de7803c02de52bca74f28d4120a7dbb3efbe47aaa1426be06453957"
+  },
+  "actual_completion_nominees": [
+    "N-M-T1-P0-L97",
+    "N-M-T1-PAI-L99"
+  ],
+  "new_fits": 30,
+  "reused_fits": 12
 }

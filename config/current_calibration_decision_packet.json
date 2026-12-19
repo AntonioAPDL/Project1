@@ -7,7 +7,7 @@
   },
   "execution_document": "docs/model_audit/calibration_decision_packet_20261217.md",
   "preparation_closeout": "docs/model_audit/calibration_preparation_closeout_20261217.md",
-  "status": "SOURCE_SCOPE_ADOPTED_CALIBRATION_PENDING",
+  "status": "BROADER_CALIBRATION_COMPLETION_RUNNING",
   "source_adopted": true,
   "calibration_agreed": false,
   "fitting_authorized": false,
@@ -175,5 +175,15 @@
     },
     "recovery_cases": 42,
     "previously_qualified_reused_cases": 30
+  },
+  "completed_covariate_screen_comparison": {
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/covariate_screen_recovery_20261218_r01/comparison_receipt.json",
+    "bytes": 962,
+    "sha256": "2ac1a3675de7803c02de52bca74f28d4120a7dbb3efbe47aaa1426be06453957"
+  },
+  "current_calendar_completion": {
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_worktrees/readback_resolution_20261219/config/current_overnight_calibration.json",
+    "bytes": 2531,
+    "sha256": "d946e350c3acda2dafe89ccb79689af85c1afcc826d37b9df0b9098e63b964a0"
   }
 }
