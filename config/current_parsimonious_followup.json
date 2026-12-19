@@ -1,0 +1,49 @@
+{
+  "kind": "current_approved_parsimonious_followup_v1",
+  "runtime": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/parsimonious_execution_20261219_r01",
+  "policy": {
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/parsimonious_execution_policy_20261219_r01/policy.json",
+    "bytes": 22103,
+    "sha256": "b24eff287a8846fbed9006e46d034b45e7c2b34e60a74c51c3ebd85a899c848d"
+  },
+  "owner_approval": {
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/parsimonious_execution_policy_20261219_r01/owner_approval.json",
+    "bytes": 922,
+    "sha256": "d9439c6df5ffe8b4798b6a82aac6e8dbf6ddd5b4c874c41422101978cb3df760"
+  },
+  "preparation": {
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/parsimonious_followup_20261219_r01/proposal.json",
+    "bytes": 18921,
+    "sha256": "0e9c20450d95de78128ad8717654e0e23001ddc53c7d3c592b32119f0a5a777e"
+  },
+  "verification_receipt": {
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/parsimonious_execution_checks_20261219_r01/verification_receipt.json",
+    "bytes": 1250,
+    "sha256": "b24eb0337014a310d7d6c60f94e0452bbd40afbae2cdd3db5aae9b920c66b217"
+  },
+  "parent_runtime": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/overnight_calibration_execution_20261219_r02",
+  "parent_resolution_runtime": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/parsimonious_execution_policy_20261219_r01/parent_readback_resolution",
+  "coordinator_status": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/parsimonious_execution_20261219_r01/status.json",
+  "coordinator_launch": {
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/parsimonious_execution_20261219_r01/launch.json",
+    "bytes": 74,
+    "sha256": "d93c89f077a39860ce1b0b803de3b4e6d4cf370fb55a6882735e2502b6224d73"
+  },
+  "fitting_status": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/parsimonious_execution_20261219_r01/completion/status.json",
+  "final_review": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/parsimonious_execution_20261219_r01/final_review.md",
+  "maximum_new_fits": 15,
+  "reused_PI_fits": 6,
+  "reused_comparator_fits": 42,
+  "total_forecasts": 63,
+  "candidates": [
+    "N-M-T1-P0-L97",
+    "N-M-T1-PAI-L99",
+    "N-M-T1-PI-L99"
+  ],
+  "full_history_fitting_authorized_at_this_scope": true,
+  "automatic_retry_authorized": false,
+  "higher_lambda_authorized": false,
+  "AL_exAL_fitting_authorized": false,
+  "assessment_scoring_authorized": false,
+  "article_changes_authorized": false
+}

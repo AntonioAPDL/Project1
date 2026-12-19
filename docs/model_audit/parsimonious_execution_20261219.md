@@ -98,3 +98,13 @@ The implementation checkout is frozen before dispatch. The pointer records
 coordinator and eventual fitting/scoring paths; its status distinguishes waiting,
 running, completed and held work. The current worker cap is retained rather than
 oversubscribing the parent queue or adding a remote deployment for 15 jobs.
+
+## Actual scheduling record
+
+The finite coordinator started at **12:02 p.m. Boston on December 19** in the
+`parsimonious_execution_20261219_r01` runtime. Its initial verified state is
+`WAITING_FOR_PARENT_SCORED_REVIEW`; no PI fit has started. The parent had two
+new qualified fits, four active and 24 queued at this check. The separate PI
+policy/approval and verification receipt are bound by the execution pointer.
+The implementation checkout is frozen at commit `383a9cf`; later documentation
+and pointer commits do not modify its fitting/scoring code.
