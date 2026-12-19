@@ -9,7 +9,8 @@ for (file in c("compact_outputs.R","verification_scores.R","selection.R",
   source(file.path(repo,"R/calibration",file))
 p <- plan$protocol
 p$wet_months <- unlist(p$wet_months);p$tie_preference <- unlist(p$tie_preference)
-stopifnot(plan$kind %in% c("bounded_gaussian_screen_scoring_plan_v1","bounded_covariate_screen_scoring_plan_v1"),
+stopifnot(plan$kind %in% c("bounded_gaussian_screen_scoring_plan_v1","bounded_covariate_screen_scoring_plan_v1",
+    "bounded_gaussian_completion_scoring_plan_v1"),
   !plan$new_fits_authorized,!plan$assessment_scoring_authorized,
   !plan$forecast_regeneration_authorized,p$support=="saved_clip_zero_no_change")
 cco_check_refs(c(plan$code,list(plan$approval,plan$closeout_report,plan$registry,
@@ -17,7 +18,14 @@ cco_check_refs(c(plan$code,list(plan$approval,plan$closeout_report,plan$registry
 index <- readRDS(plan$registry$path)
 origins <- unlist(plan$origins)
 expected_cases <- if(is.null(plan$expected_cases))18L else plan$expected_cases
-stopifnot(expected_cases %in% c(18L,72L),nrow(index)==expected_cases,setequal(index$origin,origins),
+completion <- identical(plan$kind,"bounded_gaussian_completion_scoring_plan_v1")
+if(completion) {
+  release <- jsonlite::read_json(cco_check_refs(list(plan$source_release),"source release")[[1]]$path,simplifyVector=FALSE)
+  eligible <- sort(vapply(Filter(function(x)isTRUE(x$primary_input_eligible) &&
+    identical(x$planned_role,"calibration"),release$origins),`[[`,"","origin"))
+  stopifnot(length(eligible)==21L,identical(origins,eligible),expected_cases %in% c(21L,42L))
+}
+stopifnot((completion || expected_cases %in% c(18L,72L)),nrow(index)==expected_cases,setequal(index$origin,origins),
   all(index$state %in% c("READBACK_PASSED_UNSCORED","REUSED_PASSED_UNSCORED")))
 index$complexity_rank <- match(index$candidate,p$tie_preference)-1L
 stopifnot(!anyNA(index$complexity_rank)) # A declared tie order, not a complexity claim.
@@ -115,6 +123,7 @@ jsonlite::write_json(list(kind="completed_gaussian_screen_scores_v1",cases_score
   future_assessment_outcomes_used=FALSE,new_fits_started=0L,forecast_regenerations=0L,
   support_policy_changed=FALSE,forecast_files_unchanged=TRUE,article_changed=FALSE,
   files=lapply(Filter(function(path)!dir.exists(path),list.files(output,full.names=TRUE)),cco_file_ref),
-  interpretation="Six-origin calibration nomination only; sensitivity summaries are not uncertainty intervals"),
+  interpretation=if(completion)"21-origin calibration of adaptively nominated specifications; not final assessment; sensitivity summaries are not uncertainty intervals" else
+    "Six-origin calibration nomination only; sensitivity summaries are not uncertainty intervals"),
   file.path(output,"report.json"),auto_unbox=TRUE,pretty=TRUE,digits=NA)
 print(summary);print(loo);print(half_choices)

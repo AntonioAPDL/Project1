@@ -132,7 +132,15 @@ def limits():
 def run(output, expected_plan_sha):
     need(ref(output/'plan.json')['sha256'] == expected_plan_sha, 'FROZEN_PLAN_CHANGED')
     plan = read(output/'plan.json')
-    need(plan['origins'] == ORIGINS and plan['new_fits_authorized'] is False and
+    completion = plan['kind'] == 'bounded_gaussian_completion_scoring_plan_v1'
+    permitted_origins = ORIGINS
+    if completion:
+        release = read(checked(plan['source_release'])['path'])
+        permitted_origins = sorted(x['origin'] for x in release['origins']
+            if x['primary_input_eligible'] and x['planned_role'] == 'calibration')
+        need(len(permitted_origins) == 21 and plan['expected_cases'] in (21, 42),
+             'COMPLETION_SCORING_SCOPE')
+    need(plan['origins'] == permitted_origins and plan['new_fits_authorized'] is False and
          plan['assessment_scoring_authorized'] is False and
          plan['forecast_regeneration_authorized'] is False, 'SCORING_SCOPE_CHANGED')
     with (output/'worker.lock').open('a') as lock:

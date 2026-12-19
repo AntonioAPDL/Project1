@@ -8,6 +8,25 @@ now govern the active queue: 30 qualified cases reused, four reviewed restarts
 and 38 unstarted cases to continue. The original held batch is preserved. The
 original 72-case comparison and scientific settings remain unchanged.
 
+**Approved overnight continuation:** the owner approved the
+[conditional calendar-completion plan](overnight_calibration_completion_20261218.md).
+After all 72 current cases are scored, a finite coordinator reviews their results
+and completes all 21 calibration origins for the fixed reference and single
+registered challenger, at most 30 new Gaussian M-T1 fits, with existing settings.
+The [overnight pointer](../../config/current_overnight_calibration.json) governs
+this separate scope. It includes the 21-origin scoring/review but no new lambda,
+features, AL/exAL, assessment, article changes or automatic retries.
+
+**Optional next-stage scope, discussed December 18:** the
+[bounded extension plan](covariate_calibration_plan_20261218.md#bounded-extension-after-the-current-comparison)
+now considers lambda { .99, .995, .999, .9995 } and at most two physically
+motivated feature alternatives after the complete current scores. It prioritizes
+broader calibration-origin coverage when gains remain episode-sensitive, limits
+any initial persistence extension to 18 new Gaussian fits on one structure, and
+requires a separate exact fitting approval. It also proposes small historical
+mean/component exports for later approved jobs. This is a conditional plan;
+the current queue, score, source/input choices and approvals are unchanged.
+
 Earlier launch record: the owner approved the exact 54-fit covariate comparison.
 The [execution record](covariate_screen_execution_20261218.md) and
 [live execution pointer](../../config/current_covariate_screen_execution.json)
@@ -68,7 +87,9 @@ complete and numerically qualified at its stated scope: 50 sweeps, 35.98 minutes
 about 1.23 GiB peak RSS and 0.80 MiB retained. Independent saved-forecast readback
 passed. The first job has no remaining work. The later separately approved Gaussian
 screen is now complete at all 18 cases; diagnostic guards for other routes remain
-unchanged. No further fitting queue is authorized.
+unchanged. The separately approved covariate comparison, its reviewed recovery,
+and the conditional overnight calendar completion are the only additional queues
+authorized; other broader calibration and family fitting remain closed.
 
 ## Implemented decision packet
 
@@ -245,6 +266,12 @@ persistence settings, not covariance discounts. Higher persistence also changes
 the long-run effect of a coefficient; declare whether its prior describes the
 immediate effect or the long-run response before comparing lambda values.
 Do not select variables solely by Gaussian 95% coefficient intervals.
+
+The [bounded extension](covariate_calibration_plan_20261218.md#bounded-extension-after-the-current-comparison)
+adds the owner's higher-lambda and feature ideas as conditional later proposals,
+with induced-prior interpretation, finite budgets, stopping rules and unchanged
+assessment separation. It does not replace the current three-lambda grid or
+require another search before broader calibration/family confirmation.
 
 Gaussian M-T1 P0 nomination at the six 2021 origins is complete. Its January-
 concentrated gain supports retaining .97 and .99 provisionally for P0. It does
