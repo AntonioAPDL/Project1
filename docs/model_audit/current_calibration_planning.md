@@ -1,5 +1,15 @@
 # Current plan: from completed diagnostics to a defensible forecasting study
 
+**December 19 PI execution approval:** the owner approved exactly 15 additional
+PI/.99 fits, six PI reuses and the three-candidate, 21-origin calibration review.
+The [separate execution record](parsimonious_execution_20261219.md) and
+[PI execution pointer](../../config/current_parsimonious_followup.json) govern the
+conditional continuation. It waits for the parent's scored review and preserves
+the original numerical settings. A specific legacy saved-reference compatibility
+repair is available for parent closeout, with zero refits and preserved original
+logs. No higher lambda, new features, AL/exAL, assessment or article change is
+included. The earlier preparation remains an immutable proposal, not authority.
+
 **December 19 follow-up preparation:** the [finite parsimonious follow-up](parsimonious_followup_20261219.md)
 now governs the next proposed comparison: finish the running 42-record calendar
 comparison first, then review the prepared PI/.99 extension (six saved fits reused,

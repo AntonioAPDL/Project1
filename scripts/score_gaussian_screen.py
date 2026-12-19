@@ -132,14 +132,21 @@ def limits():
 def run(output, expected_plan_sha):
     need(ref(output/'plan.json')['sha256'] == expected_plan_sha, 'FROZEN_PLAN_CHANGED')
     plan = read(output/'plan.json')
-    completion = plan['kind'] == 'bounded_gaussian_completion_scoring_plan_v1'
+    parsimonious = plan['kind'] == 'bounded_parsimonious_scoring_plan_v1'
+    completion = plan['kind'] == 'bounded_gaussian_completion_scoring_plan_v1' or parsimonious
     permitted_origins = ORIGINS
     if completion:
         release = read(checked(plan['source_release'])['path'])
         permitted_origins = sorted(x['origin'] for x in release['origins']
             if x['primary_input_eligible'] and x['planned_role'] == 'calibration')
-        need(len(permitted_origins) == 21 and plan['expected_cases'] in (21, 42),
+        allowed_counts = (63,) if parsimonious else (21, 42)
+        need(len(permitted_origins) == 21 and plan['expected_cases'] in allowed_counts,
              'COMPLETION_SCORING_SCOPE')
+        if parsimonious:
+            from parsimonious_followup import validate
+            _, proposal = validate(checked(plan['approval'])['path'])
+            need(plan['execution_proposal'] == ref(checked(read(plan['approval']['path'])['batch_proposal'])['path'])
+                 and plan['protocol'] == proposal['protocol'], 'PI_SCORING_APPROVAL_CHANGED')
     need(plan['origins'] == permitted_origins and plan['new_fits_authorized'] is False and
          plan['assessment_scoring_authorized'] is False and
          plan['forecast_regeneration_authorized'] is False, 'SCORING_SCOPE_CHANGED')

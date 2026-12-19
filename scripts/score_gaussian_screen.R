@@ -10,7 +10,7 @@ for (file in c("compact_outputs.R","verification_scores.R","selection.R",
 p <- plan$protocol
 p$wet_months <- unlist(p$wet_months);p$tie_preference <- unlist(p$tie_preference)
 stopifnot(plan$kind %in% c("bounded_gaussian_screen_scoring_plan_v1","bounded_covariate_screen_scoring_plan_v1",
-    "bounded_gaussian_completion_scoring_plan_v1"),
+    "bounded_gaussian_completion_scoring_plan_v1","bounded_parsimonious_scoring_plan_v1"),
   !plan$new_fits_authorized,!plan$assessment_scoring_authorized,
   !plan$forecast_regeneration_authorized,p$support=="saved_clip_zero_no_change")
 cco_check_refs(c(plan$code,list(plan$approval,plan$closeout_report,plan$registry,
@@ -18,12 +18,22 @@ cco_check_refs(c(plan$code,list(plan$approval,plan$closeout_report,plan$registry
 index <- readRDS(plan$registry$path)
 origins <- unlist(plan$origins)
 expected_cases <- if(is.null(plan$expected_cases))18L else plan$expected_cases
-completion <- identical(plan$kind,"bounded_gaussian_completion_scoring_plan_v1")
+parsimonious <- identical(plan$kind,"bounded_parsimonious_scoring_plan_v1")
+completion <- identical(plan$kind,"bounded_gaussian_completion_scoring_plan_v1") || parsimonious
 if(completion) {
   release <- jsonlite::read_json(cco_check_refs(list(plan$source_release),"source release")[[1]]$path,simplifyVector=FALSE)
   eligible <- sort(vapply(Filter(function(x)isTRUE(x$primary_input_eligible) &&
     identical(x$planned_role,"calibration"),release$origins),`[[`,"","origin"))
-  stopifnot(length(eligible)==21L,identical(origins,eligible),expected_cases %in% c(21L,42L))
+  stopifnot(length(eligible)==21L,identical(origins,eligible),expected_cases %in% (if(parsimonious)63L else c(21L,42L)))
+  if(parsimonious) {
+    a<-jsonlite::read_json(cco_check_refs(list(plan$approval),"PI approval")[[1]]$path,simplifyVector=FALSE)
+    proposal<-jsonlite::read_json(cco_check_refs(list(plan$execution_proposal),"PI proposal")[[1]]$path,simplifyVector=FALSE)
+    stopifnot(identical(a$kind,"owner_parsimonious_followup_approval_v1"),
+      isTRUE(a$saved_calibration_scoring_authorized),a$maximum_saved_forecasts==63L,
+      identical(a$batch_proposal,plan$execution_proposal),identical(plan$protocol,proposal$protocol),
+      setequal(index$candidate,c("N-M-T1-P0-L97","N-M-T1-PAI-L99","N-M-T1-PI-L99")),
+      !anyDuplicated(paste(index$candidate,index$origin)))
+  }
 }
 stopifnot((completion || expected_cases %in% c(18L,72L)),nrow(index)==expected_cases,setequal(index$origin,origins),
   all(index$state %in% c("READBACK_PASSED_UNSCORED","REUSED_PASSED_UNSCORED")))
