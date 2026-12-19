@@ -1,5 +1,18 @@
 # Current plan: from completed diagnostics to a defensible forecasting study
 
+**December 19 update:** all 72 Gaussian screening fits completed, but a fresh
+integer/double manifest-reference comparison stopped closeout before scoring,
+so the overnight continuation did not launch. The
+[reviewed readback resolution and scored findings](saved_readback_resolution_20261219.md)
+preserve that failure and complete the same 72-case comparison without refits.
+PAI/.99 is the registered nominee (14.50% lower WIS than P0/.97); PI/.99 is nearly
+tied and has stronger descriptive coverage. Gains remain January-sensitive.
+The already approved 30-fit, 21-origin continuation actually launched at
+11:25 a.m. Boston December 19, with the original P0/.97 reference and PAI/.99.
+The [current overnight pointer](../../config/current_overnight_calibration.json)
+now identifies that reviewed continuation and preserves the held predecessor.
+No extra PI fits, higher lambda, new features or AL/exAL were launched.
+
 Updated December 18, 2026: the owner approved the reviewed recovery and the
 corrected controller launched it at **2:43 p.m. Boston time**. The
 [recovery execution record](covariate_reviewed_recovery_execution_20261218.md) and
