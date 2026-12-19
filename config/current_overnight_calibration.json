@@ -1,0 +1,30 @@
+{
+  "kind": "current_conditional_overnight_calibration_v1",
+  "runtime": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/overnight_calibration_execution_20261218_r01",
+  "policy": {
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/overnight_calibration_policy_20261218_r01/policy.json",
+    "bytes": 4250,
+    "sha256": "0f69a5927856e90f7f855f3551b65ba1401ff289d3af753e89b9b9c1acfec45f"
+  },
+  "owner_approval": {
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/overnight_calibration_policy_20261218_r01/owner_approval.json",
+    "bytes": 944,
+    "sha256": "903ebec0ec3f827d3e9a491f8da189124ab7fb2b1154f5d4b19ae65fbd431ff0"
+  },
+  "source_runtime": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/covariate_screen_recovery_20261218_r01",
+  "maximum_new_fits": 30,
+  "maximum_total_cases": 42,
+  "models": [
+    "N-M-T1"
+  ],
+  "candidate_rule": "P0/L97 reference plus the single registered 72-case challenger, if distinct",
+  "coordinator_status": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/overnight_calibration_execution_20261218_r01/status.json",
+  "screen_review": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/overnight_calibration_execution_20261218_r01/screen_review/review.md",
+  "completion_status": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/overnight_calibration_execution_20261218_r01/completion/status.json",
+  "final_review": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/overnight_calibration_execution_20261218_r01/morning_review.md",
+  "full_history_fitting_authorized_at_this_scope": true,
+  "assessment_scoring_authorized": false,
+  "AL_exAL_fitting_authorized": false,
+  "article_changes_authorized": false,
+  "automatic_retry_authorized": false
+}
