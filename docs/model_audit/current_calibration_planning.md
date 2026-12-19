@@ -1,5 +1,14 @@
 # Current plan: from completed diagnostics to a defensible forecasting study
 
+**December 19 follow-up preparation:** the [finite parsimonious follow-up](parsimonious_followup_20261219.md)
+now governs the next proposed comparison: finish the running 42-record calendar
+comparison first, then review the prepared PI/.99 extension (six saved fits reused,
+15 additional fits proposed). All 15 case-proposal handoffs were checked without
+fitting. Higher persistence remains a later finite decision; additional lags and
+transformations are deferred. The original nomination/scoring rule and current
+queue are unchanged. The additional full-history batch is not yet authorized;
+its separate executor binding is not implemented by the preparation artifact.
+
 **December 19 update:** all 72 Gaussian screening fits completed, but a fresh
 integer/double manifest-reference comparison stopped closeout before scoring,
 so the overnight continuation did not launch. The
