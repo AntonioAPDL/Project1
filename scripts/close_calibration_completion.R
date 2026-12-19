@@ -10,17 +10,23 @@ index<-list();identities<-list();review_refs<-list()
 for(row in p$jobs) {
  if(identical(row$action,'reuse_completed')) {
   lapply(row[c('forecast','review','receipt','preflight')],fg_checked)
-  record<-cco_read(row$saved$record_dir,expected_role='calibration',expected_origin=row$origin,expected_run_id=row$case_id)$record
-  stopifnot(identical(record$metadata$variant,'N-M-T1'),isTRUE(record$metadata$diagnostics_qualified),
+  matched<-which(source_index$candidate==row$candidate & source_index$origin==row$origin)
+  stopifnot(length(matched)==1L,identical(source_index$record_dir[matched],row$saved$record_dir))
+  numerical_review_ref<-source_index$numerical_review_ref[[matched]]
+  record<-cco_read(row$saved$record_dir,expected_role='calibration',expected_origin=row$origin,expected_run_id=row$saved$run_id)$record
+  # The first production record predates the diagnostics_qualified metadata field.
+  # Its immutable registry binds the same independently verified numerical review.
+  qualified_metadata<-isTRUE(record$metadata$diagnostics_qualified) ||
+    (!is.null(numerical_review_ref) &&
+     identical(gsc_canonical(numerical_review_ref),gsc_canonical(row$review)) &&
+     identical(record$metadata$status,'NUMERICALLY_QUALIFIED_UNSCORED'))
+  stopifnot(identical(record$metadata$variant,'N-M-T1'),qualified_metadata,
     is.null(record$scores),is.null(record$verification))
   review<-fg_read(row$review$path)
   stopifnot(isTRUE(review$numerically_qualified),all(unlist(review$checks)),
     isTRUE(review$forecast_replay_exact),isTRUE(review$forecast_finite),length(review$warnings)==0L)
   identity<-fg_read(row$preflight$path)[c('history_rows','observed_counts','feature_identity','product_identity','observation_identity')]
-  d<-row$saved$record_dir;state<-'REUSED_PASSED_UNSCORED'
-  matched<-which(source_index$candidate==row$candidate & source_index$origin==row$origin)
-  stopifnot(length(matched)==1L,identical(source_index$record_dir[matched],d))
-  numerical_review_ref<-source_index$numerical_review_ref[[matched]]
+  d<-row$saved$record_dir;state<-'REUSED_PASSED_UNSCORED';run_id<-row$saved$run_id
  } else {
   selected<-Filter(function(x)identical(x$case_id,row$case_id),b$cases);stopifnot(length(selected)==1L)
   x<-selected[[1]];d<-file.path(x$runtime,'results/compact')
@@ -28,10 +34,10 @@ for(row in p$jobs) {
     receipt_path=file.path(x$runtime,'execution_receipt.json'),case_manifest=fg_ref(file.path(x$runtime,'manifest.json')),
     proposal=x$proposal),plan$batch_manifest)
   stopifnot(isTRUE(checked$qualified));identity<-checked$input_identity;state<-checked$state
-  numerical_review_ref<-NULL
+  numerical_review_ref<-NULL;run_id<-row$case_id
  }
  index[[length(index)+1L]]<-data.frame(candidate=row$candidate,origin=row$origin,variant='N-M-T1',
-   run_id=row$case_id,record_dir=d,state=state,stringsAsFactors=FALSE)
+   run_id=run_id,record_dir=d,state=state,stringsAsFactors=FALSE)
  identities[[length(identities)+1L]]<-identity
  review_refs<-c(review_refs,list(numerical_review_ref))
 }
