@@ -28,7 +28,10 @@ gsc_case <- function(row,batch_manifest_ref) {
     return(list(state="HELD_OR_FAILED",qualified=FALSE,execution_phase=receipt$phase,
       receipt=fg_ref(row$receipt_path)))
   m <- fg_read(fg_checked(row$case_manifest));p <- fg_read(fg_checked(row$proposal))
-  fg_need(identical(receipt$manifest,row$case_manifest) && identical(receipt$proposal,row$proposal) &&
+  # Python JSON decodes an integral byte count as integer; file.info() supplies
+  # a double. Canonicalize their JSON representation, preserving exact path,
+  # byte value and SHA-256 rather than rejecting equivalent storage modes.
+  fg_need(identical(gsc_canonical(receipt$manifest),gsc_canonical(row$case_manifest)) && identical(receipt$proposal,row$proposal) &&
     identical(m$batch_manifest,batch_manifest_ref) && identical(m$proposal,row$proposal) &&
     identical(m$case_id,row$case_id) && receipt$exit_code==0L && receipt$model_fits_started==1L,
     "Case receipt or manifest identity mismatch")
