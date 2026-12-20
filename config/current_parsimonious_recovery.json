@@ -1,6 +1,6 @@
 {
   "kind": "prepared_reviewed_PI_recovery_v1",
-  "status": "VERIFIED_AWAITING_EXACT_RESTART_APPROVAL",
+  "status": "PI_COMPARISON_RUNNING",
   "policy": {
     "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/pi_metadata_recovery_policy_20261219_r01/policy.json",
     "bytes": 36028,
@@ -27,9 +27,23 @@
   "first_attempts": 11,
   "reused_forecasts": 48,
   "total_forecasts": 63,
-  "fitting_authorized": false,
+  "fitting_authorized": true,
   "automatic_retry_authorized": false,
   "higher_lambda_authorized": false,
   "assessment_scoring_authorized": false,
-  "article_changes_authorized": false
+  "article_changes_authorized": false,
+  "runtime": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/pi_metadata_recovery_execution_20261219_r01",
+  "owner_approval": {
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/pi_metadata_recovery_policy_20261219_r01/owner_approval.json",
+    "bytes": 1200,
+    "sha256": "06d733255d880d123a20b7ccf2cdad2dfe93a3bc477c2b741453b8112dffbe16"
+  },
+  "coordinator_launch": {
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/pi_metadata_recovery_execution_20261219_r01/launch.json",
+    "bytes": 74,
+    "sha256": "4991faaac3820f212e97c470fc57423940c2f0ef1f51c4b61b09580043533f87"
+  },
+  "status_path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/pi_metadata_recovery_execution_20261219_r01/status.json",
+  "fitting_status_path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/pi_metadata_recovery_execution_20261219_r01/completion/status.json",
+  "final_review": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/pi_metadata_recovery_execution_20261219_r01/final_review.md"
 }

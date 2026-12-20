@@ -127,3 +127,18 @@ require an exact reviewed-restart decision, while the eleven untouched cases are
 continuations of the original scope. The preparation and tests may be completed
 now. No recovery fits may start until the separate recovery approval authorizes
 exactly those four reruns plus eleven first attempts; no further retry follows.
+
+## Approved recovery launch
+
+The owner explicitly approved “Approve the reviewed four reruns and 11 first
+attempts.” The separate approval is bound by both recovery/execution pointers.
+The recovery launched at **9:47 p.m. Boston on December 19, 2026**, with four
+active workers and eleven queued cases, reusing all 48 qualified forecasts.
+All fifteen case manifests carry the exact batch Git revision and passed the
+revision binding. The original held attempt remains preserved.
+
+The current runtime is `pi_metadata_recovery_execution_20261219_r01`. Its
+controller writes live fitting status and will perform the unchanged 63-record
+readback/scoring after all cases qualify. Estimated completion is approximately
+12:20–1 a.m. Boston on December 20, conditional on no holds. The code checkout
+remains frozen; this launch-record update changes documentation/pointers only.
