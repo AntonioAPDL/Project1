@@ -1,15 +1,15 @@
 {
   "kind": "current_approved_parsimonious_followup_v1",
-  "runtime": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/parsimonious_execution_20261219_r01",
+  "runtime": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/pi_metadata_recovery_execution_20261219_r01",
   "policy": {
-    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/parsimonious_execution_policy_20261219_r01/policy.json",
-    "bytes": 22103,
-    "sha256": "b24eff287a8846fbed9006e46d034b45e7c2b34e60a74c51c3ebd85a899c848d"
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/pi_metadata_recovery_policy_20261219_r01/policy.json",
+    "bytes": 36028,
+    "sha256": "ed926ecbcde933ac3f7892c62753c4fff2d183b81f9f9fd1fcf7e0ed8c22da8d"
   },
   "owner_approval": {
-    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/parsimonious_execution_policy_20261219_r01/owner_approval.json",
-    "bytes": 922,
-    "sha256": "d9439c6df5ffe8b4798b6a82aac6e8dbf6ddd5b4c874c41422101978cb3df760"
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/pi_metadata_recovery_policy_20261219_r01/owner_approval.json",
+    "bytes": 1200,
+    "sha256": "06d733255d880d123a20b7ccf2cdad2dfe93a3bc477c2b741453b8112dffbe16"
   },
   "preparation": {
     "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/parsimonious_followup_20261219_r01/proposal.json",
@@ -17,20 +17,20 @@
     "sha256": "0e9c20450d95de78128ad8717654e0e23001ddc53c7d3c592b32119f0a5a777e"
   },
   "verification_receipt": {
-    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/parsimonious_execution_checks_20261219_r01/verification_receipt.json",
-    "bytes": 1250,
-    "sha256": "b24eb0337014a310d7d6c60f94e0452bbd40afbae2cdd3db5aae9b920c66b217"
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/pi_metadata_recovery_checks_20261219_r01/verification_receipt.json",
+    "bytes": 1061,
+    "sha256": "6b3f97835931656d9960c4d7ff3131234a33c8a21315961db9205c1972ade6fe"
   },
   "parent_runtime": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/overnight_calibration_execution_20261219_r02",
   "parent_resolution_runtime": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/parsimonious_execution_policy_20261219_r01/parent_readback_resolution",
-  "coordinator_status": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/parsimonious_execution_20261219_r01/status.json",
+  "coordinator_status": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/pi_metadata_recovery_execution_20261219_r01/status.json",
   "coordinator_launch": {
-    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/parsimonious_execution_20261219_r01/launch.json",
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/pi_metadata_recovery_execution_20261219_r01/launch.json",
     "bytes": 74,
-    "sha256": "d93c89f077a39860ce1b0b803de3b4e6d4cf370fb55a6882735e2502b6224d73"
+    "sha256": "4991faaac3820f212e97c470fc57423940c2f0ef1f51c4b61b09580043533f87"
   },
-  "fitting_status": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/parsimonious_execution_20261219_r01/completion/status.json",
-  "final_review": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/parsimonious_execution_20261219_r01/final_review.md",
+  "fitting_status": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/pi_metadata_recovery_execution_20261219_r01/completion/status.json",
+  "final_review": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/pi_metadata_recovery_execution_20261219_r01/final_review.md",
   "maximum_new_fits": 15,
   "reused_PI_fits": 6,
   "reused_comparator_fits": 42,
@@ -45,5 +45,19 @@
   "higher_lambda_authorized": false,
   "AL_exAL_fitting_authorized": false,
   "assessment_scoring_authorized": false,
-  "article_changes_authorized": false
+  "article_changes_authorized": false,
+  "predecessor_runtime": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/parsimonious_execution_20261219_r01",
+  "reviewed_restart_ids": [
+    "N-M-T1-PI-L99-2021-02-07",
+    "N-M-T1-PI-L99-2021-02-22",
+    "N-M-T1-PI-L99-2021-03-09",
+    "N-M-T1-PI-L99-2021-04-08"
+  ],
+  "maximum_reviewed_restarts": 4,
+  "maximum_first_attempts": 11,
+  "previous_execution_pointer": {
+    "path": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/pi_metadata_recovery_policy_20261219_r01/previous_execution_pointer.json",
+    "bytes": 2532,
+    "sha256": "a17ad304351333a6bf333699e4815dfd4617f4185ce7b5f03a06bc8e4a1634ed"
+  }
 }

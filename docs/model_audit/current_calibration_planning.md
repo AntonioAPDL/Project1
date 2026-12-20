@@ -7,9 +7,10 @@ case manifests omitted their Git revision. Eleven cases never started; the six
 previous PI forecasts remain qualified. The [finite metadata recovery plan](pi_metadata_recovery_20261219.md)
 implements revision preflight, persisted numerical reviews and an exact recovery
 binding for four reviewed reruns plus eleven first attempts. Original attempts
-and all 48 qualified forecasts are preserved. Exact restart approval is separate
-from the no-automatic-retry approval; no new candidate, assessment or article
-change is included. No job is currently running until that recovery is approved.
+and all 48 qualified forecasts are preserved. The owner has now explicitly approved the four reviewed reruns and eleven
+first attempts. The recovery launched at 9:47 p.m. Boston, December 19, with four
+workers and eleven queued cases. No new candidate, assessment or article
+change is included; no further retries are authorized.
 
 **December 19 PI execution approval:** the owner approved exactly 15 additional
 PI/.99 fits, six PI reuses and the three-candidate, 21-origin calibration review.
