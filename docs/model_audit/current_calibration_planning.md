@@ -1,5 +1,18 @@
 # Current plan: from completed diagnostics to a defensible forecasting study
 
+**December 19 discount-screen execution amendment:** the owner explicitly requested
+implementation and unattended launch of the [finite component-discount/lambda
+plan](discount_lambda_screening_plan_20261219.md). The separate
+[discount-screen pointer](../../config/current_discount_screen.json) identifies
+its policy, approval and runtime status. It waits for the scored PI completion,
+then runs the 60-case T/S/D screen. Only strict six-origin improvement enables
+the optional 72 coefficient/transfer cases, four targeted combinations, and
+bounded calendar/lambda confirmation (252 new Gaussian fits maximum overall).
+The native fitter, priors, input release and numerical acceptance are unchanged.
+No assessment, AL/exAL, manuscript changes or automatic retries are authorized.
+This supersedes earlier statements that discount/higher-lambda preparation alone
+was the only authorized scope; it does not change the running PI batch.
+
 **December 19 metadata recovery:** the parent comparison is complete and scored
 (10.16% lower WIS for PAI/.99; 81.4% nominal-90% coverage). The PI continuation
 stopped after four completed iteration sequences failed compact export because
