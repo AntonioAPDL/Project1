@@ -1,5 +1,16 @@
 # Current plan: from completed diagnostics to a defensible forecasting study
 
+**December 19 metadata recovery:** the parent comparison is complete and scored
+(10.16% lower WIS for PAI/.99; 81.4% nominal-90% coverage). The PI continuation
+stopped after four completed iteration sequences failed compact export because
+case manifests omitted their Git revision. Eleven cases never started; the six
+previous PI forecasts remain qualified. The [finite metadata recovery plan](pi_metadata_recovery_20261219.md)
+implements revision preflight, persisted numerical reviews and an exact recovery
+binding for four reviewed reruns plus eleven first attempts. Original attempts
+and all 48 qualified forecasts are preserved. Exact restart approval is separate
+from the no-automatic-retry approval; no new candidate, assessment or article
+change is included. No job is currently running until that recovery is approved.
+
 **December 19 PI execution approval:** the owner approved exactly 15 additional
 PI/.99 fits, six PI reuses and the three-candidate, 21-origin calibration review.
 The [separate execution record](parsimonious_execution_20261219.md) and

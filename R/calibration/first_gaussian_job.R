@@ -14,6 +14,26 @@ fg_status <- function(runtime,phase,...) {
   fg_json(c(list(phase=phase,updated_utc=format(Sys.time(),"%Y-%m-%dT%H:%M:%SZ",tz="UTC")),list(...)),tmp)
   fg_need(file.rename(tmp,path),"Could not publish worker status")
 }
+# Fail before loading inputs or fitting when export provenance is incomplete.
+fg_validate_revision <- function(manifest) {
+  revision<-manifest$git_revision
+  fg_need(is.character(revision) && length(revision)==1L && !is.na(revision) &&
+    grepl('^[a-f0-9]{40}$',revision),'Missing or invalid case git_revision before fitting')
+  if(!is.null(manifest$batch_manifest)) {
+    batch<-fg_read(fg_checked(manifest$batch_manifest))
+    fg_need(identical(revision,batch$git_revision),'Case/batch git_revision mismatch before fitting')
+  }
+  invisible(revision)
+}
+
+fg_save_numerical_checkpoint <- function(out,review,manifest) {
+  fg_json(list(kind="gaussian_preexport_numerical_checkpoint_v1",review=review,
+    proposal=manifest$proposal,approval=manifest$approval,source_revision=manifest$git_revision,
+    replay=fg_ref(file.path(out,"forecast_replay.rds")),
+    endpoint=fg_ref(file.path(out,"endpoint.rds")),trace=fg_ref(file.path(out,"numerical_trace.rds"))),
+    file.path(out,"numerical_review_checkpoint.json"))
+}
+
 fg_constants <- function(owner,proposal,repo) {
   env <- unlist(proposal$requested_environment,use.names=TRUE)
   constants <- shared_gaussian_environment(repo,function()withr::with_envvar(env,
@@ -63,6 +83,7 @@ fg_execute <- function(repo,runtime) {
 # updates, native constants, forecast generation and numerical checks are reused.
 fg_execute_verified_case <- function(repo,runtime,manifest,proposal,authorization,batch=FALSE,
     inputs_owner=NULL,prepared=NULL) {
+  fg_validate_revision(manifest)
   fg_status(runtime,"PREFLIGHT")
   if(is.null(inputs_owner))inputs_owner <- adopted_study_inputs(fg_checked(proposal$adopted_input_pointer),repo)
   if(is.null(prepared))prepared <- inputs_owner$view(proposal$origin,recipe=proposal$input_recipe)
@@ -120,6 +141,7 @@ fg_execute_verified_case <- function(repo,runtime,manifest,proposal,authorizatio
   saveRDS(endpoint,file.path(out,"endpoint.rds"),compress=FALSE)
   review$iterations <- fit$iterations_completed;review$convergence_reason <- fit$convergence_reason
   review$fit_seconds <- elapsed;review$state_dimensions <- fit$state_dim_by_lead
+  fg_save_numerical_checkpoint(out,review,manifest)
   fg_status(runtime,"FORECAST_REPLAY",model_fits_started=1L,iterations=fit$iterations_completed)
   f <- proposal$forecasting
   full <- calibration_gaussian_forecast(fit,proposal$variant,as.integer(f$seed),

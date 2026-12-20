@@ -19,22 +19,66 @@ PREPARATION = previous.ROOT/'parsimonious_followup_20261219_r01/proposal.json'
 CANDIDATES = ['N-M-T1-P0-L97','N-M-T1-PAI-L99','N-M-T1-PI-L99']
 DENIED = tuple(previous.DENIED) + ('higher_lambda_authorized',)
 RESOURCES = dict(previous.RESOURCES, retained_MiB_batch=1024)
+PREDECESSOR = previous.ROOT/'parsimonious_execution_20261219_r01/completion'
+
+
+def recovery_inventory():
+    """Bind four exact export failures and eleven never-started cases; read only."""
+    manifest=read(PREDECESSOR/'manifest.json');terminal=read(PREDECESSOR/'execution_receipt.json')
+    need(terminal['phase']=='HOLD_REQUIRES_REVIEW' and terminal['held_or_failed']==4 and
+         terminal['not_started']==11,'PI_PREDECESSOR_SCOPE_CHANGED')
+    expected={r['case_id'] for r in read(PREPARATION)['jobs'] if r['action']=='proposed_new_fit'}
+    need(len(manifest['cases'])==15 and {c['case_id'] for c in manifest['cases']}==expected,
+         'PI_RECOVERY_GRID_CHANGED')
+    cases=[];restarts=[]
+    for row in manifest['cases']:
+        path=Path(row['runtime']);item=dict(case_id=row['case_id'],manifest=ref(path/'manifest.json'))
+        if (path/'execution_receipt.json').exists():
+            r=read(path/'execution_receipt.json');w=read(path/'worker_status.json')
+            need(r['phase']=='STOPPED_WORKER_ERROR' and r['model_fits_started']==1 and
+                 w.get('error')=='Invalid metadata source_revision' and
+                 read(path/'manifest.json').get('git_revision') is None and
+                 not (path/'results/review.json').exists() and
+                 not (path/'results/compact/forecast.rds').exists(),'PI_UNREVIEWED_RESTART')
+            restarts.append(row['case_id']);item.update(action='reviewed_restart_once',
+                execution_receipt=ref(path/'execution_receipt.json'),worker_status=ref(path/'worker_status.json'),
+                evidence=[ref(path/'results'/f) for f in ('endpoint.rds','forecast_replay.rds','numerical_trace.rds')])
+        else:
+            need(not Path(row['fit_claim']).exists(),'PI_UNEXPECTED_PREVIOUS_FIT')
+            item['action']='first_attempt'
+        cases.append(item)
+    need(len(restarts)==4,'PI_RESTART_COUNT_CHANGED')
+    return dict(source_manifest=ref(PREDECESSOR/'manifest.json'),
+        terminal_receipt=ref(PREDECESSOR/'execution_receipt.json'),
+        reviewed_restart_ids=sorted(restarts),cases=cases)
 
 
 def validate_approval(path):
     a = read(path)
-    need(a.get('kind') == 'owner_parsimonious_followup_approval_v1' and
+    recovery=a.get('kind') == 'owner_parsimonious_recovery_approval_v1'
+    need((recovery or a.get('kind') == 'owner_parsimonious_followup_approval_v1') and
          a.get('bounded_completion_fitting_authorized') is True and
          a.get('saved_calibration_scoring_authorized') is True and
          a.get('maximum_new_fits') == 15 and a.get('maximum_saved_forecasts') == 63 and
          all(a.get(k) is False for k in DENIED), 'EXACT_PI_APPROVAL_REQUIRED')
     policy = read(checked(a['policy'])['path'])
     prepared = read(checked(policy['preparation'])['path'])
-    need(policy['kind'] == 'parsimonious_followup_policy_v1' and
+    expected_kind='parsimonious_recovery_policy_v1' if recovery else 'parsimonious_followup_policy_v1'
+    need(policy['kind'] == expected_kind and
          policy['preparation'] == ref(PREPARATION) and policy['resources'] == RESOURCES and
          policy['candidates'] == CANDIDATES and policy['maximum_new_fits'] == 15 and
          policy['expected_cases'] == 63 and prepared['new_count'] == 15 and
          prepared['reused_count'] == 6, 'PI_POLICY_CHANGED')
+    if recovery:
+        need(policy['recovery']==recovery_inventory() and
+             a.get('reviewed_restart_ids')==policy['recovery']['reviewed_restart_ids'] and
+             a.get('reviewed_restarts_authorized') is True and
+             a.get('maximum_reviewed_restarts')==4 and a.get('maximum_unstarted_fits')==11,
+             'EXACT_REVIEWED_PI_RECOVERY_REQUIRED')
+        old_writer=next(x for x in read(PREDECESSOR/'manifest.json')['code'] if x['path'].endswith('/R/calibration/first_gaussian_job.R'))
+        checked(old_writer)
+        need(policy['output_writer_patch']==dict(before=old_writer,after=ref(REPO/'R/calibration/first_gaussian_job.R')),
+             'PI_OUTPUT_PATCH_CHANGED')
     checked(prepared['source_batch']); checked(prepared['source_release'])
     release = read(prepared['source_release']['path'])
     eligible = sorted(x['origin'] for x in release['origins']
@@ -47,8 +91,9 @@ def validate_approval(path):
     for item in source['code']:
         checked(item)
         if '/R/' in item['path']:
-            need(ref(REPO/('R/'+item['path'].split('/R/',1)[1]))['sha256']==item['sha256'],
-                 'PI_NUMERICAL_INHERITANCE_CHANGED')
+            relative='R/'+item['path'].split('/R/',1)[1]
+            actual=ref(REPO/relative)
+            need(actual['sha256']==item['sha256'],'PI_NUMERICAL_INHERITANCE_CHANGED')
     return a,policy,prepared
 
 
@@ -222,9 +267,30 @@ def prepare_policy(output):
     return ref(output/'policy.json')
 
 
+def prepare_recovery(output):
+    inventory=recovery_inventory()
+    prepare_policy(output)
+    policy=read(output/'policy.json');policy['kind']='parsimonious_recovery_policy_v1'
+    policy['recovery']=inventory
+    old=read(read(PREDECESSOR/'manifest.json')['approval']['path'])
+    old_policy=read(old['policy']['path'])
+    policy['parent_resolution_runtime']=old_policy['parent_resolution_runtime']
+    before=next(x for x in read(PREDECESSOR/'manifest.json')['code'] if x['path'].endswith('/R/calibration/first_gaussian_job.R'))
+    policy['output_writer_patch']=dict(before=before,after=ref(REPO/'R/calibration/first_gaussian_job.R'))
+    write(output/'policy.json',policy)
+    approval=read(output/'approval_template.json')
+    approval.update(kind='owner_parsimonious_recovery_approval_v1',policy=ref(output/'policy.json'),
+        reviewed_restarts_authorized=False,maximum_reviewed_restarts=4,maximum_unstarted_fits=11,
+        reviewed_restart_ids=inventory['reviewed_restart_ids'])
+    write(output/'approval_template.json',approval)
+    return ref(output/'policy.json')
+
+
 def launch(approval,runtime):
     a,p=validate(approval);need(not runtime.exists(),'PRESERVE_PI_BATCH')
-    claim=runtime.parent/('pi_fit_claim_'+p['preparation']['sha256'][:20]);need(not claim.exists(),'PI_BATCH_ALREADY_CLAIMED')
+    policy=read(a['policy']['path'])
+    identity=('pi_recovery_fit_claim_'+policy['recovery']['source_manifest']['sha256'][:20]) if 'recovery' in policy else ('pi_fit_claim_'+p['preparation']['sha256'][:20])
+    claim=runtime.parent/identity;need(not claim.exists(),'PI_BATCH_ALREADY_CLAIMED')
     need(len(os.sched_getaffinity(0))>=4,'CPU_SLOTS')
     mem=dict(x.split(':',1) for x in Path('/proc/meminfo').read_text().splitlines())
     need(int(mem['MemAvailable'].split()[0])*1024>=32*1024**3,'MEMORY_RESERVE')
@@ -252,7 +318,8 @@ def launch(approval,runtime):
     for row in cases:
         write(Path(row['runtime'])/'manifest.json',dict(kind='approved_parsimonious_case_v1',case_id=row['case_id'],
             batch_manifest=ref(runtime/'manifest.json'),approval=manifest['approval'],proposal=row['proposal'],
-            code=code,input_refs=row['input_refs'],fit_claim=row['fit_claim']),exclusive=True)
+            code=code,input_refs=row['input_refs'],fit_claim=row['fit_claim'],
+            git_revision=manifest['git_revision']),exclusive=True)
     with (runtime/'controller.log').open('x') as log:
         child=subprocess.Popen([sys.executable,'-B',str(Path(__file__)),'control','--runtime',str(runtime)],
             cwd=REPO,stdout=log,stderr=subprocess.STDOUT,start_new_session=True)
@@ -324,7 +391,8 @@ def coordinate(runtime):
 
 def schedule(approval,runtime):
     a,policy,prep=validate_approval(approval);need(not runtime.exists(),'PRESERVE_PI_COORDINATOR')
-    claim=runtime.parent/('pi_schedule_claim_'+policy['preparation']['sha256'][:20]);need(not claim.exists(),'PI_ALREADY_SCHEDULED')
+    identity=('pi_recovery_schedule_claim_'+policy['recovery']['source_manifest']['sha256'][:20]) if 'recovery' in policy else ('pi_schedule_claim_'+policy['preparation']['sha256'][:20])
+    claim=runtime.parent/identity;need(not claim.exists(),'PI_ALREADY_SCHEDULED')
     claim.mkdir();runtime.mkdir()
     write(claim/'claim.json',dict(runtime=str(runtime),approval=ref(approval)),exclusive=True)
     write(runtime/'coordinator.json',dict(approval=ref(approval),policy=a['policy'],created_utc=timestamp()),exclusive=True)
@@ -335,16 +403,44 @@ def schedule(approval,runtime):
     return dict(runtime=str(runtime),coordinator_pid=child.pid,maximum_new_fits=15)
 
 
+def health(runtime):
+    """On-demand compact snapshot; never resume, fit or retry."""
+    result=dict(checked_utc=timestamp(),runtime=str(runtime),status=read(runtime/'status.json'))
+    if (runtime/'completion/launch.json').exists():
+        state=previous.runner.status(runtime/'completion')
+        result['fitting']={k:v for k,v in state.items() if k!='cases'}
+        result['active_progress']=[dict(case_id=x['case_id'],progress=x.get('progress'))
+            for x in state['cases'] if x['phase']=='RUNNING']
+        if state.get('controller_alive') and state['phase']=='RUNNING':
+            elapsed=[]
+            manifest=read(runtime/'completion/manifest.json')
+            for row in manifest['cases']:
+                path=Path(row['runtime'])/'execution_receipt.json'
+                if path.exists() and read(path)['phase']==previous.runner.SUCCESS:
+                    elapsed.append(read(path)['elapsed_seconds'])
+            if elapsed:
+                remaining=state['remaining_to_qualify'];cost=sum(elapsed)/len(elapsed)
+                result['planning_remaining_hours_upper_waves']=((remaining+3)//4)*cost/3600
+                result['eta_interpretation']='Wave estimate before crediting active-job progress; conditional on no holds'
+    directory=runtime/'health_checks'/dt.datetime.now(dt.timezone.utc).strftime('%Y%m%dT%H%M%S%fZ')
+    directory.mkdir(parents=True)
+    write(directory/'report.json',result,exclusive=True)
+    return result
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action',choices=['prepare-policy','schedule','coordinate','control','case-control','status'])
+    parser.add_argument('action',choices=['prepare-policy','prepare-recovery','schedule','coordinate','control','case-control','status','health'])
     parser.add_argument('--runtime',type=Path,required=True);parser.add_argument('--approval',type=Path)
     args=parser.parse_args();runtime=args.runtime.resolve()
     try:
         if args.action=='prepare-policy':print(prepare_policy(runtime))
+        elif args.action=='prepare-recovery':print(prepare_recovery(runtime))
         elif args.action=='schedule':print(schedule(args.approval.resolve(),runtime))
         elif args.action=='coordinate':coordinate(runtime)
         elif args.action=='case-control':previous.runner.case_control(runtime,validator=validate)
+        elif args.action=='health':
+            print(__import__('json').dumps(health(runtime),indent=2))
         elif args.action=='status':
             print(read(runtime/'status.json'))
             if (runtime/'completion/launch.json').exists():print(previous.runner.status(runtime/'completion'))
@@ -353,6 +449,7 @@ def main():
             need(read(runtime/'execution_receipt.json')['phase']==previous.runner.SUCCESS,'PI_FITTING_HOLD')
             finish(runtime)
     except Exception as exc:
+        if args.action in ('status','health'):raise
         target=runtime.parent if args.action=='control' else runtime
         write(target/'status.json',dict(phase='PI_HOLD_REQUIRES_REVIEW',updated_utc=timestamp(),error=str(exc)))
         (target/'final_review.md').write_text('PI follow-up requires review: '+str(exc)+'\nNo automatic retry or substitute specification is authorized.\n')
