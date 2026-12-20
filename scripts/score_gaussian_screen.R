@@ -28,7 +28,7 @@ if(completion) {
   if(parsimonious) {
     a<-jsonlite::read_json(cco_check_refs(list(plan$approval),"PI approval")[[1]]$path,simplifyVector=FALSE)
     proposal<-jsonlite::read_json(cco_check_refs(list(plan$execution_proposal),"PI proposal")[[1]]$path,simplifyVector=FALSE)
-    stopifnot(identical(a$kind,"owner_parsimonious_followup_approval_v1"),
+    stopifnot(a$kind%in%c("owner_parsimonious_followup_approval_v1","owner_parsimonious_recovery_approval_v1"),
       isTRUE(a$saved_calibration_scoring_authorized),a$maximum_saved_forecasts==63L,
       identical(a$batch_proposal,plan$execution_proposal),identical(plan$protocol,proposal$protocol),
       setequal(index$candidate,c("N-M-T1-P0-L97","N-M-T1-PAI-L99","N-M-T1-PI-L99")),

@@ -24,7 +24,7 @@ for(o in origins) {
 index<-do.call(rbind,rows);index$numerical_review_ref<-rep(list(NULL),nrow(index));registry<-file.path(out,'registry.rds');saveRDS(index,registry)
 protocol<-policy$source_protocol;protocol$tie_preference<-as.list(candidates[c(1,3,2)]);protocol$maximum_nominees<-2L
 proposal_path<-file.path(out,'execution_proposal.json');fg_json(list(protocol=protocol),proposal_path)
-approval_path<-file.path(out,'approval.json');fg_json(list(kind='owner_parsimonious_followup_approval_v1',
+approval_path<-file.path(out,'approval.json');fg_json(list(kind='owner_parsimonious_recovery_approval_v1',
  saved_calibration_scoring_authorized=TRUE,maximum_saved_forecasts=63L,batch_proposal=fg_ref(proposal_path)),approval_path)
 plan<-list(kind='bounded_parsimonious_scoring_plan_v1',repo=repo,origins=as.list(origins),expected_cases=63L,
  protocol=protocol,new_fits_authorized=FALSE,assessment_scoring_authorized=FALSE,forecast_regeneration_authorized=FALSE,
