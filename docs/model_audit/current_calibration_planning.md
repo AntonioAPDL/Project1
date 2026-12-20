@@ -1,5 +1,18 @@
 # Current plan: from completed diagnostics to a defensible forecasting study
 
+**December 20 reviewed numerical disposition:** four D=.995 discrepancy cases
+were stopped on repeated covariance-cap saturation; two never started. All 54
+other core cases passed with no reported cap/floor events. A covariance-only
+replay located initial-history saturation in the GloFAS discrepancy block, before
+VB; .999 did not saturate. The owner instructed the [reviewed continuation](discount_covariance_resolution_20261220.md):
+set aside the complete D0p995 profile, preserve the original hold, read back the
+54 passed records and score them with six baselines (zero refits). Only improvement
+enables the existing finite later menu, at most 192 additional fits and no retries.
+A repeated-upper-cap safety monitor now holds future batches early for review.
+The [current pointer](../../config/current_discount_screen.json) selects this
+separate execution and retains its predecessor. Native statistical kernels,
+priors, covariates, scores, assessment isolation and article results are unchanged.
+
 **December 19 discount-screen execution amendment:** the owner explicitly requested
 implementation and unattended launch of the [finite component-discount/lambda
 plan](discount_lambda_screening_plan_20261219.md). The separate

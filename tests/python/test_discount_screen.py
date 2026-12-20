@@ -49,7 +49,7 @@ class DiscountScreenTests(unittest.TestCase):
 class WorkerBindingTests(unittest.TestCase):
  def test_actual_R_scope_rejects_revision_and_setting_changes(self):
   with tempfile.TemporaryDirectory(dir=REPO) as tmp:
-   root=Path(tmp);ds.prepare(root/'policy')
+   root=Path(tmp);ds.prepare(root/'policy',resolve=True)
    policy=ds.read(root/'policy/policy.json');approval=ds.ref(root/'policy/owner_approval.json')
    prep=ds.read(ds.PREP);template=ds.read(prep['inherited_template']['path'])
    row=dict(case_id='SYNTHETIC_BINDING_ONLY',structure='PI',origin=ds.SCREEN[0],profile='D0p9995',
@@ -72,5 +72,33 @@ class WorkerBindingTests(unittest.TestCase):
                          capture_output=True,text=True,timeout=60)
    self.assertEqual(result.returncode,0,result.stdout+result.stderr)
    self.assertFalse(Path(row['fit_claim']).exists())
+
+class ResolutionTests(unittest.TestCase):
+ def test_exact_complete_profile_disposition_and_guard(self):
+  inventory=ds.resolution_inventory()
+  self.assertEqual((len(inventory['qualified_cases']),len(inventory['excluded_cases'])),(54,6))
+  self.assertEqual(sum(x['attempted'] for x in inventory['excluded_cases']),4)
+  profile_names={x['profile'] for x in inventory['qualified_cases']}
+  self.assertEqual(len(profile_names),9)
+  self.assertNotIn('D0p995',ds.permitted_profiles({'resolution':inventory},'TSDZPB'))
+  self.assertEqual(len(ds.permitted_profiles({'resolution':inventory},'TSD')),9)
+  with tempfile.TemporaryDirectory(dir=REPO) as tmp:
+   root=Path(tmp);p=root/'cases/example/native_progress.log';p.parent.mkdir(parents=True)
+   p.write_text('\n'.join(f'[gamsig_progress] iter={i} cov_cap_clipped=1000' for i in [3,4,5]))
+   self.assertEqual(ds.persistent_cap_event(root)['case_id'],'example')
+   p.write_text('\n'.join(f'[gamsig_progress] iter={i} cov_cap_clipped=0 cov_floor_clipped=1000' for i in [3,4,5]))
+   self.assertIsNone(ds.persistent_cap_event(root))
+   p.write_text('\n'.join(f'[gamsig_progress] iter={i} cov_cap_clipped=1000' for i in [3,3,4]))
+   self.assertIsNone(ds.persistent_cap_event(root))
+ def test_resolution_approval_cannot_widen_or_restore_excluded_profile(self):
+  with tempfile.TemporaryDirectory(dir=REPO) as tmp:
+   root=Path(tmp);ds.prepare(root/'policy',resolve=True)
+   a=ds.read(root/'policy/owner_approval.json');ds.validate(root/'policy/owner_approval.json')
+   for key,value in [('reviewed_disposition_authorized',False),('maximum_additional_fits',193)]:
+    changed=dict(a);changed[key]=value;ds.write(root/'bad.json',changed)
+    with self.assertRaises(ValueError):ds.validate(root/'bad.json')
+   p=ds.read(root/'policy/policy.json');p['resolution']['excluded_profiles']=[]
+   ds.write(root/'bad_policy.json',p);changed=dict(a,policy=ds.ref(root/'bad_policy.json'));ds.write(root/'bad.json',changed)
+   with self.assertRaises(ValueError):ds.validate(root/'bad.json')
 
 if __name__=='__main__':unittest.main()

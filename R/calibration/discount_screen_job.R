@@ -36,6 +36,14 @@ ds_validate_case <- function(m) {
  selected<-Filter(function(x)identical(x$case_id,m$case_id),b$cases)
  fg_need(length(selected)==1L && !anyDuplicated(vapply(b$cases,`[[`,'','case_id')),'Unapproved discount case')
  row<-selected[[1]]
+ if(is.list(policy$resolution)) {
+  resolution<-policy$resolution
+  fg_need(isTRUE(a$reviewed_disposition_authorized)&&a$maximum_additional_fits==192L&&
+    identical(unlist(resolution$excluded_profiles),'D0p995')&&row$profile!='D0p995',
+    'Reviewed discount disposition changed')
+  old_ids<-c(vapply(resolution$qualified_cases,`[[`,'','case_id'),vapply(resolution$excluded_cases,`[[`,'','case_id'))
+  fg_need(!row$case_id%in%old_ids,'Predecessor fit must not be repeated')
+ }
  fg_need(row$origin%in%unlist(policy$origins) && row$lambda%in%unlist(policy$lambda_grid) &&
    row$structure%in%c('PI','PAI') && identical(row$proposal,m$proposal) &&
    identical(row$input_refs,m$input_refs) && identical(row$fit_claim,m$fit_claim),'Discount binding changed')

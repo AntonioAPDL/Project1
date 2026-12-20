@@ -6,6 +6,7 @@ import datetime as dt
 import fcntl
 import json
 import os
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -58,6 +59,84 @@ def materialize(template,row,carry):
     return p
 
 
+HELD_SOURCE=ROOT/'discount_screen_execution_20261219_r01/01_core'
+DIAGNOSIS=ROOT/'discount_covariance_diagnosis_20261220_r01/report.json'
+CAP_GUARD=dict(consecutive_iterations=3,minimum_iteration=3,action='hold_batch_for_review')
+
+
+def resolution_inventory():
+    m=read(HELD_SOURCE/'manifest.json');terminal=read(HELD_SOURCE/'execution_receipt.json')
+    need(terminal['phase']=='HOLD_REQUIRES_REVIEW' and terminal['qualified_new']==54 and
+         terminal['held_or_failed']==4 and terminal['not_started']==2,'RESOLUTION_SOURCE_SCOPE')
+    qualified=[];excluded=[]
+    for row in m['cases']:
+        path=Path(row['runtime']);proposal=read(checked(row['proposal'])['path'])
+        need(proposal['discount_profile']==row['profile'] and row['lambda']==.99,'SOURCE_SETTINGS_CHANGED')
+        if row['profile']=='D0p995':
+            receipt=path/'execution_receipt.json'
+            item=dict(case_id=row['case_id'],origin=row['origin'],manifest=ref(path/'manifest.json'),
+                      proposal=row['proposal'],disposition='entire_profile_ineligible_pending_numerical_review')
+            if receipt.exists():
+                need(read(receipt)['phase'].startswith('STOPPED_') and
+                     Path(row['fit_claim']).exists(),'UNREVIEWED_SOURCE_ATTEMPT')
+                item.update(attempted=True,receipt=ref(receipt),trace=ref(path/'native_progress.log'))
+            else:
+                need(not Path(row['fit_claim']).exists(),'SOURCE_UNEXPECTED_CLAIM')
+                item['attempted']=False
+            excluded.append(item)
+        else:
+            v=read(path/'results/review.json');receipt=read(path/'execution_receipt.json')
+            need(receipt['phase']==old.runner.SUCCESS and v['numerically_qualified'] and
+                 all(v['checks'].values()) and not v['warnings'] and v['forecast_replay_exact'] and
+                 v['forecast_finite'],'RESOLVED_SOURCE_NUMERICAL_HOLD')
+            for line in (path/'native_progress.log').read_text().splitlines():
+                if '[gamsig_progress]' in line:
+                    fields=dict(re.findall(r'(\w+)=([^ ]+)',line))
+                    need(int(fields.get('cov_cap_clipped',0))==0,'RESOLVED_SOURCE_CAP_EVENT')
+            qualified.append(dict(row,review=ref(path/'results/review.json'),
+                                  forecast=ref(path/'results/compact/forecast.rds')))
+    need(len(qualified)==54 and len(excluded)==6 and sum(x['attempted'] for x in excluded)==4,
+         'RESOLVED_SOURCE_REGISTER')
+    diagnosis=read(DIAGNOSIS)
+    need(diagnosis['model_fits_started']==0 and diagnosis['variational_iterations']==0,
+         'DIAGNOSIS_SCOPE')
+    return dict(source_manifest=ref(HELD_SOURCE/'manifest.json'),source_terminal=ref(HELD_SOURCE/'execution_receipt.json'),
+        diagnosis=ref(DIAGNOSIS),diagnosis_script=ref(REPO/'scripts/diagnose_discount_covariance.R'),excluded_profiles=['D0p995'],qualified_cases=qualified,excluded_cases=excluded,
+        original_attempts=58,maximum_additional_fits=192,live_cap_guard=CAP_GUARD)
+
+
+def permitted_profiles(policy,blocks):
+    excluded=policy.get('resolution',{}).get('excluded_profiles',[])
+    return {k:v for k,v in profiles(blocks).items() if k not in excluded}
+
+
+def persistent_cap_event(runtime):
+    for path in runtime.glob('cases/*/native_progress.log'):
+        with path.open('rb') as f:
+            f.seek(0,2);f.seek(max(0,f.tell()-65536));tail=f.read().decode(errors='replace')
+        rows=[dict(re.findall(r'(\w+)=([^ ]+)',line)) for line in tail.splitlines() if '[gamsig_progress]' in line][-3:]
+        if len(rows)==3 and len({r.get('iter') for r in rows})==3 and all(
+                int(r.get('iter',0))>=CAP_GUARD['minimum_iteration'] and int(r.get('cov_cap_clipped',0))>0 for r in rows):
+            return dict(case_id=path.parent.name,trace_excerpt=rows,guard=CAP_GUARD)
+    return None
+
+
+def resolved_catalogue(root,approval,policy,structure):
+    write(root/'status.json',dict(phase='READING_54_QUALIFIED_PREDECESSOR_RECORDS',updated_utc=timestamp(),new_fits_started=0))
+    out=initial_catalogue(structure)
+    plan=dict(policy=read(approval)['policy'],output=str(root/'source_readback'))
+    write(root/'source_readback_plan.json',plan,exclusive=True)
+    run_r('scripts/close_discount_resolved_source.R',[REPO,root/'source_readback_plan.json'],root/'source_readback.log')
+    registry=ref(root/'source_readback/forecast_registry.rds')
+    for row in policy['resolution']['qualified_cases']:
+        path=Path(row['runtime']);out[(row['profile'],row['lambda'],row['origin'])]=dict(row,
+            saved=dict(candidate=row['candidate'],origin=row['origin'],run_id=row['case_id'],record_dir=str(path/'results/compact')),
+            forecast=row['forecast'],review=row['review'],preflight=ref(path/'preflight.json'),
+            receipt=ref(path/'execution_receipt.json'),registry=registry)
+    need(len(out)==75,'RESOLVED_CATALOGUE_SCOPE')
+    return out
+
+
 def validate(approval_path):
     a=read(approval_path);p=read(checked(a['policy'])['path'])
     need(a['kind']=='owner_discount_screen_approval_v1' and a['maximum_new_fits']==252 and
@@ -65,12 +144,15 @@ def validate(approval_path):
          all(a.get(k) is False for k in DENIED),'EXACT_DISCOUNT_APPROVAL_REQUIRED')
     need(p['grid']==GRID and p['base']==BASE and p['screen_origins']==SCREEN and
          p['maximum_new_fits']==252 and p['lambda_grid']==[.97,.99,.995,.999] and
-         p['parent_runtime']==str(PARENT) and p['stage_caps']==[60,72,24,30,36,30] and
+         p['parent_runtime']==str(PARENT) and p['stage_caps']==([0,72,24,30,36,30] if 'resolution' in p else [60,72,24,30,36,30]) and
          p['pair_blocks']==[['T','D'],['T','S'],['Z','P'],['P','B']] and
          len(p['origins'])==21 and set(SCREEN)<=set(p['origins']),'DISCOUNT_POLICY_SCOPE_CHANGED')
     release=read(checked(p['source_release'])['path'])
     need(p['origins']==sorted(x['origin'] for x in release['origins'] if
         x['primary_input_eligible'] and x['planned_role']=='calibration'),'CALIBRATION_ROLE_CHANGED')
+    if 'resolution' in p:
+        need(p['resolution']==resolution_inventory() and a.get('reviewed_disposition_authorized') is True and
+             a.get('maximum_additional_fits')==192,'EXACT_RESOLUTION_APPROVAL_REQUIRED')
     checked(p['candidate_menu'])
     for r in p['code']:checked(r)
     if 'batch_manifest' in a:
@@ -169,7 +251,8 @@ def stage(root,approval,structure,name,specs,origins,catalogue):
     expected=policy['stage_caps'][policy['stage_names'].index(name)]
     need(len(new)<=expected,'STAGE_FIT_CAP')
     started=sum(len(read(p)['cases']) for p in root.glob('*/manifest.json'))
-    need(started+len(new)<=252,'GLOBAL_FIT_CAP')
+    limit=policy.get('resolution',{}).get('maximum_additional_fits',252)
+    need(started+len(new)<=limit,'GLOBAL_FIT_CAP')
     manifest=dict(kind='approved_discount_batch_v1',policy=a['policy'],created_utc=timestamp(),
         git_revision=policy['git_revision'],code=policy['code'],cases=new,jobs=jobs,
         reused_count=len(jobs)-len(new),maximum_new_fits=len(new),maximum_workers=4,
@@ -196,10 +279,16 @@ def stage(root,approval,structure,name,specs,origins,catalogue):
                                   cwd=REPO,stdout=f,stderr=subprocess.STDOUT,start_new_session=True)
         write(directory/'launch.json',dict(controller_pid=child.pid,started_utc=timestamp()),exclusive=True)
         while child.poll() is None:
+            if 'resolution' in policy:
+                event=persistent_cap_event(directory)
+                if event:
+                    write(directory/'reviewed_live_cap_hold.json',dict(event=event,updated_utc=timestamp()),exclusive=True)
+                    child.terminate();child.wait(timeout=90)
+                    need(False,'PERSISTENT_COVARIANCE_CAP_HOLD: '+event['case_id'])
             status=read(directory/'status.json') if (directory/'status.json').exists() else {}
             write(root/'status.json',dict(phase='FITTING',stage=name,updated_utc=timestamp(),
                 active_jobs=status.get('active_jobs',0),qualified_new=status.get('qualified_new',0),
-                queued_new=status.get('queued_new',len(new)),new_fit_cap=252,
+                queued_new=status.get('queued_new',len(new)),new_fit_cap=policy.get('resolution',{}).get('maximum_additional_fits',252),
                 stage_cap=expected,stage_actual_new=len(new)))
             time.sleep(15)
         need(child.returncode==0 and read(directory/'execution_receipt.json')['phase']==old.runner.SUCCESS,
@@ -262,14 +351,14 @@ def coordinate(root):
             structure='PI' if '-PI-' in winner['candidate'] else 'PAI'
             write(root/'structure_decision.json',dict(structure=structure,rule='lowest full-calendar WIS; exact tie fewer predictors',
                 parent_summary=ref(PARENT/'comparison/scoring/results/candidate_summary.csv'),winner=winner),exclusive=True)
-            catalogue=initial_catalogue(structure)
+            catalogue=resolved_catalogue(root,approval,p,structure) if 'resolution' in p else initial_catalogue(structure)
             base=('BASE',.99,BASE)
-            core=[base]+[(k,.99,d) for k,d in profiles('TSD').items()]
+            core=[base]+[(k,.99,d) for k,d in permitted_profiles(p,'TSD').items()]
             score=stage(root,approval,structure,'01_core',core,SCREEN,catalogue)
             improving=[s for s in core[1:] if score[candidate_id(s[0],s[1])]<score[candidate_id('BASE',.99)]]
             if not improving:
                 return complete(root,'No core discount candidate improved six-origin WIS; stop expansion.',catalogue)
-            all_profiles=[base]+[(k,.99,d) for k,d in profiles('TSDZPB').items()]
+            all_profiles=[base]+[(k,.99,d) for k,d in permitted_profiles(p,'TSDZPB').items()]
             score=stage(root,approval,structure,'02_optional',all_profiles,SCREEN,catalogue)
             best={}
             for block in BLOCKS:
@@ -308,9 +397,14 @@ def complete(root,reason,catalogue):
     result=dict(phase='COMPLETE_FINITE_DISCOUNT_SCREEN',reason=reason,updated_utc=timestamp(),
         new_fits=sum(len(m['cases']) for m in manifests),maximum_new_fits=252,
         assessment_scoring_performed=False,article_changed=False,automatic_retry_performed=False)
+    coordinator=read(root/'coordinator.json')
+    policy=read(checked(read(checked(coordinator['approval'])['path'])['policy'])['path'])
+    if 'resolution' in policy:
+        result.update(maximum_new_fits=192,prior_attempts=58,qualified_source_reuses=54,
+                      combined_attempts=58+result['new_fits'],combined_attempt_ceiling=250)
     write(root/'completion_receipt.json',result,exclusive=True);write(root/'status.json',result)
     lines=['# Discount/lambda calibration completion','',reason,'',
-           f"New fits: {result['new_fits']} / 252 maximum.",'',
+           f"Additional fits in this execution: {result['new_fits']} / {result['maximum_new_fits']} maximum.",'',
            'Calibration only. Finalists need AL/exAL confirmation and independent assessment.',
            'Raw NWM/GloFAS and persistence comparisons remain relevant; EMOS/climatology are pending.','']
     for stagepath in sorted(root.glob('*/stage_receipt.json')):
@@ -319,12 +413,12 @@ def complete(root,reason,catalogue):
     (root/'final_review.md').write_text('\n'.join(lines))
 
 
-def prepare(root):
+def prepare(root,resolve=False):
     need(not root.exists(),'PRESERVE_DISCOUNT_PREPARATION');root.mkdir()
     prep=read(PREP);release=read(checked(prep['source_release'])['path'])
     code=old.runner.code_refs()+[ref(REPO/f) for f in ['scripts/discount_screen.py','scripts/run_discount_screen_case.R',
         'scripts/close_discount_screen.R','scripts/score_discount_screen.R','R/calibration/discount_screen_job.R',
-        'scripts/overnight_calibration.py','scripts/score_gaussian_screen.py']]
+        'scripts/overnight_calibration.py','scripts/score_gaussian_screen.py','scripts/close_discount_resolved_source.R']]
     policy=dict(kind='finite_discount_screen_policy_v1',grid=GRID,base=BASE,screen_origins=SCREEN,
         origins=sorted(x['origin'] for x in release['origins'] if x['primary_input_eligible'] and x['planned_role']=='calibration'),
         source_release=prep['source_release'],inherited_template=prep['inherited_template'],carry_in=prep['carry_in'],
@@ -335,10 +429,13 @@ def prepare(root):
         stage_caps=[60,72,24,30,36,30],code=code,
         git_revision=subprocess.check_output(['git','rev-parse','HEAD'],cwd=REPO,text=True).strip(),
         wait_deadline_utc=(dt.datetime.now(dt.timezone.utc)+dt.timedelta(days=2)).isoformat())
+    if resolve:
+        policy['resolution']=resolution_inventory()
+        policy['stage_caps']=[0,72,24,30,36,30]
     menu={name:dict(discounts=values,effective_discrepancy={k:values[k]*values['df_discrep']
               for k in ('df_t','df_s1','df_s2','df_s67')},
               innovation_ratios={k:(1-v)/v for k,v in values.items()})
-          for name,values in {'BASE':BASE,**profiles('TSDZPB')}.items()}
+          for name,values in {'BASE':BASE,**permitted_profiles(policy,'TSDZPB')}.items()}
     write(root/'candidate_menu.json',menu,exclusive=True)
     policy['candidate_menu']=ref(root/'candidate_menu.json')
     write(root/'policy.json',policy,exclusive=True)
@@ -346,6 +443,9 @@ def prepare(root):
         bounded_fitting_authorized=True,saved_calibration_scoring_authorized=True,
         approval_source='Explicit user instruction to implement and launch the finite staged plan in this conversation',
         approved_utc=timestamp(),**{k:False for k in DENIED})
+    if resolve:
+        approval.update(reviewed_disposition_authorized=True,maximum_additional_fits=192,
+          approval_source='Explicit owner instruction to implement the reviewed numerical-disposition and saved-fit continuation plan')
     write(root/'owner_approval.json',approval,exclusive=True);validate(root/'owner_approval.json')
     return ref(root/'owner_approval.json')
 
@@ -366,10 +466,10 @@ def schedule(root,approval):
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action',choices=['prepare','schedule','coordinate','control','case-control','status'])
+    parser.add_argument('action',choices=['prepare','prepare-resolution','schedule','coordinate','control','case-control','status'])
     parser.add_argument('--runtime',type=Path,required=True);parser.add_argument('--approval',type=Path)
     a=parser.parse_args()
-    if a.action=='prepare':print(prepare(a.runtime))
+    if a.action in ('prepare','prepare-resolution'):print(prepare(a.runtime,resolve=a.action=='prepare-resolution'))
     elif a.action=='schedule':print(schedule(a.runtime,a.approval))
     elif a.action=='coordinate':coordinate(a.runtime)
     elif a.action in ('control','case-control'):
