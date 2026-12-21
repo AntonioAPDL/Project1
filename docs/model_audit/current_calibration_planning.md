@@ -1,3 +1,7 @@
+# Current execution update — December 21
+
+The reviewed JTS disposition and bounded continuation are documented in [discount_continuation_20261221.md](discount_continuation_20261221.md). The authoritative live pointer is `config/current_discount_screen.json`. This update supersedes earlier execution/queue statements below; the scientific study stages remain unchanged. No failed case is retried.
+
 # Current plan: from completed diagnostics to a defensible forecasting study
 
 **December 20 reviewed numerical disposition:** four D=.995 discrepancy cases
