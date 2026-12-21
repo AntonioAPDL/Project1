@@ -224,6 +224,14 @@ def validate(approval_path):
     if 'continuation' in p:
         need(p['continuation']==continuation_inventory() and a.get('joint_disposition_authorized') is True and
              a.get('continuation_maximum_new_fits')==108,'EXACT_JOINT_CONTINUATION_REQUIRED')
+    if 'verification_revision' in p:
+        v=p['verification_revision'];release=read(checked(v['release'])['path']);checked(v['gauge'])
+        need(a.get('verification_revision_authorized') is True and a.get('maximum_verification_followup_fits')==66 and
+             v['maximum_additional_fits']==66 and v['prior_attempts']==184 and v['gauge']==release['gauge'] and
+             release['origins']==p['origins'] and release['kind']=='approved_finalized_utc_calibration_verification_v2' and
+             release['training_inputs_changed'] is False and release['assessment_outcomes_read'] is False and
+             [x['date'] for x in release['changed_dates']]==['2021-12-13'],'EXACT_VERIFICATION_REVISION_REQUIRED')
+        for key in ['calendar_manifest','joint_manifest','predecessor_policy']:checked(v[key])
     checked(p['candidate_menu'])
     for r in p['code']:checked(r)
     if 'batch_manifest' in a:
@@ -322,7 +330,7 @@ def stage(root,approval,structure,name,specs,origins,catalogue):
     expected=policy['stage_caps'][policy['stage_names'].index(name)]
     need(len(new)<=expected,'STAGE_FIT_CAP')
     started=sum(len(read(p)['cases']) for p in root.glob('*/manifest.json'))
-    limit=policy.get('continuation',policy.get('resolution',{})).get('maximum_additional_fits',252)
+    limit=policy.get('verification_revision',policy.get('continuation',policy.get('resolution',{}))).get('maximum_additional_fits',252)
     need(started+len(new)<=limit,'GLOBAL_FIT_CAP')
     manifest=dict(kind='approved_discount_batch_v1',policy=a['policy'],created_utc=timestamp(),
         git_revision=policy['git_revision'],code=policy['code'],cases=new,jobs=jobs,
@@ -361,7 +369,7 @@ def stage(root,approval,structure,name,specs,origins,catalogue):
                 hold_reason=status.get('hold_reason'),held_or_failed=status.get('held_or_failed',0),
                 not_started=status.get('not_started',len(new)),stage=name,updated_utc=timestamp(),
                 active_jobs=status.get('active_jobs',0),qualified_new=status.get('qualified_new',0),
-                queued_new=status.get('queued_new',len(new)),new_fit_cap=policy.get('continuation',policy.get('resolution',{})).get('maximum_additional_fits',252),
+                queued_new=status.get('queued_new',len(new)),new_fit_cap=policy.get('verification_revision',policy.get('continuation',policy.get('resolution',{}))).get('maximum_additional_fits',252),
                 stage_cap=expected,stage_actual_new=len(new)))
             time.sleep(15)
         need(child.returncode==0 and read(directory/'execution_receipt.json')['phase']==old.runner.SUCCESS,
@@ -381,6 +389,9 @@ def stage(root,approval,structure,name,specs,origins,catalogue):
         registry=ref(directory/'closeout/forecast_registry.rds'),origins=origins,
         expected_cases=len(jobs),protocol=protocol,policy=a['policy'],new_fits_authorized=False,
         assessment_scoring_authorized=False,forecast_regeneration_authorized=False)
+    if 'verification_revision' in policy:
+        v=policy['verification_revision'];plan.update(gauge=v['gauge'],verification_release=v['release'])
+        plan['protocol']['verification_mask']='approved_finalized_utc_with_documented_revision_v2'
     scoring=directory/'scoring';scoring.mkdir()
     write(scoring/'plan.json',plan,exclusive=True);old.scoring.extract_observations(plan,scoring)
     run_r('scripts/score_discount_screen.R',[scoring,ref(scoring/'plan.json')['sha256']],scoring/'scoring.log',3600)
@@ -482,6 +493,9 @@ def complete(root,reason,catalogue):
     if 'continuation' in policy:
         result.update(maximum_new_fits=108,prior_attempts=142,combined_attempts=142+result['new_fits'],
                       combined_attempt_ceiling=250,excluded_joint_profile='JTS')
+    if 'verification_revision' in policy:
+        result.update(maximum_new_fits=66,prior_attempts=184,combined_attempts=184+result['new_fits'],
+                      verification_release=policy['verification_revision']['release'])
     write(root/'completion_receipt.json',result,exclusive=True);write(root/'status.json',result)
     lines=['# Discount/lambda calibration completion','',reason,'',
            f"Additional fits in this execution: {result['new_fits']} / {result['maximum_new_fits']} maximum.",'',

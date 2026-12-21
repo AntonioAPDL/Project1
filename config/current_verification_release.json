@@ -1,0 +1,12 @@
+{
+  "kind": "current_calibration_verification_release_pointer_v2",
+  "release": "/data/muscat_data/jaguir26/project1_ucsc_phd_runtime/usgs_verification_revision_20261221_r01/release.json",
+  "scope": "calibration verification only",
+  "training_release_unchanged": true,
+  "approved_revised_observations_included": true,
+  "missing_utc_targets": [
+    "2021-10-19",
+    "2021-10-20"
+  ],
+  "assessment_outcomes_read": false
+}

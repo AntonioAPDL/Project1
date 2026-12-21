@@ -82,6 +82,14 @@ def make_plan(repo):
 def extract_observations(plan, output):
     """Stream to the last screen target; export only declared calibration rows."""
     checked(plan['gauge'])
+    revised_dates={}
+    if 'verification_release' in plan:
+        revision=read(checked(plan['verification_release'])['path'])
+        need(revision['kind']=='approved_finalized_utc_calibration_verification_v2' and
+             revision['gauge']==plan['gauge'] and not revision['training_inputs_changed'] and
+             not revision['assessment_outcomes_read'] and set(plan['origins'])<=set(revision['origins']),
+             'VERIFICATION_RELEASE_SCOPE')
+        revised_dates={r['date']:r for r in revision['changed_dates']}
     wanted = {str(dt.date.fromisoformat(o)+dt.timedelta(days=h))
               for o in plan['origins'] for h in range(1,29)}
     found = {}; last = max(wanted); previous = ''
@@ -100,7 +108,9 @@ def extract_observations(plan, output):
                 value = float(row['gauge_cms'])
                 need(math.isfinite(value) and value >= 0 and
                      row['numerically_complete'] == 'TRUE' and
-                     row['approved_unflagged_used_samples'] == 'TRUE' and
+                     (row['approved_unflagged_used_samples'] == 'TRUE' or
+                      (day in revised_dates and row.get('approved_revised_used_samples')=='TRUE' and
+                       float(row['gauge_cms'])==float(revised_dates[day]['new_cms']))) and
                      row['unavailable_reason'] == '', 'INVALID_ELIGIBLE_GAUGE')
             else:
                 value = ''
