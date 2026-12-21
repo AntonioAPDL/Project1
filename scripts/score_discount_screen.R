@@ -15,6 +15,12 @@ stopifnot(plan$kind=='bounded_discount_scoring_plan_v1',
 cco_check_refs(c(plan$code,list(plan$approval,plan$closeout_report,plan$registry,
  plan$source_release,plan$gauge,plan$policy)),"discount scoring")
 policy<-jsonlite::read_json(plan$policy$path,simplifyVector=FALSE)
+if(is.list(policy$verification_revision)) {
+ v<-policy$verification_revision
+ cco_check_refs(list(plan$verification_release,v$release,v$gauge),'finalized verification')
+ stopifnot(identical(plan$verification_release,v$release),identical(plan$gauge,v$gauge),
+   identical(p$verification_mask,'approved_finalized_utc_with_documented_revision_v2'))
+} else stopifnot(is.null(plan$verification_release))
 release<-jsonlite::read_json(plan$source_release$path,simplifyVector=FALSE)
 eligible<-sort(vapply(Filter(function(x)isTRUE(x$primary_input_eligible)&&identical(x$planned_role,'calibration'),
  release$origins),`[[`,'','origin'))

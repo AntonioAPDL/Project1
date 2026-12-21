@@ -1,3 +1,7 @@
+# Finalized USGS verification update — December 21
+
+The approved revised-observation policy, saved-forecast rescoring and coordinator handoff are specified in [finalized_usgs_verification_20261221.md](finalized_usgs_verification_20261221.md). The live runtime is selected by `config/current_discount_screen.json`; verification targets by `config/current_verification_release.json`. Training inputs and active fit manifests remain fixed. This supersedes earlier execution/scoring-mask statements below.
+
 # Current execution update — December 21
 
 The reviewed JTS disposition and bounded continuation are documented in [discount_continuation_20261221.md](discount_continuation_20261221.md). The authoritative live pointer is `config/current_discount_screen.json`. This update supersedes earlier execution/queue statements below; the scientific study stages remain unchanged. No failed case is retried.

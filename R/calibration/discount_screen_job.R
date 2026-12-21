@@ -54,6 +54,16 @@ ds_validate_case <- function(m) {
                 vapply(optional$cases,`[[`,'','case_id'))
   fg_need(!row$case_id%in%attempted,'Continuation cannot repeat an attempted predecessor case')
  }
+ if(is.list(policy$verification_revision)) {
+  v<-policy$verification_revision
+  fg_need(isTRUE(a$verification_revision_authorized)&&a$maximum_verification_followup_fits==66L&&
+    v$maximum_additional_fits==66L&&identical(v$training_inputs_changed,FALSE),
+    'Finalized verification follow-up scope changed')
+  attempted<-unlist(lapply(v[c('calendar_manifest','joint_manifest')],function(r) {
+   b<-fg_read(fg_checked(r));vapply(b$cases,`[[`,'','case_id')
+  }))
+  fg_need(!row$case_id%in%attempted,'Verification follow-up cannot repeat an existing fit')
+ }
  fg_need(row$origin%in%unlist(policy$origins) && row$lambda%in%unlist(policy$lambda_grid) &&
    row$structure%in%c('PI','PAI') && identical(row$proposal,m$proposal) &&
    identical(row$input_refs,m$input_refs) && identical(row$fit_claim,m$fit_claim),'Discount binding changed')
