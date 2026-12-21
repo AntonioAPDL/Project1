@@ -44,6 +44,16 @@ ds_validate_case <- function(m) {
   old_ids<-c(vapply(resolution$qualified_cases,`[[`,'','case_id'),vapply(resolution$excluded_cases,`[[`,'','case_id'))
   fg_need(!row$case_id%in%old_ids,'Predecessor fit must not be repeated')
  }
+ if(is.list(policy$continuation)) {
+  c<-policy$continuation
+  fg_need(isTRUE(a$joint_disposition_authorized)&&a$continuation_maximum_new_fits==108L&&
+    identical(unlist(c$excluded_profiles),'JTS')&&row$profile!='JTS',
+    'Joint continuation disposition changed')
+  source<-fg_read(fg_checked(c$joint_manifest));optional<-fg_read(fg_checked(c$optional_manifest))
+  attempted<-c(vapply(c$qualified_joint,`[[`,'','case_id'),vapply(c$excluded_joint,`[[`,'','case_id'),
+                vapply(optional$cases,`[[`,'','case_id'))
+  fg_need(!row$case_id%in%attempted,'Continuation cannot repeat an attempted predecessor case')
+ }
  fg_need(row$origin%in%unlist(policy$origins) && row$lambda%in%unlist(policy$lambda_grid) &&
    row$structure%in%c('PI','PAI') && identical(row$proposal,m$proposal) &&
    identical(row$input_refs,m$input_refs) && identical(row$fit_claim,m$fit_claim),'Discount binding changed')

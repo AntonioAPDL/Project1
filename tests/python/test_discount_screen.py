@@ -49,7 +49,7 @@ class DiscountScreenTests(unittest.TestCase):
 class WorkerBindingTests(unittest.TestCase):
  def test_actual_R_scope_rejects_revision_and_setting_changes(self):
   with tempfile.TemporaryDirectory(dir=REPO) as tmp:
-   root=Path(tmp);ds.prepare(root/'policy',resolve=True)
+   root=Path(tmp);ds.prepare(root/'policy',resolve=True,continuation=True)
    policy=ds.read(root/'policy/policy.json');approval=ds.ref(root/'policy/owner_approval.json')
    prep=ds.read(ds.PREP);template=ds.read(prep['inherited_template']['path'])
    row=dict(case_id='SYNTHETIC_BINDING_ONLY',structure='PI',origin=ds.SCREEN[0],profile='D0p9995',
@@ -100,5 +100,32 @@ class ResolutionTests(unittest.TestCase):
    p=ds.read(root/'policy/policy.json');p['resolution']['excluded_profiles']=[]
    ds.write(root/'bad_policy.json',p);changed=dict(a,policy=ds.ref(root/'bad_policy.json'));ds.write(root/'bad.json',changed)
    with self.assertRaises(ValueError):ds.validate(root/'bad.json')
+
+class ContinuationTests(unittest.TestCase):
+ def test_inventory_and_approval_cannot_restore_failed_profile(self):
+  inventory=ds.continuation_inventory()
+  self.assertEqual(len(inventory['qualified_joint']),6)
+  self.assertEqual(len(inventory['excluded_joint']),6)
+  self.assertEqual(inventory['maximum_additional_fits'],108)
+  with tempfile.TemporaryDirectory(dir=REPO) as tmp:
+   root=Path(tmp);ds.prepare(root/'policy',resolve=True,continuation=True)
+   ds.validate(root/'policy/owner_approval.json')
+   a=ds.read(root/'policy/owner_approval.json')
+   for key,value in [('joint_disposition_authorized',False),('continuation_maximum_new_fits',109)]:
+    bad=dict(a);bad[key]=value;ds.write(root/'bad.json',bad)
+    with self.assertRaises(ValueError):ds.validate(root/'bad.json')
+   p=ds.read(root/'policy/policy.json');p['continuation']['excluded_profiles']=[]
+   ds.write(root/'bad_policy.json',p);ds.write(root/'bad.json',dict(a,policy=ds.ref(root/'bad_policy.json')))
+   with self.assertRaises(ValueError):ds.validate(root/'bad.json')
+ def test_saved_catalogue_and_joint_readback_zero_fits(self):
+  with tempfile.TemporaryDirectory(dir=REPO) as tmp:
+   root=Path(tmp);ds.prepare(root/'policy',resolve=True,continuation=True)
+   policy=ds.read(root/'policy/policy.json');out=root/'readback';out.mkdir()
+   catalogue=ds.continuation_catalogue(out,root/'policy/owner_approval.json',policy,'PI')
+   self.assertEqual(len(catalogue),153)
+   self.assertEqual(sum(k[0]=='JTD' for k in catalogue),6)
+   self.assertFalse(any(k[0]=='JTS' for k in catalogue))
+   self.assertFalse(list(out.rglob('fit_claim')))
+   self.assertEqual(ds.read(out/'joint_readback/report.json')['new_fits'],0)
 
 if __name__=='__main__':unittest.main()
